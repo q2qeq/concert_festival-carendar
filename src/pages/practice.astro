@@ -7,10 +7,24 @@
 // 자동 예매/매크로가 아니라 순수한 반응속도 연습이다. 최고 기록은 이 기기(localStorage)에만 저장.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Mascot from '../components/Mascot.astro';
-import { upcomingTicketOpens } from '../lib/events';
+import { upcomingTicketOpens, upcomingOpenStages } from '../lib/events';
 
 // 연습을 마친 사람이 바로 이어서 갈 곳: 곧 열리는 티켓 오픈 3건 (2026-11-07 이탈률 개선).
 const nextOpens = upcomingTicketOpens(3);
+
+// 오픈 대비 챌린지 후보 (2026-11-28): 14일 안에 열리는 단계, 공연마다 가장 가까운 단계 하나.
+// 화면은 #event=<id>로 들어오면 그 공연을, 아니면 7일 안에 가장 먼저 열리는 공연을 고른다(지난 오픈은 버린다).
+const chSeen = new Set<string>();
+const challenges = upcomingOpenStages(80)
+  .filter(({ stage }) => new Date(stage.at).getTime() - Date.now() < 14 * 86400_000)
+  .filter(({ event }) => (chSeen.has(event.id) ? false : (chSeen.add(event.id), true)))
+  .map(({ event, stage, multi }) => ({
+    id: event.id,
+    name: (event.titleName ?? event.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
+    at: stage.at,
+    label: multi ? stage.label : '',
+    hot: event.demand === 'high' || event.ticketingDifficulty === 'hard',
+  }));
 
 // 검색용 FAQ: 화면에 실제로 보이는 문구와 동일한 내용만 담는다.
 // 특정 예매처 화면을 복제한다고 주장하지 않고, 예매처 공통 흐름을 연습한다고 정직하게 쓴다.
@@ -84,7 +98,13 @@ const jsonLd = [
       <button type="button" class="chip" data-plat="ticketlink" aria-pressed="false">티켓링크</button>
     </div>
     <button id="g-start" type="button" class="start-btn">▶ 전체 도전</button>
-    <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b> · Enter 키로도 시작해요</div>
+    <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b><span id="start-runs"></span> · Enter 키로도 시작해요</div>
+    <div id="challenge" class="challenge" hidden>
+      <p class="ch-title"><a id="ch-link" href="/"></a> 오픈 대비 연습 순위</p>
+      <p class="ch-sub"><span id="ch-when"></span> 오픈까지 전체 도전 점수로 겨뤄요. 이 기기의 최고 점수만 남아요.</p>
+      <p class="ch-stat" id="ch-stat">아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.</p>
+    </div>
+    <script type="application/json" id="challenge-data" set:html={JSON.stringify(challenges)} />
     <div class="modes" role="group" aria-label="한 단계만 연습">
       <p class="modes-label">한 단계만 연습하기</p>
       <div class="modes-row">
@@ -118,6 +138,8 @@ const jsonLd = [
     <h2 id="g-grade"></h2>
     <p id="g-detail"></p>
     <p id="g-rank" class="rank" hidden></p>
+    <p id="g-ch-rank" class="rank" hidden></p>
+    <p id="g-history" class="history" hidden></p>
     <ul id="g-tips" class="tips"></ul>
     <div class="g-actions">
       <button id="g-retry" type="button" class="btn primary">▶ 다시 도전 (Enter)</button>
@@ -236,6 +258,16 @@ const jsonLd = [
   .start-btn { position: relative; z-index: 1; padding: 1rem 3.2rem; border: none; border-radius: 6px; font-size: 1.5rem; font-weight: 900; letter-spacing: 0.04em; color: var(--card); background: var(--pink);cursor: pointer; animation: bob 1.1s ease-in-out infinite; }
   .start-btn:active { transform: translateY(4px);animation: none; }
   @keyframes bob { 50% { transform: translateY(-4px); } }
+  .challenge { margin: 1rem auto 0; max-width: 30rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line-2); border-radius: 6px; text-align: left; }
+  .challenge p { margin: 0; }
+  .ch-title { font-weight: 700; color: var(--fg); }
+  .ch-title a { color: var(--cheese); text-decoration: none; }
+  .ch-title a:hover { text-decoration: underline; }
+  .ch-sub { margin-top: 0.2rem !important; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+  .ch-sub span { color: var(--eye); font-variant-numeric: tabular-nums; }
+  .ch-stat { margin-top: 0.45rem !important; color: var(--fg-2); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  .ch-stat b { color: var(--fg); }
+  .history { color: var(--muted) !important; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   .arcade-best { margin-top: 1.1rem; color: var(--muted); font-size: 0.85rem; }
   .arcade-best b { color: var(--fg); font-variant-numeric: tabular-nums; }
   /* 단계 고르기: 시작 화면 아래쪽, 선으로 구분한 세 칸 */
@@ -928,6 +960,89 @@ const jsonLd = [
     return tips.slice(0, 2);
   }
 
+  // ── 내 기록 추이: 전체 도전 점수를 이 기기에 최근 50판까지 남긴다 ──
+  const LOG_KEY = 'krconcerts:practice-log';
+  type Run = { t: number; s: number };
+  function getRuns(): Run[] {
+    try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+  }
+  function addRun(score: number): Run[] {
+    const runs = [...getRuns(), { t: Date.now(), s: score }].slice(-50);
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(runs)); } catch { /* 저장 불가 */ }
+    return runs;
+  }
+  function renderRuns() {
+    const n = getRuns().length;
+    $('start-runs').textContent = n ? ` · ${n}판째 연습 중` : '';
+  }
+  renderRuns();
+  function historyLine(runs: Run[]): string {
+    if (runs.length < 2) return '첫 기록이에요. 오픈 전날 한 번 더 해 보면 얼마나 빨라졌는지 여기서 보여 드려요.';
+    const first = runs[0].s;
+    const best = Math.max(...runs.map((r) => r.s));
+    const recent = runs.slice(-5).map((r) => r.s);
+    const diff = best - first;
+    return `지금까지 ${runs.length}판 · 첫 기록 ${first}점 → 최고 ${best}점${diff > 0 ? ` (+${diff})` : ''} · 최근 ${recent.length}판 ${recent.join(' → ')}`;
+  }
+
+  // ── 오픈 대비 챌린지 ──
+  type Challenge = { id: string; name: string; at: string; label: string; hot: boolean };
+  const DEVICE_KEY = 'krconcerts:practice-device';
+  function deviceId(): string {
+    try {
+      let v = localStorage.getItem(DEVICE_KEY);
+      if (!v || !/^[a-z0-9]{16,32}$/.test(v)) {
+        v = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(36).padStart(2, '0')).join('').slice(0, 24);
+        localStorage.setItem(DEVICE_KEY, v);
+      }
+      return v;
+    } catch { return ''; }
+  }
+  const challengeList: Challenge[] = (() => { try { return JSON.parse($('challenge-data').textContent || '[]'); } catch { return []; } })();
+  function pickChallenge(): Challenge | null {
+    const now = Date.now();
+    const live = challengeList.filter((c) => new Date(c.at).getTime() > now);
+    const want = new URLSearchParams(location.hash.slice(1)).get('event');
+    const asked = want ? live.find((c) => c.id === want) : undefined;
+    if (asked) return asked;
+    const soon = live.filter((c) => new Date(c.at).getTime() - now < 7 * 86400_000);
+    return soon.find((c) => c.hot) ?? soon[0] ?? null;
+  }
+  const challenge = pickChallenge();
+  const chName = (c: Challenge) => `${c.name}${c.label ? ` ${c.label}` : ''}`;
+  function fmtOpen(iso: string) {
+    const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
+    const w = '일월화수목금토'[d.getUTCDay()];
+    return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${w}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  }
+  type ChState = { n: number; top: number | null; rank?: number; best?: number };
+  function chStatText(st: ChState): string {
+    if (!st.n) return '아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.';
+    const me = st.rank ? ` · 내 최고 <b>${st.best}점</b>, <b>${st.rank}위</b>` : ' · 전체 도전을 끝내면 순위에 들어가요';
+    return `참가 <b>${st.n.toLocaleString()}명</b> · 1위 ${st.top}점${me}`;
+  }
+  if (challenge) {
+    $('challenge').hidden = false;
+    const link = $('ch-link') as HTMLAnchorElement;
+    link.href = `/events/${challenge.id}/`;
+    link.textContent = chName(challenge);
+    $('ch-when').textContent = fmtOpen(challenge.at);
+    const dev = deviceId();
+    fetch(`/api/score?challenge=${encodeURIComponent(challenge.id)}${dev ? `&device=${dev}` : ''}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((st: ChState | null) => { if (st) $('ch-stat').innerHTML = chStatText(st); else $('challenge').hidden = true; })
+      .catch(() => { $('challenge').hidden = true; });
+  }
+  function showChallengeResult(st: ChState | undefined) {
+    const el = $('g-ch-rank');
+    el.hidden = true;
+    if (!challenge || !st || !st.rank) return;
+    el.textContent = `${chName(challenge)} 오픈 대비 ${st.n.toLocaleString()}명 중 ${st.rank}위 (내 최고 ${st.best}점)`;
+    el.hidden = false;
+    $('ch-stat').innerHTML = chStatText(st);
+    resultText = resultText.replace('\n나도', ` · ${challenge.name} 오픈 대비 ${st.n}명 중 ${st.rank}위\n나도`);
+  }
+
   // 순위(상위 N%): 서버가 준비돼 있지 않거나 실패하면 순위 줄만 조용히 숨긴다.
   // body: 전체 도전은 {score, got, avg, btn}, 단계 연습은 {stage, value, ...}
   async function submitRank(body: Record<string, unknown>) {
@@ -950,6 +1065,7 @@ const jsonLd = [
         resultText = resultText.replace('\n나도', ` · 상위 ${d.top}%\n나도`);
       }
       rankEl.hidden = false;
+      if (mode === 'full') showChallengeResult(d.challenge);
     } catch { /* 순위 없이도 게임은 정상 */ }
   }
 
@@ -960,6 +1076,8 @@ const jsonLd = [
     stats.zoneRt = []; stats.zoneMiss = 0; stats.zoneRounds = 0;
     scoreEl.textContent = '0';
     result.hidden = true;
+    $('g-history').hidden = true;
+    $('g-ch-rank').hidden = true;
     logList.innerHTML = '';
     logBox.hidden = false;
     feedback('', '');
@@ -1039,7 +1157,16 @@ const jsonLd = [
       ` · 좌석 ${stats.seatTotal}개 중 ${got}개 · 점수 ${score}점${isBest ? ' · 최고 기록!' : ''}`;
     renderTips(btnAvg, seatAvg);
     resultText = `직관냥 ${platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습 ${grade} · 대기 ${pos.toLocaleString()}번째 · 예매 버튼 ${btnAvg >= 0 ? btnAvg + 'ms' : '놓침'} · 좌석 ${got}/${stats.seatTotal} · ${score}점\n나도 해보기 ${location.origin}/practice/`;
-    submitRank({ score, got, avg: seatAvg, btn: btnAvg });
+    const runs = addRun(score);
+    renderRuns();
+    $('g-history').textContent = historyLine(runs);
+    $('g-history').hidden = false;
+    const fullBody: Record<string, unknown> = { score, got, avg: seatAvg, btn: btnAvg };
+    if (challenge && new Date(challenge.at).getTime() > Date.now()) {
+      const dev = deviceId();
+      if (dev) { fullBody.challenge = challenge.id; fullBody.device = dev; }
+    }
+    submitRank(fullBody);
   }
 
   // 한 단계만 연습: 그 단계의 기록(value)으로 단계별 순위를 매긴다

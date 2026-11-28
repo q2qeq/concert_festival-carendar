@@ -42,7 +42,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         <p class="now-s">티켓 오픈 일정은 아직 발표 전이에요</p>
         <p class="now-sub">열리는 날 바로 누를 수 있게 미리 손을 풀어 두세요.</p>
       </div>
-      <a class="now-btn" href="/practice/">티켓팅 연습하기</a>
+      <a class="now-btn" href={`/practice/#event=${event.id}`}>티켓팅 연습하기</a>
     </div>
     <div class="now-item" data-now-kind="sale" hidden={built.kind !== 'sale'}>
       <div class="now-text">

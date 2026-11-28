@@ -94,7 +94,7 @@ const bigText = phase.kind === 'before'
     <ul class="oc-steps" data-oc-steps hidden={!cur}>
       <li><span class="mono">전날</span> 로그인·결제수단 확인 <a href="/ticketing-check/">1분 준비 점검</a></li>
       <li><span class="mono">30분 전</span> 내 인터넷 상태 확인 <a href="/internet-speed/">속도 측정</a></li>
-      <li><span class="mono">10분 전</span> 손 풀고 예매 창 띄우기 <a href="/practice/">30초 연습</a></li>
+      <li><span class="mono">10분 전</span> 손 풀고 예매 창 띄우기 <a href={`/practice/#event=${event.id}`}>30초 연습</a></li>
     </ul>
 
     <ul class="oc-steps" data-oc-cancel hidden={!!cur}>

@@ -134,9 +134,49 @@ async function overLimit(req) {
   return count > HOURLY_LIMIT;
 }
 
+// ── 오픈 대비 챌린지 (2026-11-28) ─────────────────────────────────────────
+// 곧 티켓이 열리는 공연마다 전체 도전 점수로 순위를 매긴다. 연습 화면이 공연(challenge)을 고른다.
+// 저장: 정렬 집합 chal:<공연id> 에 기기별 최고 점수. 기기 id는 연습 화면이 만든 무작위 문자열이고
+// 사람·IP와 연결되지 않는다. 공연 수는 chal:index로 묶고, 오픈이 지나면 볼 일이 없어 45일 뒤 지운다.
+const CH_EVENT = /^[a-z0-9][a-z0-9_-]{0,99}$/i;
+const CH_DEVICE = /^[a-z0-9]{16,32}$/;
+const CH_MAX = 500;
+const CH_KEEP = 45 * 24 * 3600;
+
+async function challengeState(id, device) {
+  const key = `chal:${id}`;
+  const [n, topRow, rank, mine] = await redis([
+    ['ZCARD', key],
+    ['ZREVRANGE', key, 0, 0, 'WITHSCORES'],
+    device ? ['ZREVRANK', key, device] : ['ZCARD', key],
+    device ? ['ZSCORE', key, device] : ['ZCARD', key],
+  ]);
+  const out = { n: Number(n) || 0, top: topRow && topRow[1] != null ? Number(topRow[1]) : null };
+  if (device && rank != null) { out.rank = Number(rank) + 1; out.best = Number(mine); }
+  return out;
+}
+
+async function challengeSubmit(id, device, score) {
+  const key = `chal:${id}`;
+  const [known, count] = await redis([['SISMEMBER', 'chal:index', key], ['SCARD', 'chal:index']]);
+  if (!Number(known)) {
+    if (Number(count) >= CH_MAX) return null;
+    await redis([['SADD', 'chal:index', key]]);
+  }
+  // GT: 이 기기의 예전 기록보다 높을 때만 바꾼다(처음이면 넣는다)
+  await redis([['ZADD', key, 'GT', score, device], ['EXPIRE', key, CH_KEEP]]);
+  return challengeState(id, device);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!REDIS_URL && !(REST_URL && REST_TOKEN)) return res.status(503).json({ error: 'ranking_unavailable' });
+  if (req.method === 'GET') {
+    const id = String(req.query?.challenge ?? '');
+    const device = String(req.query?.device ?? '');
+    if (!CH_EVENT.test(id) || (device && !CH_DEVICE.test(device))) return res.status(400).json({ error: 'invalid' });
+    try { return res.status(200).json(await challengeState(id, device || '')); } catch { return res.status(502).json({ error: 'ranking_error' }); }
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
 
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
@@ -179,7 +219,11 @@ export default async function handler(req, res) {
       for (const [k, v] of Object.entries(real)) hist[k] = (hist[k] || 0) + Number(v);
     }
     const { top } = topPercent(hist, bucket);
-    return res.status(200).json({ total: realTotal, top, estimated });
+    let challenge;
+    if (typeof b.challenge === 'string' && CH_EVENT.test(b.challenge) && typeof b.device === 'string' && CH_DEVICE.test(b.device)) {
+      try { challenge = (await challengeSubmit(b.challenge, b.device, score)) ?? undefined; } catch { /* 챌린지 없이도 순위는 돌려준다 */ }
+    }
+    return res.status(200).json({ total: realTotal, top, estimated, challenge });
   } catch {
     return res.status(502).json({ error: 'ranking_error' });
   }
