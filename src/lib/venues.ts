@@ -38,7 +38,7 @@ export interface VenueInfo {
   imageCredit?: string;
   imageSourceUrl?: string;
   // 좌석 배치 - 공연장·학교 공식 자료로 확인한 층별 좌석 수와 구역 구성만 적는다.
-  // '어디가 잘 보인다' 같은 평가는 공식 근거가 없으면 쓰지 않는다(후기 검색으로 넘긴다).
+  // '어디가 잘 보인다' 같은 평가는 여기 쓰지 않고 아래 views(관람 후기 요약)에 출처와 함께 쓴다.
   // 한 단지 안에 따로 페이지가 있는 공연장들(예: KINTEX → 제1·제2전시장). 이 페이지는 안내 페이지가 되어
   // 각 공연장 페이지로 연결하고, 그곳의 공연도 함께 보여 준다(2026-11-21).
   parts?: Array<{ name: string; note: string }>;
@@ -51,6 +51,14 @@ export interface VenueInfo {
     notes?: string[];
     source: { label: string; url: string };
     checkedAt: string; // YYYY-MM-DD
+  };
+  // 구역별 시야 후기 요약 (2026-11-29). 공식 자료가 아니라 공개된 관람 후기(직접 열어 본 글)에서 모은 것.
+  // 출처가 한 곳뿐이어도 넣되, 화면에 '후기 N곳'으로 몇 곳에서 나온 말인지 보여 준다(사용자 결정).
+  // src는 sources의 번호(1부터). 구역 이름은 출처에 적힌 그대로 쓰고, 공연마다 바뀌는 플로어 구역은 그렇다고 적는다.
+  views?: {
+    items: Array<{ zone: string; text: string; src: number[] }>;
+    sources: Array<{ label: string; url: string; date?: string }>;
+    checkedAt: string;
   };
 }
 
