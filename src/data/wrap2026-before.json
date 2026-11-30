@@ -1,0 +1,520 @@
+[
+  {
+    "id": "w26-0118-give-on",
+    "artist": "기브온 (GIVĒON)",
+    "startDate": "2026-01-18",
+    "endDate": "2026-01-19",
+    "venue": "명화라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.koreaherald.com/article/10658521",
+      "https://www.marieclairekorea.com/?p=495109",
+      "https://www.esquirekorea.co.kr/article/1895128"
+    ]
+  },
+  {
+    "id": "w26-0124-men-i-trust",
+    "artist": "멘 아이 트러스트 (Men I Trust)",
+    "startDate": "2026-01-24",
+    "endDate": "2026-01-24",
+    "venue": "KBS스포츠월드(아레나)",
+    "kind": "intl",
+    "sources": [
+      "https://star.ohmynews.com/NWS_Web/OhmyStar/at_pg.aspx?CNTN_CD=A0003202677"
+    ]
+  },
+  {
+    "id": "w26-0206-hoshino-gen",
+    "artist": "호시노 겐 (星野源)",
+    "startDate": "2026-02-06",
+    "endDate": "2026-02-06",
+    "venue": "인스파이어 아레나",
+    "kind": "intl",
+    "sources": [
+      "https://mobile.newsis.com/view/NISX20260207_0003506371"
+    ]
+  },
+  {
+    "id": "w26-0220-dream-theater",
+    "artist": "드림 시어터 (Dream Theater)",
+    "startDate": "2026-02-20",
+    "endDate": "2026-02-22",
+    "venue": "블루스퀘어 SOL트래블홀",
+    "kind": "intl",
+    "sources": [
+      "https://mobile.newsis.com/view/NISX20260221_0003520983"
+    ]
+  },
+  {
+    "id": "w26-0222-matsuda-seiko",
+    "artist": "마츠다 세이코 (松田聖子)",
+    "startDate": "2026-02-22",
+    "endDate": "2026-02-22",
+    "venue": "인스파이어 아레나",
+    "kind": "intl",
+    "sources": [
+      "https://mobile.newsis.com/view/NISX20260222_0003521732"
+    ]
+  },
+  {
+    "id": "w26-0223-onerepublic",
+    "artist": "원리퍼블릭 (OneRepublic)",
+    "startDate": "2026-02-23",
+    "endDate": "2026-02-23",
+    "venue": "잠실실내체육관",
+    "kind": "intl",
+    "sources": [
+      "https://www.hankyung.com/article/202602241543i",
+      "https://www.cineplay.co.kr/en-us/articles/22459"
+    ]
+  },
+  {
+    "id": "w26-0227-one-ok-rock",
+    "artist": "원 오크 록 (ONE OK ROCK)",
+    "startDate": "2026-02-27",
+    "endDate": "2026-02-28",
+    "venue": "잠실실내체육관",
+    "kind": "intl",
+    "sources": [
+      "https://v.daum.net/v/20260301100155288"
+    ]
+  },
+  {
+    "id": "w26-0314-central-cee",
+    "artist": "센트럴 씨 (Central Cee)",
+    "startDate": "2026-03-14",
+    "endDate": "2026-03-14",
+    "venue": "킨텍스 제2전시장",
+    "kind": "intl",
+    "sources": [
+      "https://www.newsis.com/view/NISX20260315_0003548498"
+    ]
+  },
+  {
+    "id": "w26-0314-zutomayo",
+    "artist": "즛토마요 (ZUTOMAYO)",
+    "startDate": "2026-03-14",
+    "endDate": "2026-03-15",
+    "venue": "고려대학교 화정체육관",
+    "kind": "intl",
+    "sources": [
+      "https://sports.khan.co.kr/en/article/202603170204007"
+    ]
+  },
+  {
+    "id": "w26-0321-the-glow-2026",
+    "artist": "더 글로우 2026 (THE GLOW 2026)",
+    "startDate": "2026-03-21",
+    "endDate": "2026-03-22",
+    "venue": "킨텍스 제2전시장",
+    "kind": "fest",
+    "sources": [
+      "https://v.daum.net/v/20260128232045739",
+      "https://rollingstone.co.kr/culture/culture-news/24059",
+      "https://enews.imbc.com/News/RetrieveNewsInfo/498932",
+      "https://sports.khan.co.kr/article/202603230144003"
+    ]
+  },
+  {
+    "id": "w26-0322-kirinji",
+    "artist": "키린지 (KIRINJI)",
+    "startDate": "2026-03-22",
+    "endDate": "2026-03-22",
+    "venue": "예스24 라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.newsis.com/view/NISX20260324_0003560647",
+      "https://www.starnewskorea.com/en/music/2026/01/15/2026011507595556412"
+    ]
+  },
+  {
+    "id": "w26-0411-tuki",
+    "artist": "츠키 (tuki.)",
+    "startDate": "2026-04-11",
+    "endDate": "2026-04-12",
+    "venue": "인스파이어 아레나",
+    "kind": "intl",
+    "sources": [
+      "https://v.daum.net/v/20251104112412672",
+      "https://www.setlist.fm/setlist/tuki/2026/inspire-arena-incheon-south-korea-b4f614e.html",
+      "https://gall.dcinside.com/mgallery/board/view/?id=tuki&no=15411"
+    ]
+  },
+  {
+    "id": "w26-0417-green-camp-festival",
+    "artist": "그린캠프 페스티벌 2026 (Green Camp Festival)",
+    "startDate": "2026-04-17",
+    "endDate": "2026-04-19",
+    "venue": "지산 포레스트 리조트",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/en/article/202512221806137",
+      "https://www.mydaily.co.kr/page/view/2026042008001893150"
+    ]
+  },
+  {
+    "id": "w26-0418-amazarashi",
+    "artist": "아마자라시 (amazarashi)",
+    "startDate": "2026-04-18",
+    "endDate": "2026-04-18",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://apologies.jp/feature/asiatour_2026?lang=en",
+      "https://www.setlist.fm/setlists/amazarashi-1bd2e100.html",
+      "https://www.sonymusic.co.jp/artist/amazarashi/info/582886"
+    ]
+  },
+  {
+    "id": "w26-0502-hiphopplaya-festival",
+    "artist": "힙합플레이야 페스티벌 2026 (HIPHOPPLAYA FESTIVAL)",
+    "startDate": "2026-05-02",
+    "endDate": "2026-05-02",
+    "venue": "킨텍스",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/article/202605082303003"
+    ]
+  },
+  {
+    "id": "w26-0504-kraftwerk",
+    "artist": "크라프트베르크 (Kraftwerk)",
+    "startDate": "2026-05-04",
+    "endDate": "2026-05-04",
+    "venue": "명화라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.newsis.com/view/NISX20260504_0003617010"
+    ]
+  },
+  {
+    "id": "w26-0522-seoul-jazz-festival-2026",
+    "artist": "제18회 서울재즈페스티벌 (Seoul Jazz Festival 2026)",
+    "startDate": "2026-05-22",
+    "endDate": "2026-05-24",
+    "venue": "올림픽공원",
+    "kind": "fest",
+    "sources": [
+      "https://magazine.hankyung.com/money/article/202604279861c",
+      "https://www.dailian.co.kr/news/view/1647819/",
+      "https://sports.khan.co.kr/article/202605252239003"
+    ]
+  },
+  {
+    "id": "w26-0523-ikuta-lilas",
+    "artist": "이쿠타 리라 (幾田りら)",
+    "startDate": "2026-05-23",
+    "endDate": "2026-05-24",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://sports.khan.co.kr/article/202605252007003"
+    ]
+  },
+  {
+    "id": "w26-0523-peak-festival",
+    "artist": "피크 페스티벌 2026 (PEAK FESTIVAL)",
+    "startDate": "2026-05-23",
+    "endDate": "2026-05-24",
+    "venue": "난지한강공원",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/article/202604100012003/",
+      "https://news.nate.com/view/20260529n00148",
+      "https://sports.khan.co.kr/article/202605252043003"
+    ]
+  },
+  {
+    "id": "w26-0529-daniel-caesar",
+    "artist": "다니엘 시저 (Daniel Caesar)",
+    "startDate": "2026-05-29",
+    "endDate": "2026-05-29",
+    "venue": "킨텍스 제2전시장 10홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.koreajoongangdaily.com/lifestyle/intimate-daniel-caesar-kintex-show-relies-less-on-visuals-and-more-on-soul/12590992",
+      "https://mobile.newsis.com/view/NISX20260402_0003576037"
+    ]
+  },
+  {
+    "id": "w26-0530-beautiful-mint-life",
+    "artist": "뷰티풀 민트 라이프 2026 (Beautiful Mint Life)",
+    "startDate": "2026-05-30",
+    "endDate": "2026-05-31",
+    "venue": "문화비축기지",
+    "kind": "fest",
+    "sources": [
+      "https://www.heraldk.com/article/2026060721022272197"
+    ]
+  },
+  {
+    "id": "w26-0530-asian-pop-festival",
+    "artist": "아시안 팝 페스티벌 2026 (ASIAN POP FESTIVAL)",
+    "startDate": "2026-05-30",
+    "endDate": "2026-05-31",
+    "venue": "파라다이스시티",
+    "kind": "fest",
+    "sources": [
+      "https://www.newsis.com/view/NISX20260601_0003652142"
+    ]
+  },
+  {
+    "id": "w26-0607-laufey",
+    "artist": "레이베이 (Laufey)",
+    "startDate": "2026-06-07",
+    "endDate": "2026-06-07",
+    "venue": "킨텍스 제2전시장 9홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.newsis.com/view/NISX20260607_0003659434"
+    ]
+  },
+  {
+    "id": "w26-0612-dmz-peace-train",
+    "artist": "DMZ 피스트레인 뮤직 페스티벌 2026 (DMZ Peace Train)",
+    "startDate": "2026-06-12",
+    "endDate": "2026-06-14",
+    "venue": "철원 고석정 일원",
+    "kind": "fest",
+    "sources": [
+      "https://www.heraldk.com/article/2026061114195574213",
+      "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/06/15/039songs-of-peace039-hope-for-peace-and-calm-with-north-but-not-unification-at-south-korea-festival"
+    ]
+  },
+  {
+    "id": "w26-0613-world-dj-festival",
+    "artist": "2026 월드 디제이 페스티벌 (World DJ Festival)",
+    "startDate": "2026-06-13",
+    "endDate": "2026-06-14",
+    "venue": "과천 서울랜드",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/article/202606170751003"
+    ]
+  },
+  {
+    "id": "w26-0620-seoul-park-music-festival",
+    "artist": "2026 서울 파크 뮤직 페스티벌 (Seoul Park Music Festival)",
+    "startDate": "2026-06-20",
+    "endDate": "2026-06-21",
+    "venue": "올림픽공원",
+    "kind": "fest",
+    "sources": [
+      "https://magazine.hankyung.com/money/article/202606221017c"
+    ]
+  },
+  {
+    "id": "w26-0620-king-gnu",
+    "artist": "킹 누 (King Gnu)",
+    "startDate": "2026-06-20",
+    "endDate": "2026-06-21",
+    "venue": "KSPO DOME",
+    "kind": "intl",
+    "sources": [
+      "https://sports.khan.co.kr/en/article/202606242235017",
+      "https://sports.khan.co.kr/en/article/202603171710007"
+    ]
+  },
+  {
+    "id": "w26-0704-palette-festival",
+    "artist": "팔레트 페스티벌 2026 (Palette Festival)",
+    "startDate": "2026-07-04",
+    "endDate": "2026-07-05",
+    "venue": "킨텍스 제2전시장",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/article/202607051655003",
+      "https://www.livedot.co.kr/events"
+    ]
+  },
+  {
+    "id": "w26-0716-alessia-cara",
+    "artist": "알레시아 카라 (Alessia Cara)",
+    "startDate": "2026-07-16",
+    "endDate": "2026-07-16",
+    "venue": "예스24 라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://mobile.newsis.com/view/NISX20260718_0003713554"
+    ]
+  },
+  {
+    "id": "w26-0716-honne",
+    "artist": "혼네 (HONNE)",
+    "startDate": "2026-07-16",
+    "endDate": "2026-07-18",
+    "venue": "롯데콘서트홀",
+    "kind": "intl",
+    "sources": [
+      "https://mbiz.heraldcorp.com/article/10814046"
+    ]
+  },
+  {
+    "id": "w26-0718-natori",
+    "artist": "나토리 (なとり, natori)",
+    "startDate": "2026-07-18",
+    "endDate": "2026-07-19",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://m.news.nate.com/view/20260720n29310",
+      "https://weekly.khan.co.kr/article/202609041459011/"
+    ]
+  },
+  {
+    "id": "w26-0720-the-neighbourhood",
+    "artist": "네이버후드 (The Neighbourhood)",
+    "startDate": "2026-07-20",
+    "endDate": "2026-07-20",
+    "venue": "예스24 라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://m.ticket.yes24.com/Perf/57254",
+      "https://www.setlist.fm/setlist/the-neighbourhood/2026/yes24-live-hall-seoul-south-korea-2b4f9412.html"
+    ]
+  },
+  {
+    "id": "w26-0724-waterbomb-seoul",
+    "artist": "워터밤 서울 2026 (WATERBOMB SEOUL)",
+    "startDate": "2026-07-24",
+    "endDate": "2026-07-26",
+    "venue": "킨텍스 야외 글로벌 스테이지",
+    "kind": "fest",
+    "sources": [
+      "https://www.tenasia.co.kr/article/2026072808054"
+    ]
+  },
+  {
+    "id": "w26-0725-one-universe-festival",
+    "artist": "원 유니버스 페스티벌 2026 (ONE UNIVERSE FESTIVAL)",
+    "startDate": "2026-07-25",
+    "endDate": "2026-07-26",
+    "venue": "파라다이스시티",
+    "kind": "fest",
+    "sources": [
+      "https://www.viva100.com/article/20260727501052"
+    ]
+  },
+  {
+    "id": "w26-0725-cutie-street",
+    "artist": "큐티 스트리트 (CUTIE STREET)",
+    "startDate": "2026-07-25",
+    "endDate": "2026-07-26",
+    "venue": "세종대학교 대양홀",
+    "kind": "intl",
+    "sources": [
+      "https://www.segye.com/newsView/20260727508929"
+    ]
+  },
+  {
+    "id": "w26-0731-incheon-pentaport-rock-festival",
+    "artist": "인천 펜타포트 락 페스티벌 2026 (Incheon Pentaport Rock Festival)",
+    "startDate": "2026-07-31",
+    "endDate": "2026-08-02",
+    "venue": "송도달빛축제공원",
+    "kind": "fest",
+    "sources": [
+      "https://www.nnewss.com/news/articleView.html?idxno=5527"
+    ]
+  },
+  {
+    "id": "w26-0801-novelbright",
+    "artist": "노벨브라이트 (Novelbright)",
+    "startDate": "2026-08-01",
+    "endDate": "2026-08-01",
+    "venue": "킨텍스 제2전시장 10홀",
+    "kind": "intl",
+    "sources": [
+      "https://isplus.com/article/view/isp202608030173"
+    ]
+  },
+  {
+    "id": "w26-0801-lisa",
+    "artist": "리사 (LiSA)",
+    "startDate": "2026-08-01",
+    "endDate": "2026-08-02",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://v.daum.net/v/20260803070936500"
+    ]
+  },
+  {
+    "id": "w26-0808-waterbomb-busan",
+    "artist": "워터밤 부산 2026 (WATERBOMB BUSAN)",
+    "startDate": "2026-08-08",
+    "endDate": "2026-08-08",
+    "venue": "롯데월드 어드벤처 부산",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/article/202608091028003"
+    ]
+  },
+  {
+    "id": "w26-0812-kodaline",
+    "artist": "코다라인 (Kodaline)",
+    "startDate": "2026-08-12",
+    "endDate": "2026-08-12",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://news.nate.com/view/20260813n31354"
+    ]
+  },
+  {
+    "id": "w26-0814-jumf",
+    "artist": "전주 얼티밋 뮤직 페스티벌 2026 (JUMF)",
+    "startDate": "2026-08-14",
+    "endDate": "2026-08-16",
+    "venue": "전주대학교 인조잔디구장 일대",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/en/article/202608182356007/",
+      "https://v.daum.net/v/20260809174749840"
+    ]
+  },
+  {
+    "id": "w26-0817-jack-white",
+    "artist": "잭 화이트 (Jack White)",
+    "startDate": "2026-08-17",
+    "endDate": "2026-08-17",
+    "venue": "예스24 라이브홀",
+    "kind": "intl",
+    "sources": [
+      "https://supple.kr/news/cmsxs5zxa00321navnxwyokx5"
+    ]
+  },
+  {
+    "id": "w26-0819-steve-lacy",
+    "artist": "스티브 레이시 (Steve Lacy)",
+    "startDate": "2026-08-19",
+    "endDate": "2026-08-19",
+    "venue": "올림픽공원 內 올림픽홀",
+    "kind": "intl",
+    "sources": [
+      "https://supple.kr/news/cmt0n2ozl001jn89qyzdvaqef"
+    ]
+  },
+  {
+    "id": "w26-0821-david-byrne",
+    "artist": "데이비드 번 (David Byrne)",
+    "startDate": "2026-08-21",
+    "endDate": "2026-08-21",
+    "venue": "경희대학교 평화의전당",
+    "kind": "intl",
+    "sources": [
+      "https://supple.kr/news/cmt3yctqv000b8hzisrl1a0mn"
+    ]
+  },
+  {
+    "id": "w26-0829-sustainable-wave-festival",
+    "artist": "서스테이너블 웨이브 페스티벌 2026 (Sustainable Wave Festival)",
+    "startDate": "2026-08-29",
+    "endDate": "2026-08-30",
+    "venue": "인천문학경기장",
+    "kind": "fest",
+    "sources": [
+      "https://sports.khan.co.kr/en/article/202609020656007"
+    ]
+  }
+]
