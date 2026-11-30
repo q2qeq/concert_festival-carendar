@@ -7009,7 +7009,41 @@
         "label": "YES24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/59771"
       }
-    }
+    },
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트 (11/28)",
+        "date": "2026-11-28",
+        "venue": "예스24 라이브홀",
+        "songs": [
+          "Breathing",
+          "Space Sonic",
+          "Salamander",
+          "Cheesecake Factory",
+          "Mountain Top",
+          "Supernova",
+          "No.13",
+          "Pizza Man",
+          "Marry Me",
+          "The Autumn Song",
+          "Missing",
+          "Sliding Door",
+          "Insane",
+          "Everything I Need",
+          "Fire Cracker",
+          "Carmine",
+          "Jitterbug",
+          "Kaze no Hi",
+          "Make a Wish",
+          "Strawberry Margarita",
+          "Alternative Plans",
+          "Star Fish",
+          "Kinsei"
+        ],
+        "note": "setlist.fm에 올라온 11월 28일 공연 기준이에요. 앵콜 구분은 표시되지 않았어요. 11월 29일 공연 곡 목록은 아직 올라오지 않았어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/ellegarden/2026/yes24-live-hall-seoul-south-korea-371b1b3.html"
+      }
+    ]
   },
   {
     "id": "bluenote-tokyo-lisaono-iksan-2026-11",
@@ -11354,6 +11388,69 @@
     "saleState": "upcoming",
     "saleCheckedAt": "2026-11-22",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg"
+  },
+  {
+    "id": "idolish7-seoul-2027-02",
+    "artist": "IDOLiSH7 (아이돌리쉬 세븐)",
+    "aliases": [
+      "아이돌리쉬 세븐",
+      "아이나나",
+      "VISIBLIVE TOUR 4WARD JOURNEY"
+    ],
+    "genre": "J-POP",
+    "venue": "고려대학교 화정체육관",
+    "city": "서울",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-13",
+    "description": "일본 아이돌 리듬 게임에서 시작한 멀티미디어 아이돌 프로젝트 IDOLiSH7의 첫 해외 공연 \"VISIBLIVE TOUR 4WARD JOURNEY in SEOUL\"이에요. 2027년 2월 13일(토) 오후 2시와 7시, 두 번 고려대학교 화정체육관에서 열려요. 멜론티켓 단독 판매이고 티켓은 12월 9일(수) 오후 6시에 열려요. 플로어 R석 154,000원, 2층 S석 143,000원이에요.",
+    "schedule": "2/13(토) 오후 2시·오후 7시(2회), 만 8세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 AEG Presents Asia, 주관 엑세스엑스. 멜론 csoon 13415(11/27 등록), 상품 페이지는 공지에 아직 연결되지 않음(오픈 전).",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-09 오후 6시 - 멜론티켓 단독판매",
+    "ticketOpenAt": "2026-12-09T18:00:00+09:00",
+    "prices": [
+      {
+        "label": "R석(플로어 지정석)",
+        "price": 154000
+      },
+      {
+        "label": "S석(2층 지정석)",
+        "price": 143000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-01",
+    "pricesSource": {
+      "label": "멜론티켓 티켓오픈 공지",
+      "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
+    },
+    "facts": {
+      "age": "만 8세 이상",
+      "items": [
+        {
+          "label": "공연 회차",
+          "value": "2월 13일(토) 오후 2시, 오후 7시 (총 2회)"
+        },
+        {
+          "label": "할인",
+          "value": "장애인·국가유공자 30%는 멜론티켓 고객센터(1899-0042) 예매, 현장 수령만"
+        }
+      ],
+      "checkedAt": "2026-12-01",
+      "source": {
+        "label": "멜론티켓 티켓오픈 공지",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
+      }
+    },
+    "sources": [
+      {
+        "label": "IDOLiSH7 VISIBLIVE TOUR \"4WARD JOURNEY\" in SEOUL 티켓 오픈 안내 - 멜론티켓 (2026-11-27)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
+      }
+    ],
+    "addedAt": "2026-12-01",
+    "promoBanner": "IDOLiSH7 첫 해외 공연 서울 - 2027.2.13(토) 고려대 화정체육관, 티켓 12/9(수) 18시",
+    "posterUrl": "/posters/idolish7-seoul-2027-02.webp",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/11/202611271602423d775d87-e7ee-4e59-a21d-a49a73783587.png"
   },
   {
     "id": "jeffbernat-seoul-2027-02",
