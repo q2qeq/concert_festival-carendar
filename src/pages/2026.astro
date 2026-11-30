@@ -10,6 +10,8 @@ import { sortedEvents, isDomestic } from '../lib/events';
 import before from '../data/wrap2026-before.json';
 
 const YEAR = '2026';
+// [저장 값, 버튼 글자]. 카드에 들어가는 짧은 말은 아래 스크립트의 TK_CARD
+const TICKETING = [['win', '대체로 한 번에 잡았어요'], ['cancel', '취켓팅으로 살아났어요'], ['lose', '놓친 공연이 많았어요']];
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const short = (s: string) => s.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
 const kind = (g: string) => (g === '페스티벌' ? 'fest' : isDomestic({ genre: g } as never) ? 'kr' : 'intl');
@@ -99,6 +101,17 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
         </form>
         <ul id="wp-custom-list" class="wp-custom-list"></ul>
       </section>
+
+      <section class="wp-survey" aria-label="짧은 설문">
+        <h2>두 가지만 더</h2>
+        <p class="wp-hint">답하지 않아도 카드는 만들어져요. 답은 이 기기에만 저장되고 카드에만 들어가요.</p>
+        <p class="wp-q" id="wp-q-tk">올해 티켓팅은 어땠나요?</p>
+        <div class="wp-choices" role="group" aria-labelledby="wp-q-tk">
+          {TICKETING.map(([value, label]) => <button type="button" class="wp-choice" data-tk={value} aria-pressed="false">{label}</button>)}
+        </div>
+        <label class="wp-q" for="wp-wish">내년에 꼭 보고 싶은 아티스트는 누구인가요?</label>
+        <input id="wp-wish" class="wp-wish" type="text" maxlength="24" placeholder="아티스트 이름" autocomplete="off" />
+      </section>
     </section>
 
     <aside class="wp-result" id="wp-result" aria-label="정산 결과">
@@ -174,6 +187,15 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   .wp-custom-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
   .wp-custom-list button { all: unset; cursor: pointer; color: var(--muted); font-size: 0.82rem; }
   .wp-custom-list button:hover { color: var(--cheese); }
+  .wp-survey h2 { font-size: 1rem; margin: 1.8rem 0 0.4rem; color: var(--fg-2); }
+  .wp-q { display: block; margin: 1rem 0 0.45rem; font-size: 0.92rem; font-weight: 700; color: var(--fg); }
+  .wp-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .wp-choice { font: inherit; font-size: 0.88rem; color: var(--fg-2); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.8rem; cursor: pointer; }
+  .wp-choice:hover { border-color: var(--fg-2); }
+  .wp-choice[aria-pressed='true'] { color: var(--fg); font-weight: 700; background: var(--card); border-color: var(--fg-2); }
+  .wp-choice[aria-pressed='true']::before { content: '✓ '; }
+  .wp-wish { box-sizing: border-box; width: 100%; max-width: 22rem; font: inherit; font-size: 0.92rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.75rem; }
+  .wp-wish:focus, .wp-choice:focus-visible { outline: 2px solid var(--cheese); outline-offset: 1px; }
   .wp-sum { margin: 0 0 0.7rem; color: var(--fg-2); font-size: 0.92rem; line-height: 1.6; }
   .wp-sum b { color: var(--fg); }
   #wp-card { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
@@ -210,7 +232,7 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
 <script>
   type Item = { id: string; a: string; d: string; v: string; k: 'kr' | 'intl' | 'fest'; up: boolean; p: [string, number][]; x: boolean };
-  type State = { picks: Record<string, number | null>; custom: { name: string; price: number | null }[]; best: string | null; voted: string | null };
+  type State = { picks: Record<string, number | null>; custom: { name: string; price: number | null }[]; best: string | null; voted: string | null; tk: string | null; wish: string };
 
   const KEY = 'krconcerts:wrap2026';
   const { year, list } = JSON.parse(document.getElementById('wp-data')!.textContent || '{}') as { year: string; list: Item[] };
@@ -220,14 +242,16 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   const load = (): State => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-      return { picks: v.picks ?? {}, custom: Array.isArray(v.custom) ? v.custom : [], best: v.best ?? null, voted: v.voted ?? null };
-    } catch { return { picks: {}, custom: [], best: null, voted: null }; }
+      return { picks: v.picks ?? {}, custom: Array.isArray(v.custom) ? v.custom : [], best: v.best ?? null, voted: v.voted ?? null, tk: v.tk ?? null, wish: typeof v.wish === 'string' ? v.wish : '' };
+    } catch { return { picks: {}, custom: [], best: null, voted: null, tk: null, wish: '' }; }
   };
   const state = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장 못 해도 화면은 그대로 */ } };
   // 목록에서 사라진 공연(취소 등)은 버린다
   for (const id of Object.keys(state.picks)) if (!byId.has(id)) delete state.picks[id];
   if (state.best && !(state.best in state.picks)) state.best = null;
+
+  const TK_CARD: Record<string, string> = { win: '한 번에 성공파', cancel: '취켓팅 생존파', lose: '내년엔 설욕' };
 
   const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
@@ -338,7 +362,22 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
       ctx.fillText(fit(s.best.a, R - X), X, y + 66);
       y += 112;
     }
-    if (s.spend > 0 || s.best) { y -= 8; rule(); }
+    const answers: [string, string][] = [];
+    if (state.tk && TK_CARD[state.tk]) answers.push(['올해 티켓팅', TK_CARD[state.tk]]);
+    if (state.wish.trim()) answers.push(['내년에 꼭', state.wish.trim()]);
+    if (answers.length) {
+      const colW = (R - X) / answers.length;
+      answers.forEach(([label, value], i) => {
+        ctx.fillStyle = C('--fg-3');
+        font(34, 600);
+        ctx.fillText(label, X + i * colW, y);
+        ctx.fillStyle = C('--fg');
+        font(46, 800);
+        ctx.fillText(fit(value, colW - 24), X + i * colW, y + 60);
+      });
+      y += 112;
+    }
+    if (s.spend > 0 || s.best || answers.length) { y -= 8; rule(); }
 
     // 다녀온 공연 목록 (남은 높이만큼)
     const rows: [string, string][] = [
@@ -481,6 +520,18 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     f.reset();
     save(); paintCustom(); draw();
   });
+
+  // ── 짧은 설문 ──
+  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('.wp-choice'));
+  const paintChoices = () => choices.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tk === state.tk)));
+  choices.forEach((b) => b.addEventListener('click', () => {
+    state.tk = state.tk === b.dataset.tk ? null : b.dataset.tk ?? null; // 다시 누르면 해제
+    save(); paintChoices(); draw();
+  }));
+  paintChoices();
+  const wishInput = document.getElementById('wp-wish') as HTMLInputElement;
+  wishInput.value = state.wish;
+  wishInput.addEventListener('input', () => { state.wish = wishInput.value.slice(0, 24); save(); draw(); });
 
   // ── 저장·공유 ──
   const fileName = `직관정산-${year}.png`;
