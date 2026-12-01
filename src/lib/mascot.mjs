@@ -109,7 +109,7 @@ const FLIP = 'translate(200 0) scale(-1 1)';
 const both = (inner) => inner + `<g transform="${FLIP}">${inner}</g>`;
 
 // 앉은 몸. 머리 아래에 깔린다(200x282 상자).
-function body(who, o = {}) {
+function body(who) {
   const c = COAT[who];
   const g = who === 'godeung';
   const id = `${pre}mb${uid++}`;
@@ -138,27 +138,14 @@ function body(who, o = {}) {
     `<g clip-path="url(#${id})">${tapers([...left, ...mirror(left)], c.stripe)}` +
     // 허벅지 둥근 선과 다리 사이 그늘
     both(`<path d="${haunch}" fill="none" stroke="${c.shade}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`) +
-    (o.paw === 'up' ? '' : `<path d="M80 214 H120 V282 H80 Z" fill="${c.shade}" opacity=".45"/>`) + '</g>' +
-    (o.paw === 'up' ? '' : `<path d="M95 218 H105 V272 H95 Z" fill="${FUR}"/>`) +
-    // 앞발을 든 자세는 그쪽 앞다리를 빼야 다리가 늘어 보이지 않는다. 노을이는 화면 오른쪽, 새벽이는 왼쪽 발을 든다.
-    (o.paw !== 'up' ? both(leg) : g ? `<g transform="${FLIP}">${leg}</g>` : leg) +
+    `<path d="M80 214 H120 V282 H80 Z" fill="${c.shade}" opacity=".45"/></g>` +
+    `<path d="M95 218 H105 V272 H95 Z" fill="${FUR}"/>` +
+    both(leg) +
     `<path d="${bib}" fill="${WHITE}"/>` +
     `<path d="M83 188 q1 5 4 7 M90 190 q0 5 2 8 M117 188 q-1 5 -4 7 M110 190 q0 5 -2 8 M96 201 q1 4 3 6 M105 201 q-1 4 -3 6" fill="none" stroke="${FUR}" stroke-width="2" stroke-linecap="round"/>` +
     // 턱 밑 그늘: 머리와 몸이 한 덩어리로 보이지 않게
     `<g clip-path="url(#${id})"><path d="M44 150 C60 187 140 187 156 150 Z" fill="${INK}" opacity=".065"/></g>` +
     both(hindPaw);
-}
-
-// 든 앞발. 머리보다 앞에 보여야 해서 따로 그린다.
-function arm(who) {
-  const c = COAT[who];
-  const shape = 'M143 198 C170 198 195 170 200 126 L181 123 C178 152 166 169 145 176 Z';
-  const id = `${pre}ma${uid++}`;
-  const inner = `<defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs><path d="${shape}" fill="${c.base}"/>` +
-    `<g clip-path="url(#${id})">${tapers([[[206, 150], [193, 146], [181, 151], 7], [[200, 173], [187, 165], [173, 169], 7]], c.stripe)}</g>` +
-    `<path d="M177 120 C174 106 182 100 192 101 C202 102 207 112 203 122 C200 131 192 133 186 131 C180 129 178 126 177 120 Z" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>` +
-    `<path d="M186 102 Q185 108 186 113 M195 103 Q196 108 195 113" fill="none" stroke="${EDGE}" stroke-width="1.8" stroke-linecap="round"/>`;
-  return who === 'cheese' ? inner : `<g transform="${FLIP}">${inner}</g>`;
 }
 
 // 식빵 자세로 엎드린 몸(자는 모습). 머리는 앞쪽에 낮게 붙는다.
@@ -183,7 +170,7 @@ function loaf(who) {
     `<path d="M125 170 Q124 174 125 177 M134 170 Q135 174 134 177" fill="none" stroke="${EDGE}" stroke-width="1.7" stroke-linecap="round"/>`;
 }
 
-const cat = (who, o = {}) => body(who, o) + head(who, o) + (o.paw === 'up' ? arm(who) : '');
+const cat = (who, o = {}) => body(who) + head(who, o);
 const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
 const heart = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8 C-14 -6 -30 2 -24 18 C-20 30 -8 38 0 46 C8 38 20 30 24 18 C30 2 14 -6 0 8 Z" fill="#ff5fa2"/>`;
 const ticket = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-30 -17 H30 V-6 A6 6 0 0 0 30 6 V17 H-30 V6 A6 6 0 0 0 -30 -6 Z" fill="#d3d65c"/><path d="M12 -13 V13" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/></g>`;
@@ -206,14 +193,14 @@ export function mascot(pose = 'watch', who = 'duo') {
   const g = (o) => cat('godeung', o);
   const c = (o) => cat('cheese', o);
   if (who !== 'duo') {
-    const o = { watch: {}, wave: { paw: 'up', mouth: 'smile' }, cheer: { eyes: 'happy', mouth: 'smile', paw: 'up' }, search: { look: who === 'cheese' ? 4 : 3 }, heart: { eyes: 'happy', mouth: 'smile' }, shock: { eyes: 'wide', mouth: 'open' }, ticket: {} }[pose] ?? {};
+    const o = { watch: {}, wave: { mouth: 'smile' }, cheer: { eyes: 'happy', mouth: 'smile' }, search: { look: who === 'cheese' ? 4 : 3 }, heart: { eyes: 'happy', mouth: 'smile' }, shock: { eyes: 'wide', mouth: 'open' }, ticket: {} }[pose] ?? {};
     return box(230, 282, at(15, 0, 1, cat(who, o)));
   }
   // 둘이 붙어 앉은 모습. 치즈가 조금 뒤, 고등어가 앞.
   const duo = (go, co, extra = '') => box(372, 290, at(164, 0, 0.98, c(co)) + at(16, 8, 1, g(go)) + extra);
   switch (pose) {
-    case 'wave': return duo({}, { paw: 'up', mouth: 'smile' });
-    case 'cheer': return duo({ paw: 'up' }, { eyes: 'happy', mouth: 'smile', paw: 'up' });
+    case 'wave': return duo({}, { mouth: 'smile' });
+    case 'cheer': return duo({}, { eyes: 'happy', mouth: 'smile' });
     case 'search': return duo({ look: 3 }, { look: 5 });
     case 'heart': return duo({ eyes: 'closed' }, { eyes: 'happy', mouth: 'smile' }, heart(188, 6, 0.8));
     case 'shock': return duo({}, { eyes: 'wide', mouth: 'open' });
