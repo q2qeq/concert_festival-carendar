@@ -14212,5 +14212,85 @@
       },
       "checkedAt": "2026-12-01"
     }
+  },
+  {
+    "id": "hvob-seoul-2027-01",
+    "artist": "HVOB",
+    "aliases": [
+      "HVOB LIVE IN SEOUL 2027",
+      "Anna Muller",
+      "Paul Wallner"
+    ],
+    "genre": "팝",
+    "venue": "예스24 원더로크홀",
+    "city": "서울",
+    "startDate": "2027-01-21",
+    "endDate": "2027-01-21",
+    "description": "오스트리아 빈에서 결성된 일렉트로닉 듀오 HVOB의 첫 내한공연이에요. 2027년 1월 21일(목) 오후 7시 예스24 원더로크홀에서 100분 동안 열려요. 예스24 티켓 단독 판매이고 티켓은 12월 2일(수) 오전 9시에 열려요. 1층 스탠딩 VIP 154,000원, 1층 스탠딩 일반과 2층 지정석은 110,000원이에요.",
+    "schedule": "1/21(목) 오후 7시, 100분(인터미션 없음), 15세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 예스24 공지 18915(12/1 등록)와 상품 61434(공연명·2027.01.21·예스24 원더로크홀)를 대조함. 주최 아이원이앤티, 주관 원더로크.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-02 오전 9시 - 예스24 티켓 단독판매",
+    "ticketOpenAt": "2026-12-02T09:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "예스24",
+        "url": "https://ticket.yes24.com/Perf/61434"
+      }
+    ],
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-02",
+    "prices": [
+      {
+        "label": "VIP(1층 스탠딩)",
+        "price": 154000
+      },
+      {
+        "label": "일반(1층 스탠딩)",
+        "price": 110000
+      },
+      {
+        "label": "지정석(2층)",
+        "price": 110000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-02",
+    "pricesSource": {
+      "label": "YES24 티켓 - HVOB LIVE IN SEOUL 2027 상품 페이지",
+      "url": "https://ticket.yes24.com/Perf/61434"
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "runningTime": "100분(인터미션 없음)",
+      "age": "15세 이상",
+      "items": [
+        {
+          "label": "예매·취소 마감",
+          "value": "관람 전일 오전 11시"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령 또는 배송(등기우편)"
+        }
+      ],
+      "checkedAt": "2026-12-02",
+      "source": {
+        "label": "YES24 티켓 - HVOB LIVE IN SEOUL 2027 상품 페이지",
+        "url": "https://ticket.yes24.com/Perf/61434"
+      }
+    },
+    "sources": [
+      {
+        "label": "YES24 티켓 공지사항 - HVOB LIVE IN SEOUL 2027 티켓오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=18915"
+      },
+      {
+        "label": "YES24 티켓 - HVOB LIVE IN SEOUL 2027 상품 페이지",
+        "url": "https://ticket.yes24.com/Perf/61434"
+      }
+    ],
+    "addedAt": "2026-12-02",
+    "posterUrl": "/posters/hvob-seoul-2027-01.webp",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261201/20261201-61434.jpg"
   }
 ]
