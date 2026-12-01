@@ -201,7 +201,11 @@ const pageDescription = parts.length > 0
     {views && (
       <div class="views">
         <h3>구역별 시야 후기 요약</h3>
-        <p class="views-caveat">공식 자료가 아니라 공개된 관람 후기를 모은 거예요. '후기 N곳'은 그 말이 나온 후기 수예요. 공연마다 무대와 좌석 구성이 달라서 예매 전에 그 공연의 좌석 배치도를 꼭 같이 보세요.</p>
+        <ul class="views-caveat">
+          <li><b>출처</b>공개된 관람 후기 (공식 자료 아님)</li>
+          <li><b>후기 N곳</b>그 말이 나온 후기 수</li>
+          <li>공연마다 무대와 좌석 구성이 달라요. 예매 전에 그 공연의 좌석 배치도를 같이 보세요.</li>
+        </ul>
         <ul class="views-list">
           {views.items.map((v) => (
             <li>
@@ -281,9 +285,7 @@ const pageDescription = parts.length > 0
 
       {info.tip && <p class="tip">{info.tip}</p>}
     </>
-  ) : (
-    <p class="empty">아직 이 공연장의 상세 정보를 정리하지 못했어요. 공식 채널에서 최신 정보를 확인해주세요.</p>
-  )}
+  ) : null}
 
   <section class="info-block">
     <h2>{venueName}의 예정된 공연{venueEvents.length > 0 ? ` (${venueEvents.length}건)` : ''}</h2>
@@ -292,7 +294,7 @@ const pageDescription = parts.length > 0
         {venueEvents.map((e) => <EventCard event={e} />)}
       </div>
     ) : (
-      <p class="empty">현재 예정된 공연이 없어요.</p>
+      <p class="empty">예정된 공연 없음</p>
     )}
   </section>
 
@@ -391,7 +393,8 @@ const pageDescription = parts.length > 0
   .seating-source a { color: inherit; }
   .views { margin: 0 0 0.4rem; }
   .views h3, .seating h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--fg-2); }
-  .views-caveat { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.85rem; line-height: 1.65; }
+  .views-caveat { list-style: none; margin: 0 0 0.8rem; padding: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.65; }
+  .views-caveat b { display: inline-block; min-width: 4.5rem; margin-right: 0.5rem; color: var(--fg-3); font-weight: 600; }
   .views-list { list-style: none; margin: 0 0 0.8rem; padding: 0; }
   .views-list li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: 0.2rem 0.9rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); line-height: 1.6; font-size: 0.92rem; }
   .views-list b { color: var(--fg); }

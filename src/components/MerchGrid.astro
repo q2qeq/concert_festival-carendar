@@ -8,8 +8,8 @@
 //   3) 공식 MD·굿즈 페이지 링크 - 액션바의 "MD·굿즈" 버튼과 같은 목적지(mdUrl).
 //      섹션 안에도 다시 노출해서, 앵커로 스크롤해 내려온 사람이 바로 구매처로
 //      갈 수 있게 한다.
-// items가 비어 있어도 mdUrl만 있으면 섹션 자체는 렌더링한다 - "정보 정리 중,
-// 공식 페이지에서 확인" 안내 + 링크만이라도 보여주는 게 아무것도 없는 것보다 낫다.
+// items가 비어 있어도 mdUrl만 있으면 섹션 자체는 렌더링한다 - 공식 페이지 링크만이라도
+// 보여주는 게 아무것도 없는 것보다 낫다(못 찾았다는 안내 문장은 두지 않는다, 2026-12-01).
 import type { MerchItem } from '../lib/events';
 interface Props {
   items: MerchItem[];
@@ -48,9 +48,7 @@ const { items, mdUrl, photoUrl, artist } = Astro.props;
           );
         })}
       </div>
-    ) : (
-      <p class="merch-pending">개별 상품 정보는 아직 정리 중이에요. 아래 공식 페이지에서 최신 라인업을 확인하세요.</p>
-    )}
+    ) : null}
 
     {mdUrl && (
       <a class="merch-cta" href={mdUrl} target="_blank" rel="noopener noreferrer">

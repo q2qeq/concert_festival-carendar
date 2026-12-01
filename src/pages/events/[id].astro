@@ -359,7 +359,7 @@ const breadcrumbLd = {
 
     {status === 'scheduled' && isPast && (
       <div class="status-banner status-past">
-        <p>이 공연은 끝났어요. 지난 공연 기록으로 남겨 둔 페이지예요.</p>
+        <p>끝난 공연이에요.</p>
         {nextAfterPast.length > 0 ? (
           <ul>
             {nextAfterPast.map((e) => (
@@ -372,16 +372,16 @@ const breadcrumbLd = {
     )}
     {saleClosed && (
       <p class="status-banner status-closed">
-        온라인 예매가 끝났어요.{saleCheckedLabel && ` ${saleCheckedLabel}에 예매처에서 확인했어요.`} 현장 판매 여부는 주최 측 공지를 확인하세요.
+        온라인 예매 종료{saleCheckedLabel && ` · ${saleCheckedLabel} 예매처 확인`}
       </p>
     )}
     {status === 'postponed' && (
       <p class="status-banner status-postponed">
-        이 공연은 연기되었습니다. 재개최 일정이 정해지지 않았다면 아래 안내를 확인하세요.
+        공연 연기
       </p>
     )}
     {status === 'cancelled' && (
-      <p class="status-banner status-cancelled">이 공연은 취소되었습니다.</p>
+      <p class="status-banner status-cancelled">공연 취소</p>
     )}
     {event.ticketingAnnounced && ticketLinks.length === 0 && !event.ticketOpenAt && (
       <p class="status-banner status-announced">

@@ -102,7 +102,10 @@ const bigText = phase.kind === 'before'
       <li>새로고침이 느리면 놓쳐요. 와이파이와 데이터 중 빠른 쪽 확인 <a href="/internet-speed/">속도 측정</a></li>
     </ul>
 
-    <p class="oc-note" data-oc-note hidden={!cur}>오픈 시각은 공식 공지 기준이에요. 실제 오픈은 예매처 서버시간을 따르니 정각 직전엔 티켓팅 시계를 같이 켜두세요.</p>
+    <dl class="oc-note" data-oc-note hidden={!cur}>
+      <div><dt>오픈 시각</dt><dd>공식 공지 기준</dd></div>
+      <div><dt>실제 오픈</dt><dd>예매처 서버시간 기준 <a href="/ticketing-clock/">티켓팅 시계</a></dd></div>
+    </dl>
   </section>
 )}
 
@@ -138,7 +141,10 @@ const bigText = phase.kind === 'before'
   .oc-steps[hidden], .oc-note[hidden] { display: none; }
   .oc-steps span { display: inline-block; min-width: 4.2em; color: var(--muted); font-size: 0.78rem; }
   .oc-steps a { color: var(--cheese); margin-left: 0.3rem; }
-  .oc-note { margin: 0.8rem 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+  .oc-note { margin: 0.8rem 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.5; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+  .oc-note div { display: flex; gap: 0.5rem; }
+  .oc-note dt { color: var(--faint); }
+  .oc-note dd { margin: 0; }
   .mono { font-variant-numeric: tabular-nums; }
   @media (max-width: 560px) {
     .oc-btn { flex: 1 1 auto; justify-content: center; }
