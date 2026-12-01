@@ -109,7 +109,7 @@ const FLIP = 'translate(200 0) scale(-1 1)';
 const both = (inner) => inner + `<g transform="${FLIP}">${inner}</g>`;
 
 // 앉은 몸. 머리 아래에 깔린다(200x282 상자).
-function body(who) {
+function body(who, o = {}) {
   const c = COAT[who];
   const g = who === 'godeung';
   const id = `${pre}mb${uid++}`;
@@ -138,9 +138,10 @@ function body(who) {
     `<g clip-path="url(#${id})">${tapers([...left, ...mirror(left)], c.stripe)}` +
     // 허벅지 둥근 선과 다리 사이 그늘
     both(`<path d="${haunch}" fill="none" stroke="${c.shade}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>`) +
-    `<path d="M80 214 H120 V282 H80 Z" fill="${c.shade}" opacity=".45"/></g>` +
-    `<path d="M95 218 H105 V272 H95 Z" fill="${FUR}"/>` +
-    both(leg) +
+    (o.paw === 'up' ? '' : `<path d="M80 214 H120 V282 H80 Z" fill="${c.shade}" opacity=".45"/>`) + '</g>' +
+    (o.paw === 'up' ? '' : `<path d="M95 218 H105 V272 H95 Z" fill="${FUR}"/>`) +
+    // 앞발을 든 자세는 그쪽 앞다리를 빼야 다리가 늘어 보이지 않는다. 노을이는 화면 오른쪽, 새벽이는 왼쪽 발을 든다.
+    (o.paw !== 'up' ? both(leg) : g ? `<g transform="${FLIP}">${leg}</g>` : leg) +
     `<path d="${bib}" fill="${WHITE}"/>` +
     `<path d="M83 188 q1 5 4 7 M90 190 q0 5 2 8 M117 188 q-1 5 -4 7 M110 190 q0 5 -2 8 M96 201 q1 4 3 6 M105 201 q-1 4 -3 6" fill="none" stroke="${FUR}" stroke-width="2" stroke-linecap="round"/>` +
     // 턱 밑 그늘: 머리와 몸이 한 덩어리로 보이지 않게

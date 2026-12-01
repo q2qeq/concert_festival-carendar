@@ -227,8 +227,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
 </style>
 
 <script>
-  import { mascot } from '../lib/mascot.mjs';
-  import { typeOf, stampsOf as stamps, type Pose } from '../lib/wrapType';
+  import { typeOf, stampsOf as stamps, type Art } from '../lib/wrapType';
 
   type Item = { id: string; a: string; d: string; v: string; k: 'kr' | 'intl' | 'fest'; up: boolean; x: boolean };
   type State = { style: string; picks: Record<string, true | null>; custom: { name: string }[]; best: string | null; voted: string | null; tk: string | null; wish: string };
@@ -288,8 +287,6 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
   const css = getComputedStyle(document.documentElement);
   const C = (name: string) => css.getPropertyValue(name).trim();
   const FONT = getComputedStyle(document.body).fontFamily;
-  const icon = new Image();
-  icon.src = '/icons/icon-192.png';
 
   const W = 1080, H = 1350, X = 84, R = W - 84;
 
@@ -315,33 +312,31 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
     ctx.roundRect(x, y, w, h, r);
   }
 
-  // 고양이 그림: 자세마다 한 번만 이미지로 만들어 둔다
-  const cats = new Map<string, HTMLImageElement>();
-  function cat(pose: Pose) {
-    let img = cats.get(pose);
+  // 고양이 그림(public/mascot/). 그림마다 한 번만 불러온다
+  const cats = new Map<Art, HTMLImageElement>();
+  function cat(art: Art) {
+    let img = cats.get(art);
     if (!img) {
-      const m = mascot(pose, 'duo');
       img = new Image();
       img.onload = () => draw();
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}" width="${m.w * 4}" height="${m.h * 4}">${m.body}</svg>`)}`;
-      cats.set(pose, img);
+      img.src = `/mascot/${art}.webp`;
+      cats.set(art, img);
     }
     return img;
   }
-  function drawCat(pose: Pose, cx: number, top: number, maxW: number, maxH: number) {
-    const img = cat(pose);
+  function drawCat(art: Art, cx: number, top: number, maxW: number, maxH: number) {
+    const img = cat(art);
     if (!img.complete || !img.naturalWidth) return;
     const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
     const w = img.naturalWidth * k, h = img.naturalHeight * k;
-    ctx.drawImage(img, cx - w / 2, top + maxH - h, w, h);
+    ctx.drawImage(img, cx - w / 2, top + (maxH - h) / 2, w, h);
   }
 
   function frame() {
     ctx.fillStyle = C('--bg');
     ctx.fillRect(0, 0, W, H);
     ctx.textBaseline = 'alphabetic';
-    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, X, 60, 68, 68);
-    text('직관냥', X + 86, 108, 40, '--fg', 800);
+    text('직관냥', X, 108, 40, '--fg', 800);
     text(`${year} 직관 정산`, R, 108, 36, '--fg-2', 700, 500, 'right');
     text(SITE, X, H - 54, 30, '--fg-3', 600);
   }
@@ -349,7 +344,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
   // 모양 1: 직관 유형
   function drawType(s: Summary) {
     const t = typeOf(s);
-    drawCat(t.pose, W / 2, 150, 560, 385);
+    drawCat(t.art, W / 2, 150, 720, 385);
     text('올해 나의 직관 유형', W / 2, 603, 34, '--fg-3', 600, R - X, 'center');
     text(t.name, W / 2, 698, 92, '--fg', 900, R - X, 'center');
     text(t.line, W / 2, 760, 38, '--fg-2', 600, R - X, 'center');
@@ -435,7 +430,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
     }
     // 티켓이 적으면 아래에 고양이
     const used = 285 + Math.ceil(Math.max(show.length + (rows.length > show.length ? 1 : 0), 1) / cols) * (th + gy);
-    if (H - 130 - used > 240) drawCat('ticket', W / 2, used + 20, 720, Math.min(H - 150 - used, 600));
+    if (H - 130 - used > 240) drawCat('nap-pair', W / 2, used + 20, 660, Math.min(H - 150 - used, 600));
     text(typeOf(s).name, R, H - 54, 34, '--eye', 800, 520, 'right');
   }
 
@@ -482,7 +477,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
     const s = summary();
     frame();
     if (s.total === 0) {
-      drawCat('search', W / 2, 330, 600, 440);
+      drawCat('peek', W / 2, 330, 720, 440);
       text('다녀온 공연을 골라 주세요', W / 2, 880, 52, '--fg-2', 800, R - X, 'center');
     } else if (state.style === 'tickets') drawTickets(s);
     else if (state.style === 'year') drawYear(s);
@@ -671,6 +666,5 @@ const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
     .catch(() => { document.getElementById('vote')!.hidden = true; });
 
   draw();
-  icon.addEventListener('load', draw);
   document.fonts?.ready.then(draw);
 </script>
