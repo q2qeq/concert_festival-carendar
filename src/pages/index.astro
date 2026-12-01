@@ -16,6 +16,7 @@ import PosterCard from '../components/PosterCard.astro';
 import Mascot from '../components/Mascot.astro';
 import RecentIssues from '../components/RecentIssues.astro';
 import AdSlot from '../components/AdSlot.astro';
+import { wrapSeason } from '../lib/season';
 import { spotlightEvents, hasTicketsOnSale, ticketOpenInDays, upcomingEvents, upcomingOpenStages, newlyAddedEvents } from '../lib/events';
 import { kstShort } from '../lib/openPhase';
 
@@ -185,6 +186,16 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     )}
 
     <div class="wrap">
+      {wrapSeason() && (
+        <a class="yw" href="/2026/">
+          <Mascot size={96} pose="ticket" class="yw-cats" />
+          <span class="yw-txt">
+            <b>2026 직관 정산</b>
+            <small>나의 직관 유형 · 티켓 묶음 카드 · 올해의 공연 투표</small>
+          </span>
+          <span class="yw-go">정산 카드 만들기</span>
+        </a>
+      )}
       {opens.length > 0 && (
         <section class="tt-sec" aria-labelledby="tt-title">
           <header class="sec-head rv">
@@ -814,6 +825,18 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
   /* ── 아래 구역 ── */
   .sg .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .sg .yw { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.6rem; padding: 1rem 1.2rem; border: 1px solid var(--line-2); border-radius: 8px; color: var(--fg); text-decoration: none; }
+  .sg .yw:hover { border-color: var(--cheese); }
+  .sg .yw-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+  .sg .yw-txt b { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 1.7rem; line-height: 1.1; word-break: keep-all; }
+  .sg .yw-txt small { color: var(--fg-3); font-size: 0.9rem; word-break: keep-all; }
+  .sg .yw-go { flex: none; padding: 0.65rem 1.1rem; border-radius: 6px; background: var(--btn); color: var(--ink); font-size: 0.92rem; font-weight: 800; }
+  @media (max-width: 640px) {
+    .sg .yw { flex-wrap: wrap; gap: 0.8rem; padding: 0.9rem; }
+    .sg .yw .yw-cats { width: 72px; height: auto; }
+    .sg .yw-txt b { font-size: 1.4rem; }
+    .sg .yw-go { flex: 1 0 100%; text-align: center; }
+  }
   .sg .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: 5rem 0 1rem; border-bottom: 1px solid var(--line); }
   .sg .sec-head h2 { margin: 0; font-family: var(--disp); font-weight: 400; font-family: 'Black Han Sans', Pretendard, sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; }
   .sg .sec-head a { font-size: 0.85rem; color: var(--dim); text-decoration: none; white-space: nowrap; padding-bottom: 0.3rem; }

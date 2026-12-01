@@ -1,10 +1,10 @@
 ---
-// 2026 직관 정산 - 올해 다녀온 공연을 고르면 횟수·공연장·티켓값 합계를 담은 공유 카드(1080x1350 PNG)를 만들어 준다.
-// 고른 목록·가격·직접 넣은 공연은 이 브라우저(localStorage 'krconcerts:wrap2026')에만 저장하고 서버로 보내지 않는다.
+// 2026 직관 정산 - 올해 다녀온 공연을 고르면 직관 유형·티켓 묶음·1년 발자국 중 골라 공유 카드(1080x1350 PNG)를 만들어 준다.
+// 고른 목록·직접 넣은 공연은 이 브라우저(localStorage 'krconcerts:wrap2026')에만 저장하고 서버로 보내지 않는다.
 // 서버로 가는 건 '올해의 공연'으로 고른 공연 id 하나뿐(/api/vote, 공연별 표 수만 센다).
 // 사이트에 공연이 쌓인 게 2026년 8월부터라, 1~8월 주요 내한·페스티벌은 결산 전용 목록(wrap2026-before.json)으로 채운다.
 // 이 목록은 고르기·카드·투표에만 쓰고 공연 페이지는 만들지 않는다. 출처를 열어 개최를 확인한 것만 넣었다(2026-11-30). 나머지는 직접 추가.
-// 티켓값은 우리가 추정하지 않는다: 공연 데이터에 확인된 가격(prices)이 있으면 고르게 하고, 없으면 직접 적게 한다.
+// 쓴 돈은 묻지도 세지도 않는다(2026-12-01, 사용자 결정). 유형·도장 규칙은 src/lib/wrapType.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { sortedEvents, isDomestic } from '../lib/events';
 import before from '../data/wrap2026-before.json';
@@ -26,10 +26,9 @@ const siteList = sortedEvents()
     v: e.venue,
     k: kind(e.genre),
     up: e.startDate > today,
-    p: (e.prices ?? []).map((p) => [p.label, p.price] as [string, number]),
     x: false, // true면 공연 페이지가 없는 결산 전용 항목
   }));
-const beforeList = before.map((e) => ({ id: e.id, a: short(e.artist), d: e.startDate, v: e.venue, k: e.kind, up: false, p: [] as [string, number][], x: true }));
+const beforeList = before.map((e) => ({ id: e.id, a: short(e.artist), d: e.startDate, v: e.venue, k: e.kind, up: false, x: true }));
 const list = [...siteList, ...beforeList].sort((a, b) => b.d.localeCompare(a.d));
 
 const months = [...new Set(list.map((e) => e.d.slice(0, 7)))];
@@ -42,15 +41,14 @@ const siteMonths = byMonth
   .filter((g) => g.n > 0)
   .reverse();
 const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
-const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 ---
 <BaseLayout
   title="2026 직관 정산 - 올해 다녀온 공연 카드 만들기"
-  description="올해 다녀온 콘서트·내한공연·페스티벌을 고르면 직관 횟수, 공연장 수, 티켓값 합계를 담은 정산 카드를 만들어 드려요. 독자 투표로 뽑는 2026 올해의 공연도 함께 볼 수 있어요."
+  description="올해 다녀온 콘서트·내한공연·페스티벌을 고르면 직관 유형, 티켓 묶음, 1년 발자국 카드를 만들어 드려요. 독자 투표로 뽑는 2026 올해의 공연도 함께 볼 수 있어요."
 >
   <header class="wp-head">
     <h1>2026 직관 정산</h1>
-    <p class="lead">올해 다녀온 공연을 고르면 몇 번 갔는지, 티켓에 얼마 썼는지 정산 카드로 만들어 드려요. 고른 내용은 이 기기에만 저장되고, 로그인은 필요 없어요.</p>
+    <p class="lead">올해 다녀온 공연을 고르면 나의 직관 유형과 정산 카드가 만들어져요. 고른 내용은 이 기기에만 저장되고, 로그인은 필요 없어요.</p>
   </header>
 
   <div class="wp-grid">
@@ -60,7 +58,7 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
           <span>공연 찾기</span>
           <input type="search" id="wp-q" placeholder="아티스트·공연장 이름" autocomplete="off" />
         </label>
-        <p class="wp-hint">직관냥에 올라온 {YEAR}년 공연 {siteList.length}개와 1~8월 주요 내한·페스티벌 {beforeList.length}개를 더했어요. 1~8월은 전부가 아니라서, 빠진 공연은 목록 맨 아래에서 직접 넣을 수 있어요. 티켓값은 확인된 가격이 있으면 고르고, 없으면 직접 적어요.</p>
+        <p class="wp-hint">직관냥에 올라온 {YEAR}년 공연 {siteList.length}개와 1~8월 주요 내한·페스티벌 {beforeList.length}개를 더했어요. 1~8월은 전부가 아니라서, 빠진 공연은 목록 맨 아래에서 직접 넣을 수 있어요.</p>
       </div>
 
       {byMonth.map((g) => (
@@ -75,14 +73,6 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
                   <span class="wp-venue">{e.v}{e.up && ' · 예정'}</span>
                 </button>
                 <div class="wp-extra" hidden>
-                  {e.p.length > 0 ? (
-                    <select class="wp-price" aria-label={`${e.a} 티켓 가격`}>
-                      <option value="">가격은 빼고 셀게요</option>
-                      {e.p.map(([label, price], i) => <option value={i}>{label} {won(price)}</option>)}
-                    </select>
-                  ) : (
-                    <input class="wp-price-in" type="number" inputmode="numeric" min="0" step="1000" placeholder="티켓값(원) 직접 입력" aria-label={`${e.a} 티켓값`} />
-                  )}
                   <label class="wp-best"><input type="radio" name="wp-best" value={e.id} /> 올해의 공연</label>
                 </div>
               </li>
@@ -93,10 +83,9 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
       <section class="wp-custom" aria-label="목록에 없는 공연">
         <h2>목록에 없는 공연</h2>
-        <p class="wp-hint">위에 없는 공연은 이름과 티켓값을 적어 넣으세요. 카드에만 들어가요.</p>
+        <p class="wp-hint">위에 없는 공연은 이름을 적어 넣으세요. 카드에만 들어가요.</p>
         <form id="wp-add" class="wp-add">
           <input name="name" type="text" maxlength="40" placeholder="공연 이름" required aria-label="공연 이름" />
-          <input name="price" type="number" inputmode="numeric" min="0" step="1000" placeholder="티켓값(원)" aria-label="티켓값" />
           <button type="submit">추가</button>
         </form>
         <ul id="wp-custom-list" class="wp-custom-list"></ul>
@@ -117,6 +106,11 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     <aside class="wp-result" id="wp-result" aria-label="정산 결과">
       <div class="wp-sticky">
         <p class="wp-sum" id="wp-sum">위 목록에서 다녀온 공연을 눌러 주세요.</p>
+        <div class="wp-styles" role="group" aria-label="카드 모양">
+          <button type="button" class="wp-style" data-style="type" aria-pressed="true">직관 유형</button>
+          <button type="button" class="wp-style" data-style="tickets" aria-pressed="false">티켓 묶음</button>
+          <button type="button" class="wp-style" data-style="year" aria-pressed="false">1년 발자국</button>
+        </div>
         <canvas id="wp-card" width="1080" height="1350" aria-label="2026 직관 정산 카드 미리보기"></canvas>
         <div class="wp-actions">
           <button type="button" class="wp-btn wp-primary" id="wp-save">이미지 저장</button>
@@ -158,8 +152,8 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   .wp-sticky { position: sticky; top: 5rem; }
   .wp-tools { display: grid; gap: 0.5rem; margin-bottom: 0.4rem; }
   .wp-search { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--fg-3); }
-  .wp-search input, .wp-add input, .wp-price, .wp-price-in { font: inherit; font-size: 0.92rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.75rem; }
-  .wp-search input:focus, .wp-add input:focus, .wp-price:focus, .wp-price-in:focus { outline: 2px solid var(--cheese); outline-offset: 1px; }
+  .wp-search input, .wp-add input { font: inherit; font-size: 0.92rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.75rem; }
+  .wp-search input:focus, .wp-add input:focus { outline: 2px solid var(--cheese); outline-offset: 1px; }
   .wp-hint { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
   .wp-month h2, .wp-custom h2 { font-size: 1rem; margin: 1.4rem 0 0.5rem; color: var(--fg-2); }
   .wp-month ul, .wp-custom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
@@ -175,12 +169,10 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   .wp-item.is-on .wp-name::before { content: '✓ '; color: var(--fg); }
   .wp-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0 0.75rem 0.7rem 4.55rem; }
   .wp-extra[hidden] { display: none; }
-  .wp-price, .wp-price-in { padding: 0.45rem 0.6rem; font-size: 0.85rem; max-width: 100%; }
   .wp-best { font-size: 0.85rem; color: var(--fg-2); display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
   .wp-best input { accent-color: var(--cheese); }
   .wp-add { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
   .wp-add input[name='name'] { flex: 1 1 12rem; }
-  .wp-add input[name='price'] { flex: 0 1 9rem; }
   .wp-add button, .wp-btn { font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--fg); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.9rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
   .wp-add button:hover, .wp-btn:hover { border-color: var(--fg-2); }
   .wp-custom-list { margin-top: 0.6rem; }
@@ -198,6 +190,10 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   .wp-wish:focus, .wp-choice:focus-visible { outline: 2px solid var(--cheese); outline-offset: 1px; }
   .wp-sum { margin: 0 0 0.7rem; color: var(--fg-2); font-size: 0.92rem; line-height: 1.6; }
   .wp-sum b { color: var(--fg); }
+  .wp-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.6rem; }
+  .wp-style { font: inherit; font-size: 0.85rem; color: var(--fg-2); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.55rem 0.3rem; cursor: pointer; word-break: keep-all; }
+  .wp-style:hover { border-color: var(--fg-2); }
+  .wp-style[aria-pressed='true'] { color: var(--ink); background: var(--btn); border-color: var(--btn); font-weight: 700; }
   #wp-card { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
   .wp-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
   .wp-actions .wp-btn { flex: 1 1 auto; }
@@ -231,8 +227,11 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 </style>
 
 <script>
-  type Item = { id: string; a: string; d: string; v: string; k: 'kr' | 'intl' | 'fest'; up: boolean; p: [string, number][]; x: boolean };
-  type State = { picks: Record<string, number | null>; custom: { name: string; price: number | null }[]; best: string | null; voted: string | null; tk: string | null; wish: string };
+  import { mascot } from '../lib/mascot.mjs';
+  import { typeOf, stampsOf as stamps, type Pose } from '../lib/wrapType';
+
+  type Item = { id: string; a: string; d: string; v: string; k: 'kr' | 'intl' | 'fest'; up: boolean; x: boolean };
+  type State = { style: string; picks: Record<string, true | null>; custom: { name: string }[]; best: string | null; voted: string | null; tk: string | null; wish: string };
 
   const KEY = 'krconcerts:wrap2026';
   const { year, list } = JSON.parse(document.getElementById('wp-data')!.textContent || '{}') as { year: string; list: Item[] };
@@ -242,47 +241,46 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   const load = (): State => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-      return { picks: v.picks ?? {}, custom: Array.isArray(v.custom) ? v.custom : [], best: v.best ?? null, voted: v.voted ?? null, tk: v.tk ?? null, wish: typeof v.wish === 'string' ? v.wish : '' };
-    } catch { return { picks: {}, custom: [], best: null, voted: null, tk: null, wish: '' }; }
+      return { style: typeof v.style === 'string' ? v.style : 'type', picks: v.picks ?? {}, custom: Array.isArray(v.custom) ? v.custom.map((c: { name: string }) => ({ name: String(c.name) })) : [], best: v.best ?? null, voted: v.voted ?? null, tk: v.tk ?? null, wish: typeof v.wish === 'string' ? v.wish : '' };
+    } catch { return { style: 'type', picks: {}, custom: [], best: null, voted: null, tk: null, wish: '' }; }
   };
   const state = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장 못 해도 화면은 그대로 */ } };
   // 목록에서 사라진 공연(취소 등)은 버린다
-  for (const id of Object.keys(state.picks)) if (!byId.has(id)) delete state.picks[id];
+  for (const id of Object.keys(state.picks)) {
+    if (!byId.has(id)) delete state.picks[id];
+    else state.picks[id] = true; // 예전에 저장한 가격 값은 버린다
+  }
   if (state.best && !(state.best in state.picks)) state.best = null;
 
-  const TK_CARD: Record<string, string> = { win: '한 번에 성공파', cancel: '취켓팅 생존파', lose: '내년엔 설욕' };
-
-  const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
 
-  // 가격: 공연 데이터의 가격표 번호(0 이상) 또는 직접 넣은 금액(음수로 저장해 구분)
-  function priceOf(id: string): number | null {
-    const v = state.picks[id];
-    if (v == null) return null;
-    if (v < 0) return -v;
-    return byId.get(id)?.p[v]?.[1] ?? null;
-  }
-
   function summary() {
-    const picked = Object.keys(state.picks).filter((id) => byId.has(id)).map((id) => byId.get(id)!).sort((a, b) => a.d.localeCompare(b.d));
-    const prices = [...picked.map((e) => priceOf(e.id)), ...state.custom.map((c) => c.price)].filter((p): p is number => p != null && p > 0);
+    const trim = (e: Item): Item => ({ ...e, a: e.a.split(' - ')[0] });
+    const picked = Object.keys(state.picks).filter((id) => byId.has(id)).map((id) => trim(byId.get(id)!)).sort((a, b) => a.d.localeCompare(b.d));
     const venues = new Map<string, number>();
-    picked.forEach((e) => venues.set(e.v, (venues.get(e.v) ?? 0) + 1));
+    const perMonth = new Map<number, number>();
+    picked.forEach((e) => {
+      venues.set(e.v, (venues.get(e.v) ?? 0) + 1);
+      const m = Number(e.d.slice(5, 7));
+      perMonth.set(m, (perMonth.get(m) ?? 0) + 1);
+    });
     const topVenue = [...venues].sort((a, b) => b[1] - a[1])[0];
+    const busy = [...perMonth].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
     return {
       picked,
       total: picked.length + state.custom.length,
-      spend: prices.reduce((a, b) => a + b, 0),
-      priced: prices.length,
       venues: venues.size,
       topVenue: topVenue && topVenue[1] > 1 ? topVenue : null,
+      busy: busy ?? null,
       intl: picked.filter((e) => e.k === 'intl').length,
       kr: picked.filter((e) => e.k === 'kr').length,
       fest: picked.filter((e) => e.k === 'fest').length,
-      best: state.best ? byId.get(state.best) ?? null : null,
+      best: picked.find((e) => e.id === state.best) ?? null,
     };
   }
+  type Summary = ReturnType<typeof summary>;
+  const stampsOf = (s: Summary) => stamps(s, state.tk);
 
   // ── 카드 그리기 (색은 사이트 CSS 변수에서 읽는다) ──
   const canvas = document.getElementById('wp-card') as HTMLCanvasElement;
@@ -293,6 +291,8 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
   const icon = new Image();
   icon.src = '/icons/icon-192.png';
 
+  const W = 1080, H = 1350, X = 84, R = W - 84;
+
   function fit(text: string, max: number) {
     if (ctx.measureText(text).width <= max) return text;
     let t = text;
@@ -300,122 +300,193 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     return t + '…';
   }
   const font = (px: number, weight = 700) => { ctx.font = `${weight} ${px}px ${FONT}`; };
+  function text(value: string, x: number, y: number, px: number, color: string, weight = 700, max = R - X, align: CanvasTextAlign = 'left') {
+    // 긴 말은 먼저 글자를 줄이고, 그래도 넘치면 말줄임
+    let size = px;
+    font(size, weight);
+    while (size > px * 0.72 && ctx.measureText(value).width > max) font(--size, weight);
+    ctx.fillStyle = C(color);
+    ctx.textAlign = align;
+    ctx.fillText(fit(value, max), x, y);
+    ctx.textAlign = 'left';
+  }
+  function box(x: number, y: number, w: number, h: number, r: number) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
 
-  function draw() {
-    const s = summary();
-    const W = 1080, H = 1350, X = 84, R = W - 84;
+  // 고양이 그림: 자세마다 한 번만 이미지로 만들어 둔다
+  const cats = new Map<string, HTMLImageElement>();
+  function cat(pose: Pose) {
+    let img = cats.get(pose);
+    if (!img) {
+      const m = mascot(pose, 'duo');
+      img = new Image();
+      img.onload = () => draw();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}" width="${m.w * 4}" height="${m.h * 4}">${m.body}</svg>`)}`;
+      cats.set(pose, img);
+    }
+    return img;
+  }
+  function drawCat(pose: Pose, cx: number, top: number, maxW: number, maxH: number) {
+    const img = cat(pose);
+    if (!img.complete || !img.naturalWidth) return;
+    const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    ctx.drawImage(img, cx - w / 2, top + maxH - h, w, h);
+  }
+
+  function frame() {
     ctx.fillStyle = C('--bg');
     ctx.fillRect(0, 0, W, H);
     ctx.textBaseline = 'alphabetic';
+    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, X, 60, 68, 68);
+    text('직관냥', X + 86, 108, 40, '--fg', 800);
+    text(`${year} 직관 정산`, R, 108, 36, '--fg-2', 700, 500, 'right');
+    text(SITE, X, H - 54, 30, '--fg-3', 600);
+  }
 
-    // 머리
-    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, X, 70, 68, 68);
-    ctx.fillStyle = C('--fg');
-    font(40, 800);
-    ctx.textAlign = 'left';
-    ctx.fillText('직관냥', X + 86, 118);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = C('--fg-2');
-    font(36, 700);
-    ctx.fillText(`${year} 직관 정산`, R, 118);
-    ctx.textAlign = 'left';
+  // 모양 1: 직관 유형
+  function drawType(s: Summary) {
+    const t = typeOf(s);
+    drawCat(t.pose, W / 2, 150, 560, 385);
+    text('올해 나의 직관 유형', W / 2, 603, 34, '--fg-3', 600, R - X, 'center');
+    text(t.name, W / 2, 698, 92, '--fg', 900, R - X, 'center');
+    text(t.line, W / 2, 760, 38, '--fg-2', 600, R - X, 'center');
 
-    // 큰 숫자
-    ctx.fillStyle = C('--fg-3');
-    font(38, 600);
-    ctx.fillText('올해 다녀온 공연', X, 225);
-    ctx.fillStyle = C('--fg');
-    font(190, 900);
-    const n = String(s.total);
-    ctx.fillText(n, X - 6, 400);
-    const nw = ctx.measureText(n).width;
-    font(76, 800);
-    ctx.fillText('회', X + nw + 8, 400);
+    const stats: [string, string][] = [['직관', `${s.total}회`], ['공연장', s.venues ? `${s.venues}곳` : '-'], ['제일 바쁜 달', s.busy ? `${s.busy[0]}월` : '-']];
+    const gap = 18, bw = (R - X - gap * 2) / 3;
+    stats.forEach(([label, value], i) => {
+      const x = X + i * (bw + gap);
+      ctx.fillStyle = C('--card');
+      box(x, 806, bw, 168, 14); ctx.fill();
+      text(label, x + bw / 2, 860, 30, '--fg-3', 600, bw - 24, 'center');
+      text(value, x + bw / 2, 942, 70, '--fg', 900, bw - 24, 'center');
+    });
 
-    const bits = [s.venues ? `공연장 ${s.venues}곳` : '', s.intl ? `내한 ${s.intl}` : '', s.kr ? `국내 ${s.kr}` : '', s.fest ? `페스티벌 ${s.fest}` : '']
-      .filter(Boolean).join('  ·  ');
-    ctx.fillStyle = C('--fg-2');
-    font(36, 600);
-    if (bits) ctx.fillText(fit(bits, R - X), X, 470);
-
-    let y = 520;
-    const rule = () => { ctx.fillStyle = C('--line-2'); ctx.fillRect(X, y, R - X, 2); y += 66; };
-    rule();
-
-    // 티켓값
-    if (s.spend > 0) {
-      ctx.fillStyle = C('--fg-3');
-      font(34, 600);
-      ctx.fillText(s.priced < s.total ? `티켓값 합계 (가격을 넣은 ${s.priced}개)` : '티켓값 합계', X, y);
-      ctx.fillStyle = C('--fg');
-      font(68, 800);
-      ctx.fillText(won(s.spend), X, y + 76);
-      y += 146;
-    }
-    // 올해의 공연
+    let y = 1038;
     if (s.best) {
-      ctx.fillStyle = C('--fg-3');
-      font(34, 600);
-      ctx.fillText('올해의 공연', X, y);
-      ctx.fillStyle = C('--fg');
-      font(54, 800);
-      ctx.fillText(fit(s.best.a, R - X), X, y + 66);
-      y += 112;
+      text('올해의 공연', X, y, 32, '--cheese', 700);
+      text(s.best.a, X + 200, y, 40, '--fg', 800, R - X - 200);
+      y += 62;
     }
-    const answers: [string, string][] = [];
-    if (state.tk && TK_CARD[state.tk]) answers.push(['올해 티켓팅', TK_CARD[state.tk]]);
-    if (state.wish.trim()) answers.push(['내년에 꼭', state.wish.trim()]);
-    if (answers.length) {
-      const colW = (R - X) / answers.length;
-      answers.forEach(([label, value], i) => {
-        ctx.fillStyle = C('--fg-3');
-        font(34, 600);
-        ctx.fillText(label, X + i * colW, y);
-        ctx.fillStyle = C('--fg');
-        font(46, 800);
-        ctx.fillText(fit(value, colW - 24), X + i * colW, y + 60);
-      });
-      y += 112;
+    const wish = state.wish.trim();
+    if (wish) {
+      text('내년에 꼭', X, y, 32, '--fg-3', 600);
+      text(wish, X + 200, y, 40, '--fg', 800, R - X - 200);
+      y += 62;
     }
-    if (s.spend > 0 || s.best || answers.length) { y -= 8; rule(); }
+    // 도장: 남은 자리에 한 줄로
+    let bx = X;
+    const by = Math.max(y - 12, 1160);
+    if (by <= 1180) {
+      for (const label of stampsOf(s)) {
+        font(30, 700);
+        const w = ctx.measureText(label).width + 40;
+        if (bx + w > R) break;
+        ctx.strokeStyle = C('--line-2'); ctx.lineWidth = 3;
+        box(bx, by, w, 54, 10); ctx.stroke();
+        text(label, bx + 20, by + 37, 30, '--fg-2', 700, w);
+        bx += w + 14;
+      }
+    }
+  }
 
-    // 다녀온 공연 목록 (남은 높이만큼)
-    const rows: [string, string][] = [
-      ...s.picked.map((e) => [md(e.d), e.a] as [string, string]),
-      ...state.custom.map((c) => ['', c.name] as [string, string]),
+  // 모양 2: 티켓 묶음
+  function drawTickets(s: Summary) {
+    text(`올해 모은 티켓 ${s.total}장`, X, 225, 70, '--fg', 900);
+    const rows = [
+      ...s.picked.map((e) => ({ date: md(e.d), name: e.a, venue: e.v, best: s.best?.id === e.id })),
+      ...state.custom.map((c) => ({ date: '', name: c.name, venue: '', best: false })),
     ];
-    const ROW = 58;
-    // 마지막 줄 바닥선이 1225를 넘지 않게(아래 주소 줄과 겹치지 않게)
-    const room = Math.max(0, Math.floor((1225 - (y - 20)) / ROW) + 1);
-    const show = rows.length > room ? rows.slice(0, Math.max(room - 1, 0)) : rows;
-    font(36, 600);
-    show.forEach(([d, name], i) => {
-      const ry = y - 20 + i * ROW;
-      if (d) { ctx.fillStyle = C('--cheese'); font(32, 700); ctx.fillText(d, X, ry); }
-      ctx.fillStyle = C('--fg');
-      font(34, 600);
-      ctx.fillText(fit(name, R - X - 130), X + 130, ry);
+    const two = rows.length > 7;
+    const cols = two ? 2 : 1, gx = 20, gy = 20;
+    const tw = (R - X - gx * (cols - 1)) / cols, th = 116;
+    const max = cols * 7;
+    // 넘치면 올해의 공연은 남기고, 마지막 칸은 '외 N장'
+    let show = rows;
+    if (rows.length > max) {
+      show = rows.slice(0, max - 1);
+      const best = rows.find((r) => r.best);
+      if (best && !show.includes(best)) show[show.length - 1] = best;
+    }
+    show.forEach((r, i) => {
+      const x = X + (i % cols) * (tw + gx), y = 285 + Math.floor(i / cols) * (th + gy);
+      const stub = two ? 128 : 220;
+      ctx.fillStyle = C(r.best ? '--cheese' : '--btn');
+      box(x, y, tw, th, 12); ctx.fill();
+      // 뜯는 선과 반원 홈
+      ctx.fillStyle = C('--bg');
+      ctx.beginPath(); ctx.arc(x, y + th / 2, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C('--ink'); ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(x + stub, y + 20); ctx.lineTo(x + stub, y + th - 20); ctx.stroke();
+      ctx.setLineDash([]);
+      text(r.date || '+', x + stub / 2, y + th / 2 + (two ? 13 : 18), two ? 38 : 54, '--ink', 900, stub - 20, 'center');
+      const tx = x + stub + (two ? 20 : 34), room = x + tw - tx - 18;
+      text(r.name, tx, y + (r.venue ? 54 : 72), two ? 32 : 42, '--ink', 800, room);
+      if (r.venue) text(r.venue, tx, y + 90, two ? 23 : 28, '--ink', 600, room);
     });
     if (rows.length > show.length) {
-      ctx.fillStyle = C('--fg-3');
-      font(34, 600);
-      ctx.fillText(`외 ${rows.length - show.length}개`, X + 130, y - 20 + show.length * ROW);
+      const i = show.length;
+      const x = X + (i % cols) * (tw + gx), y = 285 + Math.floor(i / cols) * (th + gy);
+      ctx.strokeStyle = C('--line-2'); ctx.lineWidth = 3;
+      box(x, y, tw, th, 12); ctx.stroke();
+      text(`외 ${rows.length - show.length}장`, x + tw / 2, y + 72, 40, '--fg-2', 800, tw - 20, 'center');
     }
-    if (rows.length === 0) {
-      ctx.fillStyle = C('--muted');
-      font(36, 600);
-      ctx.fillText('다녀온 공연을 골라 주세요', X, y);
-    }
+    // 티켓이 적으면 아래에 고양이
+    const used = 285 + Math.ceil(Math.max(show.length + (rows.length > show.length ? 1 : 0), 1) / cols) * (th + gy);
+    if (H - 130 - used > 240) drawCat('ticket', W / 2, used + 20, 720, Math.min(H - 150 - used, 600));
+    text(typeOf(s).name, R, H - 54, 34, '--eye', 800, 520, 'right');
+  }
 
-    // 바닥
-    ctx.fillStyle = C('--fg-3');
-    font(30, 600);
-    ctx.fillText(SITE, X, H - 64);
-    if (s.topVenue) {
-      ctx.textAlign = 'right';
-      ctx.fillText(fit(`제일 많이 간 곳 ${s.topVenue[0]}`, 560), R, H - 64);
-      ctx.textAlign = 'left';
+  // 모양 3: 1년 발자국
+  function paw(cx: number, cy: number, r: number, color: string) {
+    ctx.fillStyle = C(color);
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.35, r * 0.72, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    for (const [dx, dy] of [[-0.85, -0.25], [-0.32, -0.72], [0.32, -0.72], [0.85, -0.25]]) {
+      ctx.beginPath(); ctx.arc(cx + dx * r, cy + dy * r, r * 0.27, 0, Math.PI * 2); ctx.fill();
     }
+  }
+  function drawYear(s: Summary) {
+    text('올해의 직관 발자국', X, 225, 70, '--fg', 900);
+    text(`${s.total}번의 직관${s.venues ? ` · 공연장 ${s.venues}곳` : ''}`, X, 286, 38, '--fg-2', 600);
+    const gap = 16, cw = (R - X - gap * 2) / 3, ch = 188;
+    for (let m = 1; m <= 12; m++) {
+      const i = m - 1, x = X + (i % 3) * (cw + gap), y = 325 + Math.floor(i / 3) * (ch + gap);
+      const here = s.picked.filter((e) => Number(e.d.slice(5, 7)) === m);
+      ctx.fillStyle = C(here.length ? '--card' : '--bg');
+      box(x, y, cw, ch, 14); ctx.fill();
+      ctx.strokeStyle = C(s.busy && s.busy[0] === m ? '--cheese' : '--line'); ctx.lineWidth = 3; ctx.stroke();
+      text(`${m}월`, x + 22, y + 46, 30, here.length ? '--fg' : '--faint', 800, 100);
+      const n = Math.min(here.length, 5);
+      for (let p = 0; p < n; p++) paw(x + 42 + p * 52, y + 92 + (p % 2 ? 12 : 0), 21, here[p].id === s.best?.id ? '--cheese' : '--fg');
+      if (here.length > 5) text(`+${here.length - 5}`, x + cw - 18, y + 46, 28, '--fg-2', 800, 80, 'right');
+      if (here.length) {
+        const first = here.find((e) => e.id === s.best?.id) ?? here[0];
+        text(here.length > 1 ? `${first.a} 외 ${here.length - 1}` : first.a, x + 22, y + 164, 25, '--fg-3', 600, cw - 40);
+      }
+    }
+    let y = 1190;
+    if (s.best) {
+      text('올해의 공연', X, y, 32, '--cheese', 700);
+      text(s.best.a, X + 200, y, 40, '--fg', 800, R - X - 200);
+    } else if (s.busy) {
+      text('제일 바쁜 달', X, y, 32, '--cheese', 700);
+      text(`${s.busy[0]}월 · ${s.busy[1]}번`, X + 200, y, 40, '--fg', 800, R - X - 200);
+    }
+    if (state.custom.length) text(`직접 넣은 공연 ${state.custom.length}개는 달 표시 없이 횟수에 더했어요`, X, y + 52, 26, '--muted', 600);
+    text(typeOf(s).name, R, H - 54, 34, '--eye', 800, 520, 'right');
+  }
+
+  function draw() {
+    const s = summary();
+    frame();
+    if (s.total === 0) {
+      drawCat('search', W / 2, 330, 600, 440);
+      text('다녀온 공연을 골라 주세요', W / 2, 880, 52, '--fg-2', 800, R - X, 'center');
+    } else if (state.style === 'tickets') drawTickets(s);
+    else if (state.style === 'year') drawYear(s);
+    else drawType(s);
 
     // 모바일: 목록 아래 카드로 내려가는 바(카드가 화면에 보이면 숨김)
     const jump = document.getElementById('wp-jump')!;
@@ -427,13 +498,18 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     const sum = document.getElementById('wp-sum')!;
     sum.innerHTML = s.total === 0
       ? '위 목록에서 다녀온 공연을 눌러 주세요.'
-      : `올해 <b>${s.total}번</b> 다녀왔어요${s.spend ? `. 티켓값은 <b>${won(s.spend)}</b>` : ''}${s.priced && s.priced < s.total ? ` (가격을 넣은 ${s.priced}개 기준)` : ''}.`;
-    const text = s.total
-      ? `${year}년에 공연 ${s.total}번 다녀왔어요${s.best ? `. 올해의 공연은 ${s.best.a}` : ''}. 직관냥 ${year} 직관 정산`
+      : `올해 <b>${s.total}번</b> 다녀왔어요. 직관 유형은 <b>${typeOf(s).name}</b>.`;
+    const share = s.total
+      ? `${year}년 나의 직관 유형은 '${typeOf(s).name}'. 공연 ${s.total}번 다녀왔어요${s.best ? `, 올해의 공연은 ${s.best.a}` : ''}. 직관냥 ${year} 직관 정산`
       : `${year} 직관 정산 카드 만들기 - 직관냥`;
     (document.getElementById('wp-x') as HTMLAnchorElement).href =
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`https://${SITE}/`)}`;
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}&url=${encodeURIComponent(`https://${SITE}/`)}`;
   }
+
+  const styleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.wp-style'));
+  const paintStyles = () => styleButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === state.style)));
+  styleButtons.forEach((b) => b.addEventListener('click', () => { state.style = b.dataset.style || 'type'; save(); paintStyles(); draw(); }));
+  paintStyles();
 
   // 카드 영역이 보이는 동안엔 아래 바를 숨긴다
   let jumpWanted = false;
@@ -449,11 +525,6 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     li.classList.toggle('is-on', on);
     li.querySelector('.wp-pick')!.setAttribute('aria-pressed', String(on));
     li.querySelector<HTMLElement>('.wp-extra')!.hidden = !on;
-    const v = state.picks[id];
-    const sel = li.querySelector<HTMLSelectElement>('.wp-price');
-    if (sel) sel.value = v != null && v >= 0 ? String(v) : '';
-    const inp = li.querySelector<HTMLInputElement>('.wp-price-in');
-    if (inp) inp.value = v != null && v < 0 ? String(-v) : '';
     const radio = li.querySelector<HTMLInputElement>('input[name="wp-best"]');
     if (radio) radio.checked = state.best === id;
   }
@@ -468,7 +539,7 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
       delete state.picks[id];
       if (state.best === id) state.best = null; // 표는 그대로 둔다(다른 걸 고르면 옮겨간다)
     } else {
-      state.picks[id] = null;
+      state.picks[id] = true;
     }
     save(); paintItem(li); draw();
   });
@@ -477,8 +548,6 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     const li = t.closest<HTMLLIElement>('.wp-item');
     if (!li) return;
     const id = li.dataset.id || '';
-    if (t.classList.contains('wp-price')) state.picks[id] = t.value === '' ? null : Number(t.value);
-    if (t.classList.contains('wp-price-in')) { const n = Math.round(Number(t.value)); state.picks[id] = n > 0 ? -Math.min(n, 10_000_000) : null; }
     if (t instanceof HTMLInputElement && t.name === 'wp-best' && t.checked) { state.best = id; vote(id); }
     save(); draw();
   });
@@ -500,7 +569,7 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     state.custom.forEach((c, i) => {
       const li = document.createElement('li');
       const span = document.createElement('span');
-      span.textContent = c.price ? `${c.name} · ${won(c.price)}` : c.name;
+      span.textContent = c.name;
       const del = document.createElement('button');
       del.type = 'button';
       del.textContent = '빼기';
@@ -514,9 +583,8 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
     ev.preventDefault();
     const f = ev.target as HTMLFormElement;
     const name = String(new FormData(f).get('name') || '').trim().slice(0, 40);
-    const price = Math.round(Number(new FormData(f).get('price') || 0));
     if (!name || state.custom.length >= 50) return;
-    state.custom.push({ name, price: price > 0 ? Math.min(price, 10_000_000) : null });
+    state.custom.push({ name });
     f.reset();
     save(); paintCustom(); draw();
   });

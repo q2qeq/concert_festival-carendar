@@ -3,17 +3,27 @@
 // 닫으면 그 공연 id를 이 브라우저에 기억해서 다시 안 보여준다(localStorage). 팝업(모달)은 쓰지 않는다.
 // 해당 공연 페이지 자체에서는 숨긴다.
 import { bannerEvent } from '../lib/events';
+import { wrapSeason } from '../lib/season';
 const { wide = false } = Astro.props as { wide?: boolean };
+// 연말 정산 기간에는 이 자리에 정산 띠를 보여 준다. 새 공연은 홈 '이번 주 새로 올라온 공연'에 그대로 나온다.
 const ev = bannerEvent();
-const onOwnPage = ev ? Astro.url.pathname.startsWith(`/events/${ev.id}`) : false;
+const item = wrapSeason()
+  ? { id: 'wrap-2026', href: '/2026/', tag: '연말', text: '올해 몇 번 직관했나요? 2026 직관 정산', go: '만들기 →', label: '2026 직관 정산 알림' }
+  : ev
+  ? { id: ev.id, href: `/events/${ev.id}/`, tag: '신규', text: ev.promoBanner, go: '자세히 →', label: '신규 공연 알림' }
+  : null;
+// 홈에는 정산 칸이 따로 있어 띠를 겹쳐 보여 주지 않는다.
+const onOwnPage = item
+  ? Astro.url.pathname.startsWith(item.href.slice(0, -1)) || (item.id === 'wrap-2026' && Astro.url.pathname === '/')
+  : false;
 ---
-{ev && !onOwnPage && (
-  <aside class="new-banner" data-banner-id={ev.id} hidden aria-label="신규 공연 알림">
+{item && !onOwnPage && (
+  <aside class="new-banner" data-banner-id={item.id} hidden aria-label={item.label}>
     <div class:list={['nb-inner', { wide }]}>
-    <a class="nb-link" href={`/events/${ev.id}/`}>
-      <span class="nb-tag">신규</span>
-      <span class="nb-text">{ev.promoBanner}</span>
-      <span class="nb-go">자세히 →</span>
+    <a class="nb-link" href={item.href}>
+      <span class="nb-tag">{item.tag}</span>
+      <span class="nb-text">{item.text}</span>
+      <span class="nb-go">{item.go}</span>
     </a>
     <button class="nb-close" type="button" aria-label="알림 닫기">닫기</button>
     </div>
