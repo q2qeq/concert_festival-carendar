@@ -112,7 +112,10 @@ export interface ShuttleBusInfo {
   appName?: string; // booking app/platform name, if different from operator
   url?: string; // booking link
   routes?: string[]; // e.g. ["서울(잠실) ↔ 자라섬", "홍대 ↔ 인천 파라다이스시티"]
-  note?: string; // price, schedule caveats, "선착순 마감" etc. 화면에 나온다.
+  state?: '예약 가능' | '일부 매진' | '매진' | '수요조사 중' | '미확정'; // 확인한 날의 예약 상태. 모르면 비운다
+  rows?: { label: string; value: string }[]; // 요금·정류장·간격처럼 항목으로 보여 줄 것(문장 말고 짧게)
+  checkedAt?: string; // YYYY-MM-DD, state·rows를 확인한 날
+  note?: string; // 항목으로 나눌 수 없는 조건만. 화면에 나온다.
   scanNote?: string; // 셔틀 스캔의 확인 기록. 화면에 나오지 않는다.
 }
 
