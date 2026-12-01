@@ -7257,7 +7257,7 @@
     "posterUrl": "/posters/kopis-PF303596.webp",
     "note": "KOPIS 공공데이터로 자동 수집된 공연입니다 (매칭 아티스트 포함 자동 게시). 설명/펀팩트/선예매 등 상세 정보는 아직 없어요 - 필요하면 직접 보강해주세요.",
     "posterSourceUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF303596_261016_135100.jpg",
-    "merchCheckedAt": "2026-11-26",
+    "merchCheckedAt": "2026-11-30",
     "prices": [
       {
         "label": "R석",
@@ -7317,7 +7317,7 @@
   },
   {
     "id": "sunny-day-service-seoul-2026-12",
-    "merchCheckedAt": "2026-11-26",
+    "merchCheckedAt": "2026-11-30",
     "artist": "Sunny Day Service (서니 데이 서비스)",
     "aliases": [
       "サニーデイ・サービス",
@@ -7610,7 +7610,7 @@
       }
     ],
     "enrichmentCheckedAt": "2026-09-03",
-    "merchCheckedAt": "2026-11-26",
+    "merchCheckedAt": "2026-11-30",
     "posterUrl": "/posters/shuttle-yuuri-live-seoul-2026-12.webp",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26010352_p.gif",
     "shuttleBus": [
@@ -7902,7 +7902,7 @@
   },
   {
     "id": "rain-the-smoke-seoul-2026-12",
-    "merchCheckedAt": "2026-11-21",
+    "merchCheckedAt": "2026-11-30",
     "artist": "비 (RAIN)",
     "aliases": [
       "정지훈",
@@ -8137,7 +8137,7 @@
         "url": "https://www.instagram.com/frenchkiwijuice/"
       }
     ],
-    "merchCheckedAt": "2026-11-26",
+    "merchCheckedAt": "2026-11-30",
     "description": "프랑스 멀티 인스트루멘탈리스트 FKJ의 세 번째 정규앨범 'Tyber'를 지원하는 아시아 7개 도시 투어 서울 공연.",
     "funFacts": [
       "라이브가 독특해요 - 반주 없이 색소폰·키보드·기타를 오가며 루프 페달로 쌓아 올려서, 혼자서 풀 밴드 사운드를 만들어내요.",
@@ -8183,7 +8183,7 @@
   },
   {
     "id": "zazen-boys-seoul-2026-12",
-    "merchCheckedAt": "2026-11-26",
+    "merchCheckedAt": "2026-11-30",
     "artist": "Zazen Boys (자젠보이즈)",
     "genre": "J-POP",
     "venue": "무신사 개러지 (musinsa garage)",
@@ -8289,7 +8289,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-11-18",
-    "merchCheckedAt": "2026-11-21",
+    "merchCheckedAt": "2026-11-30",
     "signatureSong": {
       "title": "When the Sun Hits",
       "videoId": "MKYY0IlTMw4",
@@ -8339,7 +8339,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60113"
     },
-    "merchCheckedAt": "2026-11-21",
+    "merchCheckedAt": "2026-11-30",
     "facts": {
       "startTime": "오후 8시",
       "runningTime": "약 100분",
@@ -8433,7 +8433,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-11-18",
-    "merchCheckedAt": "2026-11-21",
+    "merchCheckedAt": "2026-11-30",
     "signatureSong": {
       "title": "TAKE A CHANCE (feat. Anderson .Paak)",
       "videoId": "jJVe_6N8cLY",
@@ -8544,7 +8544,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60203"
     },
-    "merchCheckedAt": "2026-11-23",
+    "merchCheckedAt": "2026-11-30",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "90분",
