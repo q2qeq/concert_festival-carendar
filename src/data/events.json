@@ -4055,7 +4055,49 @@
       }
     ],
     "posterUrl": "/posters/jujutsu-kaisen-in-concert-seoul-2026-11.webp",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202607/20260728/20260728-59468.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202607/20260728/20260728-59468.jpg",
+    "facts": {
+      "runningTime": "120분 (인터미션 20분 포함)",
+      "age": "14세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "value": "11월 7일(토) 오후 6시 30분 · 8일(일) 오후 2시"
+        }
+      ],
+      "checkedAt": "2026-11-07",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/59468"
+      }
+    },
+    "prices": [
+      {
+        "label": "VIP",
+        "price": 154000
+      },
+      {
+        "label": "R",
+        "price": 132000
+      },
+      {
+        "label": "S",
+        "price": 110000
+      },
+      {
+        "label": "A",
+        "price": 99000
+      },
+      {
+        "label": "B",
+        "price": 77000
+      }
+    ],
+    "pricesCheckedAt": "2026-11-07",
+    "pricesSource": {
+      "label": "예스24 티켓 예매 페이지",
+      "url": "https://ticket.yes24.com/Perf/59468"
+    }
   },
   {
     "id": "shuttle-2026-incheon-airport-sky-festival-2026-11",
