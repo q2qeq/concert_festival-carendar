@@ -82,6 +82,26 @@ export interface YoutubeVideo {
   sourceUrl?: string; // the original watch URL, for the "출처" line
 }
 
+// 공연 상세의 '대표곡' 칸. 아티스트·음반사 공식 채널(또는 YouTube '- Topic' 채널) 영상만 넣는다.
+// kind: signature는 타이업·차트·수상처럼 대표곡이라 할 근거를 실제 페이지에서 확인한 곡, pick은 '먼저 들어볼 곡'.
+export interface SignatureSong {
+  title: string;
+  videoId: string;
+  channel: string;
+  kind: 'signature' | 'pick';
+  reason?: string; // 해요체 한 문장, 확인한 사실만
+  reasonSource?: { label: string; url: string };
+  checkedAt: string; // YYYY-MM-DD
+}
+
+// 목록 카드의 매진·판매 종료 표시. 상태는 바뀔 수 있어서 확인한 날짜를 항상 같이 보여 준다.
+export function saleBadge(e: { saleState?: string; saleCheckedAt?: string; status?: string }): string | null {
+  const label = e.saleState === 'soldout' ? '매진' : e.saleState === 'closed' ? '판매 종료' : null;
+  if (!label || !e.saleCheckedAt || (e.status ?? 'scheduled') !== 'scheduled') return null;
+  const [, m, d] = e.saleCheckedAt.split('-').map(Number);
+  return `${label} · ${m}/${d} 확인`;
+}
+
 // A shuttle bus service to/from a venue - usually a paid app-booking service run
 // by a third-party operator (buses to festivals at remote venues like 자라섬,
 // KINTEX, 인천 등) rather than the promoter itself. Only include real, currently
@@ -230,6 +250,7 @@ export interface ConcertEvent {
   setlists?: SetlistEntry[];
   // Notable YouTube videos (official live clips, viral fancams) - see YoutubeVideo.
   youtubeVideos?: YoutubeVideo[];
+  signatureSong?: SignatureSong;
   // Dated timeline of what's changed or been confirmed since the event was first
   // published - lineup reveals, ticket opens, notable news. Renders as a visible
   // "최근 업데이트" log so readers have a reason to check back on this page.

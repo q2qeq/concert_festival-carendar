@@ -24,6 +24,7 @@ import OpenLiveBoard from '../../components/OpenLiveBoard.astro';
 import { existsSync } from 'node:fs';
 import { postsMentioningEvent, postsMentioningVenue, postDateLabel } from '../../lib/posts';
 import EventCard from '../../components/EventCard.astro';
+import SignatureSong from '../../components/SignatureSong.astro';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
 import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases } from '../../lib/events';
 
@@ -186,6 +187,7 @@ const mentionedIn = [...mentionedEvent, ...mentionedVenue].slice(0, 4);
 const tocItems = [
   event.facts?.items?.length && !titleIsPast && (event.status ?? 'scheduled') === 'scheduled' && { id: 'facts', label: saleClosed ? '관람 전 확인' : '예매 전 확인' },
   event.prices && event.prices.length > 0 && { id: 'price', label: '티켓 가격' },
+  event.signatureSong && { id: 'song', label: event.signatureSong.kind === 'signature' ? '대표곡' : '먼저 들어볼 곡' },
   isFestival && { id: 'lineup', label: '라인업' },
   event.setlists && event.setlists.length > 0 && { id: 'setlist', label: '셋리스트' },
   !isFestival && { id: 'fanchant', label: '떼창·콜 가이드' },
@@ -497,6 +499,12 @@ const breadcrumbLd = {
     <PriceBox event={event} />
 
     <NextSteps event={event} />
+
+    {event.signatureSong && (
+      <div class="info-block" id="song">
+        <SignatureSong song={event.signatureSong} />
+      </div>
+    )}
 
     <AdSlot slot="event-top" />
 

@@ -1,0 +1,35 @@
+---
+// 공연 상세의 '대표곡' 칸(2026-12-01). 처음 보는 아티스트가 어떤 음악인지 바로 알 수 있게 곡 하나만 고정한다.
+// 근거(타이업·차트·수상 등)를 확인한 곡만 '대표곡'이라고 부르고, 아니면 '먼저 들어볼 곡'이다.
+import type { SignatureSong } from '../lib/events';
+interface Props { song: SignatureSong }
+const { song } = Astro.props;
+const heading = song.kind === 'signature' ? '대표곡' : '먼저 들어볼 곡';
+---
+<section class="song-box">
+  <h2>{heading}</h2>
+  <div class="song-frame" style={`background-image: url(https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg)`}>
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${song.videoId}`}
+      title={`${song.title} - ${song.channel}`}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  </div>
+  <p class="song-title">{song.title}</p>
+  {song.reason && <p class="song-reason">{song.reason}</p>}
+  <p class="song-source">
+    영상: YouTube {song.channel}
+    {song.reasonSource && <> · 근거: <a href={song.reasonSource.url} target="_blank" rel="noopener">{song.reasonSource.label}</a></>}
+  </p>
+</section>
+<style>
+  .song-box { margin: 1.75rem 0; max-width: 34rem; }
+  .song-box h2 { margin: 0 0 0.8rem; font-size: 1.05rem; color: var(--fg-2); }
+  .song-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background-color: var(--card); background-size: cover; background-position: center; }
+  .song-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .song-title { margin: 0.6rem 0 0; color: var(--fg); font-weight: 700; }
+  .song-reason { margin: 0.25rem 0 0; color: var(--fg-2); font-size: 0.92rem; line-height: 1.6; }
+  .song-source { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+</style>

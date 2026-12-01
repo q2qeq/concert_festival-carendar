@@ -5,7 +5,7 @@
 // (조용히 숨기지 않음 - 나중에 포스터가 채워지면 자동으로 바뀐다).
 import type { ConcertEvent } from '../lib/events';
 import { badgeText } from '../lib/openPhase';
-import { isNewlyAdded, hasRecentUpdate, hasTicketsOnSale, isBuzzing, ticketOpenStages, hasUpcomingOpen, TICKETING_DIFFICULTY_LABEL as DIFFICULTY_LABEL } from '../lib/events';
+import { isNewlyAdded, hasRecentUpdate, hasTicketsOnSale, isBuzzing, ticketOpenStages, hasUpcomingOpen, TICKETING_DIFFICULTY_LABEL as DIFFICULTY_LABEL, saleBadge } from '../lib/events';
 interface Props { event: ConcertEvent }
 const { event } = Astro.props;
 
@@ -30,6 +30,7 @@ const openStages = ticketOpenStages(event).map(({ label, at, until }) => ({ labe
 const openSoon = (event.status ?? 'scheduled') === 'scheduled' && hasUpcomingOpen(event);
 const openBadge = openSoon ? badgeText(openStages, Date.now()) : null;
 const buzzing = isBuzzing(event);
+const sale = saleBadge(event);
 const buzzAct = event.festivalHighlight?.[0]?.act ?? null;
 ---
 <a
@@ -78,7 +79,8 @@ const buzzAct = event.festivalHighlight?.[0]?.act ?? null;
       {openSoon && openBadge && (
       <span class={`open-tag${openBadge.hot ? ' is-hot' : ''}`} data-open-badge data-stages={JSON.stringify(openStages)} data-onsale={onSale ? '1' : '0'}>{openBadge.text}</span>
     )}
-    {status === 'scheduled' && onSale && !openSoon && <span class="ticket-tag">예매 오픈중</span>}
+    {sale && <span class="sale-tag">{sale}</span>}
+    {status === 'scheduled' && onSale && !openSoon && !sale && <span class="ticket-tag">예매 오픈중</span>}
       {status === 'scheduled' && !onSale && !openSoon && event.ticketingAnnounced && <span class="announced-tag">티켓오픈 예정</span>}
       {isNew && <span class="new-tag">신규</span>}
     {isFresh && !isNew && <span class="fresh-tag">새 소식</span>}
@@ -194,6 +196,7 @@ const buzzAct = event.festivalHighlight?.[0]?.act ?? null;
   .difficulty-normal { color: #7ed957; border: 1px solid rgba(126,217,87,0.4); }
   .difficulty-easy { color: #ffd166; border: 1px solid rgba(255,209,102,0.4); }
   .open-tag { font-size: 0.65rem; font-weight: 700; color: var(--fg); border: 1px solid rgba(255,255,255,0.45); padding: 0.16rem 0.45rem; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sale-tag { font-size: 0.65rem; font-weight: 700; color: var(--fg-3); background: var(--card); border: 1px solid var(--line-2); padding: 0.16rem 0.45rem; border-radius: 6px; white-space: nowrap; }
   .open-tag.is-hot { color: var(--eye); border-color: var(--eye); }
 </style>
 

@@ -7277,7 +7277,19 @@
       "url": "https://nol.yanolja.com/ticket/products/26011116"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "青春狂走曲",
+      "videoId": "0pYh4Tq1Eh8",
+      "channel": "midiinc ミディレコード",
+      "kind": "pick",
+      "reason": "1996년에 나온 두 번째 앨범 '東京'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=0pYh4Tq1Eh8"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "mass-of-the-fermenting-dregs-seoul-2026-12",
@@ -7338,6 +7350,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213843"
       }
+    },
+    "signatureSong": {
+      "title": "青い、濃い、橙色の日",
+      "videoId": "JK_hBk2f01k",
+      "channel": "MASS OF THE FERMENTING DREGS - Topic",
+      "kind": "pick",
+      "reason": "2009년 앨범 'ワールドイズユアーズ'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=JK_hBk2f01k"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -7385,7 +7409,14 @@
     "addedAt": "2026-11-18",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261116/20261116-61183.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-19"
+    "saleCheckedAt": "2026-11-19",
+    "signatureSong": {
+      "title": "Roc",
+      "videoId": "zYGqQs-StWY",
+      "channel": "2Slimey",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "kana-boon-seoul-2026-12",
@@ -7443,7 +7474,19 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-11-27"
+    "saleCheckedAt": "2026-11-27",
+    "signatureSong": {
+      "title": "シルエット (Silhouette)",
+      "videoId": "ZFoJYI7Q4iA",
+      "channel": "KANA-BOON Official YouTube Channel",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '나루토 질풍전'의 오프닝 주제가예요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=ZFoJYI7Q4iA"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "shuttle-yuuri-live-seoul-2026-12",
@@ -7548,6 +7591,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26010352"
       }
+    },
+    "signatureSong": {
+      "title": "ドライフラワー (드라이 플라워)",
+      "videoId": "kzZ6KXDM1RI",
+      "channel": "優里 Official YouTube Channel",
+      "kind": "signature",
+      "reason": "빌보드 재팬 2021년 연간 차트에서 종합, 다운로드, 스트리밍 1위를 한 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%82%A4%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC_%28%E5%84%AA%E9%87%8C%E3%81%AE%E6%9B%B2%29"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -7617,7 +7672,19 @@
       "url": "https://nol.yanolja.com/ticket/products/26009919"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "Young Dumb & Broke",
+      "videoId": "IPfJnp1guPc",
+      "channel": "KhalidVEVO",
+      "kind": "signature",
+      "reason": "빌보드 핫 100에서 18위까지 올랐고, 미국음반산업협회(RIAA) 다이아몬드 인증을 받은 곡이에요.",
+      "reasonSource": {
+        "label": "영어 위키백과",
+        "url": "https://en.wikipedia.org/wiki/Young_Dumb_%26_Broke"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "sophie-powers-seoul-2026-12",
@@ -7685,7 +7752,14 @@
       }
     },
     "saleState": "closed",
-    "saleCheckedAt": "2026-12-01"
+    "saleCheckedAt": "2026-12-01",
+    "signatureSong": {
+      "title": "muddy",
+      "videoId": "yH8ZYthxmZ8",
+      "channel": "Sophie Powers",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "yonyon-seoul-2026-12",
@@ -7725,7 +7799,14 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214285"
     },
     "posterUrl": "/posters/yonyon-seoul-2026-12.webp",
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/202611100941080bf4d7e9-ea0e-4aea-b3d3-813ce2104911.jpg"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/202611100941080bf4d7e9-ea0e-4aea-b3d3-813ce2104911.jpg",
+    "signatureSong": {
+      "title": "Moonlight Cruising (feat. KIRINJI)",
+      "videoId": "D78wH54I-js",
+      "channel": "YonYon",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "rain-the-smoke-seoul-2026-12",
@@ -7814,6 +7895,18 @@
         "label": "예스24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/60211"
       }
+    },
+    "signatureSong": {
+      "title": "깡 (GANG)",
+      "videoId": "xqFvYsy4wE4",
+      "channel": "GENIE MUSIC",
+      "kind": "signature",
+      "reason": "2017년에 발표한 곡인데, 2020년에 '1일 1깡'이라는 말이 생길 만큼 인터넷 밈이 됐어요.",
+      "reasonSource": {
+        "label": "한국어 위키백과",
+        "url": "https://ko.wikipedia.org/wiki/%EA%B9%A1_%28%EB%85%B8%EB%9E%98%29"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -7910,7 +8003,19 @@
     ],
     "saleState": "open",
     "saleCheckedAt": "2026-11-21",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202609/20260909/20260909-60019_1.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202609/20260909/20260909-60019_1.jpg",
+    "signatureSong": {
+      "title": "소문의 낙원 (Paradise of Rumors)",
+      "videoId": "D54StAZFUrc",
+      "channel": "AKMU",
+      "kind": "signature",
+      "reason": "공연 제목과 같은 이름의 곡으로, 앨범 '개화'의 1번 트랙이에요. 발매 뒤 음원 차트 2위까지 올랐다고 보도됐어요.",
+      "reasonSource": {
+        "label": "머니투데이",
+        "url": "https://www.mt.co.kr/entertainment/2026/04/29/2026042911007279951"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "fkj-tyber-tour-korea-2026-12",
@@ -7968,7 +8073,19 @@
       "url": "https://nol.yanolja.com/ticket/products/26009565"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "Tadow (FKJ & Masego)",
+      "videoId": "hC8CH0Z3L54",
+      "channel": "Fkj",
+      "kind": "pick",
+      "reason": "Masego와 함께 2017년에 발표한 곡으로, 전부 즉흥으로 만들었어요.",
+      "reasonSource": {
+        "label": "영어 위키백과 (Lady Lady)",
+        "url": "https://en.wikipedia.org/wiki/Lady_Lady_%28album%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "zazen-boys-seoul-2026-12",
@@ -8005,6 +8122,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/59963"
+    },
+    "signatureSong": {
+      "title": "永遠少女",
+      "videoId": "m6C8wFKd1t0",
+      "channel": "matsuristudio",
+      "kind": "pick",
+      "reason": "2024년 1월에 나온 앨범 'らんど'의 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=m6C8wFKd1t0"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8066,7 +8195,19 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-11-18",
-    "merchCheckedAt": "2026-11-21"
+    "merchCheckedAt": "2026-11-21",
+    "signatureSong": {
+      "title": "When the Sun Hits",
+      "videoId": "MKYY0IlTMw4",
+      "channel": "SlowdiveVEVO",
+      "kind": "pick",
+      "reason": "1993년 앨범 'Souvlaki'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "Apple Music",
+        "url": "https://music.apple.com/us/album/when-the-sun-hits/292885238?i=292885262"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "jane-remover-seoul-2026-12",
@@ -8128,6 +8269,13 @@
         "label": "예스24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/60113"
       }
+    },
+    "signatureSong": {
+      "title": "Dancing with your eyes closed",
+      "videoId": "QgyW9qjgIf4",
+      "channel": "Jane Remover",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8195,7 +8343,19 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-11-18",
-    "merchCheckedAt": "2026-11-21"
+    "merchCheckedAt": "2026-11-21",
+    "signatureSong": {
+      "title": "TAKE A CHANCE (feat. Anderson .Paak)",
+      "videoId": "jJVe_6N8cLY",
+      "channel": "DOMiAndJDBeckVEVO",
+      "kind": "pick",
+      "reason": "Anderson .Paak이 참여한 곡으로, 데뷔 앨범 'NOT TiGHT'에 실렸어요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=jJVe_6N8cLY"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "bbc-philharmonic-seoul-2026-12",
@@ -8308,6 +8468,18 @@
         "label": "예스24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/60203"
       }
+    },
+    "signatureSong": {
+      "title": "魔性の女A (femme fatale A)",
+      "videoId": "d0QFalAKRNM",
+      "channel": "紫 今 - Mulasaki Ima",
+      "kind": "signature",
+      "reason": "틱톡과 유튜브에서 입소문을 타고 인기를 얻은 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과",
+        "url": "https://ja.wikipedia.org/wiki/%E7%B4%AB%E4%BB%8A"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8375,7 +8547,19 @@
     "description": "이승철의 데뷔 40주년 전국투어 'THE VOICE : LEE SEUNG CHUL'의 인천 공연이에요. 투어는 7월 청주에서 시작했고, 하반기에는 광주·대전·대구·인천·부산을 돌아 12월 4~6일 서울 KSPO DOME 공연으로 이어져요. 인천 공연은 인스파이어 아레나에서 열려요.",
     "saleState": "open",
     "saleCheckedAt": "2026-12-01",
-    "merchCheckedAt": "2026-11-23"
+    "merchCheckedAt": "2026-11-23",
+    "signatureSong": {
+      "title": "Never Ending Story (라이브)",
+      "videoId": "W2wmvHChSII",
+      "channel": "Lee Seung Chul - Topic",
+      "kind": "signature",
+      "reason": "이승철의 주요 인기곡으로 꼽히는 노래예요. 영상은 20주년 라이브 음원이에요.",
+      "reasonSource": {
+        "label": "한국어 위키백과",
+        "url": "https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%8A%B9%EC%B2%A0"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "benny-sings-seoul-2026-12",
@@ -8428,7 +8612,14 @@
     ],
     "saleState": "open",
     "saleCheckedAt": "2026-11-19",
-    "merchCheckedAt": "2026-11-23"
+    "merchCheckedAt": "2026-11-23",
+    "signatureSong": {
+      "title": "Castle",
+      "videoId": "Ug5ewlgYbzU",
+      "channel": "Benny Sings",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "davichi-in-our-scenes-seoul-2026-12",
@@ -8509,6 +8700,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26014056"
       }
+    },
+    "signatureSong": {
+      "title": "8282",
+      "videoId": "kXgVibbrLaQ",
+      "channel": "DAVICHI - Topic",
+      "kind": "pick",
+      "reason": "2009년에 나온 첫 미니앨범 'Davichi in Wonderland'의 타이틀곡이에요.",
+      "reasonSource": {
+        "label": "한국어 위키백과",
+        "url": "https://ko.wikipedia.org/wiki/Davichi_In_Wonderland"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8573,6 +8776,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213806"
       }
+    },
+    "signatureSong": {
+      "title": "ラプス (Lapse)",
+      "videoId": "_4iEBJbQg_M",
+      "channel": "Homecomings",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '너는 방과 후 인섬니아'의 엔딩 주제가예요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=_4iEBJbQg_M"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8661,6 +8876,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26014068"
       }
+    },
+    "signatureSong": {
+      "title": "Lake Louise",
+      "videoId": "DIlw6_Ui884",
+      "channel": "Yuhki Kuramoto - Topic",
+      "kind": "signature",
+      "reason": "1986년 첫 앨범에 실려 크게 히트한 곡이에요.",
+      "reasonSource": {
+        "label": "한국어 위키백과",
+        "url": "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%9D%BC%EB%AA%A8%ED%86%A0_%EC%9C%A0%ED%82%A4"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8749,6 +8976,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26013986"
       }
+    },
+    "signatureSong": {
+      "title": "Lake Louise",
+      "videoId": "DIlw6_Ui884",
+      "channel": "Yuhki Kuramoto - Topic",
+      "kind": "signature",
+      "reason": "1986년 첫 앨범에 실려 크게 히트한 곡이에요.",
+      "reasonSource": {
+        "label": "한국어 위키백과",
+        "url": "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%9D%BC%EB%AA%A8%ED%86%A0_%EC%9C%A0%ED%82%A4"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8788,6 +9027,18 @@
     "pricesSource": {
       "label": "멜론티켓 예매 페이지",
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214216"
+    },
+    "signatureSong": {
+      "title": "クララ (Clara)",
+      "videoId": "L8XgNc_MimY",
+      "channel": "雪国",
+      "kind": "pick",
+      "reason": "2026년 8월에 나온 두 번째 EP 'claras'의 첫 번째 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=L8XgNc_MimY"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8851,6 +9102,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213863"
       }
+    },
+    "signatureSong": {
+      "title": "不革命前夜 (Zepp DiverCity 라이브)",
+      "videoId": "FHfnfbkG1p4",
+      "channel": "NEE",
+      "kind": "signature",
+      "reason": "뮤직비디오가 2021년에 유튜브 조회수 1,000만 회를 넘긴 곡이에요. 영상은 2026년 라이브예요.",
+      "reasonSource": {
+        "label": "일본어 위키백과",
+        "url": "https://ja.wikipedia.org/wiki/NEE_%28%E3%83%90%E3%83%B3%E3%83%89%29"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -8989,6 +9252,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26015207"
       }
+    },
+    "signatureSong": {
+      "title": "스물다섯, 스물하나",
+      "videoId": "LrB-fJn-3w4",
+      "channel": "Jaurim",
+      "kind": "pick",
+      "reason": "2013년에 나온 앨범 'Goodbye, grief.'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=LrB-fJn-3w4"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9105,6 +9380,13 @@
         "label": "NOL 티켓 상품 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26016335"
       }
+    },
+    "signatureSong": {
+      "title": "한 페이지가 될 수 있게",
+      "videoId": "vnS_jn2uibs",
+      "channel": "JYP Entertainment",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9181,6 +9463,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213903"
       }
+    },
+    "signatureSong": {
+      "title": "名前を呼ぶよ",
+      "videoId": "-g6MYL5lOZs",
+      "channel": "Lantis Channel",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '문호 스트레이독스'의 엔딩 주제가예요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=-g6MYL5lOZs"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9224,7 +9518,19 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-11-18",
-    "merchCheckedAt": "2026-11-23"
+    "merchCheckedAt": "2026-11-23",
+    "signatureSong": {
+      "title": "…恋に落ちたら",
+      "videoId": "4TLlnTKeEqI",
+      "channel": "Penthouse",
+      "kind": "pick",
+      "reason": "밴드가 TV에 처음 출연한 닛폰TV '슷키리'에서 부른 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과",
+        "url": "https://ja.wikipedia.org/wiki/Penthouse_%28%E3%83%90%E3%83%B3%E3%83%89%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "ron-braunton-jazz-christmas-suwon-2026-12",
@@ -9268,6 +9574,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/59993"
+    },
+    "signatureSong": {
+      "title": "Jingle Bells (징글벨스)",
+      "videoId": "GjjqS6uUbo8",
+      "channel": "론 브랜튼 (Ronn Branton) - Topic",
+      "kind": "pick",
+      "reason": "'재즈 크리스마스' 20주년 기념 라이브 실황 음반에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=GjjqS6uUbo8"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9378,6 +9696,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/59777"
+    },
+    "signatureSong": {
+      "title": "好きだよとどっちが先に言うのか？",
+      "videoId": "SWnPlMB3WpA",
+      "channel": "Rain Tree",
+      "kind": "pick",
+      "reason": "2025년 10월에 나온 세 번째 디지털 싱글이에요.",
+      "reasonSource": {
+        "label": "YouTube 영상 설명",
+        "url": "https://www.youtube.com/watch?v=SWnPlMB3WpA"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9420,7 +9750,19 @@
       "url": "https://ticket.yes24.com/Perf/59669"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "魔法の絨毯 (마법의 융단)",
+      "videoId": "R7wI90H6Wuc",
+      "channel": "川崎鷹也【公式】",
+      "kind": "signature",
+      "reason": "2020년 틱톡에서 인기를 얻었고, 그해 10월 스포티파이 일본 '바이럴 톱 50' 1위에 올랐어요.",
+      "reasonSource": {
+        "label": "일본어 위키백과",
+        "url": "https://ja.wikipedia.org/wiki/%E9%AD%94%E6%B3%95%E3%81%AE%E7%B5%A8%E6%AF%AF_%28%E6%9B%B2%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "jyp-wet-seoul-2026-12",
@@ -9480,7 +9822,14 @@
       "url": "https://nol.yanolja.com/ticket/products/26014222"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "When We Disco (Duet with 선미)",
+      "videoId": "zrsBjYukE8s",
+      "channel": "JYP Entertainment",
+      "kind": "pick",
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "kopis-PF307421",
@@ -9674,7 +10023,19 @@
       }
     ],
     "addedAt": "2026-11-24",
-    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/main1120(3).jpg"
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/main1120(3).jpg",
+    "signatureSong": {
+      "title": "STYX HELIX",
+      "videoId": "tIhL2KHVdgE",
+      "channel": "KADOKAWAanime",
+      "kind": "signature",
+      "reason": "TV 애니메이션 'Re:제로부터 시작하는 이세계 생활'의 첫 번째 엔딩 테마로 쓰인 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Myth & Roid",
+        "url": "https://en.wikipedia.org/wiki/Myth_%26_Roid"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "ron-braunton-jazz-christmas-incheon-2026-12",
@@ -9718,6 +10079,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/59997"
+    },
+    "signatureSong": {
+      "title": "Jingle Bells (징글벨스)",
+      "videoId": "GjjqS6uUbo8",
+      "channel": "론 브랜튼 (Ronn Branton) - Topic",
+      "kind": "pick",
+      "reason": "'재즈 크리스마스' 20주년 기념 라이브 실황 음반에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "YouTube 자동 생성 음원 설명 (론 브랜튼 - Topic)",
+        "url": "https://www.youtube.com/watch?v=GjjqS6uUbo8"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9849,6 +10222,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26015783"
       }
+    },
+    "signatureSong": {
+      "title": "희재 (HeeJae)",
+      "videoId": "nD1p_H3qo_A",
+      "channel": "Sung Si Kyung - Topic",
+      "kind": "signature",
+      "reason": "영화 '국화꽃 향기' OST로 성시경이 부른 곡이에요.",
+      "reasonSource": {
+        "label": "한국어 위키백과 MGR",
+        "url": "https://ko.wikipedia.org/wiki/MGR"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -9956,6 +10341,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26015537"
       }
+    },
+    "signatureSong": {
+      "title": "입춘 (Let Me Love My Youth)",
+      "videoId": "pNi9PjmbUrI",
+      "channel": "한로로 HANRORO",
+      "kind": "signature",
+      "reason": "2022년 데뷔 싱글이고, 제20회 한국대중음악상 최우수 모던록 노래 부문 후보에 올랐어요.",
+      "reasonSource": {
+        "label": "한국어 위키백과 한로로",
+        "url": "https://ko.wikipedia.org/wiki/%ED%95%9C%EB%A1%9C%EB%A1%9C"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -10039,7 +10436,19 @@
         "note": "'소문의 낙원' 콘서트를 앞두고 AKMU 공식 채널에 올라온 영상이에요.",
         "sourceUrl": "https://www.youtube.com/watch?v=NgmngjnkP-0"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "소문의 낙원 (Paradise of Rumors)",
+      "videoId": "D54StAZFUrc",
+      "channel": "AKMU",
+      "kind": "pick",
+      "reason": "이번 앙코르 콘서트 제목과 이름이 같은 곡이에요.",
+      "reasonSource": {
+        "label": "스포츠경향 영문 기사",
+        "url": "https://sports.khan.co.kr/en/article/202611051510007"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "fujii-kaze-2027-01",
@@ -10201,6 +10610,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213396"
       }
+    },
+    "signatureSong": {
+      "title": "Shinunoga E-Wa (死ぬのがいいわ)",
+      "videoId": "dawrQnvwMTY",
+      "channel": "Fujii Kaze",
+      "kind": "signature",
+      "reason": "2022년 TikTok에서 퍼진 뒤 23개국 Spotify 바이럴 차트 1위에 올랐어요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Fujii Kaze",
+        "url": "https://en.wikipedia.org/wiki/Fujii_Kaze"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -10353,6 +10774,18 @@
         "label": "NOL 티켓 상품 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26016461"
       }
+    },
+    "signatureSong": {
+      "title": "가면",
+      "videoId": "1-puOPjuJLs",
+      "channel": "미스틱 MYSTIC",
+      "kind": "pick",
+      "reason": "정규 1집 'SHINE'의 타이틀곡 중 하나예요.",
+      "reasonSource": {
+        "label": "미스틱 MYSTIC 공식 영상 설명",
+        "url": "https://www.youtube.com/watch?v=1-puOPjuJLs"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -10656,7 +11089,19 @@
         "price": "¥5,000",
         "url": "https://shop.kenshiyonezu.jp/collections/26-ghost"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "Lemon",
+      "videoId": "SX_ViT4Ra7k",
+      "channel": "Kenshi Yonezu 米津玄師",
+      "kind": "signature",
+      "reason": "일본 드라마 '언내추럴'의 주제가예요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Lemon",
+        "url": "https://en.wikipedia.org/wiki/Lemon_%28Kenshi_Yonezu_song%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "nct-wish-2nd-concert-tour-seoul-2027-01",
@@ -10745,7 +11190,19 @@
         "note": "이번 공연이 아니라 지난 첫 번째 콘서트 투어를 돌아보는 공식 영상이에요.",
         "sourceUrl": "https://www.youtube.com/watch?v=pzLTGAwn0a4"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "WISH (Korean Ver.)",
+      "videoId": "hvQZs3k6Ytk",
+      "channel": "SMTOWN",
+      "kind": "pick",
+      "reason": "2024년에 낸 싱글 'WISH'에 실린 동명 곡이에요.",
+      "reasonSource": {
+        "label": "SMTOWN 공식 영상 설명",
+        "url": "https://www.youtube.com/watch?v=hvQZs3k6Ytk"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "shuttle-ateez-world-tour-zero-to-all-2027-01",
@@ -10851,7 +11308,19 @@
     },
     "description": "에이티즈의 2027 월드투어 'ZERO TO ALL'의 첫 공연이에요. 투어 이름은 2018년 데뷔 앨범 'TREASURE EP.1: All to Zero'의 제목을 뒤집은 거예요. 1월 인천을 시작으로 2월 일본 도쿄·고베, 4월 유럽, 7~8월 북미, 9월 남미로 이어진다고 발표됐어요.",
     "saleState": "upcoming",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "BOUNCY (K-HOT CHILLI PEPPERS)",
+      "videoId": "U0G5OA6ZH5w",
+      "channel": "KQ ENTERTAINMENT",
+      "kind": "pick",
+      "reason": "2023년 6월에 나온 'THE WORLD EP.2 : OUTLAW'의 곡이에요.",
+      "reasonSource": {
+        "label": "KQ ENTERTAINMENT 공식 영상 설명",
+        "url": "https://www.youtube.com/watch?v=U0G5OA6ZH5w"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "epik-high-kspo-seoul-2027-01",
@@ -10937,6 +11406,18 @@
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213943"
       }
+    },
+    "signatureSong": {
+      "title": "연애소설 (Feat. 아이유)",
+      "videoId": "Z3INNjAEqHk",
+      "channel": "EPIK HIGH",
+      "kind": "pick",
+      "reason": "앨범 'WE'VE DONE SOMETHING WONDERFUL'의 타이틀곡 중 하나예요.",
+      "reasonSource": {
+        "label": "한국어 위키백과 WE'VE DONE SOMETHING WONDERFUL",
+        "url": "https://ko.wikipedia.org/wiki/WE%27VE_DONE_SOMETHING_WONDERFUL"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -10993,7 +11474,19 @@
       "url": "https://ticket.yes24.com/Perf/60207"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "拝啓、少年よ",
+      "videoId": "d6i4AtCxrDo",
+      "channel": "Hump Back",
+      "kind": "pick",
+      "reason": "2018년 6월에 나온 Hump Back의 첫 번째 싱글 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 拝啓、少年よ",
+        "url": "https://ja.wikipedia.org/wiki/%E6%8B%9D%E5%95%93%E3%80%81%E5%B0%91%E5%B9%B4%E3%82%88"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "cho-q-may-seoul-2027-01",
@@ -11048,6 +11541,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60901"
+    },
+    "signatureSong": {
+      "title": "貴方の恋人になりたい",
+      "videoId": "dJhp6awU5Z8",
+      "channel": "チョーキューメイ",
+      "kind": "signature",
+      "reason": "일본과 아시아에서 바이럴 히트를 기록한 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 チョーキューメイ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%81%E3%83%A7%E3%83%BC%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%A1%E3%82%A4"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -11098,7 +11603,19 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "かわいいだけじゃだめですか？",
+      "videoId": "jZqTz1G8G04",
+      "channel": "KAWAII LAB.",
+      "kind": "signature",
+      "reason": "데뷔곡이고, 2024년 TikTok 주간 Top 20 1위에 올랐어요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 かわいいだけじゃだめですか?",
+        "url": "https://ja.wikipedia.org/wiki/%E3%81%8B%E3%82%8F%E3%81%84%E3%81%84%E3%81%A0%E3%81%91%E3%81%98%E3%82%83%E3%81%A0%E3%82%81%E3%81%A7%E3%81%99%E3%81%8B%3F"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "kimchikura-anisama-seoul-2027-01",
@@ -11323,6 +11840,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26011315"
       }
+    },
+    "signatureSong": {
+      "title": "Sugar",
+      "videoId": "09R8_2nJtjg",
+      "channel": "Maroon5VEVO",
+      "kind": "signature",
+      "reason": "미국 빌보드 핫 100에서 2위까지 올랐고, 2022년 RIAA 다이아몬드 인증을 받았어요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Sugar",
+        "url": "https://en.wikipedia.org/wiki/Sugar_%28Maroon_5_song%29"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -11374,7 +11903,19 @@
         "vendor": "티켓링크",
         "url": "https://www.ticketlink.co.kr/product/66914"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "I'm not really much of a dancer",
+      "videoId": "89L9-HJFG2I",
+      "channel": "Michael Blicher",
+      "kind": "pick",
+      "reason": "스티브 갯이 2014년부터 함께해 온 트리오 Blicher Hemmer Gadd의 연주예요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Steve Gadd",
+        "url": "https://en.wikipedia.org/wiki/Steve_Gadd"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "all-eyes-seoul-2027-01",
@@ -11452,7 +11993,19 @@
       "ナナヲアカリ",
       "ALL EYES",
       "ALL EYES -in Seoul-"
-    ]
+    ],
+    "signatureSong": {
+      "title": "ワンルームシュガーライフ",
+      "videoId": "6UGho1UN8J4",
+      "channel": "NANAOAKARI - Topic",
+      "kind": "signature",
+      "reason": "애니메이션 '해피 슈가 라이프'의 오프닝 테마예요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 ハッピーシュガーライフ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%8F%E3%83%83%E3%83%94%E3%83%BC%E3%82%B7%E3%83%A5%E3%82%AC%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%95"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "tiffany-day-seoul-2027-02",
@@ -11525,6 +12078,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26016602"
       }
+    },
+    "signatureSong": {
+      "title": "PRETTY4U",
+      "videoId": "4yYAptebRvI",
+      "channel": "Tiffany Day",
+      "kind": "pick",
+      "reason": "앨범 'HALO'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "Dork 기사",
+        "url": "https://readdork.com/news/tiffany-day-playing-coachella-twice-spring-tour"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -11639,7 +12204,19 @@
         "note": "서울 공연이 포함된 THE WILDWORLD TOUR의 공식 라이브 영상이에요.",
         "sourceUrl": "https://www.youtube.com/watch?v=IYxWaWNdTNo"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "Gnarly",
+      "videoId": "R2-yomhYAj4",
+      "channel": "HYBE LABELS",
+      "kind": "signature",
+      "reason": "KATSEYE의 곡 중 처음으로 빌보드 핫 100에 오른 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Gnarly",
+        "url": "https://en.wikipedia.org/wiki/Gnarly_%28song%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "indigo-la-end-seoul-2027-02",
@@ -11718,7 +12295,19 @@
     "addedAt": "2026-11-22",
     "saleState": "upcoming",
     "saleCheckedAt": "2026-11-22",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg",
+    "signatureSong": {
+      "title": "夏夜のマジック",
+      "videoId": "IMU0ctb7E60",
+      "channel": "indigo la End Official YouTube Channel",
+      "kind": "pick",
+      "reason": "2016년 앨범 '藍色ミュージック'에 실린 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 藍色ミュージック",
+        "url": "https://ja.wikipedia.org/wiki/%E8%97%8D%E8%89%B2%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "idolish7-seoul-2027-02",
@@ -11781,7 +12370,19 @@
     "addedAt": "2026-12-01",
     "promoBanner": "IDOLiSH7 첫 해외 공연 서울 - 2027.2.13(토) 고려대 화정체육관, 티켓 12/9(수) 18시",
     "posterUrl": "/posters/idolish7-seoul-2027-02.webp",
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/11/202611271602423d775d87-e7ee-4e59-a21d-a49a73783587.png"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/11/202611271602423d775d87-e7ee-4e59-a21d-a49a73783587.png",
+    "signatureSong": {
+      "title": "MONSTER GENERATiON",
+      "videoId": "V444LTeh3Tk",
+      "channel": "【公式】アイドリッシュセブン 大神万理",
+      "kind": "signature",
+      "reason": "IDOLiSH7의 데뷔곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 MONSTER GENERATiON",
+        "url": "https://ja.wikipedia.org/wiki/MONSTER_GENERATiON"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "jeffbernat-seoul-2027-02",
@@ -11824,6 +12425,18 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/61043"
+    },
+    "signatureSong": {
+      "title": "Call You Mine (feat. Geologic of the Blue Scholars)",
+      "videoId": "HL6SUHTnM2Y",
+      "channel": "Jeff Bernat - Topic",
+      "kind": "signature",
+      "reason": "2014년 드라마 '운명처럼 널 사랑해'에 쓰였고, 제프 버넷이 한국에서 많은 팬을 얻은 계기가 된 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Jeff Bernat",
+        "url": "https://en.wikipedia.org/wiki/Jeff_Bernat"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -11893,7 +12506,19 @@
       "url": "https://nol.yanolja.com/ticket/products/26015096"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "The Blower's Daughter",
+      "videoId": "5YXVMCHG-Nk",
+      "channel": "Damien Rice",
+      "kind": "signature",
+      "reason": "2004년 영화 '클로저'와 그 예고편에 쓰인 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 The Blower's Daughter",
+        "url": "https://en.wikipedia.org/wiki/The_Blower%27s_Daughter"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "koresawa-seoul-2027-02",
@@ -11961,6 +12586,18 @@
         "label": "예스24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/60647"
       }
+    },
+    "signatureSong": {
+      "title": "たばこ",
+      "videoId": "7B_PVsPvcg0",
+      "channel": "コレサワ",
+      "kind": "pick",
+      "reason": "2017년 3월에 음원으로 공개한 곡이에요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 コレサワ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%83%AC%E3%82%B5%E3%83%AF"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -12038,7 +12675,19 @@
         "note": "내한 공연과 같은 이름의 미국 투어를 담은 공식 투어 다이어리예요.",
         "sourceUrl": "https://www.youtube.com/watch?v=96I8cIrtpG0"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "Parachute",
+      "videoId": "3ctZ0MuCFuk",
+      "channel": "HayleyWilliamsVEVO",
+      "kind": "pick",
+      "reason": "2025년에 솔로 앨범 'Ego Death at a Bachelorette Party'의 두 번째 싱글로 나온 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Parachute",
+        "url": "https://en.wikipedia.org/wiki/Parachute_%28Hayley_Williams_song%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "beabadoobee-seoul-2027-03",
@@ -12103,7 +12752,19 @@
       "url": "https://nol.yanolja.com/ticket/products/26014497"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18"
+    "saleCheckedAt": "2026-11-18",
+    "signatureSong": {
+      "title": "the perfect pair",
+      "videoId": "3WpdCZC9q6w",
+      "channel": "beabadoobeeVEVO",
+      "kind": "signature",
+      "reason": "2022년 앨범 'Beatopia'에서 나온 히트곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Beabadoobee",
+        "url": "https://en.wikipedia.org/wiki/Beabadoobee"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "the-oral-cigarettes-seoul-2027-04",
@@ -12168,7 +12829,19 @@
     "addedAt": "2026-11-24",
     "promoBanner": "THE ORAL CIGARETTES 첫 내한 단독 - 2027.4.3(토) 예스24 라이브홀, 티켓 12/11(금) 18시",
     "posterUrl": "/posters/the-oral-cigarettes-seoul-2027-04.webp",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202611/20261123/20261123-44898e8c-867b-4e48-90b9-65ca00592476.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202611/20261123/20261123-44898e8c-867b-4e48-90b9-65ca00592476.jpg",
+    "signatureSong": {
+      "title": "狂乱 Hey Kids!!",
+      "videoId": "C-o8pTi6vd8",
+      "channel": "THE ORAL CIGARETTES",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '노라가미 ARAGOTO'의 오프닝 테마예요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 狂乱 Hey Kids!!",
+        "url": "https://ja.wikipedia.org/wiki/%E7%8B%82%E4%B9%B1_Hey_Kids%21%21"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "yoasobi-korea-2027-04",
@@ -12436,7 +13109,19 @@
         "note": "이쿠라가 직접 촬영·편집한 브이로그예요. 삿포로 길거리 라이브의 뒷이야기를 담았어요.",
         "sourceUrl": "https://www.youtube.com/watch?v=06jxNAQ56zs"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "アイドル",
+      "videoId": "ZRtdQ81jPUQ",
+      "channel": "YOASOBI",
+      "kind": "signature",
+      "reason": "애니메이션 '최애의 아이' 1기 오프닝이고, 빌보드 재팬 핫 100 1위에 올랐어요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Idol",
+        "url": "https://en.wikipedia.org/wiki/Idol_%28Yoasobi_song%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "bruno-mars-goyang-2027-05",
@@ -12567,6 +13252,18 @@
         "label": "NOL 티켓 예매 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26012591"
       }
+    },
+    "signatureSong": {
+      "title": "I Just Might",
+      "videoId": "mrV8kK5t0V8",
+      "channel": "Bruno Mars",
+      "kind": "signature",
+      "reason": "정규 4집 'The Romantic'의 리드 싱글로, 빌보드 핫 100에 1위로 데뷔했어요.",
+      "reasonSource": {
+        "label": "영문 위키백과 I Just Might",
+        "url": "https://en.wikipedia.org/wiki/I_Just_Might"
+      },
+      "checkedAt": "2026-12-01"
     }
   },
   {
@@ -12674,7 +13371,19 @@
         "text": "멜론티켓 상세 안내에서 전석 스탠딩(A~D구역, 예매 번호순 입장), 회원 1인 3매, 무통장 입금 불가, 예매·취소 마감 5월 21일 오전 11시가 확인됐어요. 티켓 오픈 공지에 나온 예매 일정은 11월 27일(금) 오후 8시 한 번이에요.",
         "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214339"
       }
-    ]
+    ],
+    "signatureSong": {
+      "title": "リライト",
+      "videoId": "ZmeudwRMrsU",
+      "channel": "akgVEVO",
+      "kind": "signature",
+      "reason": "애니메이션 '강철의 연금술사'의 4기 오프닝 테마예요.",
+      "reasonSource": {
+        "label": "일본어 위키백과 リライト",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%A9%E3%82%A4%E3%83%88_%28ASIAN_KUNG-FU_GENERATION%E3%81%AE%E6%9B%B2%29"
+      },
+      "checkedAt": "2026-12-01"
+    }
   },
   {
     "id": "tori-kelly-seoul-2027-05",
@@ -12743,6 +13452,18 @@
     "addedAt": "2026-11-18",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016644_p.gif",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-21"
+    "saleCheckedAt": "2026-11-21",
+    "signatureSong": {
+      "title": "Nobody Love",
+      "videoId": "MPX3qz1ve7M",
+      "channel": "ToriKellyVEVO",
+      "kind": "signature",
+      "reason": "토리 켈리의 곡 중 처음으로 빌보드 핫 100에 오른 곡이에요.",
+      "reasonSource": {
+        "label": "영문 위키백과 Nobody Love",
+        "url": "https://en.wikipedia.org/wiki/Nobody_Love"
+      },
+      "checkedAt": "2026-12-01"
+    }
   }
 ]
