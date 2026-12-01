@@ -2,6 +2,8 @@
 
 스케줄 작업은 원래 맥에서만 돈다. 윈도 컴퓨터에서는 사람이 직접 하는 작업(공연 추가·글 쓰기·UI 수정)만 한다.
 
+이어서 할 일은 [handover.md](handover.md)에 있다.
+
 ## 처음 한 번
 
 1. 설치: Git for Windows, Node.js 24 LTS, Claude 데스크톱 앱(Code 탭). Claude Code는 Git Bash를 셸로 쓴다.
