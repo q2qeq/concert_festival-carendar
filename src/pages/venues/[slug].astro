@@ -9,8 +9,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventCard from '../../components/EventCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { getVenueInfo, allVenueNames, venueSlug, venueFromSlug, mapLinks } from '../../lib/venues';
+import { getVenueInfo, allVenueNames, venueSlug, venueFromSlug, mapLinks, rowLine } from '../../lib/venues';
 import RouteFinder from '../../components/RouteFinder.astro';
+import InfoRows from '../../components/InfoRows.astro';
 import SightlineSearch from '../../components/SightlineSearch.astro';
 import { upcomingEvents, pastEvents } from '../../lib/events';
 import { regionOf, isShuttleLikely } from '../../lib/venues';
@@ -47,8 +48,8 @@ const sameRegion = Array.from(new Set(allVenueNames().map(venueSlug)))
 // 자주 묻는 질문 - 이미 확인해 둔 정보에서만 만든다(없는 항목은 질문 자체를 빼서 빈 답을 만들지 않는다).
 const faqs: Array<{ q: string; a: string }> = [];
 if (info?.address) faqs.push({ q: `${venueName} 주소가 어떻게 되나요?`, a: info.address });
-if (info?.transit?.length) faqs.push({ q: `${venueName}에 대중교통으로 어떻게 가나요?`, a: info.transit.join(' / ') });
-if (info?.parking) faqs.push({ q: `${venueName}에 주차할 수 있나요?`, a: [info.parking, ...(info.parkingTips ?? [])].join(' ') });
+if (info?.transit?.length) faqs.push({ q: `${venueName}에 대중교통으로 어떻게 가나요?`, a: info.transit.map(rowLine).join(' / ') });
+if (info?.parking || info?.parkingNotes) faqs.push({ q: `${venueName}에 주차할 수 있나요?`, a: [...(info.parking ?? []).map(rowLine), ...(info.parkingNotes ?? [])].join(' / ') });
 if (info?.views) faqs.push({
   q: `${venueName}은 어느 구역이 잘 보이나요?`,
   a: `공개된 관람 후기를 모으면 이래요. ${info.views.items.slice(0, 4).map((v) => `${v.zone}: ${v.text}`).join(' ')} 공연마다 무대 구성이 달라서 예매 전에 좌석 배치도를 같이 보세요.`,
@@ -88,11 +89,11 @@ const jsonLd: object[] = [
   },
 ];
 
-const hasParking = Boolean(info?.parking);
+const hasParking = Boolean(info?.parking || info?.parkingNotes);
 // "주차장 요금"을 제목에 쓰려면 실제로 요금·팁 정보가 있어야 한다. 주차 가능 여부만 아는 곳은 문구를 낮춘다.
-const hasParkingFee = Boolean(info?.parkingTips?.length) || /\d\s*원/.test(info?.parking ?? '');
+const hasParkingFee = (info?.parking ?? []).some((r) => /\d\s*원/.test(r.value));
 // 셔틀 안내가 교통 정보에 실제로 적혀 있는 곳만 제목에 '셔틀버스'를 넣는다(없는 정보를 제목으로 약속하지 않는다).
-const hasShuttleInfo = (info?.transit ?? []).some((t) => t.includes('셔틀'));
+const hasShuttleInfo = (info?.transit ?? []).some((r) => rowLine(r).includes('셔틀'));
 const seating = info?.seating;
 const views = info?.views;
 const byHall = seating?.unit === 'hall';
@@ -229,19 +230,19 @@ const pageDescription = parts.length > 0
       {info.transit && info.transit.length > 0 && (
         <section class="info-block">
           <h2>오시는 길</h2>
-          <ul>{info.transit.map((t) => <li>{t}</li>)}</ul>
+          <InfoRows rows={info.transit} />
         </section>
       )}
 
-      {info.parking && (
+      {(info.parking || info.parkingNotes) && (
         <section class="info-block">
           <h2>주차</h2>
-          <p>{info.parking}</p>
-          {info.parkingTips && info.parkingTips.length > 0 && (
-            <ul>{info.parkingTips.map((t) => <li>{t}</li>)}</ul>
+          {info.parking && <InfoRows rows={info.parking} />}
+          {info.parkingNotes && info.parkingNotes.length > 0 && (
+            <ul class="parking-cautions">{info.parkingNotes.map((t) => <li>{t}</li>)}</ul>
           )}
           {info.parkingCheckedAt && (
-            <p class="parking-note">{info.parkingCheckedAt} 확인 · 요금과 운영 방식은 바뀔 수 있어요. 공연 당일 공식·예매처 공지를 우선 확인하세요.</p>
+            <p class="parking-note">{info.parkingCheckedAt} 확인 · 요금과 운영 방식은 바뀔 수 있음</p>
           )}
         </section>
       )}
@@ -431,6 +432,7 @@ const pageDescription = parts.length > 0
     border-radius: 6px;
   }
   .food-map-links a:hover { background: rgba(255,255,255,0.16); }
+  .parking-cautions { margin-top: 0.7rem !important; }
   .parking-note { margin-top: 0.6rem !important; font-size: 0.78rem !important; color: var(--muted) !important; }
   .tip { margin-top: 1rem; padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.08); border-radius: 8px; color: var(--fg-2); font-size: 0.85rem; }
   .event-list { display: flex; flex-direction: column; }

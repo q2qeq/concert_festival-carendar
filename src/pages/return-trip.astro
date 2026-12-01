@@ -3,14 +3,14 @@
 // 막차 시각표를 우리가 갖고 있지 않으므로(노선·방향마다 다르고 수시로 바뀜) 시각은 사용자가 직접 넣고,
 // 우리는 "공연 종료 → 역 도착 → 막차" 사이의 여유만 계산한다. 공연장 정보는 venues.json의 실제 교통 안내만 보여준다.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { allVenueNames, getVenueInfo, venueSlug } from '../lib/venues';
+import { allVenueNames, getVenueInfo, venueSlug, rowLine } from '../lib/venues';
 
 const seen = new Set<string>();
 const venues = allVenueNames()
   .filter((n) => { const s = venueSlug(n); if (seen.has(s)) return false; seen.add(s); return true; })
   .map((name) => {
     const info = getVenueInfo(name);
-    const transit = info?.transit ?? [];
+    const transit = (info?.transit ?? []).map(rowLine);
     const stations = Array.from(new Set(transit.flatMap((t) => (t.startsWith('지하철') || t.startsWith('철도') || t.includes('역')) ? Array.from(t.matchAll(/([가-힣0-9]{2,}역)/g)).map((m) => m[1]) : []))).slice(0, 3);
     return { name, slug: venueSlug(name), transit, stations, tip: info?.tip ?? '', address: info?.address ?? '' };
   });

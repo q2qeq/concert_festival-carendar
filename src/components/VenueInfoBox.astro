@@ -1,6 +1,7 @@
 ---
 import { getVenueInfo, venueSlug, mapLinks } from '../lib/venues';
 import RouteFinder from './RouteFinder.astro';
+import InfoRows from './InfoRows.astro';
 import SightlineSearch from './SightlineSearch.astro';
 interface Props { venue: string }
 const { venue } = Astro.props;
@@ -25,18 +26,18 @@ const info = getVenueInfo(venue);
   {info?.transit && info.transit.length > 0 && (
     <div class="venue-block">
       <h3>오시는 길</h3>
-      <ul>{info.transit.map((t) => <li>{t}</li>)}</ul>
+      <InfoRows rows={info.transit} />
     </div>
   )}
 
-  {info?.parking && (
+  {(info?.parking || info?.parkingNotes) && (
     <div class="venue-block">
       <h3>주차</h3>
-      <p>{info.parking}</p>
-      {info.parkingTips && info.parkingTips.length > 0 && (
-        <ul>{info.parkingTips.map((t) => <li>{t}</li>)}</ul>
+      {info.parking && <InfoRows rows={info.parking} />}
+      {info.parkingNotes && info.parkingNotes.length > 0 && (
+        <ul class="parking-cautions">{info.parkingNotes.map((t) => <li>{t}</li>)}</ul>
       )}
-      {info.parkingCheckedAt && <p class="parking-note">{info.parkingCheckedAt} 확인 · 요금은 바뀔 수 있어요. 당일 공식·예매처 공지를 우선 확인하세요.</p>}
+      {info.parkingCheckedAt && <p class="parking-note">{info.parkingCheckedAt} 확인 · 요금은 바뀔 수 있음</p>}
     </div>
   )}
 
@@ -101,6 +102,8 @@ const info = getVenueInfo(venue);
   .venue-block { margin: 0 0 1.1rem; }
   .venue-block:last-of-type { margin-bottom: 0; }
   .venue-block h3 { font-size: 0.88rem; margin: 0 0 0.4rem; color: var(--cheese); text-transform: uppercase; letter-spacing: 0.03em; }
+  .venue-block .parking-cautions { margin-top: 0.6rem; }
+  .venue-block .parking-note { margin-top: 0.5rem; color: var(--muted); font-size: 0.8rem; }
   .venue-block ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
   .venue-block p { margin: 0; color: var(--fg-2); font-size: 0.92rem; line-height: 1.55; }
   .venue-block li { color: var(--fg-2); font-size: 0.92rem; line-height: 1.55; }

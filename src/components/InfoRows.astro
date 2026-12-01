@@ -1,0 +1,22 @@
+---
+// 항목·값 목록. 공연장 교통·주차처럼 문장 대신 표로 보여줄 때 쓴다.
+// 값이 길어 휴대폰에서 좁아지지 않도록 항목 이름을 위에, 값을 아래에 두고 넓은 화면에서만 두 칸으로 놓는다.
+import type { InfoRow } from '../lib/venues';
+interface Props { rows: InfoRow[] }
+const { rows } = Astro.props;
+---
+<dl class="info-rows">
+  {rows.map((r) => (
+    <div><dt>{r.label}</dt><dd>{r.value}</dd></div>
+  ))}
+</dl>
+<style>
+  .info-rows { margin: 0; border-top: 1px solid var(--line); }
+  .info-rows div { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .info-rows dt { color: var(--muted); font-size: 0.82rem; line-height: 1.5; word-break: keep-all; }
+  .info-rows dd { margin: 0.1rem 0 0; color: var(--fg); font-size: 0.92rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+  @media (min-width: 560px) {
+    .info-rows div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; align-items: baseline; }
+    .info-rows dd { margin: 0; }
+  }
+</style>

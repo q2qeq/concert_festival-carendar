@@ -3,14 +3,14 @@
 // 금액 기본값은 비워 둔다(예매처·공연마다 달라서 우리가 추정값을 넣지 않는다). 공연장 선택 시에는
 // venues.json에 확인해 둔 교통·주차 안내만 보여주고, 금액 칸은 사용자가 직접 채운다.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { allVenueNames, getVenueInfo, venueSlug } from '../lib/venues';
+import { allVenueNames, getVenueInfo, venueSlug, rowLine } from '../lib/venues';
 
 const seen = new Set<string>();
 const venues = allVenueNames()
   .filter((n) => { const s = venueSlug(n); if (seen.has(s)) return false; seen.add(s); return true; })
   .map((name) => {
     const info = getVenueInfo(name);
-    return { name, slug: venueSlug(name), transit: (info?.transit ?? []).slice(0, 2), parking: info?.parking ?? '', rate: info?.parkingRate ?? null };
+    return { name, slug: venueSlug(name), transit: (info?.transit ?? []).slice(0, 2).map(rowLine), parking: (info?.parking ?? []).slice(0, 4).map(rowLine), rate: info?.parkingRate ?? null };
   });
 
 const faqs = [
@@ -93,7 +93,7 @@ const jsonLd = {
 <script id="venue-data" type="application/json" set:html={JSON.stringify(venues)} />
 <script>
   type Rate = { label: string; unitMin: number; unitWon: number; freeMin: number; dayMax: number };
-  type V = { name: string; slug: string; transit: string[]; parking: string; rate: Rate | null };
+  type V = { name: string; slug: string; transit: string[]; parking: string[]; rate: Rate | null };
   const venues: V[] = JSON.parse(document.getElementById('venue-data')!.textContent || '[]');
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
   const KEY = 'krconcerts:trip-cost';
@@ -117,7 +117,7 @@ const jsonLd = {
     if (v?.rate) document.getElementById('rate-note')!.textContent = v.rate.label;
     if (!v) { box.innerHTML = ''; return; }
     const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
-    const lines = [...v.transit, v.parking].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
+    const lines = [...v.transit, ...v.parking].map((t) => `<li>${esc(t)}</li>`).join('');
     box.innerHTML = (lines ? `<ul>${lines}</ul>` : '') + `<a href="/venues/${v.slug}/">공연장 상세 보기 →</a>`;
   }
 

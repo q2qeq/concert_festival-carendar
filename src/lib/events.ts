@@ -302,7 +302,8 @@ export interface ConcertEvent {
     startTime?: string;
     runningTime?: string;
     age?: string;
-    items?: { label: string; value: string }[];
+    // 값이 하나면 value, 조건이 여럿이면 rows(시점·대상별 값)로 나눠 적는다. note는 쪼개면 오해가 생기는 조건만.
+    items?: { label: string; value?: string; rows?: { label: string; value: string }[]; note?: string }[];
     checkedAt: string; // YYYY-MM-DD
     source: { label: string; url: string };
   };

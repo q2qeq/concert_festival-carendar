@@ -8,12 +8,21 @@ export interface VenueFood {
   photoUrl?: string;
 }
 
+// 교통·주차는 문장이 아니라 항목(수단·요금 종류)과 값으로 적는다(2026-12-01).
+export interface InfoRow {
+  label: string;
+  value: string;
+}
+
+// 검색 설명·계산기처럼 한 줄이 필요한 곳에서 쓴다.
+export const rowLine = (r: InfoRow) => `${r.label}: ${r.value}`;
+
 export interface VenueInfo {
   address?: string;
-  transit?: string[];
-  parking?: string;
-  // 주차 보강용 - 공식 안내가 확인되지 않은 항목은 '알려져 있다'로 표기하고 checkedAt으로 확인일을 남긴다.
-  parkingTips?: string[];
+  transit?: InfoRow[];
+  parking?: InfoRow[];
+  // 조건이 얽혀 항목으로 쪼개면 오해가 생기는 주의사항만. 방문자 후기에서 온 값은 항목 이름에 '(방문자 후기)'를 붙인다.
+  parkingNotes?: string[];
   parkingCheckedAt?: string; // YYYY-MM-DD
   // 코인락커/화장실/흡연장 위치 - 셋 다 선택 필드. 다른 필드들과 같은 원칙으로,
   // 실제 확인된 정보만 채운다(추측·일반화 금지) - 확인 전까지는 비워둔다.

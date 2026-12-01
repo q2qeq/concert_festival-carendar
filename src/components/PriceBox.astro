@@ -17,8 +17,8 @@ const checked = event.pricesCheckedAt ? `${Number(event.pricesCheckedAt.slice(5,
       ))}
     </dl>
     <p class="price-note">
-      정가 기준이에요. 예매 수수료와 할인은 예매처에서 확인하세요.
-      {event.pricesSource && <> {checked && `${checked}에 `}<a href={event.pricesSource.url} target="_blank" rel="noopener noreferrer">{event.pricesSource.label}</a>에서 확인했어요.</>}
+      정가 · 예매 수수료·할인 별도
+      {event.pricesSource && <> · {checked && `${checked} 확인 · `}<a href={event.pricesSource.url} target="_blank" rel="noopener noreferrer">{event.pricesSource.label} ↗</a></>}
     </p>
     <p class="aside-line">
       <span>교통·숙박까지 더하면 얼마일까요?</span>
