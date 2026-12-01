@@ -7366,7 +7366,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26011116"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-11-30",
     "signatureSong": {
       "title": "青春狂走曲",
       "videoId": "0pYh4Tq1Eh8",
@@ -7419,7 +7419,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213843"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-11-30",
     "facts": {
       "startTime": "오후 7시 30분",
       "runningTime": "90분",
@@ -7655,7 +7655,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26010352"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-11-30",
     "facts": {
       "runningTime": "90분",
       "age": "만 7세 이상",
@@ -7731,6 +7731,10 @@
       {
         "label": "한국경제매거진 - 돌아온 칼리드…8년 만에 단독 내한, 월드투어 서울 공연 개최",
         "url": "https://magazine.hankyung.com/money/article/202607070138c"
+      },
+      {
+        "label": "노컷뉴스 - Khalid cancels December 5 Korea concert (2026-11-23)",
+        "url": "https://en.nocutnews.co.kr/news/6611354"
       }
     ],
     "enrichmentCheckedAt": "2026-09-03",
@@ -7763,8 +7767,8 @@
       "label": "NOL 티켓 예매 페이지",
       "url": "https://nol.yanolja.com/ticket/products/26009919"
     },
-    "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleState": "closed",
+    "saleCheckedAt": "2026-12-01",
     "signatureSong": {
       "title": "Young Dumb & Broke",
       "videoId": "IPfJnp1guPc",
@@ -7776,7 +7780,15 @@
         "url": "https://en.wikipedia.org/wiki/Young_Dumb_%26_Broke"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "status": "cancelled",
+    "updates": [
+      {
+        "date": "2026-11-23",
+        "text": "라이브네이션코리아가 12월 5일 킨텍스 공연 취소를 발표했어요. 취소 이유는 밝히지 않았어요. 예매한 티켓은 수수료 없이 원래 결제 수단으로 전액 환불되고, 카드 승인 취소는 일괄 처리돼 반영까지 5~7일쯤 걸릴 수 있다고 해요. 환불 문의는 NOL 고객센터(1544-1555)예요.",
+        "sourceUrl": "https://nol.yanolja.com/ticket/products/26009919"
+      }
+    ]
   },
   {
     "id": "sophie-powers-seoul-2026-12",
@@ -7960,7 +7972,7 @@
       "url": "https://ticket.yes24.com/Perf/60211"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-01",
     "facts": {
       "runningTime": "120분",
       "age": "만 8세 이상",
@@ -8167,7 +8179,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26009565"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-01",
     "signatureSong": {
       "title": "Tadow (FKJ & Masego)",
       "videoId": "hC8CH0Z3L54",
@@ -8288,7 +8300,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26012276"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-01",
     "merchCheckedAt": "2026-11-30",
     "signatureSong": {
       "title": "When the Sun Hits",
@@ -8656,7 +8668,14 @@
         "url": "https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%8A%B9%EC%B2%A0"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "updates": [
+      {
+        "date": "2026-12-01",
+        "text": "11월 18일에는 전 좌석이 매진이었는데, 12월 1일 NOL 예매 페이지를 다시 보니 VIP석 15석·R석 2석이 남아 있었어요(FS석은 0석). 잔여석은 수시로 바뀌어요.",
+        "sourceUrl": "https://nol.yanolja.com/ticket/products/26011556"
+      }
+    ]
   },
   {
     "id": "benny-sings-seoul-2026-12",
@@ -13162,8 +13181,8 @@
       "label": "멜론티켓 예매 페이지",
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214279"
     },
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-11-27",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-01",
     "facts": {
       "startTime": "오후 7시 30분",
       "runningTime": "120분",
@@ -13494,7 +13513,9 @@
         "url": "https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%A9%E3%82%A4%E3%83%88_%28ASIAN_KUNG-FU_GENERATION%E3%81%AE%E6%9B%B2%29"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2026-11-30"
   },
   {
     "id": "tori-kelly-seoul-2027-05",
