@@ -112,7 +112,8 @@ export interface ShuttleBusInfo {
   appName?: string; // booking app/platform name, if different from operator
   url?: string; // booking link
   routes?: string[]; // e.g. ["서울(잠실) ↔ 자라섬", "홍대 ↔ 인천 파라다이스시티"]
-  note?: string; // price, schedule caveats, "선착순 마감" etc.
+  note?: string; // price, schedule caveats, "선착순 마감" etc. 화면에 나온다.
+  scanNote?: string; // 셔틀 스캔의 확인 기록. 화면에 나오지 않는다.
 }
 
 // A real, sourced fan-chant/응원법("cheer guide") reference for this show - an
@@ -255,6 +256,8 @@ export interface ConcertEvent {
   // published - lineup reveals, ticket opens, notable news. Renders as a visible
   // "최근 업데이트" log so readers have a reason to check back on this page.
   updates?: UpdateLogEntry[];
+  // 정기 작업의 확인 기록(못 찾음·변화 없음 등). 화면에 나오지 않는다.
+  watchLog?: UpdateLogEntry[];
   // Citations for the research above. Rendered in small print at the very bottom
   // of the page, separate from the reader-facing content.
   sources?: EventSource[];

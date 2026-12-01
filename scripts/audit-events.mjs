@@ -82,6 +82,16 @@ for (const e of events) {
   const plain = (e.description ?? '').split(/(?<=[.!?])\s+/).map((t) => t.trim()).filter((t) => /다[.!]?$/.test(t));
   if (plain.length) add('WARN', e, `소개문(description)이 해요체가 아님: "${plain[0].slice(-24)}" 외 ${plain.length - 1}문장 - "~요."로 바꿔 주세요`);
 
+  // 화면에 나오는 칸에 작업 기록이 들어가면 안 된다(2026-12-01). 확인 기록은 watchLog·scanNote에 둔다.
+  const shown = [
+    e.description,
+    ...(e.updates ?? []).map((u) => u.text),
+    ...(e.shuttleBus ?? []).map((s) => s.note),
+    ...(e.merch ?? []).map((m) => m.note),
+  ];
+  const internal = shown.find((t) => t && /워치|셔틀 스캔|DROPPED|비노출|event.merch|officialSns|mdUrl|Claude|3단계는|재확인했|반영하지 않|미기재/.test(t));
+  if (internal) add('ERROR', e, `화면에 나오는 문장에 작업 기록이 있음(watchLog·scanNote로 옮기기): "${internal.slice(0, 40)}"`);
+
   for (const u of e.updates ?? []) {
     if (!ISO.test(u.date)) add('ERROR', e, `updates 날짜 형식 이상 (${u.date})`);
     else if (u.date > today) add('WARN', e, `updates에 미래 날짜 (${u.date})`);
