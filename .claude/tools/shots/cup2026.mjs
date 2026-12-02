@@ -11,7 +11,7 @@ await shot('k0-intro');
 await click('.in-rounds button[data-n="128"]'); await p.waitForTimeout(300);
 await click('.pc:nth-child(1) [data-m="went"]');
 await shot('k1-128');
-for (let i = 0; i < 64; i++) { await click(`.pc:nth-child(${i % 2 ? 3 : 1}) .pc-pick`); await p.waitForTimeout(420); }
+for (let i = 0; i < 64; i++) { await click(`.pc:nth-child(${i % 2 ? 2 : 1}) .pc-pick`); await p.waitForTimeout(420); }
 await shot('k2-stage64');
 // 처음으로 → 16강 새로
 await click('#st-go'); await p.waitForTimeout(200); await click('#quit'); await p.waitForTimeout(200);
@@ -22,9 +22,9 @@ while (await p.evaluate(() => document.getElementById('cup').dataset.step) !== '
   const step = await p.evaluate(() => document.getElementById('cup').dataset.step);
   if (step === 'stage') { if (n === 9) await shot('k3-stage4'); await click('#st-go'); await p.waitForTimeout(200); continue; }
   if (n % 3 === 0) await click('.pc:nth-child(1) [data-m="went"]');
-  if (n % 4 === 1) await click('.pc:nth-child(3) [data-m="lost"]');
+  if (n % 4 === 1) await click('.pc:nth-child(2) [data-m="lost"]');
   if (n === 14) await shot('k3b-final');
-  await click(`.pc:nth-child(${n % 2 ? 3 : 1}) .pc-pick`); await p.waitForTimeout(450); n++;
+  await click(`.pc:nth-child(${n % 2 ? 2 : 1}) .pc-pick`); await p.waitForTimeout(450); n++;
 }
 for (let i = 0; i < 5; i++) { await p.waitForTimeout(i === 4 ? 1500 : 500); await shot(`k4-rv${i}`); await click('#rv-next'); }
 await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);

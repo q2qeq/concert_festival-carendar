@@ -61,7 +61,9 @@ function gapsOf(e) {
     g.push({ key: 'old-price', level: 'low', msg: `가격 확인한 지 45일 넘음(${e.pricesCheckedAt})` });
   }
   if (!e.facts && links.some(isProduct)) g.push({ key: 'no-facts', level: 'low', msg: '관람 조건(facts: 시작 시각·러닝타임·연령·매수 제한) 없음. 예매처 상품 페이지에서 확인해 넣기' });
-  if (!e.posterUrl) g.push({ key: 'no-poster', level: links.length ? 'mid' : 'low', msg: '포스터 없음' });
+  // 첫 화면 티켓오픈 시간표·'이번 주 새 공연'에 나오는 공연은 포스터가 빠지면 바로 눈에 띈다(2026-12-02 사용자 지적)
+  const onLanding = (openFuture && openMs - Date.now() < 30 * 86400000) || (e.addedAt && Date.now() - Date.parse(e.addedAt) < 7 * 86400000);
+  if (!e.posterUrl) g.push({ key: 'no-poster', level: onLanding ? 'high' : links.length ? 'mid' : 'low', msg: onLanding ? '포스터 없음 (첫 화면에 빈칸으로 보임)' : '포스터 없음' });
   if (!e.description) g.push({ key: 'no-desc', level: 'mid', msg: '소개(description) 없음' });
   if (!e.sources?.length) g.push({ key: 'no-source', level: 'mid', msg: '출처(sources) 없음' });
   if (/공지 워치로 막 발견|자동 발견·게시/.test(e.note ?? '') && e.addedAt === undefined && !e.description) {
@@ -81,6 +83,12 @@ function hintsOf(e, gaps) {
     h.push(`예스24 검색: https://ticket.yes24.com/New/Search/Search.aspx?query=${q(e)}`);
     if (e.officialUrl) h.push(`공식 공지(예매처·가격이 적혀 있는 경우가 많음): ${e.officialUrl}`);
     for (const s of (e.sources ?? []).filter((s) => NOTICE_URL.test(s.url)).slice(0, 2)) h.push(`티켓오픈 공지의 '예매하기/상세보기' 버튼: ${s.url}`);
+  }
+  if (need.has('no-poster')) {
+    // 상품 이미지는 오픈 며칠 전에 올라오는 일이 많다. 전에 없었어도 다시 본다
+    const tl = linksOf(e).map((u) => u.match(/ticketlink\.co\.kr\/product\/(\d+)/)?.[1]).find(Boolean);
+    if (tl) h.push(`티켓링크 상품 이미지: https://mapi.ticketlink.co.kr/mapi/product/${tl} 의 productImagePath (열어서 날짜·공연장 확인)`);
+    h.push('포스터 주소를 posterUrl에 넣고 npm run posters:cache → npm run og:cards -- <id>');
   }
   if (need.has('no-price') && linksOf(e).some((u) => /yes24|melon/.test(u))) h.push('예스24·멜론 링크가 있으면 npm run prices:sync 로 자동 채움');
   return h;

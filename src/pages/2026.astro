@@ -6,6 +6,7 @@
 // 서버로 가는 건 우승 공연 id 하나뿐(/api/vote, 공연별 표 수만 센다).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import pool from '../data/wrap2026-cup.json';
+import videos from '../data/wrap2026-videos.json';
 
 const YEAR = '2026';
 // KOPIS 공연장 이름은 '시설 + 홀'이라 시설 이름이 두 번 나오는 일이 많다(부산아시아드 경기장 부산아시아드 주경기장)
@@ -15,28 +16,30 @@ const venue = (v: string) => {
   const again = s.indexOf(` ${first}`, first.length);
   return again > 0 ? s.slice(again + 1) : s;
 };
-const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p }));
+const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p, y: (videos as Record<string, { v: string; title: string; channel: string }>)[e.id] ?? null }));
 const ROUNDS = [128, 64, 32, 16];
 ---
 <BaseLayout
   title="2026 공연 월드컵 - 올해의 공연 128강"
   description="올해 예매가 많았던 단독 콘서트 128팀으로 이상형 월드컵처럼 나의 2026 올해의 공연을 뽑아요. 다녀온 공연과 광탈한 공연을 표시하면 직관 정산 카드도 만들어져요."
 >
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
   <div class="cup" id="cup" data-step="intro">
     <!-- 시작 -->
     <section class="sc s-intro" aria-labelledby="cup-title">
-      <div class="in-grid" aria-hidden="true">
-        {list.slice(0, 18).map((e) => <img src={e.p} alt="" width="90" height="126" />)}
+      <div class="fo" aria-hidden="true">
+        <span class="fo-c"><img id="fo-a" src={list[13].p} alt="" width="360" height="504" /></span>
+        <b class="fo-vs">VS</b>
+        <span class="fo-c"><img id="fo-b" src={list[27].p} alt="" width="360" height="504" /></span>
       </div>
-      <h1 id="cup-title">{YEAR} 공연 월드컵</h1>
-      <p class="in-sub">올해 예매 많았던 {list.length}팀 중 마지막 한 팀</p>
+      <h1 id="cup-title"><span>{YEAR}</span> 공연 월드컵</h1>
       <button type="button" class="btn-line" id="resume" hidden></button>
       <div class="in-rounds" role="group" aria-label="몇 강으로 시작할지">
         {ROUNDS.map((n) => (
           <button type="button" data-n={n}><b>{n}강</b><span>{n - 1}판</span></button>
         ))}
       </div>
-      <p class="in-tip">다녀온 공연엔 갔어요, 떨어진 공연엔 광탈. 끝나면 올해 직관 정산이 같이 나와요.</p>
       <p class="in-src">후보 · <a href="https://www.kopis.or.kr/" target="_blank" rel="noopener noreferrer">KOPIS</a> 대중음악 주간 예매 순위 합산(2025.11~2026.12.1), 트로트·오디션 투어·페스티벌 제외</p>
     </section>
 
@@ -48,6 +51,7 @@ const ROUNDS = [128, 64, 32, 16];
       </div>
       <div class="m-bar"><i id="m-bar"></i></div>
       <div class="pair" id="pair"></div>
+      <div class="player" id="player" hidden></div>
       <div class="m-foot">
         <button type="button" class="m-undo" id="undo">되돌리기</button>
         <button type="button" class="m-undo" id="quit">처음으로</button>
@@ -94,10 +98,17 @@ const ROUNDS = [128, 64, 32, 16];
 
   /* 시작 */
   .s-intro { gap: 0.9rem; }
-  .in-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-  .in-grid img { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 4px; }
-  .s-intro h1 { font-size: 2.6rem; line-height: 1.1; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
-  .in-sub { margin: 0; color: var(--fg-2); font-size: 1.05rem; }
+  .fo { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.4rem; }
+  .fo-c { display: block; border-radius: 8px; overflow: hidden; background: var(--card); }
+  .fo-c img { display: block; width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; }
+  .fo-c:first-child { transform: rotate(-2deg); }
+  .fo-c:last-child { transform: rotate(2deg); }
+  .fo-c.flip img { animation: flip 0.45s ease both; }
+  @keyframes flip { from { transform: rotateY(90deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+  .fo-vs, :global(.vs) { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; color: var(--ink); background: var(--fg); border-radius: 50%; display: grid; place-items: center; }
+  .fo-vs { position: absolute; left: 50%; top: 50%; width: 4.2rem; height: 4.2rem; margin: -2.1rem 0 0 -2.1rem; font-size: 1.7rem; border: 4px solid var(--bg); z-index: 2; }
+  .s-intro h1 { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 3.1rem; line-height: 1.05; margin: 0.6rem 0 0; letter-spacing: -0.01em; word-break: keep-all; }
+  .s-intro h1 span { color: var(--cheese); }
   .in-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
   .in-rounds button { font: inherit; display: flex; justify-content: space-between; align-items: baseline; background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 8px; padding: 1rem 1rem; cursor: pointer; }
   .in-rounds button:hover { background: var(--btn); color: var(--ink); border-color: var(--btn); }
@@ -105,19 +116,32 @@ const ROUNDS = [128, 64, 32, 16];
   .in-rounds b { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
   .in-rounds span { font-size: 0.8rem; opacity: 0.55; font-variant-numeric: tabular-nums; }
   .btn-line[hidden] { display: none; }
-  .in-tip { margin: 0.2rem 0 0; color: var(--fg-3); font-size: 0.88rem; line-height: 1.5; word-break: keep-all; }
   .in-src { margin: auto 0 0; padding-top: 1rem; color: var(--muted); font-size: 0.75rem; line-height: 1.5; word-break: keep-all; }
   .in-src a { color: var(--muted); }
 
   /* 경기 */
   .m-top { display: flex; justify-content: space-between; align-items: baseline; }
-  .m-round { font-size: 1.5rem; font-weight: 900; }
+  .m-round { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 2.1rem; line-height: 1; }
   .m-n { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
   .m-bar { height: 3px; background: var(--line); border-radius: 2px; margin: 0.6rem 0 1rem; overflow: hidden; }
   .m-bar i { display: block; height: 100%; width: 0; background: var(--fg-2); transition: width 0.25s; }
-  .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.45rem; align-items: start; }
-  :global(.vs) { align-self: center; margin-top: -5rem; color: var(--muted); font-weight: 800; font-size: 0.95rem; }
-  :global(.pc) { display: flex; flex-direction: column; min-width: 0; transition: opacity 0.3s, transform 0.3s; }
+  .pair { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+  :global(.vs) { position: absolute; right: calc(-1.6rem - 0.3rem); top: 50%; width: 3.2rem; height: 3.2rem; margin-top: -1.6rem; font-size: 1.3rem; border: 4px solid var(--bg); z-index: 3; pointer-events: none; transition: opacity 0.2s; }
+  :global(.pc:first-child) { position: relative; z-index: 2; }
+  :global(.pair.done .vs) { opacity: 0; }
+  :global(.pc-art) { position: relative; }
+  :global(.pc-play) { position: absolute; right: 6px; bottom: 6px; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); display: grid; place-items: center; padding: 0; cursor: pointer; }
+  :global(.pc-play svg) { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  :global(.pc-play .i-stop), :global(.pc-play[aria-pressed='true'] .i-play) { display: none; }
+  :global(.pc-play[aria-pressed='true'] .i-stop) { display: block; }
+  :global(.pc-play[aria-pressed='true']) { background: var(--fg); color: var(--ink); border-color: var(--fg); }
+  :global(.pc-play:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
+  .player { margin-top: 0.9rem; }
+  .player[hidden] { display: none; }
+  :global(.player iframe) { display: block; width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 8px; background: var(--card); }
+  :global(.player p) { margin: 0.45rem 0 0; font-size: 0.8rem; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.player p b) { color: var(--fg); margin-right: 0.4rem; }
+  :global(.pc) { display: flex; flex-direction: column; min-width: 0; }
   :global(.pc-pick) { position: relative; display: block; padding: 0; border: 2px solid transparent; border-radius: 8px; background: var(--card); overflow: hidden; cursor: pointer; }
   :global(.pc-pick:hover) { border-color: var(--fg-3); }
   :global(.pc-pick:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
@@ -130,9 +154,12 @@ const ROUNDS = [128, 64, 32, 16];
   :global(.pc-marks) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-top: 0.55rem; }
   :global(.pc-marks button) { font: inherit; background: transparent; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.5rem 0; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
   :global(.pc-marks button[aria-pressed='true']) { background: var(--fg-2); color: var(--ink); border-color: var(--fg-2); }
-  :global(.pair.done .pc:not(.win)) { opacity: 0.2; }
+  :global(.pair.done .pc:not(.win)) { opacity: 0.15; filter: grayscale(1); transform: translateY(18px) rotate(var(--fall, -5deg)) scale(0.94); }
+  :global(.pair.done .pc:last-child:not(.win)) { --fall: 5deg; }
   :global(.pair.done .pc.win .pc-pick) { border-color: var(--cheese); }
-  :global(.pair.done .pc.win) { transform: translateY(-4px); }
+  :global(.pair.done .pc.win) { transform: scale(1.05); z-index: 1; }
+  :global(.pc) { transition: opacity 0.35s, transform 0.35s cubic-bezier(.2,.9,.3,1.3), filter 0.35s; }
+  @media (prefers-reduced-motion: reduce) { :global(.pc) { transition: opacity 0.2s; } :global(.pair.done .pc) { transform: none !important; } }
   .m-foot { display: flex; justify-content: space-between; margin-top: auto; padding-top: 1.2rem; }
   .m-undo { font: inherit; background: none; border: 0; color: var(--muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; padding: 0.4rem 0; }
   .m-undo:disabled { visibility: hidden; }
@@ -140,7 +167,7 @@ const ROUNDS = [128, 64, 32, 16];
   /* 라운드 사이 */
   .s-stage { justify-content: center; gap: 0.5rem; }
   .st-k { color: var(--fg-3); margin: 0; }
-  .st-big { font-size: 2.6rem; font-weight: 900; margin: 0 0 0.6rem; }
+  .st-big { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 3rem; line-height: 1.05; margin: 0 0 0.6rem; }
   .st-grid { display: grid; gap: 4px; margin-bottom: 1.2rem; grid-template-columns: repeat(var(--cols, 4), 1fr); }
   :global(.st-grid img) { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 4px; animation: pop 0.35s ease both; }
   @keyframes pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
@@ -194,7 +221,7 @@ const ROUNDS = [128, 64, 32, 16];
 </style>
 
 <script>
-  type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string };
+  type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string; y: { v: string; title: string; channel: string } | null };
   type Mark = 'went' | 'lost';
   type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[] };
   type Done = { start: number; winner: string; runner: string; semis: string[] };
@@ -239,6 +266,21 @@ const ROUNDS = [128, 64, 32, 16];
     else r.hidden = true;
   }
   paintResume();
+  // 시작 화면: 두 포스터가 번갈아 바뀌며 맞붙는다
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let side = 0;
+    setInterval(() => {
+      if (cup.dataset.step !== 'intro' || document.hidden) return;
+      const img = $<HTMLImageElement>(side ? 'fo-b' : 'fo-a');
+      const e = list[Math.floor(Math.random() * list.length)];
+      const next = new Image(); next.src = e.p;
+      next.onload = () => {
+        img.parentElement!.classList.remove('flip'); void img.offsetWidth;
+        img.src = e.p; img.parentElement!.classList.add('flip');
+      };
+      side = 1 - side;
+    }, 1300);
+  }
   $('resume').addEventListener('click', () => { if (state.run) { go('match'); showMatch(); } else if (state.done) reveal(); });
 
   const shuffle = <T,>(a: T[]) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -249,16 +291,31 @@ const ROUNDS = [128, 64, 32, 16];
     state.run = { start: n, round: shuffle(list.map((e) => e.id)).slice(0, n), next: [], mi: 0, semis: [], finals: [] };
     save(); go('match'); showMatch();
   }));
-  $('quit').addEventListener('click', () => { paintResume(); go('intro'); });
+  $('quit').addEventListener('click', () => { play(null); paintResume(); go('intro'); });
 
   // ── 경기 ──
+  const PLAY = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h3.5v12H7zM13.5 6H17v12h-3.5z"/></svg>';
+  let playing: string | null = null;
+  function play(id: string | null) {
+    playing = id;
+    const box = $('player');
+    document.querySelectorAll<HTMLButtonElement>('.pc-play').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.play === id)));
+    if (!id) { box.hidden = true; box.innerHTML = ''; return; }
+    const e = byId.get(id)!;
+    box.hidden = false;
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${e.y!.v}?autoplay=1&playsinline=1&rel=0" title="${esc(e.y!.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <p><b>${esc(e.a)}</b>${esc(e.y!.title)}</p>`;
+  }
   function card(e: Item) {
     const m = state.marks[e.id];
     return `<div class="pc" data-id="${e.id}">
-      <button type="button" class="pc-pick" aria-label="${esc(e.a)} 고르기">
-        <img src="${e.p}" alt="${esc(e.a)} 포스터" width="360" height="504" draggable="false">
-        <span class="pc-tag">${m === 'went' ? '갔어요' : m === 'lost' ? '광탈' : ''}</span>
-      </button>
+      <div class="pc-art">
+        <button type="button" class="pc-pick" aria-label="${esc(e.a)} 고르기">
+          <img src="${e.p}" alt="${esc(e.a)} 포스터" width="360" height="504" draggable="false">
+          <span class="pc-tag">${m === 'went' ? '갔어요' : m === 'lost' ? '광탈' : ''}</span>
+        </button>
+        ${e.y ? `<button type="button" class="pc-play" data-play="${e.id}" aria-label="${esc(e.a)} ${esc(e.y.title)} 듣기" aria-pressed="${playing === e.id}">${PLAY}</button>` : ''}
+      </div>
       <p class="pc-name">${esc(e.a)}</p>
       <p class="pc-meta"><em>${when(e)}</em>${esc(where(e))}</p>
       <div class="pc-marks">
@@ -279,7 +336,9 @@ const ROUNDS = [128, 64, 32, 16];
     $('m-bar').style.width = `${(r.mi / (size / 2)) * 100}%`;
     const pair = $('pair');
     pair.classList.remove('done');
-    pair.innerHTML = card(a) + '<span class="vs">vs</span>' + card(b);
+    if (playing && playing !== a.id && playing !== b.id) play(null);
+    pair.innerHTML = card(a) + card(b);
+    pair.querySelector('.pc-art')!.insertAdjacentHTML('beforeend', '<span class="vs" aria-hidden="true">VS</span>');
     $<HTMLButtonElement>('undo').disabled = r.mi === 0;
     preload(r);
   }
@@ -288,6 +347,7 @@ const ROUNDS = [128, 64, 32, 16];
     const pc = t.closest<HTMLElement>('.pc');
     if (!pc || !state.run) return;
     const id = pc.dataset.id!;
+    if (t.closest('.pc-play')) { play(playing === id ? null : id); return; }
     const mb = t.closest<HTMLButtonElement>('[data-m]');
     if (mb) {
       const m = mb.dataset.m as Mark;
@@ -324,6 +384,7 @@ const ROUNDS = [128, 64, 32, 16];
   });
 
   function stage(prev: number) {
+    play(null);
     const r = state.run!;
     const n = r.round.length;
     $('st-k').textContent = `${NAMES[prev]} 끝`;
@@ -336,6 +397,7 @@ const ROUNDS = [128, 64, 32, 16];
   $('st-go').addEventListener('click', () => { go('match'); showMatch(); });
 
   function finish() {
+    play(null);
     const r = state.run!;
     const winner = r.round[0];
     state.done = { start: r.start, winner, runner: r.finals.find((id) => id !== winner)!, semis: r.semis.filter((id) => !r.finals.includes(id)) };
@@ -374,7 +436,7 @@ const ROUNDS = [128, 64, 32, 16];
        <p class="rv-sub">4강 · ${d.semis.map((id) => esc(byId.get(id)!.a)).join(' · ')}</p>`,
       `<p class="rv-k">월드컵에 나온 공연 중</p>
        <p class="rv-big"><b>${went.length}</b>번 갔고 <b class="lose">${lost.length}</b>번 광탈</p>
-       ${rows.length ? `<ul class="rv-list">${rows.map(({ e, w }) => `<li class="${w ? 'went' : ''}"><em>${md(e.d)}</em>${esc(e.a)}</li>`).join('')}</ul>` : '<p class="rv-sub">경기 중에 포스터 아래 갔어요 · 광탈을 누르면 여기에 모여요</p>'}`,
+       ${rows.length ? `<ul class="rv-list">${rows.map(({ e, w }) => `<li class="${w ? 'went' : ''}"><em>${md(e.d)}</em>${esc(e.a)}</li>`).join('')}</ul>` : ''}`,
       `<p class="rv-k">나의 직관 유형</p><img class="rv-cat" src="/mascot/${t.art}.webp" alt=""><p class="rv-mid">${t.name}</p><p class="rv-line">${t.line}</p>`,
       `<canvas class="rv-card" id="rv-card" width="1080" height="1350" aria-label="${year} 공연 월드컵 결과 카드"></canvas>
        <div class="rv-acts">
