@@ -8,7 +8,7 @@ await p.goto('http://localhost:4321/2026/', { waitUntil: 'networkidle' });
 const click = (sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
 const shot = async (name) => { await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${name}.png` }); };
 await shot('k0-intro');
-await click('.in-rounds button[data-n="128"]'); await click('#start'); await p.waitForTimeout(300);
+await click('.in-rounds button[data-n="128"]'); await p.waitForTimeout(300);
 await click('.pc:nth-child(1) [data-m="went"]');
 await shot('k1-128');
 for (let i = 0; i < 64; i++) { await click(`.pc:nth-child(${i % 2 ? 3 : 1}) .pc-pick`); await p.waitForTimeout(420); }
@@ -16,7 +16,7 @@ await shot('k2-stage64');
 // 처음으로 → 16강 새로
 await click('#st-go'); await p.waitForTimeout(200); await click('#quit'); await p.waitForTimeout(200);
 await shot('k0b-resume');
-await click('.in-rounds button[data-n="16"]'); await click('#start'); await p.waitForTimeout(300);
+await click('.in-rounds button[data-n="16"]'); await p.waitForTimeout(300);
 let n = 0;
 while (await p.evaluate(() => document.getElementById('cup').dataset.step) !== 'reveal' && n < 40) {
   const step = await p.evaluate(() => document.getElementById('cup').dataset.step);

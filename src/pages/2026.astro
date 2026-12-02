@@ -8,7 +8,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import pool from '../data/wrap2026-cup.json';
 
 const YEAR = '2026';
-const FEST = /페스티벌|festival|festa|워터밤|흠뻑쇼|JUMF|XMF|EDC|RAPBEAT|MADLY MEDLEY|FIRST MUSIC STATION|WONDERLIVET|더 글로우|민트 라이프|Weverse Con/i;
 // KOPIS 공연장 이름은 '시설 + 홀'이라 시설 이름이 두 번 나오는 일이 많다(부산아시아드 경기장 부산아시아드 주경기장)
 const venue = (v: string) => {
   const s = v.replace(/\s*\(구\.[^)]*\)/g, '').replace('네이버 아레나 앳 인스파이어 아레나', '인스파이어 아레나').replace('올림픽공원 KSPO DOME(체조경기장)', 'KSPO DOME').replace(/올림픽공원 티켓링크 라이브 아레나 \(핸드볼경기장\)/, '티켓링크 라이브 아레나').trim();
@@ -16,39 +15,29 @@ const venue = (v: string) => {
   const again = s.indexOf(` ${first}`, first.length);
   return again > 0 ? s.slice(again + 1) : s;
 };
-const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p, f: FEST.test(e.t) }));
+const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p }));
 const ROUNDS = [128, 64, 32, 16];
 ---
 <BaseLayout
   title="2026 공연 월드컵 - 올해의 공연 128강"
-  description="올해 예매가 많았던 콘서트·페스티벌 128개로 이상형 월드컵처럼 나의 2026 올해의 공연을 뽑아요. 다녀온 공연과 광탈한 공연을 표시하면 직관 정산 카드도 만들어져요."
+  description="올해 예매가 많았던 단독 콘서트 128팀으로 이상형 월드컵처럼 나의 2026 올해의 공연을 뽑아요. 다녀온 공연과 광탈한 공연을 표시하면 직관 정산 카드도 만들어져요."
 >
   <div class="cup" id="cup" data-step="intro">
     <!-- 시작 -->
     <section class="sc s-intro" aria-labelledby="cup-title">
       <div class="in-grid" aria-hidden="true">
-        {list.slice(0, 12).map((e) => <img src={e.p} alt="" width="90" height="126" />)}
+        {list.slice(0, 18).map((e) => <img src={e.p} alt="" width="90" height="126" />)}
       </div>
       <h1 id="cup-title">{YEAR} 공연 월드컵</h1>
-      <p class="in-sub">올해의 공연 한 개를 뽑아요</p>
-      <ul class="in-how">
-        <li><b>포스터 누르기</b>둘 중 더 좋은 공연</li>
-        <li><b>갔어요 · 광탈</b>붙는 공연마다 표시하면 직관 정산</li>
-      </ul>
-      <div class="in-rounds" role="group" aria-label="몇 강부터 할지">
+      <p class="in-sub">올해 예매 많았던 {list.length}팀 중 마지막 한 팀</p>
+      <button type="button" class="btn-line" id="resume" hidden></button>
+      <div class="in-rounds" role="group" aria-label="몇 강으로 시작할지">
         {ROUNDS.map((n) => (
-          <button type="button" data-n={n} aria-pressed={n === 32 ? 'true' : 'false'}>
-            <b>{n}강</b><span>{n - 1}판</span>
-          </button>
+          <button type="button" data-n={n}><b>{n}강</b><span>{n - 1}판</span></button>
         ))}
       </div>
-      <button type="button" class="btn-main" id="start">시작</button>
-      <button type="button" class="btn-line" id="resume" hidden></button>
-      <dl class="in-facts">
-        <div><dt>후보</dt><dd>올해 예매 많았던 공연 {list.length}개 · 강수가 적으면 그중 무작위</dd></div>
-        <div><dt>기준</dt><dd><a href="https://www.kopis.or.kr/" target="_blank" rel="noopener noreferrer">KOPIS</a> 대중음악 주간 예매 순위 · 2025.11~2026.12.1</dd></div>
-        <div><dt>저장</dt><dd>로그인 없음 · 이 기기에만</dd></div>
-      </dl>
+      <p class="in-tip">다녀온 공연엔 갔어요, 떨어진 공연엔 광탈. 끝나면 올해 직관 정산이 같이 나와요.</p>
+      <p class="in-src">후보 · <a href="https://www.kopis.or.kr/" target="_blank" rel="noopener noreferrer">KOPIS</a> 대중음악 주간 예매 순위 합산(2025.11~2026.12.1), 트로트·오디션 투어·페스티벌 제외</p>
     </section>
 
     <!-- 경기 -->
@@ -109,21 +98,16 @@ const ROUNDS = [128, 64, 32, 16];
   .in-grid img { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 4px; }
   .s-intro h1 { font-size: 2.6rem; line-height: 1.1; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
   .in-sub { margin: 0; color: var(--fg-2); font-size: 1.05rem; }
-  .in-how { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
-  .in-how li { display: flex; gap: 0.7rem; font-size: 0.9rem; color: var(--muted); }
-  .in-how b { color: var(--fg); min-width: 6.5rem; flex: none; }
-  .in-rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.3rem; }
-  .in-rounds button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 0.65rem 0.2rem; cursor: pointer; }
-  .in-rounds b { font-size: 1.05rem; }
-  .in-rounds span { font-size: 0.75rem; color: var(--muted); }
-  .in-rounds button[aria-pressed='true'] { background: var(--btn); color: var(--ink); border-color: var(--btn); }
-  .in-rounds button[aria-pressed='true'] span { color: var(--ink); opacity: 0.6; }
+  .in-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .in-rounds button { font: inherit; display: flex; justify-content: space-between; align-items: baseline; background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 8px; padding: 1rem 1rem; cursor: pointer; }
+  .in-rounds button:hover { background: var(--btn); color: var(--ink); border-color: var(--btn); }
+  .in-rounds button:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; }
+  .in-rounds b { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
+  .in-rounds span { font-size: 0.8rem; opacity: 0.55; font-variant-numeric: tabular-nums; }
   .btn-line[hidden] { display: none; }
-  .in-facts { margin: 0.4rem 0 0; display: grid; gap: 0.25rem; font-size: 0.8rem; }
-  .in-facts div { display: flex; gap: 0.6rem; }
-  .in-facts dt { color: var(--muted); min-width: 2.2rem; flex: none; }
-  .in-facts dd { margin: 0; color: var(--fg-3); }
-  .in-facts a { color: var(--fg-3); }
+  .in-tip { margin: 0.2rem 0 0; color: var(--fg-3); font-size: 0.88rem; line-height: 1.5; word-break: keep-all; }
+  .in-src { margin: auto 0 0; padding-top: 1rem; color: var(--muted); font-size: 0.75rem; line-height: 1.5; word-break: keep-all; }
+  .in-src a { color: var(--muted); }
 
   /* 경기 */
   .m-top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -210,7 +194,7 @@ const ROUNDS = [128, 64, 32, 16];
 </style>
 
 <script>
-  type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string; f: boolean };
+  type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string };
   type Mark = 'went' | 'lost';
   type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[] };
   type Done = { start: number; winner: string; runner: string; semis: string[] };
@@ -248,10 +232,6 @@ const ROUNDS = [128, 64, 32, 16];
   const go = (step: string) => { cup.dataset.step = step; window.scrollTo({ top: 0 }); };
 
   // ── 시작 화면 ──
-  const roundBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.in-rounds button'));
-  const paintRounds = () => roundBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === state.size)));
-  roundBtns.forEach((b) => b.addEventListener('click', () => { state.size = Number(b.dataset.n); save(); paintRounds(); }));
-  paintRounds();
   function paintResume() {
     const r = $<HTMLButtonElement>('resume');
     if (state.run) { r.hidden = false; r.textContent = `하던 ${NAMES[state.run.start]} 이어서 (${NAMES[state.run.round.length]})`; }
@@ -262,11 +242,13 @@ const ROUNDS = [128, 64, 32, 16];
   $('resume').addEventListener('click', () => { if (state.run) { go('match'); showMatch(); } else if (state.done) reveal(); });
 
   const shuffle = <T,>(a: T[]) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  $('start').addEventListener('click', () => {
-    const n = state.size;
+  // 강수 버튼을 누르면 바로 시작한다
+  document.querySelectorAll<HTMLButtonElement>('.in-rounds button').forEach((b) => b.addEventListener('click', () => {
+    const n = Number(b.dataset.n);
+    state.size = n;
     state.run = { start: n, round: shuffle(list.map((e) => e.id)).slice(0, n), next: [], mi: 0, semis: [], finals: [] };
     save(); go('match'); showMatch();
-  });
+  }));
   $('quit').addEventListener('click', () => { paintResume(); go('intro'); });
 
   // ── 경기 ──
@@ -369,7 +351,6 @@ const ROUNDS = [128, 64, 32, 16];
     if (went.length >= 8) return { name: '직관이 본업', line: `월드컵에 나온 공연만 ${went.length}개 다녀왔어요`, art: 'play' };
     if (lost.length >= 3 && lost.length > went.length) return { name: '광탈 수집가', line: `놓친 공연 ${lost.length}개, 그래도 또 줄 서요`, art: 'peek' };
     if (went.length === 0) return { name: '마음은 객석에', line: '올해는 화면 너머로 함께했어요', art: 'groom' };
-    if (win.f) return { name: '페스티벌 체질', line: '하루 종일 여러 무대가 좋아요', art: 'stretch' };
     if (went.length <= 2) return { name: '한 방 직관러', line: '꼭 보고 싶은 공연만 골라 갔어요', art: 'peek' };
     return { name: '잡식 직관러', line: '장르를 가리지 않고 다녔어요', art: 'run' };
   }
