@@ -5,10 +5,10 @@
 import { bannerEvent } from '../lib/events';
 import { wrapSeason } from '../lib/season';
 const { wide = false } = Astro.props as { wide?: boolean };
-// 연말 정산 기간에는 이 자리에 정산 띠를 보여 준다. 새 공연은 홈 '이번 주 새로 올라온 공연'에 그대로 나온다.
+// 연말 정산 기간에는 이 자리에 공연 월드컵(/2026/) 띠를 보여 준다. 새 공연은 홈 '이번 주 새로 올라온 공연'에 그대로 나온다.
 const ev = bannerEvent();
 const item = wrapSeason()
-  ? { id: 'wrap-2026', href: '/2026/', tag: '연말', text: '올해 몇 번 직관했나요? 2026 직관 정산', go: '만들기 →', label: '2026 직관 정산 알림' }
+  ? { id: 'cup-2026', href: '/2026/', tag: '연말', text: '나의 올해의 공연은? 2026 공연 월드컵', go: '시작 →', label: '2026 공연 월드컵 알림' }
   : ev
   ? { id: ev.id, href: `/events/${ev.id}/`, tag: '신규', text: ev.promoBanner, go: '자세히 →', label: '신규 공연 알림' }
   : null;

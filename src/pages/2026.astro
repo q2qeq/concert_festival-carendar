@@ -1,670 +1,563 @@
 ---
-// 2026 직관 정산 - 올해 다녀온 공연을 고르면 직관 유형·티켓 묶음·1년 발자국 중 골라 공유 카드(1080x1350 PNG)를 만들어 준다.
-// 고른 목록·직접 넣은 공연은 이 브라우저(localStorage 'krconcerts:wrap2026')에만 저장하고 서버로 보내지 않는다.
-// 서버로 가는 건 '올해의 공연'으로 고른 공연 id 하나뿐(/api/vote, 공연별 표 수만 센다).
-// 사이트에 공연이 쌓인 게 2026년 8월부터라, 1~8월 주요 내한·페스티벌은 결산 전용 목록(wrap2026-before.json)으로 채운다.
-// 이 목록은 고르기·카드·투표에만 쓰고 공연 페이지는 만들지 않는다. 출처를 열어 개최를 확인한 것만 넣었다(2026-11-30). 나머지는 직접 추가.
-// 쓴 돈은 묻지도 세지도 않는다(2026-12-01, 사용자 결정). 유형·도장 규칙은 src/lib/wrapType.ts.
+// 2026 공연 월드컵 - 올해 인기 공연 128개로 이상형 월드컵처럼 '나의 올해의 공연'을 뽑는다(2026-12-02 개편).
+// 붙는 공연마다 갔어요·광탈을 표시하면 그게 올해의 직관 정산이 된다. 끝나면 결과를 한 장씩 보여 주고 공유 카드(1080x1350 PNG)를 만든다.
+// 후보: src/data/wrap2026-cup.json (scripts/wrap2026-cup.mjs가 KOPIS 주간 예매 순위로 뽑았다). 포스터는 public/wrap2026/.
+// 진행 상황·표시는 이 브라우저(localStorage 'krconcerts:cup2026')에만 저장한다.
+// 서버로 가는 건 우승 공연 id 하나뿐(/api/vote, 공연별 표 수만 센다).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sortedEvents, isDomestic } from '../lib/events';
-import before from '../data/wrap2026-before.json';
+import pool from '../data/wrap2026-cup.json';
 
 const YEAR = '2026';
-// [저장 값, 버튼 글자]. 카드에 들어가는 짧은 말은 아래 스크립트의 TK_CARD
-const TICKETING = [['win', '대체로 한 번에 잡았어요'], ['cancel', '취켓팅으로 살아났어요'], ['lose', '놓친 공연이 많았어요']];
-const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
-const short = (s: string) => s.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-const kind = (g: string) => (g === '페스티벌' ? 'fest' : isDomestic({ genre: g } as never) ? 'kr' : 'intl');
-
-const siteList = sortedEvents()
-  .filter((e) => e.startDate.startsWith(YEAR) && (e.status ?? 'scheduled') === 'scheduled')
-  .reverse()
-  .map((e) => ({
-    id: e.id,
-    a: short(e.artist),
-    d: e.startDate,
-    v: e.venue,
-    k: kind(e.genre),
-    up: e.startDate > today,
-    x: false, // true면 공연 페이지가 없는 결산 전용 항목
-  }));
-const beforeList = before.map((e) => ({ id: e.id, a: short(e.artist), d: e.startDate, v: e.venue, k: e.kind, up: false, x: true }));
-const list = [...siteList, ...beforeList].sort((a, b) => b.d.localeCompare(a.d));
-
-const months = [...new Set(list.map((e) => e.d.slice(0, 7)))];
-const byMonth = months.map((m) => ({ m, label: `${Number(m.slice(5))}월`, items: list.filter((e) => e.d.startsWith(m)) }));
-// 아래 기록 영역은 직관냥에 공연 페이지가 있는 것만 센다
-const count = (k: string) => siteList.filter((e) => e.k === k).length;
-const venueCount = new Set(siteList.map((e) => e.v)).size;
-const siteMonths = byMonth
-  .map((g) => ({ label: g.label, n: g.items.filter((e) => !e.x).length }))
-  .filter((g) => g.n > 0)
-  .reverse();
-const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
+const FEST = /페스티벌|festival|festa|워터밤|흠뻑쇼|JUMF|XMF|EDC|RAPBEAT|MADLY MEDLEY|FIRST MUSIC STATION|WONDERLIVET|더 글로우|민트 라이프|Weverse Con/i;
+// KOPIS 공연장 이름은 '시설 + 홀'이라 시설 이름이 두 번 나오는 일이 많다(부산아시아드 경기장 부산아시아드 주경기장)
+const venue = (v: string) => {
+  const s = v.replace(/\s*\(구\.[^)]*\)/g, '').replace('네이버 아레나 앳 인스파이어 아레나', '인스파이어 아레나').replace('올림픽공원 KSPO DOME(체조경기장)', 'KSPO DOME').replace(/올림픽공원 티켓링크 라이브 아레나 \(핸드볼경기장\)/, '티켓링크 라이브 아레나').trim();
+  const first = s.split(' ')[0];
+  const again = s.indexOf(` ${first}`, first.length);
+  return again > 0 ? s.slice(again + 1) : s;
+};
+const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p, f: FEST.test(e.t) }));
+const ROUNDS = [128, 64, 32, 16];
 ---
 <BaseLayout
-  title="2026 직관 정산 - 올해 다녀온 공연 카드 만들기"
-  description="올해 다녀온 콘서트·내한공연·페스티벌을 고르면 직관 유형, 티켓 묶음, 1년 발자국 카드를 만들어 드려요. 독자 투표로 뽑는 2026 올해의 공연도 함께 볼 수 있어요."
+  title="2026 공연 월드컵 - 올해의 공연 128강"
+  description="올해 예매가 많았던 콘서트·페스티벌 128개로 이상형 월드컵처럼 나의 2026 올해의 공연을 뽑아요. 다녀온 공연과 광탈한 공연을 표시하면 직관 정산 카드도 만들어져요."
 >
-  <header class="wp-head">
-    <h1>2026 직관 정산</h1>
-    <p class="lead">올해 다녀온 공연을 고르면 나의 직관 유형과 정산 카드가 만들어져요. 고른 내용은 이 기기에만 저장되고, 로그인은 필요 없어요.</p>
-  </header>
-
-  <div class="wp-grid">
-    <section class="wp-pickers" aria-label="다녀온 공연 고르기">
-      <div class="wp-tools">
-        <label class="wp-search">
-          <span>공연 찾기</span>
-          <input type="search" id="wp-q" placeholder="아티스트·공연장 이름" autocomplete="off" />
-        </label>
-        <p class="wp-hint">직관냥에 올라온 {YEAR}년 공연 {siteList.length}개와 1~8월 주요 내한·페스티벌 {beforeList.length}개를 더했어요. 1~8월은 전부가 아니라서, 빠진 공연은 목록 맨 아래에서 직접 넣을 수 있어요.</p>
+  <div class="cup" id="cup" data-step="intro">
+    <!-- 시작 -->
+    <section class="sc s-intro" aria-labelledby="cup-title">
+      <div class="in-grid" aria-hidden="true">
+        {list.slice(0, 12).map((e) => <img src={e.p} alt="" width="90" height="126" />)}
       </div>
-
-      {byMonth.map((g) => (
-        <section class="wp-month" data-month={g.m}>
-          <h2>{g.label}</h2>
-          <ul>
-            {g.items.map((e) => (
-              <li class="wp-item" data-id={e.id} data-q={`${e.a} ${e.v}`.toLowerCase()}>
-                <button type="button" class="wp-pick" aria-pressed="false">
-                  <span class="wp-date">{md(e.d)}</span>
-                  <span class="wp-name">{e.a}</span>
-                  <span class="wp-venue">{e.v}{e.up && ' · 예정'}</span>
-                </button>
-                <div class="wp-extra" hidden>
-                  <label class="wp-best"><input type="radio" name="wp-best" value={e.id} /> 올해의 공연</label>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      <section class="wp-custom" aria-label="목록에 없는 공연">
-        <h2>목록에 없는 공연</h2>
-        <p class="wp-hint">위에 없는 공연은 이름을 적어 넣으세요. 카드에만 들어가요.</p>
-        <form id="wp-add" class="wp-add">
-          <input name="name" type="text" maxlength="40" placeholder="공연 이름" required aria-label="공연 이름" />
-          <button type="submit">추가</button>
-        </form>
-        <ul id="wp-custom-list" class="wp-custom-list"></ul>
-      </section>
-
-      <section class="wp-survey" aria-label="짧은 설문">
-        <h2>두 가지만 더</h2>
-        <p class="wp-hint">답하지 않아도 카드는 만들어져요. 답은 이 기기에만 저장되고 카드에만 들어가요.</p>
-        <p class="wp-q" id="wp-q-tk">올해 티켓팅은 어땠나요?</p>
-        <div class="wp-choices" role="group" aria-labelledby="wp-q-tk">
-          {TICKETING.map(([value, label]) => <button type="button" class="wp-choice" data-tk={value} aria-pressed="false">{label}</button>)}
-        </div>
-        <label class="wp-q" for="wp-wish">내년에 꼭 보고 싶은 아티스트는 누구인가요?</label>
-        <input id="wp-wish" class="wp-wish" type="text" maxlength="24" placeholder="아티스트 이름" autocomplete="off" />
-      </section>
+      <h1 id="cup-title">{YEAR} 공연 월드컵</h1>
+      <p class="in-sub">올해의 공연 한 개를 뽑아요</p>
+      <ul class="in-how">
+        <li><b>포스터 누르기</b>둘 중 더 좋은 공연</li>
+        <li><b>갔어요 · 광탈</b>붙는 공연마다 표시하면 직관 정산</li>
+      </ul>
+      <div class="in-rounds" role="group" aria-label="몇 강부터 할지">
+        {ROUNDS.map((n) => (
+          <button type="button" data-n={n} aria-pressed={n === 32 ? 'true' : 'false'}>
+            <b>{n}강</b><span>{n - 1}판</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="btn-main" id="start">시작</button>
+      <button type="button" class="btn-line" id="resume" hidden></button>
+      <dl class="in-facts">
+        <div><dt>후보</dt><dd>올해 예매 많았던 공연 {list.length}개 · 강수가 적으면 그중 무작위</dd></div>
+        <div><dt>기준</dt><dd><a href="https://www.kopis.or.kr/" target="_blank" rel="noopener noreferrer">KOPIS</a> 대중음악 주간 예매 순위 · 2025.11~2026.12.1</dd></div>
+        <div><dt>저장</dt><dd>로그인 없음 · 이 기기에만</dd></div>
+      </dl>
     </section>
 
-    <aside class="wp-result" id="wp-result" aria-label="정산 결과">
-      <div class="wp-sticky">
-        <p class="wp-sum" id="wp-sum">위 목록에서 다녀온 공연을 눌러 주세요.</p>
-        <div class="wp-styles" role="group" aria-label="카드 모양">
-          <button type="button" class="wp-style" data-style="type" aria-pressed="true">직관 유형</button>
-          <button type="button" class="wp-style" data-style="tickets" aria-pressed="false">티켓 묶음</button>
-          <button type="button" class="wp-style" data-style="year" aria-pressed="false">1년 발자국</button>
-        </div>
-        <canvas id="wp-card" width="1080" height="1350" aria-label="2026 직관 정산 카드 미리보기"></canvas>
-        <div class="wp-actions">
-          <button type="button" class="wp-btn wp-primary" id="wp-save">이미지 저장</button>
-          <button type="button" class="wp-btn" id="wp-share" hidden>공유하기</button>
-          <a class="wp-btn" id="wp-x" href="#" target="_blank" rel="noopener noreferrer" data-track-kind="share">X에 공유</a>
-        </div>
-        <p class="wp-note">카드 이미지는 이 기기에서 바로 만들어져요. 고른 공연 목록은 서버로 보내지 않아요.</p>
+    <!-- 경기 -->
+    <section class="sc s-match" aria-live="polite">
+      <div class="m-top">
+        <span class="m-round" id="m-round"></span>
+        <span class="m-n" id="m-n"></span>
       </div>
-    </aside>
+      <div class="m-bar"><i id="m-bar"></i></div>
+      <div class="pair" id="pair"></div>
+      <div class="m-foot">
+        <button type="button" class="m-undo" id="undo">되돌리기</button>
+        <button type="button" class="m-undo" id="quit">처음으로</button>
+      </div>
+    </section>
+
+    <!-- 라운드 사이 -->
+    <section class="sc s-stage">
+      <p class="st-k" id="st-k"></p>
+      <p class="st-big" id="st-big"></p>
+      <div class="st-grid" id="st-grid"></div>
+      <button type="button" class="btn-main" id="st-go">계속</button>
+    </section>
+
+    <!-- 결과 -->
+    <section class="sc s-reveal">
+      <div class="rv-bars" id="rv-bars"></div>
+      <div class="rv" id="rv"></div>
+      <div class="rv-nav">
+        <button type="button" class="m-undo" id="rv-prev">이전</button>
+        <button type="button" class="btn-main rv-next" id="rv-next">다음</button>
+      </div>
+    </section>
   </div>
 
-  <a class="wp-jump" id="wp-jump" href="#wp-result" hidden></a>
-
-  <section class="wp-vote" id="vote" aria-label="올해의 공연 투표">
-    <h2>독자가 뽑은 {YEAR} 올해의 공연</h2>
-    <p class="wp-hint">다녀온 공연 옆 '올해의 공연'을 고르면 한 표가 들어가요. 표 수만 세고 누가 골랐는지는 저장하지 않아요. 다시 고르면 표가 옮겨가요.</p>
-    <p class="wp-vote-state" id="wp-vote-state">투표 현황을 불러오는 중이에요.</p>
-    <ol class="wp-rank" id="wp-rank"></ol>
+  <section class="cup-vote" id="vote" aria-labelledby="vote-title" hidden>
+    <h2 id="vote-title">다른 사람들의 우승 공연</h2>
+    <p class="cv-state" id="cv-state"></p>
+    <ol class="cv-rank" id="cv-rank"></ol>
   </section>
 
-  <section class="wp-stats" aria-label={`${YEAR}년 직관냥 공연 기록`}>
-    <h2>직관냥에 올라온 {YEAR}년 공연</h2>
-    <p>
-      {YEAR}년에 직관냥이 정리한 공연은 {siteList.length}개예요. 해외 아티스트 내한공연 {count('intl')}개, 국내 가수 공연 {count('kr')}개, 페스티벌 {count('fest')}개이고,
-      공연장은 {venueCount}곳이에요. 직관냥은 {YEAR}년 8월부터 공연을 모으기 시작해서, 위 고르기 목록의 1~8월 공연은 따로 확인해 넣은 것이고 이 숫자에는 들어 있지 않아요.
-    </p>
-    <ul class="wp-months">
-      {siteMonths.map((g) => <li><span>{g.label}</span><b>{g.n}개</b></li>)}
-    </ul>
-  </section>
-
-  <script type="application/json" id="wp-data" set:html={JSON.stringify({ year: YEAR, list })} />
+  <script type="application/json" id="cup-data" set:html={JSON.stringify({ year: YEAR, list })} />
 </BaseLayout>
 
 <style>
-  .wp-head h1 { margin: 0.4rem 0 0.4rem; }
-  .lead { color: var(--fg-2); line-height: 1.7; max-width: 46rem; margin: 0 0 1.4rem; }
-  .wp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 2rem; align-items: start; }
-  .wp-sticky { position: sticky; top: 5rem; }
-  .wp-tools { display: grid; gap: 0.5rem; margin-bottom: 0.4rem; }
-  .wp-search { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--fg-3); }
-  .wp-search input, .wp-add input { font: inherit; font-size: 0.92rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.75rem; }
-  .wp-search input:focus, .wp-add input:focus { outline: 2px solid var(--cheese); outline-offset: 1px; }
-  .wp-hint { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
-  .wp-month h2, .wp-custom h2 { font-size: 1rem; margin: 1.4rem 0 0.5rem; color: var(--fg-2); }
-  .wp-month ul, .wp-custom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-  .wp-month[hidden], .wp-item[hidden] { display: none; }
-  .wp-item { border: 1px solid var(--line); border-radius: 6px; }
-  .wp-item.is-on { border-color: var(--fg-2); background: var(--card); }
-  .wp-pick { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: 0.6rem; width: 100%; padding: 0.6rem 0.75rem; }
-  .wp-pick:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; border-radius: 6px; }
-  .wp-pick:hover .wp-name { color: var(--cheese); }
-  .wp-date { grid-row: span 2; color: var(--cheese); font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 0.05rem; }
-  .wp-name { font-weight: 700; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wp-venue { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wp-item.is-on .wp-name::before { content: '✓ '; color: var(--fg); }
-  .wp-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0 0.75rem 0.7rem 4.55rem; }
-  .wp-extra[hidden] { display: none; }
-  .wp-best { font-size: 0.85rem; color: var(--fg-2); display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
-  .wp-best input { accent-color: var(--cheese); }
-  .wp-add { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
-  .wp-add input[name='name'] { flex: 1 1 12rem; }
-  .wp-add button, .wp-btn { font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--fg); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.9rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-  .wp-add button:hover, .wp-btn:hover { border-color: var(--fg-2); }
-  .wp-custom-list { margin-top: 0.6rem; }
-  .wp-custom-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
-  .wp-custom-list button { all: unset; cursor: pointer; color: var(--muted); font-size: 0.82rem; }
-  .wp-custom-list button:hover { color: var(--cheese); }
-  .wp-survey h2 { font-size: 1rem; margin: 1.8rem 0 0.4rem; color: var(--fg-2); }
-  .wp-q { display: block; margin: 1rem 0 0.45rem; font-size: 0.92rem; font-weight: 700; color: var(--fg); }
-  .wp-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .wp-choice { font: inherit; font-size: 0.88rem; color: var(--fg-2); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.8rem; cursor: pointer; }
-  .wp-choice:hover { border-color: var(--fg-2); }
-  .wp-choice[aria-pressed='true'] { color: var(--fg); font-weight: 700; background: var(--card); border-color: var(--fg-2); }
-  .wp-choice[aria-pressed='true']::before { content: '✓ '; }
-  .wp-wish { box-sizing: border-box; width: 100%; max-width: 22rem; font: inherit; font-size: 0.92rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.6rem 0.75rem; }
-  .wp-wish:focus, .wp-choice:focus-visible { outline: 2px solid var(--cheese); outline-offset: 1px; }
-  .wp-sum { margin: 0 0 0.7rem; color: var(--fg-2); font-size: 0.92rem; line-height: 1.6; }
-  .wp-sum b { color: var(--fg); }
-  .wp-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.6rem; }
-  .wp-style { font: inherit; font-size: 0.85rem; color: var(--fg-2); background: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.55rem 0.3rem; cursor: pointer; word-break: keep-all; }
-  .wp-style:hover { border-color: var(--fg-2); }
-  .wp-style[aria-pressed='true'] { color: var(--ink); background: var(--btn); border-color: var(--btn); font-weight: 700; }
-  #wp-card { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-  .wp-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
-  .wp-actions .wp-btn { flex: 1 1 auto; }
-  .wp-btn[hidden] { display: none; }
-  .wp-jump { display: none; }
-  .wp-primary { background: var(--btn); border-color: var(--btn); color: var(--ink); }
-  .wp-primary:hover { background: var(--btn-hi); border-color: var(--btn-hi); }
-  .wp-note { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
-  .wp-vote, .wp-stats { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1.4rem; }
-  .wp-vote h2, .wp-stats h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
-  .wp-vote-state { margin: 0.8rem 0 0; color: var(--fg-2); font-size: 0.92rem; }
-  .wp-rank { margin: 0.8rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; counter-reset: rank; }
-  .wp-rank li { counter-increment: rank; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
-  .wp-rank li::before { content: counter(rank); color: var(--fg-3); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .wp-rank a, .wp-rank b { color: var(--fg); font-weight: 700; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wp-rank a:hover { color: var(--cheese); }
-  .wp-rank span { color: var(--fg-3); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-  .wp-rank li.is-mine a, .wp-rank li.is-mine b { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.25em; }
-  .wp-stats p { color: var(--fg-2); line-height: 1.75; margin: 0; max-width: 46rem; }
-  .wp-months { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-  .wp-months li { display: flex; gap: 0.4rem; font-size: 0.9rem; color: var(--fg-3); }
-  .wp-months b { color: var(--fg); font-variant-numeric: tabular-nums; }
-  @media (max-width: 860px) {
-    .wp-grid { grid-template-columns: 1fr; }
-    .wp-result { scroll-margin-top: 4.5rem; }
-    .wp-jump:not([hidden]) { position: fixed; left: 1rem; right: 1rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); z-index: 20; display: block; text-align: center; padding: 0.85rem 1rem; border-radius: 6px; background: var(--btn); color: var(--ink); font-weight: 700; text-decoration: none; }
-    .wp-sticky { position: static; }
-    #wp-card { max-width: 360px; margin: 0 auto; }
-    .wp-extra { padding-left: 0.75rem; }
-  }
+  .cup { max-width: 520px; margin: 0 auto; }
+  .sc { display: none; flex-direction: column; min-height: calc(100svh - 10rem); padding: 0.4rem 0 1.5rem; }
+  .cup[data-step='intro'] .s-intro, .cup[data-step='match'] .s-match, .cup[data-step='stage'] .s-stage, .cup[data-step='reveal'] .s-reveal { display: flex; }
+  :global(.btn-main) { font: inherit; background: var(--btn); color: var(--ink); border: 0; border-radius: 8px; font-weight: 800; font-size: 1.05rem; padding: 0.95rem 1rem; cursor: pointer; width: 100%; text-align: center; text-decoration: none; }
+  :global(.btn-main:hover) { background: var(--btn-hi); }
+  :global(.btn-line) { font: inherit; background: transparent; color: var(--fg); border: 1px solid var(--line-2); border-radius: 8px; font-weight: 700; padding: 0.85rem 1rem; cursor: pointer; width: 100%; text-align: center; text-decoration: none; }
+  :global(.btn-line:hover) { border-color: var(--fg-2); }
+  :global(.btn-main:focus-visible), :global(.btn-line:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
+
+  /* 시작 */
+  .s-intro { gap: 0.9rem; }
+  .in-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .in-grid img { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 4px; }
+  .s-intro h1 { font-size: 2.6rem; line-height: 1.1; margin: 0.5rem 0 0; letter-spacing: -0.02em; }
+  .in-sub { margin: 0; color: var(--fg-2); font-size: 1.05rem; }
+  .in-how { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+  .in-how li { display: flex; gap: 0.7rem; font-size: 0.9rem; color: var(--muted); }
+  .in-how b { color: var(--fg); min-width: 6.5rem; flex: none; }
+  .in-rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.3rem; }
+  .in-rounds button { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 0.65rem 0.2rem; cursor: pointer; }
+  .in-rounds b { font-size: 1.05rem; }
+  .in-rounds span { font-size: 0.75rem; color: var(--muted); }
+  .in-rounds button[aria-pressed='true'] { background: var(--btn); color: var(--ink); border-color: var(--btn); }
+  .in-rounds button[aria-pressed='true'] span { color: var(--ink); opacity: 0.6; }
+  .btn-line[hidden] { display: none; }
+  .in-facts { margin: 0.4rem 0 0; display: grid; gap: 0.25rem; font-size: 0.8rem; }
+  .in-facts div { display: flex; gap: 0.6rem; }
+  .in-facts dt { color: var(--muted); min-width: 2.2rem; flex: none; }
+  .in-facts dd { margin: 0; color: var(--fg-3); }
+  .in-facts a { color: var(--fg-3); }
+
+  /* 경기 */
+  .m-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .m-round { font-size: 1.5rem; font-weight: 900; }
+  .m-n { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .m-bar { height: 3px; background: var(--line); border-radius: 2px; margin: 0.6rem 0 1rem; overflow: hidden; }
+  .m-bar i { display: block; height: 100%; width: 0; background: var(--fg-2); transition: width 0.25s; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.45rem; align-items: start; }
+  :global(.vs) { align-self: center; margin-top: -5rem; color: var(--muted); font-weight: 800; font-size: 0.95rem; }
+  :global(.pc) { display: flex; flex-direction: column; min-width: 0; transition: opacity 0.3s, transform 0.3s; }
+  :global(.pc-pick) { position: relative; display: block; padding: 0; border: 2px solid transparent; border-radius: 8px; background: var(--card); overflow: hidden; cursor: pointer; }
+  :global(.pc-pick:hover) { border-color: var(--fg-3); }
+  :global(.pc-pick:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
+  :global(.pc-pick img) { display: block; width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; }
+  :global(.pc-tag:empty) { display: none; }
+  :global(.pc-tag) { position: absolute; left: 6px; top: 6px; background: var(--bg); color: var(--fg); font-size: 0.75rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid var(--line-2); }
+  :global(.pc-name) { margin: 0.55rem 0 0; font-weight: 800; font-size: 1rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+  :global(.pc-meta) { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.pc-meta em) { font-style: normal; color: var(--cheese); font-weight: 700; margin-right: 0.3rem; }
+  :global(.pc-marks) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-top: 0.55rem; }
+  :global(.pc-marks button) { font: inherit; background: transparent; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.5rem 0; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  :global(.pc-marks button[aria-pressed='true']) { background: var(--fg-2); color: var(--ink); border-color: var(--fg-2); }
+  :global(.pair.done .pc:not(.win)) { opacity: 0.2; }
+  :global(.pair.done .pc.win .pc-pick) { border-color: var(--cheese); }
+  :global(.pair.done .pc.win) { transform: translateY(-4px); }
+  .m-foot { display: flex; justify-content: space-between; margin-top: auto; padding-top: 1.2rem; }
+  .m-undo { font: inherit; background: none; border: 0; color: var(--muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; padding: 0.4rem 0; }
+  .m-undo:disabled { visibility: hidden; }
+
+  /* 라운드 사이 */
+  .s-stage { justify-content: center; gap: 0.5rem; }
+  .st-k { color: var(--fg-3); margin: 0; }
+  .st-big { font-size: 2.6rem; font-weight: 900; margin: 0 0 0.6rem; }
+  .st-grid { display: grid; gap: 4px; margin-bottom: 1.2rem; grid-template-columns: repeat(var(--cols, 4), 1fr); }
+  :global(.st-grid img) { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 4px; animation: pop 0.35s ease both; }
+  @keyframes pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+
+  /* 결과 */
+  .rv-bars { display: flex; gap: 4px; margin-bottom: 1.2rem; }
+  :global(.rv-bars i) { flex: 1; height: 3px; border-radius: 2px; background: var(--line-2); }
+  :global(.rv-bars i.on) { background: var(--fg); }
+  .rv { flex: 1; display: flex; }
+  :global(.rv-in[hidden]) { display: none; }
+  :global(.rv-in) { flex: 1; display: flex; flex-direction: column; justify-content: center; animation: rise 0.45s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .rv-nav { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; margin-top: 1.2rem; }
+  .rv-nav .m-undo:disabled { visibility: hidden; }
+  .rv-next[hidden] { display: none; }
+  :global(.rv-k) { color: var(--fg-3); font-size: 1rem; margin: 0 0 0.6rem; }
+  :global(.rv-win) { width: 68%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 8px; border: 2px solid var(--cheese); }
+  :global(.rv-mid) { font-size: 2rem; font-weight: 800; margin: 0.8rem 0 0; line-height: 1.2; word-break: keep-all; }
+  :global(.rv-line) { color: var(--fg-2); font-size: 1.05rem; margin: 0.5rem 0 0; }
+  :global(.rv-line em) { font-style: normal; color: var(--cheese); font-weight: 700; }
+  :global(.rv-sub) { color: var(--muted); font-size: 0.9rem; margin: 0.8rem 0 0; }
+  :global(.rv-final) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  :global(.rv-final figure) { margin: 0; }
+  :global(.rv-final img) { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 6px; opacity: 0.55; }
+  :global(.rv-final .w img) { opacity: 1; border: 2px solid var(--cheese); }
+  :global(.rv-final figcaption) { margin-top: 0.4rem; font-weight: 800; color: var(--muted); }
+  :global(.rv-final .w figcaption) { color: var(--cheese); }
+  :global(.rv-big) { font-size: 1.6rem; font-weight: 800; margin: 0; }
+  :global(.rv-big b) { font-size: 5rem; line-height: 1; color: var(--cheese); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  :global(.rv-big b.lose) { color: var(--fg-3); }
+  :global(.rv-list) { list-style: none; padding: 0; margin: 1.4rem 0 0; border-top: 1px solid var(--line); }
+  :global(.rv-list li) { padding: 0.6rem 0; border-bottom: 1px solid var(--line); color: var(--fg-2); text-decoration: line-through; text-decoration-color: var(--faint); }
+  :global(.rv-list li.went) { text-decoration: none; }
+  :global(.rv-list em) { font-style: normal; color: var(--muted); margin-right: 0.6rem; font-variant-numeric: tabular-nums; }
+  :global(.rv-cat) { width: 180px; height: auto; }
+  :global(.rv-card) { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  :global(.rv-acts) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.8rem; }
+  :global(.rv-acts .full) { grid-column: 1 / -1; }
+
+  /* 투표 순위 */
+  .cup-vote { max-width: 520px; margin: 2rem auto 0; border-top: 1px solid var(--line); padding-top: 1.4rem; }
+  .cup-vote h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+  .cv-state { margin: 0.4rem 0 0; color: var(--fg-2); font-size: 0.92rem; }
+  .cv-rank { margin: 0.8rem 0 0; padding: 0; list-style: none; counter-reset: rank; }
+  :global(.cv-rank li) { counter-increment: rank; display: grid; grid-template-columns: 2rem 36px minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  :global(.cv-rank li::before) { content: counter(rank); color: var(--fg-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+  :global(.cv-rank img) { width: 36px; height: 50px; object-fit: cover; object-position: top; border-radius: 4px; }
+  :global(.cv-rank b) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.cv-rank span) { color: var(--fg-3); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  :global(.cv-rank li.mine b) { color: var(--cheese); }
 </style>
 
 <script>
-  import { typeOf, stampsOf as stamps, type Art } from '../lib/wrapType';
+  type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string; f: boolean };
+  type Mark = 'went' | 'lost';
+  type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[] };
+  type Done = { start: number; winner: string; runner: string; semis: string[] };
+  type State = { marks: Record<string, Mark>; size: number; run: Run | null; done: Done | null; voted: string | null };
+  type Art = 'groom' | 'nap-pair' | 'peek' | 'play' | 'run' | 'stretch';
 
-  type Item = { id: string; a: string; d: string; v: string; k: 'kr' | 'intl' | 'fest'; up: boolean; x: boolean };
-  type State = { style: string; picks: Record<string, true | null>; custom: { name: string }[]; best: string | null; voted: string | null; tk: string | null; wish: string };
-
-  const KEY = 'krconcerts:wrap2026';
-  const { year, list } = JSON.parse(document.getElementById('wp-data')!.textContent || '{}') as { year: string; list: Item[] };
-  const byId = new Map(list.map((e) => [e.id, e]));
+  const KEY = 'krconcerts:cup2026';
   const SITE = 'jikgwannyang.com/2026';
+  const { year, list } = JSON.parse(document.getElementById('cup-data')!.textContent || '{}') as { year: string; list: Item[] };
+  const byId = new Map(list.map((e) => [e.id, e]));
+  const NAMES: Record<number, string> = { 128: '128강', 64: '64강', 32: '32강', 16: '16강', 8: '8강', 4: '준결승', 2: '결승' };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
+  const when = (e: Item) => (e.e && e.e !== e.d ? `${md(e.d)}~${md(e.e)}` : md(e.d));
+  const where = (e: Item) => (e.more ? `${e.v} 외 ${e.more}곳` : e.v);
 
-  const load = (): State => {
+  // ── 저장 ──
+  const valid = (ids: unknown) => Array.isArray(ids) && ids.every((id) => byId.has(id));
+  function load(): State {
+    const base: State = { marks: {}, size: 32, run: null, done: null, voted: null };
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-      return { style: typeof v.style === 'string' ? v.style : 'type', picks: v.picks ?? {}, custom: Array.isArray(v.custom) ? v.custom.map((c: { name: string }) => ({ name: String(c.name) })) : [], best: v.best ?? null, voted: v.voted ?? null, tk: v.tk ?? null, wish: typeof v.wish === 'string' ? v.wish : '' };
-    } catch { return { style: 'type', picks: {}, custom: [], best: null, voted: null, tk: null, wish: '' }; }
-  };
+      const marks: Record<string, Mark> = {};
+      for (const [id, m] of Object.entries(v.marks ?? {})) if (byId.has(id) && (m === 'went' || m === 'lost')) marks[id] = m;
+      const run = v.run && valid(v.run.round) && valid(v.run.next) && valid(v.run.semis) && valid(v.run.finals) ? v.run : null;
+      const done = v.done && byId.has(v.done.winner) && byId.has(v.done.runner) && valid(v.done.semis) ? v.done : null;
+      return { marks, size: [128, 64, 32, 16].includes(v.size) ? v.size : 32, run, done, voted: typeof v.voted === 'string' ? v.voted : null };
+    } catch { return base; }
+  }
   const state = load();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장 못 해도 화면은 그대로 */ } };
-  // 목록에서 사라진 공연(취소 등)은 버린다
-  for (const id of Object.keys(state.picks)) {
-    if (!byId.has(id)) delete state.picks[id];
-    else state.picks[id] = true; // 예전에 저장한 가격 값은 버린다
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장 못 해도 진행은 된다 */ } };
+
+  const cup = $('cup');
+  const go = (step: string) => { cup.dataset.step = step; window.scrollTo({ top: 0 }); };
+
+  // ── 시작 화면 ──
+  const roundBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.in-rounds button'));
+  const paintRounds = () => roundBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === state.size)));
+  roundBtns.forEach((b) => b.addEventListener('click', () => { state.size = Number(b.dataset.n); save(); paintRounds(); }));
+  paintRounds();
+  function paintResume() {
+    const r = $<HTMLButtonElement>('resume');
+    if (state.run) { r.hidden = false; r.textContent = `하던 ${NAMES[state.run.start]} 이어서 (${NAMES[state.run.round.length]})`; }
+    else if (state.done) { r.hidden = false; r.textContent = `지난 결과 보기 · 우승 ${byId.get(state.done.winner)!.a}`; }
+    else r.hidden = true;
   }
-  if (state.best && !(state.best in state.picks)) state.best = null;
+  paintResume();
+  $('resume').addEventListener('click', () => { if (state.run) { go('match'); showMatch(); } else if (state.done) reveal(); });
 
-  const md = (d: string) => `${Number(d.slice(5, 7))}.${d.slice(8, 10)}`;
-
-  function summary() {
-    const trim = (e: Item): Item => ({ ...e, a: e.a.split(' - ')[0] });
-    const picked = Object.keys(state.picks).filter((id) => byId.has(id)).map((id) => trim(byId.get(id)!)).sort((a, b) => a.d.localeCompare(b.d));
-    const venues = new Map<string, number>();
-    const perMonth = new Map<number, number>();
-    picked.forEach((e) => {
-      venues.set(e.v, (venues.get(e.v) ?? 0) + 1);
-      const m = Number(e.d.slice(5, 7));
-      perMonth.set(m, (perMonth.get(m) ?? 0) + 1);
-    });
-    const topVenue = [...venues].sort((a, b) => b[1] - a[1])[0];
-    const busy = [...perMonth].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
-    return {
-      picked,
-      total: picked.length + state.custom.length,
-      venues: venues.size,
-      topVenue: topVenue && topVenue[1] > 1 ? topVenue : null,
-      busy: busy ?? null,
-      intl: picked.filter((e) => e.k === 'intl').length,
-      kr: picked.filter((e) => e.k === 'kr').length,
-      fest: picked.filter((e) => e.k === 'fest').length,
-      best: picked.find((e) => e.id === state.best) ?? null,
-    };
-  }
-  type Summary = ReturnType<typeof summary>;
-  const stampsOf = (s: Summary) => stamps(s, state.tk);
-
-  // ── 카드 그리기 (색은 사이트 CSS 변수에서 읽는다) ──
-  const canvas = document.getElementById('wp-card') as HTMLCanvasElement;
-  const ctx = canvas.getContext('2d')!;
-  const css = getComputedStyle(document.documentElement);
-  const C = (name: string) => css.getPropertyValue(name).trim();
-  const FONT = getComputedStyle(document.body).fontFamily;
-
-  const W = 1080, H = 1350, X = 84, R = W - 84;
-
-  function fit(text: string, max: number) {
-    if (ctx.measureText(text).width <= max) return text;
-    let t = text;
-    while (t.length > 1 && ctx.measureText(t + '…').width > max) t = t.slice(0, -1);
-    return t + '…';
-  }
-  const font = (px: number, weight = 700) => { ctx.font = `${weight} ${px}px ${FONT}`; };
-  function text(value: string, x: number, y: number, px: number, color: string, weight = 700, max = R - X, align: CanvasTextAlign = 'left') {
-    // 긴 말은 먼저 글자를 줄이고, 그래도 넘치면 말줄임
-    let size = px;
-    font(size, weight);
-    while (size > px * 0.72 && ctx.measureText(value).width > max) font(--size, weight);
-    ctx.fillStyle = C(color);
-    ctx.textAlign = align;
-    ctx.fillText(fit(value, max), x, y);
-    ctx.textAlign = 'left';
-  }
-  function box(x: number, y: number, w: number, h: number, r: number) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-  }
-
-  // 고양이 그림(public/mascot/). 그림마다 한 번만 불러온다
-  const cats = new Map<Art, HTMLImageElement>();
-  function cat(art: Art) {
-    let img = cats.get(art);
-    if (!img) {
-      img = new Image();
-      img.onload = () => draw();
-      img.src = `/mascot/${art}.webp`;
-      cats.set(art, img);
-    }
-    return img;
-  }
-  function drawCat(art: Art, cx: number, top: number, maxW: number, maxH: number) {
-    const img = cat(art);
-    if (!img.complete || !img.naturalWidth) return;
-    const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
-    const w = img.naturalWidth * k, h = img.naturalHeight * k;
-    ctx.drawImage(img, cx - w / 2, top + (maxH - h) / 2, w, h);
-  }
-
-  function frame() {
-    ctx.fillStyle = C('--bg');
-    ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'alphabetic';
-    text('직관냥', X, 108, 40, '--fg', 800);
-    text(`${year} 직관 정산`, R, 108, 36, '--fg-2', 700, 500, 'right');
-    text(SITE, X, H - 54, 30, '--fg-3', 600);
-  }
-
-  // 모양 1: 직관 유형
-  function drawType(s: Summary) {
-    const t = typeOf(s);
-    drawCat(t.art, W / 2, 150, 720, 385);
-    text('올해 나의 직관 유형', W / 2, 603, 34, '--fg-3', 600, R - X, 'center');
-    text(t.name, W / 2, 698, 92, '--fg', 900, R - X, 'center');
-    text(t.line, W / 2, 760, 38, '--fg-2', 600, R - X, 'center');
-
-    const stats: [string, string][] = [['직관', `${s.total}회`], ['공연장', s.venues ? `${s.venues}곳` : '-'], ['제일 바쁜 달', s.busy ? `${s.busy[0]}월` : '-']];
-    const gap = 18, bw = (R - X - gap * 2) / 3;
-    stats.forEach(([label, value], i) => {
-      const x = X + i * (bw + gap);
-      ctx.fillStyle = C('--card');
-      box(x, 806, bw, 168, 14); ctx.fill();
-      text(label, x + bw / 2, 860, 30, '--fg-3', 600, bw - 24, 'center');
-      text(value, x + bw / 2, 942, 70, '--fg', 900, bw - 24, 'center');
-    });
-
-    let y = 1038;
-    if (s.best) {
-      text('올해의 공연', X, y, 32, '--cheese', 700);
-      text(s.best.a, X + 200, y, 40, '--fg', 800, R - X - 200);
-      y += 62;
-    }
-    const wish = state.wish.trim();
-    if (wish) {
-      text('내년에 꼭', X, y, 32, '--fg-3', 600);
-      text(wish, X + 200, y, 40, '--fg', 800, R - X - 200);
-      y += 62;
-    }
-    // 도장: 남은 자리에 한 줄로
-    let bx = X;
-    const by = Math.max(y - 12, 1160);
-    if (by <= 1180) {
-      for (const label of stampsOf(s)) {
-        font(30, 700);
-        const w = ctx.measureText(label).width + 40;
-        if (bx + w > R) break;
-        ctx.strokeStyle = C('--line-2'); ctx.lineWidth = 3;
-        box(bx, by, w, 54, 10); ctx.stroke();
-        text(label, bx + 20, by + 37, 30, '--fg-2', 700, w);
-        bx += w + 14;
-      }
-    }
-  }
-
-  // 모양 2: 티켓 묶음
-  function drawTickets(s: Summary) {
-    text(`올해 모은 티켓 ${s.total}장`, X, 225, 70, '--fg', 900);
-    const rows = [
-      ...s.picked.map((e) => ({ date: md(e.d), name: e.a, venue: e.v, best: s.best?.id === e.id })),
-      ...state.custom.map((c) => ({ date: '', name: c.name, venue: '', best: false })),
-    ];
-    const two = rows.length > 7;
-    const cols = two ? 2 : 1, gx = 20, gy = 20;
-    const tw = (R - X - gx * (cols - 1)) / cols, th = 116;
-    const max = cols * 7;
-    // 넘치면 올해의 공연은 남기고, 마지막 칸은 '외 N장'
-    let show = rows;
-    if (rows.length > max) {
-      show = rows.slice(0, max - 1);
-      const best = rows.find((r) => r.best);
-      if (best && !show.includes(best)) show[show.length - 1] = best;
-    }
-    show.forEach((r, i) => {
-      const x = X + (i % cols) * (tw + gx), y = 285 + Math.floor(i / cols) * (th + gy);
-      const stub = two ? 128 : 220;
-      ctx.fillStyle = C(r.best ? '--cheese' : '--btn');
-      box(x, y, tw, th, 12); ctx.fill();
-      // 뜯는 선과 반원 홈
-      ctx.fillStyle = C('--bg');
-      ctx.beginPath(); ctx.arc(x, y + th / 2, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = C('--ink'); ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(x + stub, y + 20); ctx.lineTo(x + stub, y + th - 20); ctx.stroke();
-      ctx.setLineDash([]);
-      text(r.date || '+', x + stub / 2, y + th / 2 + (two ? 13 : 18), two ? 38 : 54, '--ink', 900, stub - 20, 'center');
-      const tx = x + stub + (two ? 20 : 34), room = x + tw - tx - 18;
-      text(r.name, tx, y + (r.venue ? 54 : 72), two ? 32 : 42, '--ink', 800, room);
-      if (r.venue) text(r.venue, tx, y + 90, two ? 23 : 28, '--ink', 600, room);
-    });
-    if (rows.length > show.length) {
-      const i = show.length;
-      const x = X + (i % cols) * (tw + gx), y = 285 + Math.floor(i / cols) * (th + gy);
-      ctx.strokeStyle = C('--line-2'); ctx.lineWidth = 3;
-      box(x, y, tw, th, 12); ctx.stroke();
-      text(`외 ${rows.length - show.length}장`, x + tw / 2, y + 72, 40, '--fg-2', 800, tw - 20, 'center');
-    }
-    // 티켓이 적으면 아래에 고양이
-    const used = 285 + Math.ceil(Math.max(show.length + (rows.length > show.length ? 1 : 0), 1) / cols) * (th + gy);
-    if (H - 130 - used > 240) drawCat('nap-pair', W / 2, used + 20, 660, Math.min(H - 150 - used, 600));
-    text(typeOf(s).name, R, H - 54, 34, '--eye', 800, 520, 'right');
-  }
-
-  // 모양 3: 1년 발자국
-  function paw(cx: number, cy: number, r: number, color: string) {
-    ctx.fillStyle = C(color);
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.35, r * 0.72, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
-    for (const [dx, dy] of [[-0.85, -0.25], [-0.32, -0.72], [0.32, -0.72], [0.85, -0.25]]) {
-      ctx.beginPath(); ctx.arc(cx + dx * r, cy + dy * r, r * 0.27, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  function drawYear(s: Summary) {
-    text('올해의 직관 발자국', X, 225, 70, '--fg', 900);
-    text(`${s.total}번의 직관${s.venues ? ` · 공연장 ${s.venues}곳` : ''}`, X, 286, 38, '--fg-2', 600);
-    const gap = 16, cw = (R - X - gap * 2) / 3, ch = 188;
-    for (let m = 1; m <= 12; m++) {
-      const i = m - 1, x = X + (i % 3) * (cw + gap), y = 325 + Math.floor(i / 3) * (ch + gap);
-      const here = s.picked.filter((e) => Number(e.d.slice(5, 7)) === m);
-      ctx.fillStyle = C(here.length ? '--card' : '--bg');
-      box(x, y, cw, ch, 14); ctx.fill();
-      ctx.strokeStyle = C(s.busy && s.busy[0] === m ? '--cheese' : '--line'); ctx.lineWidth = 3; ctx.stroke();
-      text(`${m}월`, x + 22, y + 46, 30, here.length ? '--fg' : '--faint', 800, 100);
-      const n = Math.min(here.length, 5);
-      for (let p = 0; p < n; p++) paw(x + 42 + p * 52, y + 92 + (p % 2 ? 12 : 0), 21, here[p].id === s.best?.id ? '--cheese' : '--fg');
-      if (here.length > 5) text(`+${here.length - 5}`, x + cw - 18, y + 46, 28, '--fg-2', 800, 80, 'right');
-      if (here.length) {
-        const first = here.find((e) => e.id === s.best?.id) ?? here[0];
-        text(here.length > 1 ? `${first.a} 외 ${here.length - 1}` : first.a, x + 22, y + 164, 25, '--fg-3', 600, cw - 40);
-      }
-    }
-    let y = 1190;
-    if (s.best) {
-      text('올해의 공연', X, y, 32, '--cheese', 700);
-      text(s.best.a, X + 200, y, 40, '--fg', 800, R - X - 200);
-    } else if (s.busy) {
-      text('제일 바쁜 달', X, y, 32, '--cheese', 700);
-      text(`${s.busy[0]}월 · ${s.busy[1]}번`, X + 200, y, 40, '--fg', 800, R - X - 200);
-    }
-    if (state.custom.length) text(`직접 넣은 공연 ${state.custom.length}개는 달 표시 없이 횟수에 더했어요`, X, y + 52, 26, '--muted', 600);
-    text(typeOf(s).name, R, H - 54, 34, '--eye', 800, 520, 'right');
-  }
-
-  function draw() {
-    const s = summary();
-    frame();
-    if (s.total === 0) {
-      drawCat('peek', W / 2, 330, 720, 440);
-      text('다녀온 공연을 골라 주세요', W / 2, 880, 52, '--fg-2', 800, R - X, 'center');
-    } else if (state.style === 'tickets') drawTickets(s);
-    else if (state.style === 'year') drawYear(s);
-    else drawType(s);
-
-    // 모바일: 목록 아래 카드로 내려가는 바(카드가 화면에 보이면 숨김)
-    const jump = document.getElementById('wp-jump')!;
-    jump.textContent = `${s.total}개 골랐어요 · 카드 보기`;
-    jumpWanted = s.total > 0;
-    paintJump();
-
-    // 요약 문장·공유 문구
-    const sum = document.getElementById('wp-sum')!;
-    sum.innerHTML = s.total === 0
-      ? '위 목록에서 다녀온 공연을 눌러 주세요.'
-      : `올해 <b>${s.total}번</b> 다녀왔어요. 직관 유형은 <b>${typeOf(s).name}</b>.`;
-    const share = s.total
-      ? `${year}년 나의 직관 유형은 '${typeOf(s).name}'. 공연 ${s.total}번 다녀왔어요${s.best ? `, 올해의 공연은 ${s.best.a}` : ''}. 직관냥 ${year} 직관 정산`
-      : `${year} 직관 정산 카드 만들기 - 직관냥`;
-    (document.getElementById('wp-x') as HTMLAnchorElement).href =
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}&url=${encodeURIComponent(`https://${SITE}/`)}`;
-  }
-
-  const styleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.wp-style'));
-  const paintStyles = () => styleButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === state.style)));
-  styleButtons.forEach((b) => b.addEventListener('click', () => { state.style = b.dataset.style || 'type'; save(); paintStyles(); draw(); }));
-  paintStyles();
-
-  // 카드 영역이 보이는 동안엔 아래 바를 숨긴다
-  let jumpWanted = false;
-  let resultVisible = false;
-  function paintJump() { document.getElementById('wp-jump')!.hidden = !jumpWanted || resultVisible || matchMedia('(min-width: 861px)').matches; }
-  new IntersectionObserver((es) => { resultVisible = es[0].isIntersecting; paintJump(); }).observe(document.getElementById('wp-result')!);
-
-  // ── 목록 ──
-  const items = Array.from(document.querySelectorAll<HTMLLIElement>('.wp-item'));
-  function paintItem(li: HTMLLIElement) {
-    const id = li.dataset.id || '';
-    const on = id in state.picks;
-    li.classList.toggle('is-on', on);
-    li.querySelector('.wp-pick')!.setAttribute('aria-pressed', String(on));
-    li.querySelector<HTMLElement>('.wp-extra')!.hidden = !on;
-    const radio = li.querySelector<HTMLInputElement>('input[name="wp-best"]');
-    if (radio) radio.checked = state.best === id;
-  }
-  items.forEach(paintItem);
-
-  document.querySelector('.wp-pickers')!.addEventListener('click', (ev) => {
-    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('.wp-pick');
-    if (!btn) return;
-    const li = btn.closest<HTMLLIElement>('.wp-item')!;
-    const id = li.dataset.id || '';
-    if (id in state.picks) {
-      delete state.picks[id];
-      if (state.best === id) state.best = null; // 표는 그대로 둔다(다른 걸 고르면 옮겨간다)
-    } else {
-      state.picks[id] = true;
-    }
-    save(); paintItem(li); draw();
+  const shuffle = <T,>(a: T[]) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  $('start').addEventListener('click', () => {
+    const n = state.size;
+    state.run = { start: n, round: shuffle(list.map((e) => e.id)).slice(0, n), next: [], mi: 0, semis: [], finals: [] };
+    save(); go('match'); showMatch();
   });
-  document.querySelector('.wp-pickers')!.addEventListener('change', (ev) => {
-    const t = ev.target as HTMLInputElement | HTMLSelectElement;
-    const li = t.closest<HTMLLIElement>('.wp-item');
-    if (!li) return;
-    const id = li.dataset.id || '';
-    if (t instanceof HTMLInputElement && t.name === 'wp-best' && t.checked) { state.best = id; vote(id); }
-    save(); draw();
-  });
+  $('quit').addEventListener('click', () => { paintResume(); go('intro'); });
 
-  // 검색
-  const q = document.getElementById('wp-q') as HTMLInputElement;
-  q.addEventListener('input', () => {
-    const term = q.value.trim().toLowerCase();
-    items.forEach((li) => { li.hidden = !!term && !(li.dataset.q || '').includes(term); });
-    document.querySelectorAll<HTMLElement>('.wp-month').forEach((m) => {
-      m.hidden = !m.querySelector('.wp-item:not([hidden])');
-    });
-  });
-
-  // 직접 추가
-  const customList = document.getElementById('wp-custom-list')!;
-  function paintCustom() {
-    customList.textContent = '';
-    state.custom.forEach((c, i) => {
-      const li = document.createElement('li');
-      const span = document.createElement('span');
-      span.textContent = c.name;
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.textContent = '빼기';
-      del.addEventListener('click', () => { state.custom.splice(i, 1); save(); paintCustom(); draw(); });
-      li.append(span, del);
-      customList.append(li);
-    });
+  // ── 경기 ──
+  function card(e: Item) {
+    const m = state.marks[e.id];
+    return `<div class="pc" data-id="${e.id}">
+      <button type="button" class="pc-pick" aria-label="${esc(e.a)} 고르기">
+        <img src="${e.p}" alt="${esc(e.a)} 포스터" width="360" height="504" draggable="false">
+        <span class="pc-tag">${m === 'went' ? '갔어요' : m === 'lost' ? '광탈' : ''}</span>
+      </button>
+      <p class="pc-name">${esc(e.a)}</p>
+      <p class="pc-meta"><em>${when(e)}</em>${esc(where(e))}</p>
+      <div class="pc-marks">
+        <button type="button" data-m="went" aria-pressed="${m === 'went'}">갔어요</button>
+        <button type="button" data-m="lost" aria-pressed="${m === 'lost'}">광탈</button>
+      </div>
+    </div>`;
   }
-  paintCustom();
-  document.getElementById('wp-add')!.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const f = ev.target as HTMLFormElement;
-    const name = String(new FormData(f).get('name') || '').trim().slice(0, 40);
-    if (!name || state.custom.length >= 50) return;
-    state.custom.push({ name });
-    f.reset();
-    save(); paintCustom(); draw();
-  });
-
-  // ── 짧은 설문 ──
-  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('.wp-choice'));
-  const paintChoices = () => choices.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tk === state.tk)));
-  choices.forEach((b) => b.addEventListener('click', () => {
-    state.tk = state.tk === b.dataset.tk ? null : b.dataset.tk ?? null; // 다시 누르면 해제
-    save(); paintChoices(); draw();
-  }));
-  paintChoices();
-  const wishInput = document.getElementById('wp-wish') as HTMLInputElement;
-  wishInput.value = state.wish;
-  wishInput.addEventListener('input', () => { state.wish = wishInput.value.slice(0, 24); save(); draw(); });
-
-  // ── 저장·공유 ──
-  const fileName = `직관정산-${year}.png`;
-  const blob = () => new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
-  document.getElementById('wp-save')!.addEventListener('click', async () => {
-    const b = await blob();
-    if (!b) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b);
-    a.download = fileName;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  });
-  const shareBtn = document.getElementById('wp-share') as HTMLButtonElement;
-  try {
-    const probe = new File([new Blob()], fileName, { type: 'image/png' });
-    shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }));
-  } catch { shareBtn.hidden = true; }
-  shareBtn.addEventListener('click', async () => {
-    const b = await blob();
-    if (!b) return;
-    try {
-      await navigator.share({ files: [new File([b], fileName, { type: 'image/png' })], text: `${year} 직관 정산 https://${SITE}/` });
-    } catch { /* 사용자가 닫은 경우 */ }
-  });
-
-  // ── 올해의 공연 투표 ──
-  const voteState = document.getElementById('wp-vote-state')!;
-  const rank = document.getElementById('wp-rank')!;
-  const MIN_VOTES = 10;
-  function paintVotes(d: { total: number; top: [string, number][] }) {
-    const known = d.top.filter(([id]) => byId.has(id));
-    const total = known.reduce((a, [, n]) => a + n, 0);
-    rank.textContent = '';
-    if (total < MIN_VOTES) {
-      voteState.textContent = total === 0
-        ? '아직 표가 없어요. 다녀온 공연 중 하나를 올해의 공연으로 골라 주세요.'
-        : `지금까지 ${total}표 모였어요. ${MIN_VOTES}표가 모이면 순위를 보여드려요.`;
+  function preload(r: Run) {
+    for (const id of r.round.slice(r.mi * 2 + 2, r.mi * 2 + 4)) { const img = new Image(); img.src = byId.get(id)!.p; }
+  }
+  function showMatch() {
+    const r = state.run!;
+    const size = r.round.length;
+    const a = byId.get(r.round[r.mi * 2])!, b = byId.get(r.round[r.mi * 2 + 1])!;
+    $('m-round').textContent = NAMES[size];
+    $('m-n').textContent = size === 2 ? '' : `${r.mi + 1} / ${size / 2}`;
+    $('m-bar').style.width = `${(r.mi / (size / 2)) * 100}%`;
+    const pair = $('pair');
+    pair.classList.remove('done');
+    pair.innerHTML = card(a) + '<span class="vs">vs</span>' + card(b);
+    $<HTMLButtonElement>('undo').disabled = r.mi === 0;
+    preload(r);
+  }
+  $('pair').addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement;
+    const pc = t.closest<HTMLElement>('.pc');
+    if (!pc || !state.run) return;
+    const id = pc.dataset.id!;
+    const mb = t.closest<HTMLButtonElement>('[data-m]');
+    if (mb) {
+      const m = mb.dataset.m as Mark;
+      if (state.marks[id] === m) delete state.marks[id]; else state.marks[id] = m;
+      save();
+      pc.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(state.marks[id] === b.dataset.m)));
+      pc.querySelector('.pc-tag')!.textContent = state.marks[id] === 'went' ? '갔어요' : state.marks[id] === 'lost' ? '광탈' : '';
       return;
     }
-    voteState.textContent = `지금까지 ${total}표 모였어요.`;
+    const pair = $('pair');
+    if (!t.closest('.pc-pick') || pair.classList.contains('done')) return;
+    pair.classList.add('done');
+    pc.classList.add('win');
+    const r = state.run;
+    r.next.push(id);
+    r.mi++;
+    const size = r.round.length;
+    if (r.mi >= size / 2) {
+      if (size === 4) r.semis = [...r.round];
+      if (size === 2) r.finals = [...r.round];
+      r.round = r.next; r.next = []; r.mi = 0;
+    }
+    save();
+    setTimeout(() => {
+      if (r.round.length === 1) return finish();
+      if (r.mi === 0) return stage(size);
+      showMatch();
+    }, 380);
+  });
+  $('undo').addEventListener('click', () => {
+    const r = state.run;
+    if (!r || r.mi === 0) return;
+    r.mi--; r.next.pop(); save(); showMatch();
+  });
+
+  function stage(prev: number) {
+    const r = state.run!;
+    const n = r.round.length;
+    $('st-k').textContent = `${NAMES[prev]} 끝`;
+    $('st-big').textContent = n === 2 ? '결승 진출' : `${NAMES[n]} 진출`;
+    const grid = $('st-grid');
+    grid.style.setProperty('--cols', String(n >= 32 ? 8 : n >= 8 ? 4 : 2));
+    grid.innerHTML = r.round.map((id, i) => `<img src="${byId.get(id)!.p}" alt="${esc(byId.get(id)!.a)}" style="animation-delay:${Math.min(i * 20, 600)}ms">`).join('');
+    go('stage');
+  }
+  $('st-go').addEventListener('click', () => { go('match'); showMatch(); });
+
+  function finish() {
+    const r = state.run!;
+    const winner = r.round[0];
+    state.done = { start: r.start, winner, runner: r.finals.find((id) => id !== winner)!, semis: r.semis.filter((id) => !r.finals.includes(id)) };
+    state.run = null;
+    save();
+    vote(winner);
+    reveal();
+  }
+
+  // ── 결과 ──
+  function typeOf(win: Item, went: Item[], lost: Item[]): { name: string; line: string; art: Art } {
+    if (state.marks[win.id] === 'lost') return { name: '못 간 공연이 우승', line: '광탈한 공연을 끝까지 골랐어요', art: 'nap-pair' };
+    if (went.length >= 8) return { name: '직관이 본업', line: `월드컵에 나온 공연만 ${went.length}개 다녀왔어요`, art: 'play' };
+    if (lost.length >= 3 && lost.length > went.length) return { name: '광탈 수집가', line: `놓친 공연 ${lost.length}개, 그래도 또 줄 서요`, art: 'peek' };
+    if (went.length === 0) return { name: '마음은 객석에', line: '올해는 화면 너머로 함께했어요', art: 'groom' };
+    if (win.f) return { name: '페스티벌 체질', line: '하루 종일 여러 무대가 좋아요', art: 'stretch' };
+    if (went.length <= 2) return { name: '한 방 직관러', line: '꼭 보고 싶은 공연만 골라 갔어요', art: 'peek' };
+    return { name: '잡식 직관러', line: '장르를 가리지 않고 다녔어요', art: 'run' };
+  }
+  let slides: string[] = [];
+  let ri = 0;
+  function reveal() {
+    const d = state.done!;
+    const win = byId.get(d.winner)!, run = byId.get(d.runner)!;
+    const went = list.filter((e) => state.marks[e.id] === 'went'), lost = list.filter((e) => state.marks[e.id] === 'lost');
+    const t = typeOf(win, went, lost);
+    const mark = (e: Item) => (state.marks[e.id] === 'went' ? ' · 다녀옴' : state.marks[e.id] === 'lost' ? ' · 광탈' : '');
+    const rows = [...went.map((e) => ({ e, w: true })), ...lost.map((e) => ({ e, w: false }))].sort((a, b) => a.e.d.localeCompare(b.e.d)).slice(0, 6);
+    slides = [
+      `<p class="rv-k">나의 ${year} 올해의 공연</p>
+       <img class="rv-win" src="${win.p}" alt="${esc(win.a)} 포스터">
+       <p class="rv-mid">${esc(win.a)}</p>
+       <p class="rv-line"><em>${when(win)}</em> ${esc(where(win))}${mark(win)}</p>
+       <p class="rv-sub" id="rv-share-pct"></p>`,
+      `<p class="rv-k">${NAMES[d.start]}에서 결승까지</p>
+       <div class="rv-final"><figure class="w"><img src="${win.p}" alt=""><figcaption>우승</figcaption></figure><figure><img src="${run.p}" alt=""><figcaption>준우승 · ${esc(run.a)}</figcaption></figure></div>
+       <p class="rv-sub">4강 · ${d.semis.map((id) => esc(byId.get(id)!.a)).join(' · ')}</p>`,
+      `<p class="rv-k">월드컵에 나온 공연 중</p>
+       <p class="rv-big"><b>${went.length}</b>번 갔고 <b class="lose">${lost.length}</b>번 광탈</p>
+       ${rows.length ? `<ul class="rv-list">${rows.map(({ e, w }) => `<li class="${w ? 'went' : ''}"><em>${md(e.d)}</em>${esc(e.a)}</li>`).join('')}</ul>` : '<p class="rv-sub">경기 중에 포스터 아래 갔어요 · 광탈을 누르면 여기에 모여요</p>'}`,
+      `<p class="rv-k">나의 직관 유형</p><img class="rv-cat" src="/mascot/${t.art}.webp" alt=""><p class="rv-mid">${t.name}</p><p class="rv-line">${t.line}</p>`,
+      `<canvas class="rv-card" id="rv-card" width="1080" height="1350" aria-label="${year} 공연 월드컵 결과 카드"></canvas>
+       <div class="rv-acts">
+         <button type="button" class="btn-main" id="rv-save">이미지 저장</button>
+         <button type="button" class="btn-line" id="rv-share" hidden>공유하기</button>
+         <a class="btn-line" id="rv-x" target="_blank" rel="noopener noreferrer" data-track-kind="share" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(`나의 ${year} 올해의 공연은 ${win.a}. ${NAMES[d.start]} 공연 월드컵 결과`)}&url=${encodeURIComponent(`https://${SITE}/`)}">X에 공유</a>
+         <button type="button" class="btn-line" id="rv-again">다시 하기</button>
+       </div>`,
+    ];
+    ri = 0;
+    go('reveal');
+    show();
+    drawCard(win, run, d, went.length, lost.length, t);
+  }
+  function show() {
+    const box = $('rv');
+    box.querySelectorAll<HTMLElement>('.rv-in').forEach((el) => (el.hidden = true));
+    let el = box.querySelector<HTMLElement>(`.rv-in[data-i="${ri}"]`);
+    if (!el) { el = document.createElement('div'); el.className = 'rv-in'; el.dataset.i = String(ri); el.innerHTML = slides[ri]; box.append(el); }
+    el.hidden = false;
+    $('rv-bars').innerHTML = slides.map((_, i) => `<i class="${i <= ri ? 'on' : ''}"></i>`).join('');
+    $<HTMLButtonElement>('rv-prev').disabled = ri === 0;
+    $('rv-next').hidden = ri === slides.length - 1;
+    if (ri === slides.length - 1) wireCard();
+    paintPct();
+  }
+  $('rv-next').addEventListener('click', () => { if (ri < slides.length - 1) { ri++; show(); } });
+  $('rv-prev').addEventListener('click', () => { if (ri > 0) { ri--; show(); } });
+  const resetReveal = () => { $('rv').innerHTML = ''; };
+
+  // ── 공유 카드 ──
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  let cardCanvas: HTMLCanvasElement | null = null;
+  async function drawCard(win: Item, run: Item, d: Done, went: number, lost: number, t: { name: string; art: Art }) {
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    const ctx = c.getContext('2d')!;
+    const css = getComputedStyle(document.documentElement);
+    const C = (n: string) => css.getPropertyValue(n).trim();
+    const FONT = getComputedStyle(document.body).fontFamily;
+    await document.fonts?.ready;
+    const [pw, pr, cat, ...ps] = await Promise.all([loadImg(win.p), loadImg(run.p), loadImg(`/mascot/${t.art}.webp`), ...d.semis.map((id) => loadImg(byId.get(id)!.p))]);
+    const W = 1080, X = 72, R = W - 72;
+    const text = (v: string, x: number, y: number, px: number, color: string, weight = 700, max = R - X, align: CanvasTextAlign = 'left') => {
+      let size = px; ctx.font = `${weight} ${size}px ${FONT}`;
+      while (size > px * 0.7 && ctx.measureText(v).width > max) ctx.font = `${weight} ${--size}px ${FONT}`;
+      let s = v; while (s.length > 1 && ctx.measureText(s).width > max) s = s.slice(0, -2) + '…';
+      ctx.fillStyle = C(color); ctx.textAlign = align; ctx.fillText(s, x, y); ctx.textAlign = 'left';
+    };
+    const poster = (img: HTMLImageElement | null, x: number, y: number, w: number, h: number, r: number) => {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+      ctx.fillStyle = C('--card'); ctx.fillRect(x, y, w, h);
+      if (img) { const k = Math.max(w / img.naturalWidth, h / img.naturalHeight); ctx.drawImage(img, x + (w - img.naturalWidth * k) / 2, y, img.naturalWidth * k, img.naturalHeight * k); }
+      ctx.restore();
+    };
+    ctx.fillStyle = C('--bg'); ctx.fillRect(0, 0, W, 1350);
+    text('직관냥', X, 100, 40, '--fg', 800);
+    text(`${year} 공연 월드컵 · ${NAMES[d.start]}`, R, 100, 34, '--fg-2', 700, 600, 'right');
+    // 우승 포스터
+    const px = X, py = 150, pwid = 560, ph = 784;
+    poster(pw, px, py, pwid, ph, 10);
+    ctx.strokeStyle = C('--cheese'); ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(px, py, pwid, ph, 10); ctx.stroke();
+    // 오른쪽: 우승·준우승·4강
+    const rx = px + pwid + 40, rw = R - rx;
+    text('우승', rx, py + 40, 32, '--cheese', 800, rw);
+    ctx.font = `900 60px ${FONT}`;
+    // 이름이 길면 두 줄
+    const words = win.a.split(' ');
+    const lines: string[] = [];
+    for (const w of words) { const cur = lines.length ? lines[lines.length - 1] + ' ' + w : w; if (lines.length && ctx.measureText(cur).width <= rw) lines[lines.length - 1] = cur; else lines.push(w); }
+    lines.slice(0, 3).forEach((l, i) => text(l, rx, py + 112 + i * 70, 60, '--fg', 900, rw));
+    let y = py + 112 + Math.min(lines.length, 3) * 70 + 30;
+    text('준우승', rx, y, 28, '--fg-3', 700, rw);
+    poster(pr, rx, y + 22, 110, 154, 6);
+    text(run.a, rx + 126, y + 70, 32, '--fg', 800, rw - 126);
+    y += 230;
+    text('4강', rx, y, 28, '--fg-3', 700, rw);
+    ps.forEach((img, i) => { poster(img, rx + i * 126, y + 22, 110, 154, 6); });
+    y += 210;
+    if (y < py + ph - 60) text(d.semis.map((id) => byId.get(id)!.a).join(' · '), rx, y, 26, '--fg-3', 600, rw);
+    // 아래 줄: 기록
+    const by = 1000;
+    const stats: [string, string][] = [['갔어요', `${went}`], ['광탈', `${lost}`], ['직관 유형', t.name]];
+    const widths = [220, 220, R - X - 220 * 2 - 36];
+    let sx = X;
+    stats.forEach(([label, value], i) => {
+      ctx.fillStyle = C('--card'); ctx.beginPath(); ctx.roundRect(sx, by, widths[i], 170, 12); ctx.fill();
+      text(label, sx + 28, by + 56, 28, '--fg-3', 600, widths[i] - 56);
+      // 고양이는 유형 칸 오른쪽에, 이름 자리를 먼저 남기고 작게
+      const ch = 96, cw = i === 2 && cat ? Math.min((cat.naturalWidth / cat.naturalHeight) * ch, 170) : 0;
+      text(value, sx + 28, by + 132, i < 2 ? 64 : 50, i === 2 ? '--eye' : '--fg', 900, widths[i] - 56 - (cw ? cw + 10 : 0));
+      if (cw && cat) ctx.drawImage(cat, sx + widths[i] - cw - 18, by + 170 - ch - 14, cw, (cw / cat.naturalWidth) * cat.naturalHeight > ch ? ch : (cw / cat.naturalWidth) * cat.naturalHeight);
+      sx += widths[i] + 18;
+    });
+    text(SITE, X, 1290, 30, '--fg-3', 600);
+    text('KOPIS 예매 순위 기준 후보', R, 1290, 26, '--faint', 600, 500, 'right');
+    cardCanvas = c;
+    paintCard();
+  }
+  function paintCard() {
+    const target = document.getElementById('rv-card') as HTMLCanvasElement | null;
+    if (target && cardCanvas) target.getContext('2d')!.drawImage(cardCanvas, 0, 0);
+  }
+  let wired = false;
+  function wireCard() {
+    paintCard();
+    if (wired) return;
+    const saveBtn = document.getElementById('rv-save');
+    if (!saveBtn) return;
+    wired = true;
+    const fileName = `공연월드컵-${year}.png`;
+    const blob = () => new Promise<Blob | null>((res) => (cardCanvas ? cardCanvas.toBlob(res, 'image/png') : res(null)));
+    saveBtn.addEventListener('click', async () => {
+      const b = await blob(); if (!b) return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    const share = $<HTMLButtonElement>('rv-share');
+    try { share.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], fileName, { type: 'image/png' })] })); } catch { share.hidden = true; }
+    share.addEventListener('click', async () => {
+      const b = await blob(); if (!b) return;
+      try { await navigator.share({ files: [new File([b], fileName, { type: 'image/png' })], text: `${year} 공연 월드컵 https://${SITE}/` }); } catch { /* 닫은 경우 */ }
+    });
+    $('rv-again').addEventListener('click', () => { wired = false; resetReveal(); paintResume(); go('intro'); });
+  }
+
+  // ── 우승 투표 ──
+  const MIN_VOTES = 10;
+  let votes: { total: number; top: [string, number][] } | null = null;
+  function paintPct() {
+    const el = document.getElementById('rv-share-pct');
+    if (!el || !votes || !state.done) return;
+    const known = votes.top.filter(([id]) => byId.has(id));
+    const total = known.reduce((a, [, n]) => a + n, 0);
+    const mine = known.find(([id]) => id === state.done!.winner)?.[1] ?? 0;
+    el.textContent = total >= MIN_VOTES ? `이 공연을 우승으로 고른 사람 ${Math.round((mine / total) * 100)}%` : '';
+  }
+  function paintVotes(d: { total: number; top: [string, number][] }) {
+    votes = d;
+    const known = d.top.filter(([id]) => byId.has(id));
+    const total = known.reduce((a, [, n]) => a + n, 0);
+    const sec = $('vote');
+    sec.hidden = false;
+    const rank = $('cv-rank');
+    rank.textContent = '';
+    if (total < MIN_VOTES) { $('cv-state').textContent = `우승 ${total}표 · ${MIN_VOTES}표부터 순위 공개`; paintPct(); return; }
+    $('cv-state').textContent = `우승 ${total}표`;
     known.slice(0, 10).forEach(([id, n]) => {
       const e = byId.get(id)!;
       const li = document.createElement('li');
-      if (id === state.voted) li.classList.add('is-mine');
-      // 결산 전용 항목은 공연 페이지가 없어 링크를 걸지 않는다
-      const a = document.createElement(e.x ? 'b' : 'a');
-      if (a instanceof HTMLAnchorElement) a.href = `/events/${id}/`;
-      a.textContent = e.a;
-      const span = document.createElement('span');
-      span.textContent = `${Math.round((n / total) * 100)}%`;
-      li.append(a, span);
+      if (id === state.voted) li.classList.add('mine');
+      li.innerHTML = `<img src="${e.p}" alt="" loading="lazy"><b>${esc(e.a)}</b><span>${Math.round((n / total) * 100)}%</span>`;
       rank.append(li);
     });
+    paintPct();
   }
   async function vote(id: string) {
     if (state.voted === id) return;
-    const prev = state.voted;
-    state.voted = id;
-    save();
+    const prev = state.voted && byId.has(state.voted) ? state.voted : null;
+    state.voted = id; save();
     try {
       const r = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ year, event: id, prev }) });
       if (r.ok) paintVotes(await r.json());
-    } catch { /* 실패해도 화면은 그대로 */ }
+    } catch { /* 실패해도 결과는 그대로 */ }
   }
-  fetch(`/api/vote?year=${year}`)
-    .then((r) => (r.ok ? r.json() : Promise.reject()))
-    .then(paintVotes)
-    .catch(() => { document.getElementById('vote')!.hidden = true; });
-
-  draw();
-  document.fonts?.ready.then(draw);
+  fetch(`/api/vote?year=${year}`).then((r) => (r.ok ? r.json() : Promise.reject())).then(paintVotes).catch(() => {});
 </script>
