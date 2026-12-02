@@ -113,7 +113,7 @@ const fresh = await Promise.all(freshAll.slice(0, 6).map(async (e) => {
   };
 }));
 
-const opens = await Promise.all(upcomingOpenStages(6).map(async ({ event, stage, multi }) => ({
+const opens = await Promise.all(upcomingOpenStages(6, Date.now(), true).map(async ({ event, stage, multi }) => ({
   // 같은 공연의 다음 단계 줄에도 포스터를 둔다. 비워 두면 포스터가 빠진 줄로 보인다(2026-12-02)
   thumb: await thumb(event.posterUrl),
   initial: initial(shortName(event.artist)),

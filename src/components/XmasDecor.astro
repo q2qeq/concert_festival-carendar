@@ -1,0 +1,50 @@
+---
+// 크리스마스 차림(2026-12-03, 12/25까지). season.ts의 xmasSeason() 기간에만 BaseLayout·Header가 넣는다.
+//   part="lights": 헤더 아래에 걸린 전구 줄. part="snow": 화면 위로 천천히 내리는 눈.
+// 빌드 뒤 기간이 지나면 html의 data-xmas-until을 보고 브라우저에서 숨긴다(배포가 늦어도 12/26에 사라지게).
+import { XMAS_UNTIL } from '../lib/season';
+interface Props { part: 'lights' | 'snow' }
+const { part } = Astro.props;
+// 위치·속도를 매번 같게 하려고 간단한 고정 난수를 쓴다(빌드마다 화면이 달라지지 않게)
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const COLORS = ['var(--xmas-red)', 'var(--xmas-green)', 'var(--eye)', 'var(--cheese)'];
+const bulbs = Array.from({ length: 48 }, (_, i) => ({ c: COLORS[i % 4], d: Math.round(rnd() * 2400) }));
+const flakes = Array.from({ length: 22 }, () => ({ x: Math.round(rnd() * 100), s: 2 + Math.round(rnd() * 3), t: 14 + Math.round(rnd() * 14), d: -Math.round(rnd() * 28), o: (0.25 + rnd() * 0.35).toFixed(2), w: Math.round(rnd() * 30) - 15 }));
+---
+{part === 'lights' ? (
+  <div class="xmas-lights xmas-deco" aria-hidden="true">
+    {bulbs.map((b) => <i style={`--c:${b.c};--d:${b.d}ms`}></i>)}
+  </div>
+) : (
+  <div class="xmas-snow xmas-deco" aria-hidden="true" data-until={XMAS_UNTIL}>
+    {flakes.map((f) => <i style={`left:${f.x}%;width:${f.s}px;height:${f.s}px;opacity:${f.o};animation-duration:${f.t}s;animation-delay:${f.d}s;--w:${f.w}px`}></i>)}
+  </div>
+)}
+<style>
+  /* 전구 줄: 작은 전구가 줄에 매달려 있다. 줄은 가는 선, 전구는 번갈아 켜졌다 흐려진다(빛 번짐 없이) */
+  /* 헤더 안쪽 아래 끝에 건다. 바로 아래 오는 전광판·띠 배너 글자를 가리지 않게 */
+  .xmas-lights { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; display: flex; justify-content: space-between; padding: 0 0.6rem; pointer-events: none; overflow: hidden; border-top: 1px solid var(--line-2); }
+  :global(.site-header:has(.xmas-lights) nav) { padding-bottom: calc(0.7rem + 12px); }
+  .xmas-lights i { position: relative; width: 6px; height: 8px; margin-top: 2px; border-radius: 3px 3px 4px 4px; background: var(--c); animation: xmas-twinkle 2.4s var(--d) infinite ease-in-out; }
+  .xmas-lights i::before { content: ''; position: absolute; left: 1px; top: -3px; width: 4px; height: 3px; border-radius: 1px; background: var(--line-2); }
+  .xmas-lights i:nth-child(even) { margin-top: 4px; }
+  @media (max-width: 640px) { .xmas-lights i:nth-child(n + 25) { display: none; } }
+  @keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .xmas-snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+  .xmas-snow i { position: absolute; top: -12px; border-radius: 50%; background: var(--fg); animation: xmas-fall linear infinite; }
+  @keyframes xmas-fall { from { transform: translate3d(0, -12px, 0); } 50% { transform: translate3d(var(--w), 50vh, 0); } to { transform: translate3d(0, 105vh, 0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xmas-snow { display: none; }
+    .xmas-lights i { animation: none; }
+  }
+  :global(html.xmas-over) .xmas-deco { display: none; }
+</style>
+<script>
+  // 크리스마스가 지났는데 아직 다시 빌드되지 않았으면 숨긴다
+  const until = document.querySelector<HTMLElement>('.xmas-snow')?.dataset.until;
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  if (until && today > until) document.documentElement.classList.add('xmas-over');
+</script>

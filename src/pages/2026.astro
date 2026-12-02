@@ -51,6 +51,7 @@ const ROUNDS = [128, 64, 32, 16];
       </div>
       <div class="m-bar"><i id="m-bar"></i></div>
       <div class="pair" id="pair"></div>
+      <div class="m-strip" id="m-strip" aria-hidden="true"></div>
       <div class="player" id="player" hidden></div>
       <div class="m-foot">
         <button type="button" class="m-undo" id="undo">되돌리기</button>
@@ -109,6 +110,12 @@ const ROUNDS = [128, 64, 32, 16];
   .fo-vs { position: absolute; left: 50%; top: 50%; width: 4.2rem; height: 4.2rem; margin: -2.1rem 0 0 -2.1rem; font-size: 1.7rem; border: 4px solid var(--bg); z-index: 2; }
   .s-intro h1 { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 3.1rem; line-height: 1.05; margin: 0.6rem 0 0; letter-spacing: -0.01em; word-break: keep-all; }
   .s-intro h1 span { color: var(--cheese); }
+  .fo-c { transition: transform 0.3s cubic-bezier(.2,.9,.3,1.4); }
+  .fo.drawing .fo-c:first-child { transform: rotate(-6deg) translateX(-4px); }
+  .fo.drawing .fo-c:last-child { transform: rotate(6deg) translateX(4px); }
+  .fo.locked .fo-c { transform: none; outline: 3px solid var(--fg); outline-offset: -3px; }
+  .fo.locked .fo-vs { animation: vs-pop 0.5s cubic-bezier(.2,.9,.3,1.6); }
+  @keyframes vs-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
   .in-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
   .in-rounds button { font: inherit; display: flex; justify-content: space-between; align-items: baseline; background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 8px; padding: 1rem 1rem; cursor: pointer; }
   .in-rounds button:hover { background: var(--btn); color: var(--ink); border-color: var(--btn); }
@@ -136,6 +143,14 @@ const ROUNDS = [128, 64, 32, 16];
   :global(.pc-play[aria-pressed='true'] .i-stop) { display: block; }
   :global(.pc-play[aria-pressed='true']) { background: var(--fg); color: var(--ink); border-color: var(--fg); }
   :global(.pc-play:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
+  .m-strip { display: flex; gap: 3px; margin-top: 0.9rem; overflow-x: auto; scrollbar-width: none; min-height: 0; }
+  .m-strip:empty { display: none; }
+  .m-strip::-webkit-scrollbar { display: none; }
+  :global(.m-strip img) { flex: none; width: 26px; height: 36px; object-fit: cover; object-position: top; border-radius: 3px; }
+  :global(.m-strip img.new) { animation: strip-in 0.4s cubic-bezier(.2,.9,.3,1.5); }
+  @keyframes strip-in { from { transform: translateY(-30px) scale(1.6); opacity: 0; } }
+  :global(.cup.is-final) .m-round { color: var(--cheese); }
+  :global(.cup.is-final .pc-pick) { border-color: var(--line-2); }
   .player { margin-top: 0.9rem; }
   .player[hidden] { display: none; }
   :global(.player iframe) { display: block; width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 8px; background: var(--card); }
@@ -256,6 +271,7 @@ const ROUNDS = [128, 64, 32, 16];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장 못 해도 진행은 된다 */ } };
 
   const cup = $('cup');
+  const shuffle = <T,>(a: T[]) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const go = (step: string) => { cup.dataset.step = step; window.scrollTo({ top: 0 }); };
 
   // ── 시작 화면 ──
@@ -267,29 +283,53 @@ const ROUNDS = [128, 64, 32, 16];
   }
   paintResume();
   // 시작 화면: 두 포스터가 번갈아 바뀌며 맞붙는다
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let drawing = false;
+  // 추첨 장면에서 빠르게 넘길 포스터는 미리 받아 둔다(받는 중인 그림이 비어 보이지 않게)
+  const warm = shuffle(list).slice(0, 16);
+  warm.forEach((e) => { const i = new Image(); i.src = e.p; });
+  if (!still) {
     let side = 0;
     setInterval(() => {
-      if (cup.dataset.step !== 'intro' || document.hidden) return;
+      if (cup.dataset.step !== 'intro' || document.hidden || drawing) return;
       const img = $<HTMLImageElement>(side ? 'fo-b' : 'fo-a');
       const e = list[Math.floor(Math.random() * list.length)];
       const next = new Image(); next.src = e.p;
       next.onload = () => {
+        if (drawing) return;
         img.parentElement!.classList.remove('flip'); void img.offsetWidth;
         img.src = e.p; img.parentElement!.classList.add('flip');
       };
       side = 1 - side;
     }, 1300);
   }
+  // 강수를 고르면 포스터가 빠르게 섞이다가 첫 대진에서 멈춘다
+  function draw(a: Item, b: Item, then: () => void) {
+    if (still) return then();
+    drawing = true;
+    const fo = document.querySelector<HTMLElement>('.fo')!;
+    const A = $<HTMLImageElement>('fo-a'), B = $<HTMLImageElement>('fo-b');
+    fo.classList.add('drawing');
+    let k = 0;
+    const t = setInterval(() => {
+      k++;
+      if (k < 12) { A.src = warm[(k * 2) % warm.length].p; B.src = warm[(k * 2 + 1) % warm.length].p; return; }
+      clearInterval(t);
+      A.src = a.p; B.src = b.p;
+      fo.classList.remove('drawing'); fo.classList.add('locked');
+      setTimeout(() => { fo.classList.remove('locked'); drawing = false; then(); }, 700);
+    }, 70);
+  }
   $('resume').addEventListener('click', () => { if (state.run) { go('match'); showMatch(); } else if (state.done) reveal(); });
 
-  const shuffle = <T,>(a: T[]) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // 강수 버튼을 누르면 바로 시작한다
   document.querySelectorAll<HTMLButtonElement>('.in-rounds button').forEach((b) => b.addEventListener('click', () => {
     const n = Number(b.dataset.n);
     state.size = n;
+    if (drawing) return;
     state.run = { start: n, round: shuffle(list.map((e) => e.id)).slice(0, n), next: [], mi: 0, semis: [], finals: [] };
-    save(); go('match'); showMatch();
+    save();
+    draw(byId.get(state.run.round[0])!, byId.get(state.run.round[1])!, () => { go('match'); showMatch(); });
   }));
   $('quit').addEventListener('click', () => { play(null); paintResume(); go('intro'); });
 
@@ -327,11 +367,18 @@ const ROUNDS = [128, 64, 32, 16];
   function preload(r: Run) {
     for (const id of r.round.slice(r.mi * 2 + 2, r.mi * 2 + 4)) { const img = new Image(); img.src = byId.get(id)!.p; }
   }
+  let justPicked = false;
   function showMatch() {
     const r = state.run!;
     const size = r.round.length;
     const a = byId.get(r.round[r.mi * 2])!, b = byId.get(r.round[r.mi * 2 + 1])!;
     $('m-round').textContent = NAMES[size];
+    cup.classList.toggle('is-final', size === 2);
+    // 이번 라운드에서 올린 포스터가 아래에 하나씩 쌓인다
+    const strip = $('m-strip');
+    strip.innerHTML = r.next.map((id, i) => `<img src="${byId.get(id)!.p}" alt=""${i === r.next.length - 1 && justPicked ? ' class="new"' : ''}>`).join('');
+    strip.scrollLeft = strip.scrollWidth;
+    justPicked = false;
     $('m-n').textContent = size === 2 ? '' : `${r.mi + 1} / ${size / 2}`;
     $('m-bar').style.width = `${(r.mi / (size / 2)) * 100}%`;
     const pair = $('pair');
@@ -364,6 +411,7 @@ const ROUNDS = [128, 64, 32, 16];
     const r = state.run;
     r.next.push(id);
     r.mi++;
+    justPicked = true;
     const size = r.round.length;
     if (r.mi >= size / 2) {
       if (size === 4) r.semis = [...r.round];

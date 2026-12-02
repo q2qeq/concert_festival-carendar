@@ -5,7 +5,13 @@ const b = await chromium.launch();
 const m = await (await b.newContext({ ...devices['iPhone 14'] })).newPage();
 await m.goto('http://localhost:4321/2026/', { waitUntil: 'networkidle' });
 await m.screenshot({ path: `${out}/m-intro.png` });
-await m.evaluate(() => document.querySelector('.in-rounds button[data-n="32"]').click()); await m.waitForTimeout(500);
+await m.evaluate(() => document.querySelector('.in-rounds button[data-n="32"]').click()); await m.waitForTimeout(400);
+await m.screenshot({ path: `${out}/m-draw.png` });
+await m.waitForTimeout(500);
+await m.screenshot({ path: `${out}/m-locked.png` });
+await m.waitForTimeout(1200);
+// 몇 판 골라서 아래 줄에 포스터가 쌓이게
+for (let i = 0; i < 5; i++) { await m.evaluate((i) => document.querySelector(`.pc:nth-child(${i % 2 + 1}) .pc-pick`).click(), i); await m.waitForTimeout(450); }
 await m.screenshot({ path: `${out}/m-match.png` });
 const hasPlay = await m.evaluate(() => { const p = document.querySelector('.pc-play'); if (p) p.click(); return !!p; });
 await m.waitForTimeout(1500);

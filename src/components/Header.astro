@@ -22,6 +22,8 @@ function isActive(href: string) {
   if (href === '/tools/') return ['/tools', '/ticketing-clock', '/practice', '/ticketing-check', '/internet-speed', '/return-trip'].some((p) => pathname.startsWith(p));
   return pathname.startsWith(href);
 }
+import XmasDecor from './XmasDecor.astro';
+import { xmasSeason } from '../lib/season';
 ---
 <header class={`site-header${wide ? ' wide' : ''}`}>
   <nav>
@@ -40,6 +42,7 @@ function isActive(href: string) {
       ))}
     </div>
   </nav>
+  {xmasSeason() && <XmasDecor part="lights" />}
 </header>
 <script>
   // 찜한 공연에 새 소식이 있으면 '내 찜' 옆에 점을 찍는다. /my 에서는 그 페이지가 직접 보여준다.

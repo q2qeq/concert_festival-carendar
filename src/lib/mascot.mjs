@@ -10,6 +10,9 @@ const COAT = {
   godeung: { base: '#8d7a66', stripe: '#4b3e33', ear: '#c79a8c', iris: '#c5c95a', nose: '#d2968a', muzzle: '#8f735a', halo: '#b59c84', shade: '#6e5d4c' },
   cheese: { base: '#e9953f', stripe: '#c46f25', ear: '#f3b9a4', iris: '#e3c544', nose: '#f29a9a', muzzle: '#eaa056', halo: '#f5c892', shade: '#cf7a2c' },
 };
+// 크리스마스 차림(산타 모자·목도리). season.ts의 xmasSeason() 기간에만 그린다
+const XMAS = { red: '#c9483d', redDark: '#a5362e', green: '#3f7a50', greenDark: '#2e5c3b' };
+let xmasOn = false;
 const FUR = '#ddd3bf'; // 흰 털 위에 겹쳐 그리는 옅은 결
 const EDGE = '#c3b59c'; // 흰 다리·발의 부드러운 외곽선
 
@@ -97,7 +100,25 @@ function head(who, { eyes, mouth: m = 'neutral', look = 0 } = {}) {
     `<path d="M93 113 Q100 110 107 113 Q104 121 100 122 Q96 121 93 113 Z" fill="${c.nose}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
     `<ellipse cx="97" cy="113.6" rx="2.6" ry="1.2" fill="${WHITE}" opacity=".6"/>` +
     `<path d="M100 122 V128" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>` +
-    mouth(m);
+    mouth(m) + (xmasOn ? hat(g) : '');
+}
+
+// 산타 모자: 두 귀 사이 정수리에 얹고 끝이 옆으로 접힌다. 새벽이는 오른쪽, 노을이는 왼쪽으로 접힌다.
+function hat(g) {
+  const inner = `<path d="M66 60 C68 36 88 12 118 6 C136 2 152 10 160 26 C150 20 139 20 131 26 C134 36 136 46 136 56 Z" fill="${XMAS.red}"/>` +
+    `<path d="M118 6 C136 2 152 10 160 26 C150 20 139 20 131 26 C128 18 124 12 118 6 Z" fill="${XMAS.redDark}"/>` +
+    `<path d="M58 54 C82 44 120 42 142 50 C146 55 146 61 143 66 C120 58 82 60 58 69 C54 64 54 58 58 54 Z" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>` +
+    `<circle cx="161" cy="28" r="9.5" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>`;
+  return g ? inner : `<g transform="${FLIP}">${inner}</g>`;
+}
+// 목도리: 턱 밑을 감고 한쪽 끝이 가슴 앞으로 늘어진다
+function scarf(g) {
+  const c = g ? XMAS.green : XMAS.red, d = g ? XMAS.greenDark : XMAS.redDark;
+  const inner = `<path d="M116 176 L138 178 L135 222 L117 219 Z" fill="${d}"/>` +
+    `<path d="M120 214 V226 M126 215 V227 M132 216 V228" stroke="${d}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M46 156 C78 176 122 176 154 156 C160 162 160 172 155 178 C122 196 78 196 45 178 C40 172 40 162 46 156 Z" fill="${c}"/>` +
+    `<path d="M48 168 C80 186 120 186 152 168" fill="none" stroke="${d}" stroke-width="3" opacity=".7"/>`;
+  return g ? inner : `<g transform="${FLIP}">${inner}</g>`;
 }
 
 // 흰 앞다리 하나(화면 왼쪽 기준). 사진처럼 가늘고 길게 내려와 발끝에서 살짝 모인다.
@@ -144,7 +165,7 @@ function body(who) {
     `<path d="M83 188 q1 5 4 7 M90 190 q0 5 2 8 M117 188 q-1 5 -4 7 M110 190 q0 5 -2 8 M96 201 q1 4 3 6 M105 201 q-1 4 -3 6" fill="none" stroke="${FUR}" stroke-width="2" stroke-linecap="round"/>` +
     // 턱 밑 그늘: 머리와 몸이 한 덩어리로 보이지 않게
     `<g clip-path="url(#${id})"><path d="M44 150 C60 187 140 187 156 150 Z" fill="${INK}" opacity=".065"/></g>` +
-    both(hindPaw);
+    both(hindPaw) + (xmasOn ? scarf(g) : '');
 }
 
 // 식빵 자세로 엎드린 몸(자는 모습). 머리는 앞쪽에 낮게 붙는다.
@@ -176,10 +197,11 @@ const ticket = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><p
 
 export const POSES = ['watch', 'wave', 'cheer', 'sleep', 'search', 'heart', 'shock', 'ticket', 'face'];
 
-/** pose와 who(duo·godeung·cheese)에 맞는 그림을 { viewBox, w, h, body }로 돌려준다. */
-export function mascot(pose = 'watch', who = 'duo') {
+/** pose와 who(duo·godeung·cheese)에 맞는 그림을 { viewBox, w, h, body }로 돌려준다. xmas면 산타 모자·목도리를 입힌다. */
+export function mascot(pose = 'watch', who = 'duo', xmas = false) {
   uid = 0;
-  pre = `m-${pose}-${who}-`; // 같은 그림은 같은 id를 쓰게 해서 한 페이지에 여러 번 나와도 안전하다
+  xmasOn = xmas;
+  pre = `m-${pose}-${who}-${xmas ? 'x-' : ''}`; // 같은 그림은 같은 id를 쓰게 해서 한 페이지에 여러 번 나와도 안전하다
   const box = (w, h, inner) => ({ viewBox: `0 0 ${w} ${h}`, w, h, body: inner });
   if (pose === 'face') {
     const one = who === 'duo' ? 'godeung' : who;
@@ -208,8 +230,8 @@ export function mascot(pose = 'watch', who = 'duo') {
   }
 }
 
-export function mascotSvg(pose, who, size) {
-  const m = mascot(pose, who);
+export function mascotSvg(pose, who, size, xmas = false) {
+  const m = mascot(pose, who, xmas);
   const h = Math.round((size * m.h) / m.w);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}" width="${size}" height="${h}">${m.body}</svg>`;
 }

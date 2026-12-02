@@ -671,8 +671,10 @@ export function upcomingTicketOpens(limit = 8, nowMs = Date.now()): ConcertEvent
 }
 
 // 오픈 단계 단위 목록 (선예매·일반예매를 각각 한 줄로), 가까운 순.
-export function upcomingOpenStages(limit = 60, nowMs = Date.now()): { event: ConcertEvent; stage: TicketOpenStage; multi: boolean }[] {
+// firstOnly: 선예매·일반예매처럼 나눠 여는 공연은 가장 가까운 단계 한 줄만 둔다(첫 화면 시간표, 2026-12-03 사용자 결정)
+export function upcomingOpenStages(limit = 60, nowMs = Date.now(), firstOnly = false): { event: ConcertEvent; stage: TicketOpenStage; multi: boolean }[] {
   const today = new Date(nowMs + 9 * 3600_000).toISOString().slice(0, 10);
+  const seen = new Set<string>();
   return events
     .filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.endDate >= today)
     .flatMap((e) => {
@@ -681,6 +683,7 @@ export function upcomingOpenStages(limit = 60, nowMs = Date.now()): { event: Con
     })
     .filter(({ stage }) => new Date(stage.at).getTime() >= nowMs - 3600_000)
     .sort((a, b) => new Date(a.stage.at).getTime() - new Date(b.stage.at).getTime())
+    .filter(({ event }) => !firstOnly || (!seen.has(event.id) && !!seen.add(event.id)))
     .slice(0, limit);
 }
 
