@@ -11672,7 +11672,7 @@
     "note": "1/14(목) 19:30, 1/16(토)·1/17(일) 19:00, 총 3회 공연이에요(15일은 쉬어요). 티켓은 2026년 10월 22일 낮 12시에 NOL 티켓 단독으로 이미 오픈됐어요. 남은 좌석·취소표는 NOL에서 확인하세요. 가격은 플로어석 172,000원, 지정석 P 165,000원, 지정석 R 154,000원, 지정석 S 143,000원이에요(NOL 티켓 예매 페이지 기준, 2026-11-17 확인).",
     "description": "일본 싱어송라이터 요네즈 켄시의 월드투어 'KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST' 인천 공연. 2025년 3월 같은 인스파이어 아레나에서 가진 첫 내한(2회) 이후 약 2년 만이고, 이번엔 서울권 공연 규모를 3일로 늘렸어요. 라이브네이션코리아 주최.",
     "funFacts": [
-      "2025년 3월 첫 내한 때는 인스파이어 아레나에서 2회 공연으로 약 2만 명을 모았는데, 이번엔 3회로 늘어났어요.",
+      "2025년 3월 첫 내한 때는 같은 인스파이어 아레나에서 이틀 모두 매진되며 2만 2천여 명(주최 측 추산)을 모았는데, 이번엔 3회로 늘어났어요.",
       "이번 'GHOST' 월드투어는 본인 역대 최대 규모로, 12월 26일부터 2027년 2월 28일까지 세계 11개 도시에서 14회 공연을 열고 서울(인천)은 그중 3회예요(일본 현지 보도 기준).",
       "'Lemon'(2018)으로 일본 빌보드 연간 차트 정상을 연속으로 차지했고, 'KICK BACK', 'IRIS OUT' 같은 애니메이션 주제가로도 한국에서 널리 알려져 있어요.",
       "직전 투어 'JUNK'(2025년)는 7개 도시 10공연이 전부 매진이었고 약 9만 명을 모았어요. 이번 'GHOST'는 11개 도시 14공연, 약 20만 명 규모라 본인 최대예요(리얼사운드 보도).",
@@ -11746,7 +11746,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015024"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-03",
     "youtubeVideos": [
       {
         "title": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
@@ -11800,7 +11800,102 @@
         "url": "https://en.wikipedia.org/wiki/Lemon_%28Kenshi_Yonezu_song%29"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "aliases": [
+      "요네즈켄시",
+      "米津玄師",
+      "Kenshi Yonezu",
+      "켄시 요네즈"
+    ],
+    "facts": {
+      "age": "전체관람가",
+      "items": [
+        {
+          "label": "시작 시각",
+          "rows": [
+            {
+              "label": "1월 14일(목)",
+              "value": "오후 7시 30분"
+            },
+            {
+              "label": "1월 16일(토)·17일(일)",
+              "value": "오후 7시"
+            }
+          ]
+        },
+        {
+          "label": "티켓 수령",
+          "value": "배송만 가능 · 12월 16일~22일 일괄 배송 (배송료 3,700원)"
+        },
+        {
+          "label": "예매 마감",
+          "rows": [
+            {
+              "label": "목·토 공연",
+              "value": "전날 오후 5시"
+            },
+            {
+              "label": "일요일 공연",
+              "value": "전날 오전 11시"
+            }
+          ]
+        },
+        {
+          "label": "휠체어석",
+          "value": "NOL 고객센터(1544-1555) 전화 예매만 · 현장 수령"
+        }
+      ],
+      "checkedAt": "2026-12-03",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26015024"
+      }
+    },
+    "setlists": [
+      {
+        "label": "GHOST 일본 투어 후쿠오카 공연",
+        "date": "2026-11-28",
+        "venue": "마린 멧세 후쿠오카",
+        "songs": [
+          "YELLOW GHOST",
+          "Shunrai",
+          "Kanden",
+          "Flamingo",
+          "LADY",
+          "Yume Utsutsu",
+          "Cranberry to Pancake",
+          "Shinigami",
+          "Sayonara, Mata Itsuka!",
+          "Melancholy Kitchen",
+          "1991",
+          "Lemon",
+          "JANE DOE",
+          "Umi no Yuurei",
+          "LOSER",
+          "Yodaka",
+          "BOW AND ARROW",
+          "Peace Sign",
+          "KICK BACK",
+          "IRIS OUT",
+          "(앙코르) Haru ga Tomori",
+          "Konnichiwa Gokigenyou!",
+          "Karasu",
+          "Mayoeru Hitsuji"
+        ],
+        "note": "전날(11/27) 공연은 17번째 곡이 Go Go Yuureisen이었어요. 인천 공연 곡 구성은 달라질 수 있어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/kenshi-yonezu/2026/marine-messe-fukuoka-fukuoka-japan-5b4e1fac.html"
+      }
+    ],
+    "previousEditions": [
+      {
+        "year": "2025",
+        "label": "첫 내한 (3월 22~23일, 2회, JUNK 투어)",
+        "venue": "인스파이어 아레나 (인천)",
+        "attendance": 22000,
+        "attendanceNote": "이틀 모두 전석 매진, 주최 측 추산 2만 2천여 명 (서울신문 보도 기준)",
+        "sourceUrl": "https://www.seoul.co.kr/news/life/pop-culture/2026/10/16/20261016500129"
+      }
+    ]
   },
   {
     "id": "nct-wish-2nd-concert-tour-seoul-2027-01",
