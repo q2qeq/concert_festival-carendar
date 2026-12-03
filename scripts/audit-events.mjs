@@ -107,6 +107,29 @@ for (let i = 0; i < events.length; i++) for (let j = i + 1; j < events.length; j
   if (x && y && (x === y || x.includes(y) || y.includes(x))) add('WARN', a, `${b.id}와 같은 날·같은 장소·비슷한 이름 (중복 의심)`);
 }
 
+// 사람이 쓴 검색 제목(seoTitle) 점검(2026-12-03). 틀처럼 보이면 AI 티가 나서 거부당했다.
+{
+  const BANNED = /총정리|완벽|한눈에|꿀팁|역대급|드디어|모든 것|꼭 알아야|!|[\u{1F300}-\u{1FAFF}]/u;
+  const live = events.filter((e) => e.seoTitle && e.endDate >= today);
+  for (const e of live) {
+    const t = e.seoTitle;
+    // 검색 결과 폭 기준: 한글 등 넓은 글자 2칸, 영문·숫자·기호 1칸. 72칸(한글 약 36자)을 넘으면 잘린다.
+    const w = [...t].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? 1 : 2), 0);
+    if (w > 72) add('WARN', e, `seoTitle 폭 ${w}칸 - 72칸 안쪽으로(한글 2칸·영문 1칸, 검색 결과에서 잘림)`);
+    const m = BANNED.exec(t + ' ' + (e.seoDescription ?? ''));
+    if (m) add('WARN', e, `seoTitle/seoDescription에 쓰지 않는 말: "${m[0]}"`);
+    const names = [e.titleName, e.artist, ...(e.aliases ?? [])].filter(Boolean).flatMap((n) => n.split(/[()\/]/)).map((n) => n.trim()).filter((n) => n.length >= 2);
+    if (!names.some((n) => t.toLowerCase().includes(n.toLowerCase()))) add('WARN', e, 'seoTitle에 아티스트 이름이 없음');
+    if (!e.seoWrittenAt) add('WARN', e, 'seoWrittenAt(쓴 날) 없음');
+    if (e.seoWrittenAt && e.ticketOpenAt && e.seoWrittenAt < e.ticketOpenAt.slice(0, 10) && Date.parse(e.ticketOpenAt) < Date.now()) add('WARN', e, `seoTitle을 티켓 오픈 전(${e.seoWrittenAt})에 썼음 - 오픈이 지났으니 지금 단계에 맞게 다시 쓰기`);
+  }
+  // 겹침: 첫 두 어절, 마지막 어절, 구분 기호 패턴이 여러 제목에서 반복되면 틀로 보인다.
+  const count = (key) => { const m = new Map(); for (const e of live) { const k = key(e.seoTitle); if (!k) continue; m.set(k, [...(m.get(k) ?? []), e]); } return m; };
+  const words = (t) => t.replace(/[,|·:]/g, ' ').split(/\s+/).filter(Boolean);
+  for (const [k, list] of count((t) => words(t).slice(-1)[0])) if (list.length >= 3) add('WARN', list[0], `seoTitle ${list.length}개가 같은 말로 끝남("${k}"): ${list.map((e) => e.id).join(', ')}`);
+  for (const [k, list] of count((t) => (t.match(/[,|·:]/g) ?? []).join(''))) if (k && list.length >= 4 && list.length / live.length > 0.4) add('WARN', list[0], `seoTitle ${list.length}개가 같은 기호 패턴("${k}") - 문장 모양을 섞기`);
+}
+
 if (process.argv.includes('--links')) {
   const targets = [];
   for (const e of events) {

@@ -73,7 +73,7 @@ const pastExtras = [
 const pastTail = ['정보', ...pastExtras].join('·');
 // 아티스트 칸에 투어 이름까지 길게 들어간 공연은 titleName(짧은 이름)으로 제목만 줄인다.
 const titleName = event.titleName ?? event.artist;
-const pageTitle = (event.genre === '페스티벌'
+const pageTitle = event.seoTitle && !titleIsPast ? event.seoTitle : (event.genre === '페스티벌'
   ? `${event.artist}${yp}${cityPart} 라인업·티켓 예매처 정리`
   : domestic
     ? titleIsPast
@@ -96,7 +96,7 @@ const descExtras = [
 const descTail = (event.description ?? '').length < 60 && descExtras.length > 0
   ? ` ${descExtras.join(', ')} 정보를 정리했어요.`
   : '';
-const pageDescription = (event.description
+const pageDescription = event.seoDescription && !titleIsPast ? event.seoDescription : (event.description
   ? `${event.description} (${dateLabel}, ${event.venue})${descTail}`
   : `${event.artist} ${event.city} 공연 - ${dateLabel}, ${event.venue}${descTail}`);
 

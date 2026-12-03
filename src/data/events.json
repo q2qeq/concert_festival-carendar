@@ -8736,6 +8736,13 @@
         "date": "2026-08-30",
         "text": "국내 주최는 엠피엠지뮤직·민트페이퍼로 확인되지만, 구체적 예매처 URL은 아직 공개되지 않았어요. 공식 투어 페이지도 'Bandsintown RSVP'로만 안내하고 있습니다."
       }
+    ],
+    "seoTitle": "RM 솔로 앨범 그 연주자들, 도미 앤 제이디 벡 첫 단독 내한 12/12",
+    "seoDescription": "RM 솔로 앨범에 연주자로 참여한 재즈 듀오 DOMi & JD BECK의 첫 한국 단독 공연이에요. 12월 12일 서울 공감센터, R석 11만 원이에요.",
+    "seoWrittenAt": "2026-12-03",
+    "aliases": [
+      "DOMi & JD BECK",
+      "도미 앤 제이디 벡"
     ]
   },
   {
@@ -8799,7 +8806,14 @@
         "url": "https://ticket.yes24.com/Notice#id=18452"
       },
       "checkedAt": "2026-12-03"
-    }
+    },
+    "seoTitle": "BBC 필하모닉과 김봄소리 차이콥스키 협주곡 12/12 예술의전당",
+    "seoDescription": "김봄소리가 BBC 필하모닉과 차이콥스키 바이올린 협주곡을 협연해요. 12월 12일 오후 5시 예술의전당 콘서트홀, 베토벤 교향곡 7번도 연주해요.",
+    "seoWrittenAt": "2026-12-03",
+    "aliases": [
+      "BBC 필하모닉",
+      "김봄소리"
+    ]
   },
   {
     "id": "mulasaki-ima-seoul-2026-12",
@@ -9330,7 +9344,10 @@
         "url": "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%9D%BC%EB%AA%A8%ED%86%A0_%EC%9C%A0%ED%82%A4"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "유키 구라모토 김해 마루홀 공연 12월 15일 R석 9만 원",
+    "seoDescription": "유키 구라모토 2026 콘서트 Peacefully 김해 공연이 12월 15일 오후 7시 30분 김해문화의전당 마루홀에서 열려요. 좌석별 가격을 모았어요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "yuki-kuramoto-daegu-2026-12",
@@ -9430,7 +9447,10 @@
         "url": "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%9D%BC%EB%AA%A8%ED%86%A0_%EC%9C%A0%ED%82%A4"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "대구에서 듣는 Lake Louise 유키 구라모토 12월 16일 천마아트센터",
+    "seoDescription": "1986년 첫 앨범의 Lake Louise로 알려진 유키 구라모토가 12월 16일 오후 7시 30분 영남대 천마아트센터에서 Peacefully 공연을 해요. R석 9만 원이에요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "yukiguni-seoul-2026-12",
@@ -9777,6 +9797,10 @@
       {
         "label": "TV리포트 - 데이식스 연말콘 전회 전석 매진 (2026-11-21)",
         "url": "https://tvreport.co.kr/music/article/1092639/"
+      },
+      {
+        "label": "DAY6, KSPO DOME 360도 연말 스페셜 콘서트 전석 매진 - 스포츠경향 (2025-11-19)",
+        "url": "https://sports.khan.co.kr/article/202511190016003"
       }
     ],
     "addedAt": "2026-11-15",
@@ -9897,7 +9921,13 @@
       "channel": "JYP Entertainment",
       "kind": "pick",
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "데이식스 The Present 올해도 KSPO DOME, 작년엔 360도 전석 매진",
+    "seoDescription": "데이식스 연말 콘서트 The Present가 12월 18~20일 KSPO DOME에서 열려요. 작년 같은 공연은 무대를 360도로 열고 전석 매진됐어요. 전석 15만 4천 원이에요.",
+    "seoWrittenAt": "2026-12-03",
+    "funFacts": [
+      "작년(2025년 12월) 같은 이름의 공연은 KSPO DOME 무대를 360도로 열고 전석 매진됐어요."
+    ]
   },
   {
     "id": "luck-life-seoul-2026-12",
@@ -10024,7 +10054,10 @@
         "url": "https://www.youtube.com/watch?v=-g6MYL5lOZs"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "문호 스트레이독스 엔딩 그 밴드, 럭라이프 12/19·20 무신사 개러지",
+    "seoDescription": "애니메이션 문호 스트레이독스 엔딩곡을 부른 럭라이프가 12월 19·20일 무신사 개러지에서 공연해요. 일반석 9만 9천 원부터예요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "penthouse-seoul-2026-12",
@@ -11233,7 +11266,10 @@
         "url": "https://en.wikipedia.org/wiki/Fujii_Kaze"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "후지이 카제 2년 만에 다시 고척돔, Prema 월드투어 서울 1/9",
+    "seoDescription": "2024년 12월 매진됐던 고척돔에 후지이 카제가 다시 서요. 3집 Prema 월드투어 서울 공연, 1월 9일(토) 오후 6시예요. 좌석별 가격과 셔틀을 모았어요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "aosaka-seoul-2027-01",
@@ -11895,7 +11931,10 @@
         "attendanceNote": "이틀 모두 전석 매진, 주최 측 추산 2만 2천여 명 (서울신문 보도 기준)",
         "sourceUrl": "https://www.seoul.co.kr/news/life/pop-culture/2026/10/16/20261016500129"
       }
-    ]
+    ],
+    "seoTitle": "Lemon도 KICK BACK도 했다, 요네즈 켄시 GHOST 인천 셋리스트",
+    "seoDescription": "일본 GHOST 투어에서 Lemon, KICK BACK, IRIS OUT을 모두 불렀어요. 요네즈 켄시 인천 공연은 1월 14·16·17일 인스파이어 아레나, 첫 내한 때 이틀 매진이었어요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "nct-wish-2nd-concert-tour-seoul-2027-01",
@@ -12135,7 +12174,10 @@
         "url": "https://www.youtube.com/watch?v=U0G5OA6ZH5w"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "에이티즈 월드투어 ZERO TO ALL 첫 공연은 인천 인스파이어 아레나",
+    "seoDescription": "에이티즈 2027 월드투어 ZERO TO ALL이 1월 22~24일 인천에서 시작해요. 투어 이름은 데뷔 앨범 All to Zero를 뒤집은 거예요. 셔틀과 가격을 모았어요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "epik-high-kspo-seoul-2027-01",
@@ -12314,7 +12356,10 @@
         "url": "https://ja.wikipedia.org/wiki/%E6%8B%9D%E5%95%93%E3%80%81%E5%B0%91%E5%B9%B4%E3%82%88"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "험프백 1/23 예스24 라이브홀 스탠딩도 지정석도 13만 2천 원",
+    "seoDescription": "일본 3인조 록밴드 Hump Back의 단독 내한 HELLO ANEW TOUR SEOUL 2027이 1월 23일 오후 6시 예스24 라이브홀에서 열려요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "cho-q-may-seoul-2027-01",
@@ -12688,7 +12733,10 @@
         "url": "https://en.wikipedia.org/wiki/Sugar_%28Maroon_5_song%29"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "마룬5 3년 만의 내한 1월 27일 킨텍스 셔틀 타는 곳",
+    "seoDescription": "마룬5가 3년 만에 내한해요. 1월 27일 오후 8시 킨텍스 제1전시장 4·5홀, 정규 8집 Love Is Like 아시아 투어 공연이에요. 셔틀과 좌석별 가격을 모았어요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "steve-gadd-bhg-seoul-2027-01",
@@ -13148,7 +13196,10 @@
         "url": "https://ja.wikipedia.org/wiki/%E8%97%8D%E8%89%B2%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%83%E3%82%AF"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "indigo la End 2월 13일 원더로크홀 단독 공연 Blue Laundry",
+    "seoDescription": "indigo la End의 한국 단독 공연 Blue Laundry가 2월 13일(토) 오후 6시 예스24 원더로크홀에서 약 90분 동안 열려요. 스탠딩·지정석 모두 9만 9천 원이에요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "idolish7-seoul-2027-02",
@@ -13156,7 +13207,8 @@
     "aliases": [
       "아이돌리쉬 세븐",
       "아이나나",
-      "VISIBLIVE TOUR 4WARD JOURNEY"
+      "VISIBLIVE TOUR 4WARD JOURNEY",
+      "아이돌리쉬세븐"
     ],
     "genre": "J-POP",
     "venue": "고려대학교 화정체육관",
@@ -13240,7 +13292,10 @@
         "url": "https://ja.wikipedia.org/wiki/MONSTER_GENERATiON"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "아이나나 첫 해외 공연은 서울 화정체육관 12월 9일 티켓 오픈",
+    "seoDescription": "IDOLiSH7의 첫 해외 공연이 2월 13일 고려대 화정체육관에서 낮·밤 두 번 열려요. 티켓은 12월 9일 오후 6시에 열려요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "jeffbernat-seoul-2027-02",
@@ -13990,7 +14045,10 @@
         "state": "수요조사 중",
         "checkedAt": "2026-12-02"
       }
-    ]
+    ],
+    "seoTitle": "요아소비 첫 한국 스타디움 단독, 4/17 고양종합운동장 좌석·가격",
+    "seoDescription": "요아소비가 처음으로 한국 스타디움에서 여는 단독 공연이에요. 4월 17일(토) 오후 7시 30분 고양종합운동장 주경기장, SR석 18만 7천 원부터예요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "bruno-mars-goyang-2027-05",
@@ -14144,7 +14202,10 @@
         "url": "https://en.wikipedia.org/wiki/I_Just_Might"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "4년 만에 돌아오는 브루노 마스 고양종합운동장 6회 날짜별 좌석",
+    "seoDescription": "브루노 마스 The Romantic Tour 내한은 4회로 시작해 6회까지 늘었어요. 5월 21·22·25·26·29·30일 고양종합운동장, 지정석 D 9만 9천 원부터 G1 28만 원까지예요.",
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "asian-kung-fu-generation-goyang-2027-05",

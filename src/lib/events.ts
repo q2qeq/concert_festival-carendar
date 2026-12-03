@@ -187,6 +187,11 @@ export interface ConcertEvent {
   // artistAliases()가 자동으로 만들고, 여기에는 자동으로 못 만드는 것만 직접 적는다.
   aliases?: string[];
   titleName?: string; // 페이지 제목에만 쓰는 짧은 이름(artist에 투어명까지 길게 들어간 경우)
+  // 사람이 공연마다 따로 쓴 검색 제목·설명(2026-12-03). 틀로 찍지 않고, 그 공연의 화제(뉴스·블로그에서 많이 나온 말)를 앞세운다.
+  // 쓰는 규칙과 겹침 검사는 npm run audit:events. 페이지에 있는 사실만 쓴다. 공연 단계가 바뀌면 다시 쓴다.
+  seoTitle?: string;
+  seoDescription?: string;
+  seoWrittenAt?: string; // YYYY-MM-DD
   genre: string;
   venue: string;
   city: string;
