@@ -10650,7 +10650,7 @@
     },
     "description": "2026년 12월 25일(금)과 26일(토) 대구 엑스코 동관에서 열리는 힙합 페스티벌이에요. 예매는 멜론티켓에서 하고, 일일권과 양일권이 있어요.",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "seoTitle": "대구힙합페스티벌 2026 셔틀 타고 엑스코로 12/25·26",
     "seoDescription": "대구힙합페스티벌이 12월 25·26일 대구 엑스코 동관에서 열려요. 일일권·양일권 가격과 셔틀을 모았어요.",
     "seoWrittenAt": "2026-12-03",
@@ -10878,7 +10878,7 @@
     "posterUrl": "/posters/shuttle-countdown-fantasy-2026-2027.webp",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014568_p.gif",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
     "seoWrittenAt": "2026-12-03"
@@ -11353,7 +11353,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213396"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "facts": {
       "startTime": "오후 6시",
       "age": "8세 이상",
@@ -12099,7 +12099,7 @@
     "genre": "가요",
     "venue": "고척스카이돔",
     "city": "서울",
-    "startDate": "2027-01-15",
+    "startDate": "2027-01-14",
     "endDate": "2027-01-16",
     "officialUrl": "https://weverse.io/nctwish/notice/40039",
     "shuttleBus": [
@@ -12117,7 +12117,7 @@
         "checkedAt": "2026-11-21"
       }
     ],
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-06). NCT WISH 2nd 콘서트 투어 'INTO THE WISH : Face Our WISH' 서울(고척스카이돔) 공연 - 1/15(금)·1/16(토) 양일.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-06). 처음엔 1/15(금)·1/16(토) 양일, 11/26에 1/14(목) 회차 추가 보도. 추가 회차 선예매 시각은 기사에 없어 ticketOpens에 넣지 않음(일반 예매 12/4 20시만 멜론 페이지로 확인).",
     "sources": [
       {
         "label": "[NOTICE] NCT WISH 2nd CONCERT TOUR 'INTO THE WISH : Face Our WISH' Open Announcement - Weverse 공식",
@@ -12130,9 +12130,17 @@
       {
         "label": "NCT WISH 2nd CONCERT TOUR 'INTO THE WISH : Face Our WISH' IN SEOUL - 멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214071"
+      },
+      {
+        "label": "엔시티 위시, 첫 고척돔인데 이틀로는 부족했다…선예매 매진에 공연 추가 - 텐아시아 (2026-11-26)",
+        "url": "https://www.tenasia.co.kr/article/2026112630394"
+      },
+      {
+        "label": "NCT WISH, 고척돔 콘서트 1회 추가…1월 14~16일 3회 공연 확정 - 스타데일리뉴스 (2026-11-26)",
+        "url": "https://www.stardailynews.co.kr/news/articleView.html?idxno=603258"
       }
     ],
-    "schedule": "1/15(금) 18:00, 1/16(토) 17:00",
+    "schedule": "1/14(목) 19:00, 1/15(금) 18:00, 1/16(토) 17:00",
     "presale": [
       {
         "title": "팬클럽 선예매 (NCTzen WISH, 멜론티켓)",
@@ -12142,6 +12150,11 @@
       }
     ],
     "updates": [
+      {
+        "date": "2026-12-04",
+        "text": "1월 14일(목) 오후 7시 회차 추가 · 일반 예매 12월 4일 오후 8시 멜론티켓",
+        "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214071"
+      },
       {
         "date": "2026-11-07",
         "text": "2회 전석 매진 보도(11/4) · VIP 220,000원 · 일반석 165,000원",
@@ -12170,13 +12183,13 @@
       "url": "https://weverse.io/nctwish/notice/40039"
     },
     "ticketingAnnounced": true,
-    "ticketOpenAt": "2026-11-04T20:00:00+09:00",
-    "ticketOpenDate": "2026-11-04 오후 8시 (일반예매, 멜론티켓)",
+    "ticketOpenAt": "2026-12-04T20:00:00+09:00",
+    "ticketOpenDate": "2026-12-04 오후 8시 (추가 회차 1/14 일반예매, 멜론티켓)",
     "posterUrl": "/posters/nct-wish-2nd-concert-tour-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102145708e3d2981a-1920-407b-af17-48aff15992c0.jpg",
-    "description": "NCT WISH의 두 번째 콘서트 투어 'INTO THE WISH : Face Our WISH' 서울 공연이에요. 2027년 1월 15일(금) 오후 6시, 16일(토) 오후 5시에 고척스카이돔에서 열리고, 예매는 멜론티켓에서 해요.",
-    "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "description": "NCT WISH의 두 번째 콘서트 투어 'INTO THE WISH : Face Our WISH' 서울 공연이에요. 2027년 1월 14일(목) 오후 7시, 15일(금) 오후 6시, 16일(토) 오후 5시에 고척스카이돔에서 열려요. 처음 잡힌 15·16일이 팬클럽 선예매에서 매진돼 14일 회차가 더해졌고, 예매는 멜론티켓에서 해요.",
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-04",
     "youtubeVideos": [
       {
         "title": "NCT WISH 1st CONCERT TOUR 'INTO THE WISH : Our WISH' Recap Video",
@@ -12197,9 +12210,49 @@
       },
       "checkedAt": "2026-12-01"
     },
-    "seoTitle": "NCT WISH 두 번째 투어 INTO THE WISH 고척스카이돔 1/15·16",
-    "seoDescription": "NCT WISH 두 번째 콘서트 투어 서울 공연이 1월 15·16일 고척스카이돔에서 열려요. 예매는 멜론티켓이에요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoTitle": "NCT WISH 고척돔 1월 14일 회차 추가, 사흘로 늘어난 INTO THE WISH",
+    "seoDescription": "NCT WISH 고척스카이돔 공연에 1월 14일(목) 회차가 더해져 14~16일 사흘이 됐어요. 추가 회차 일반 예매는 12월 4일 오후 8시 멜론티켓, VIP석 22만 원·일반석 16만 5천 원이에요.",
+    "seoWrittenAt": "2026-12-04",
+    "ticketOpens": [
+      {
+        "label": "일반예매 (1/15·16)",
+        "at": "2026-11-04T20:00:00+09:00"
+      },
+      {
+        "label": "추가 회차(1/14) 일반예매",
+        "at": "2026-12-04T20:00:00+09:00"
+      }
+    ],
+    "facts": {
+      "age": "7세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "value": "14일(목) 오후 7시 · 15일(금) 오후 6시 · 16일(토) 오후 5시"
+        },
+        {
+          "label": "구매 제한",
+          "value": "일반 예매 회차당 1인 2매 (팬클럽 선예매 매수 포함)"
+        },
+        {
+          "label": "결제",
+          "value": "카드 결제만 (카카오페이·휴대폰 결제·무통장 입금 제한)"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "모바일티켓 전용 (배송·현장 수령 없음)"
+        },
+        {
+          "label": "예매 수수료",
+          "value": "장당 2,000원"
+        }
+      ],
+      "checkedAt": "2026-12-04",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214071"
+      }
+    }
   },
   {
     "id": "shuttle-ateez-world-tour-zero-to-all-2027-01",
@@ -12389,7 +12442,7 @@
     "posterUrl": "/posters/epik-high-kspo-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/10/20261014095525b3c3f0d2-b2c2-4419-aeb8-c29f73e75c68.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "youtubeVideos": [
       {
         "title": "에픽하이 콘서트 미니필름",
@@ -12503,7 +12556,7 @@
       "url": "https://ticket.yes24.com/Perf/60207"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "signatureSong": {
       "title": "拝啓、少年よ",
       "videoId": "d6i4AtCxrDo",
@@ -12638,7 +12691,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "signatureSong": {
       "title": "かわいいだけじゃだめですか？",
       "videoId": "jZqTz1G8G04",
@@ -13022,7 +13075,7 @@
       "url": "https://ticket.yes24.com/Perf/60411"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "90분",
@@ -13366,8 +13419,8 @@
       }
     ],
     "addedAt": "2026-11-22",
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-11-22",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-04",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg",
     "signatureSong": {
       "title": "夏夜のマジック",
@@ -13669,7 +13722,7 @@
     "posterUrl": "/posters/koresawa-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261014/20261014-60647_1.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-18",
+    "saleCheckedAt": "2026-12-04",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "약 90분",
