@@ -7643,7 +7643,10 @@
         "url": "https://www.youtube.com/watch?v=JK_hBk2f01k"
       },
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "Mass Of The Fermenting Dregs 서울, 다브다와 함께 12/4 상상마당",
+    "seoDescription": "Mass Of The Fermenting Dregs가 앨범 'Iwaou'를 낸 뒤 여는 World Tour 서울 공연이에요. 12월 4일(금) 오후 7시 30분 상상마당 홍대 라이브홀, 90분.",
+    "seoWrittenAt": "2026-12-04"
   },
   {
     "id": "2slimey-seoul-2026-12",
@@ -7697,7 +7700,10 @@
       "channel": "2Slimey",
       "kind": "pick",
       "checkedAt": "2026-12-01"
-    }
+    },
+    "seoTitle": "2slimey Live in Seoul 오늘 밤 8시 스페이스브릭, 오프닝 치트키",
+    "seoDescription": "베이비셀렉츠가 여는 2slimey 서울 공연은 12월 4일(금) 오후 8시 홍대 스페이스브릭에서 90분 동안 열려요. 만 19세 이상, 예매가 88,000원.",
+    "seoWrittenAt": "2026-12-04"
   },
   {
     "id": "kana-boon-seoul-2026-12",
@@ -11607,8 +11613,8 @@
         "url": "https://www.ticketlink.co.kr/product/67350"
       }
     ],
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-11-26",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-04",
     "prices": [
       {
         "label": "R석",
@@ -14758,5 +14764,180 @@
     "seoTitle": "오스트리아 일렉트로닉 듀오 HVOB 첫 내한 1월 21일",
     "seoDescription": "빈에서 결성된 일렉트로닉 듀오 HVOB의 첫 내한공연이 1월 21일 오후 7시 예스24 원더로크홀에서 100분 동안 열려요.",
     "seoWrittenAt": "2026-12-03"
+  },
+  {
+    "id": "shinsei-kamattechan-seoul-2027-02",
+    "artist": "Shinsei Kamattechan (신세이 카맛테쨩)",
+    "aliases": [
+      "신세이 카맛테쨩",
+      "神聖かまってちゃん",
+      "신성 카맛테쨩",
+      "카맛테쨩",
+      "17세의 처방전"
+    ],
+    "genre": "J-POP",
+    "venue": "예스24 라이브홀",
+    "city": "서울",
+    "startDate": "2027-02-21",
+    "endDate": "2027-02-21",
+    "description": "일본 밴드 신세이 카맛테쨩(Shinsei Kamattechan)의 두 번째 내한 단독 공연 「17세의 처방전」이에요. 2027년 2월 21일(일) 오후 7시 예스24 라이브홀에서 100분 동안 열려요. 애니메이션 '진격의 거인 The Final Season' 오프닝 '僕の戦争'을 부른 밴드예요. 티켓은 12월 11일(금) 오후 6시 멜론티켓에서 열리고 전석 110,000원이에요.",
+    "schedule": "2/21(일) 오후 7시, 100분, 전체 관람가",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최·주관 ㈜이릴레반트. 멜론 csoon 13441(12/2 등록), 상품 214468 대조(공연명·2027.02.21·예스24 라이브홀 일치).",
+    "funFacts": [
+      "'진격의 거인' 원작자 이사야마 하지메가 이 밴드의 팬이라고 밝혀 왔고, Season 2 주제가 '夕暮れの鳥'도 그의 요청으로 성사됐어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-11 오후 6시 - 멜론티켓",
+    "ticketOpenAt": "2026-12-11T18:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214468"
+      }
+    ],
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-04",
+    "prices": [
+      {
+        "label": "전석",
+        "price": 110000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-04",
+    "pricesSource": {
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214468"
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "runningTime": "100분",
+      "age": "전체 관람가",
+      "checkedAt": "2026-12-04",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214468"
+      }
+    },
+    "sources": [
+      {
+        "label": "Shinsei Kamattechan Extra Live in Seoul 「17세의 처방전」 티켓 오픈 안내 - 멜론티켓 (2026-12-02)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13441"
+      },
+      {
+        "label": "Shinsei Kamattechan Extra Live in Seoul 「17세의 처방전」 - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214468"
+      },
+      {
+        "label": "神聖かまってちゃん×進撃の巨人 主題歌「僕の戦争」 - カルチャ(チケットジャム)",
+        "url": "https://ticketjam.jp/magazine/music/jpop/26126"
+      }
+    ],
+    "addedAt": "2026-12-04",
+    "posterUrl": "/posters/shinsei-kamattechan-seoul-2027-02.webp",
+    "signatureSong": {
+      "title": "僕の戦争",
+      "videoId": "goXKlOozyx8",
+      "channel": "かまってチャンネル【公式】",
+      "kind": "signature",
+      "reason": "애니메이션 '진격의 거인 The Final Season'의 오프닝 곡이에요.",
+      "reasonSource": {
+        "label": "カルチャ(チケットジャム) 「僕の戦争」 해설",
+        "url": "https://ticketjam.jp/magazine/music/jpop/26126"
+      },
+      "checkedAt": "2026-12-04"
+    },
+    "seoTitle": "진격의 거인 오프닝 그 밴드 신세이 카맛테쨩, 2/21 서울 두 번째 내한",
+    "seoDescription": "'진격의 거인 The Final Season' 오프닝 '僕の戦争'의 신세이 카맛테쨩이 2월 21일 오후 7시 예스24 라이브홀에 와요. 예매는 12월 11일 오후 6시 멜론티켓, 전석 11만 원.",
+    "seoWrittenAt": "2026-12-04",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/2026120211425453b772c0-1e72-4df6-bd7f-727009ef12bc.jpg"
+  },
+  {
+    "id": "freya-skye-seoul-2027-02",
+    "artist": "Freya Skye (프레야 스카이)",
+    "aliases": [
+      "프레야 스카이",
+      "Stars Align Tour",
+      "프레야스카이"
+    ],
+    "genre": "팝",
+    "venue": "명화라이브홀",
+    "city": "서울",
+    "startDate": "2027-02-20",
+    "endDate": "2027-02-20",
+    "description": "영국 팝 가수 프레야 스카이의 첫 내한 공연 'Stars Align Tour in Seoul'이에요. 첫 헤드라인 투어의 서울 공연으로, 2027년 2월 20일(토) 오후 7시 영등포 명화라이브홀에서 열려요. NOL 티켓 단독 판매이고 스탠딩·지정석 모두 123,000원이에요.",
+    "schedule": "2/20(토) 오후 7시, 만 12세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 라이브네이션코리아. NOL 상품 26013626을 12/4에 열어 공연명·2027.02.20·명화라이브홀 대조. 9/24부터 후보 파일에 있던 공연.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-09-30 낮 12시 - NOL 티켓 단독판매",
+    "ticketOpenAt": "2026-09-30T12:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26013626"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-04",
+    "prices": [
+      {
+        "label": "스탠딩",
+        "price": 123000
+      },
+      {
+        "label": "지정석",
+        "price": 123000
+      },
+      {
+        "label": "Celestial VIP Package",
+        "price": 380000
+      },
+      {
+        "label": "Shooting Star VIP Package",
+        "price": 270000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-04",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26013626"
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "age": "만 12세 이상",
+      "items": [
+        {
+          "label": "티켓 수령",
+          "value": "배송(3,700원), 2027년 2월 1일 일괄 배송"
+        }
+      ],
+      "checkedAt": "2026-12-04",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26013626"
+      }
+    },
+    "sources": [
+      {
+        "label": "프레야 스카이 첫 내한공연 Freya Skye - Stars Align Tour in Seoul - NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26013626"
+      },
+      {
+        "label": "Rising pop star 'Freya Skye' to hold first concert in Korea in February 2027 - 스포츠경향 (2026-09-21)",
+        "url": "https://sports.khan.co.kr/en/article/202609212018007/"
+      }
+    ],
+    "addedAt": "2026-12-04",
+    "posterUrl": "/posters/freya-skye-seoul-2027-02.webp",
+    "signatureSong": {
+      "title": "silent treatment",
+      "videoId": "6aLOWIPVE9g",
+      "channel": "FreyaSkyeVEVO",
+      "kind": "pick",
+      "checkedAt": "2026-12-04"
+    },
+    "seoTitle": "프레야 스카이 Stars Align Tour 첫 내한, 명화라이브홀 좌석과 가격",
+    "seoDescription": "영국 팝 가수 프레야 스카이가 첫 헤드라인 투어로 처음 한국에 와요. 2월 20일(토) 오후 7시 명화라이브홀, 스탠딩·지정석 12만 3천 원으로 NOL에서 예매 중이에요.",
+    "seoWrittenAt": "2026-12-04",
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013626_p.gif"
   }
 ]
