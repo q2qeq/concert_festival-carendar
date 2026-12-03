@@ -1,35 +1,99 @@
 ---
-// 공연 상세의 '대표곡' 칸(2026-12-01). 처음 보는 아티스트가 어떤 음악인지 바로 알 수 있게 곡 하나만 고정한다.
+// 공연 상세 첫 화면의 대표곡 줄(2026-12-01 칸, 12-03 첫 화면으로 올림).
+// 곡 제목을 먼저 보여 줘서 "아, 이 노래 부른 가수" 하고 알아보게 한다. 누르기 전에는 유튜브를 불러오지 않는다(첫 화면 속도).
 // 근거(타이업·차트·수상 등)를 확인한 곡만 '대표곡'이라고 부르고, 아니면 '먼저 들어볼 곡'이다.
 import type { SignatureSong } from '../lib/events';
 interface Props { song: SignatureSong }
 const { song } = Astro.props;
 const heading = song.kind === 'signature' ? '대표곡' : '먼저 들어볼 곡';
 ---
-<section class="song-box">
-  <h2>{heading}</h2>
-  <div class="song-frame" style={`background-image: url(https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg)`}>
-    <iframe
-      src={`https://www.youtube-nocookie.com/embed/${song.videoId}`}
-      title={`${song.title} - ${song.channel}`}
-      loading="lazy"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      allowfullscreen
-    ></iframe>
-  </div>
-  <p class="song-title">{song.title}</p>
-  {song.reason && <p class="song-reason">{song.reason}</p>}
-  <p class="song-source">
+<div class="ev-song" id="song" data-song={song.videoId}>
+  <button type="button" class="ev-song-btn" aria-expanded="false" aria-label={`${heading} ${song.title} 재생`}>
+    <span class="ev-song-thumb" style={`background-image: url(https://i.ytimg.com/vi/${song.videoId}/mqdefault.jpg)`}>
+      <span class="ev-song-play" aria-hidden="true"></span>
+    </span>
+    <span class="ev-song-text">
+      <span class="ev-song-k">{heading}</span>
+      <span class="ev-song-t">{song.title}</span>
+      {song.reason && <span class="ev-song-r">{song.reason}</span>}
+    </span>
+  </button>
+  <div class="ev-song-player" hidden></div>
+  <p class="ev-song-src">
     영상: YouTube {song.channel}
     {song.reasonSource && <> · 근거: <a href={song.reasonSource.url} target="_blank" rel="noopener">{song.reasonSource.label}</a></>}
   </p>
-</section>
+</div>
+
+<script>
+  // 누른 횟수는 예매 클릭과 같은 카운터(/api/click)에 kind=song으로 센다. 대표곡이 예매로 이어지는지 보려는 것.
+  document.querySelectorAll<HTMLElement>('.ev-song').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('.ev-song-btn');
+    const player = box.querySelector<HTMLElement>('.ev-song-player');
+    const id = box.dataset.song;
+    if (!btn || !player || !id) return;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      if (open) {
+        player.replaceChildren();
+        player.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+      f.title = btn.getAttribute('aria-label') ?? '';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      player.replaceChildren(f);
+      player.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      const event = location.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? '';
+      const body = JSON.stringify({ kind: 'song', event, host: 'www.youtube-nocookie.com' });
+      try {
+        if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) {
+          void fetch('/api/click', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+        }
+      } catch { /* 집계 실패는 무시 */ }
+    });
+  });
+</script>
+
 <style>
-  .song-box { margin: 1.75rem 0; max-width: 34rem; }
-  .song-box h2 { margin: 0 0 0.8rem; font-size: 1.05rem; color: var(--fg-2); }
-  .song-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background-color: var(--card); background-size: cover; background-position: center; }
-  .song-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .song-title { margin: 0.6rem 0 0; color: var(--fg); font-weight: 700; }
-  .song-reason { margin: 0.25rem 0 0; color: var(--fg-2); font-size: 0.92rem; line-height: 1.6; }
-  .song-source { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .ev-song { flex: 1 1 100%; width: 100%; margin: 1.1rem 0 0; max-width: 34rem; }
+  .ev-song-btn {
+    display: flex; align-items: center; gap: 0.8rem; width: 100%;
+    padding: 0.45rem 0.8rem 0.45rem 0.45rem; border: 1px solid var(--line-2); border-radius: 8px;
+    background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+  }
+  .ev-song-btn:hover, .ev-song-btn:focus-visible { border-color: var(--cheese); }
+  .ev-song-btn:hover .ev-song-t { color: var(--cheese); }
+  .ev-song-thumb {
+    position: relative; flex: none; width: 5.2rem; aspect-ratio: 16 / 9; border-radius: 6px;
+    background-color: var(--card); background-size: cover; background-position: center;
+  }
+  .ev-song-play {
+    position: absolute; inset: 0; margin: auto; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--btn);
+  }
+  .ev-song-play::after {
+    content: ''; position: absolute; left: 52%; top: 50%; transform: translate(-40%, -50%);
+    border-style: solid; border-width: 0.38rem 0 0.38rem 0.62rem; border-color: transparent transparent transparent var(--ink);
+  }
+  .ev-song-btn[aria-expanded='true'] .ev-song-play::after {
+    border: 0; width: 0.55rem; height: 0.62rem; transform: translate(-50%, -50%); left: 50%;
+    border-left: 0.18rem solid var(--ink); border-right: 0.18rem solid var(--ink);
+  }
+  .ev-song-text { display: flex; flex-direction: column; min-width: 0; }
+  .ev-song-k { font-size: 0.76rem; color: var(--muted); }
+  .ev-song-t { font-size: 1.02rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .ev-song-r {
+    margin-top: 0.15rem; font-size: 0.82rem; line-height: 1.45; color: var(--fg-2);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ev-song-player { position: relative; margin-top: 0.6rem; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--card); }
+  .ev-song-player[hidden] { display: none; }
+  .ev-song-player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .ev-song-src { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.74rem; overflow-wrap: anywhere; }
+  .ev-song-src a { color: inherit; }
 </style>

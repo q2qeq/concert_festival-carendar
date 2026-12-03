@@ -187,7 +187,6 @@ const mentionedIn = [...mentionedEvent, ...mentionedVenue].slice(0, 4);
 const tocItems = [
   event.facts?.items?.length && !titleIsPast && (event.status ?? 'scheduled') === 'scheduled' && { id: 'facts', label: saleClosed ? '관람 전 확인' : '예매 전 확인' },
   event.prices && event.prices.length > 0 && { id: 'price', label: '티켓 가격' },
-  event.signatureSong && { id: 'song', label: event.signatureSong.kind === 'signature' ? '대표곡' : '먼저 들어볼 곡' },
   isFestival && { id: 'lineup', label: '라인업' },
   event.setlists && event.setlists.length > 0 && { id: 'setlist', label: '셋리스트' },
   !isFestival && { id: 'fanchant', label: '떼창·콜 가이드' },
@@ -351,6 +350,7 @@ const breadcrumbLd = {
           {factMeta && <span class="ev-fact">{factMeta}</span>}
         </p>
       </div>
+      {event.signatureSong && <SignatureSong song={event.signatureSong} />}
       {lastUpdated && <p class="last-updated">최근 업데이트 {lastUpdated.slice(5).replace('-', '.')}</p>}
       {event.description && <p class="event-description">{event.description}</p>}
     </header>
@@ -499,12 +499,6 @@ const breadcrumbLd = {
     <PriceBox event={event} />
 
     <NextSteps event={event} />
-
-    {event.signatureSong && (
-      <div class="info-block" id="song">
-        <SignatureSong song={event.signatureSong} />
-      </div>
-    )}
 
     <AdSlot slot="event-top" />
 
@@ -1053,8 +1047,8 @@ const breadcrumbLd = {
   @media (max-width: 720px) {
     /* 모바일: 포스터(좌)+숫자(우)를 한 줄로, 제목 → 예매 버튼 → 설명 순서 */
     .ev-stage { grid-template-columns: 42% 1fr; column-gap: 1.1rem; row-gap: 0; margin-top: 0.8rem;
-      grid-template-areas: "pic kick" "pic big" "name name" "oc oc" "act act" "desc desc" "ban ban"; }
-    .ev-stage.no-pic { grid-template-columns: 1fr; grid-template-areas: "kick" "big" "name" "oc" "act" "desc" "ban"; }
+      grid-template-areas: "pic kick" "pic big" "name name" "song song" "oc oc" "act act" "desc desc" "ban ban"; }
+    .ev-stage.no-pic { grid-template-columns: 1fr; grid-template-areas: "kick" "big" "name" "song" "oc" "act" "desc" "ban"; }
     .ev-info, .event-header, .event-header.is-buzzing { display: contents; }
     .ev-pic { grid-area: pic; position: static; }
     .ev-kicker { grid-area: kick; margin: 0; font-size: 0.7rem; line-height: 1.7; align-self: start; }
@@ -1069,6 +1063,7 @@ const breadcrumbLd = {
     .event-header .last-updated { display: none; }
     .ev-info .status-banner { grid-area: ban; margin-top: 1rem; }
     .ev-oc { grid-area: oc; min-width: 0; }
+    .event-header :global(.ev-song) { grid-area: song; min-width: 0; max-width: none; }
   }
   /* ── 모바일 하단 고정 예매 버튼 ── */
   .m-cta { display: none; }
