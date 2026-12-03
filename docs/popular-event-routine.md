@@ -24,6 +24,7 @@ npm run popular:events -- "<CSV 경로>" 12 --must=<꼭 포함할 공연 id>
 ## 3. 공연 페이지 보강 (`src/data/events.json`)
 
 - `description`, `funFacts`, `updates`(날짜·출처 포함)를 채우고, 정보가 채워졌으면 "상세 정보는 아직 부족해요" 류의 `note`를 지운다.
+- 검색 제목(`seoTitle`·`seoDescription`·`seoWrittenAt`)을 지금 단계와 이번 주 화제에 맞게 다시 쓴다. 조사에서 나온 새 화제(회차 추가, 매진, 셋리스트, 게스트)를 앞세우고, 다른 공연 제목과 문장 모양이 겹치지 않게 한다. 규칙은 CLAUDE.md "공연 페이지 검색 제목".
 - 가격·러닝타임·예매 규칙처럼 확인된 값은 `note`나 `description`에 넣는다.
 - 글에서 다루는 `id`는 글 본문에서 `/events/<id>/`로 링크한다 (후보 스크립트가 이 링크로 "글 있음"을 판단한다).
 
