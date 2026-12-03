@@ -66,6 +66,8 @@ function gapsOf(e) {
   if (!e.posterUrl) g.push({ key: 'no-poster', level: onLanding ? 'high' : links.length ? 'mid' : 'low', msg: onLanding ? '포스터 없음 (첫 화면에 빈칸으로 보임)' : '포스터 없음' });
   if (!e.description) g.push({ key: 'no-desc', level: 'mid', msg: '소개(description) 없음' });
   if (!e.sources?.length) g.push({ key: 'no-source', level: 'mid', msg: '출처(sources) 없음' });
+  // 대표곡은 공연 상세 첫 화면(이름 바로 아래)에 나온다(2026-12-03). 페스티벌·여러 팀 공연은 넣지 않는다(CLAUDE.md).
+  if (!e.signatureSong && e.genre !== '페스티벌') g.push({ key: 'no-song', level: 'mid', msg: '대표곡(signatureSong) 없음 (첫 화면 대표곡 줄이 안 보임)' });
   if (/공지 워치로 막 발견|자동 발견·게시/.test(e.note ?? '') && e.addedAt === undefined && !e.description) {
     g.push({ key: 'thin', level: 'low', msg: '자동 게시 후 보강된 적 없음' });
   }
@@ -91,6 +93,7 @@ function hintsOf(e, gaps) {
     h.push('포스터 주소를 posterUrl에 넣고 npm run posters:cache → npm run og:cards -- <id>');
   }
   if (need.has('no-price') && linksOf(e).some((u) => /yes24|melon/.test(u))) h.push('예스24·멜론 링크가 있으면 npm run prices:sync 로 자동 채움');
+  if (need.has('no-song')) h.push(`대표곡: 공식 채널·VEVO·Topic 영상만, title·channel은 https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id> 값 그대로. 근거 없으면 kind 'pick' (CLAUDE.md 대표곡 규칙). 검색: https://www.youtube.com/results?search_query=${q(e)}`);
   return h;
 }
 
