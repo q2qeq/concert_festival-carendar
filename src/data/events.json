@@ -7482,7 +7482,8 @@
         "url": "https://www.lotteconcerthall.com/product/performance/261233"
       }
     ],
-    "description": "블루노트 도쿄 올스타 재즈 오케스트라가 보사노바 가수 리사 오노와 함께하는 내한공연이에요. 2026년 12월 2일(수)과 3일(목) 저녁 7시 30분, 롯데콘서트홀에서 열려요."
+    "description": "블루노트 도쿄 올스타 재즈 오케스트라가 보사노바 가수 리사 오노와 함께하는 내한공연이에요. 2026년 12월 2일(수)과 3일(목) 저녁 7시 30분, 롯데콘서트홀에서 열려요.",
+    "signatureSong": null
   },
   {
     "id": "sunny-day-service-seoul-2026-12",
@@ -8786,6 +8787,18 @@
     "pricesSource": {
       "label": "NOL 티켓 예매 페이지",
       "url": "https://nol.yanolja.com/ticket/products/26012634"
+    },
+    "signatureSong": {
+      "title": "차이콥스키 바이올린 협주곡 (김봄소리)",
+      "videoId": "Qf9FKZicwL4",
+      "channel": "Bomsori 김봄소리",
+      "kind": "pick",
+      "reason": "이번 공연에서 김봄소리가 협연하는 곡이에요.",
+      "reasonSource": {
+        "label": "예스24 티켓오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=18452"
+      },
+      "checkedAt": "2026-12-03"
     }
   },
   {
@@ -10429,7 +10442,8 @@
         "url": "https://www.ticketlink.co.kr/product/67221"
       }
     ],
-    "posterSourceUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF307421_261125_131356.jpg"
+    "posterSourceUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF307421_261125_131356.jpg",
+    "signatureSong": null
   },
   {
     "id": "shuttle-daegu-hiphop-festival-2026-12",
@@ -11290,7 +11304,8 @@
         "label": "예스24 티켓 예매 페이지",
         "url": "https://ticket.yes24.com/Perf/60147"
       }
-    }
+    },
+    "signatureSong": null
   },
   {
     "id": "son-tae-jin-bon-voyage-seoul-2027-01",
@@ -11468,7 +11483,14 @@
     ],
     "addedAt": "2026-11-26",
     "posterUrl": "/posters/i-musici-iksan-2027-01.webp",
-    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_1/i_is_main_1127.jpg"
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_1/i_is_main_1127.jpg",
+    "signatureSong": {
+      "title": "비발디 '사계'",
+      "videoId": "9RizWEpLN9c",
+      "channel": "kajimotomusic",
+      "kind": "pick",
+      "checkedAt": "2026-12-03"
+    }
   },
   {
     "id": "i-musici-seoul-2027-01",
@@ -11550,7 +11572,19 @@
     ],
     "addedAt": "2026-11-26",
     "posterUrl": "/posters/i-musici-seoul-2027-01.webp",
-    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/da2f244851eb4d4a9b22d61c08bcd23f"
+    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/da2f244851eb4d4a9b22d61c08bcd23f",
+    "signatureSong": {
+      "title": "비발디 '사계'",
+      "videoId": "9RizWEpLN9c",
+      "channel": "kajimotomusic",
+      "kind": "pick",
+      "reason": "이번 신년음악회에서 연주하는 곡이에요.",
+      "reasonSource": {
+        "label": "예술의전당 공연 정보",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=82302"
+      },
+      "checkedAt": "2026-12-03"
+    }
   },
   {
     "id": "kenshi-yonezu-ghost-incheon-2027-01",
@@ -14355,6 +14389,13 @@
     ],
     "addedAt": "2026-12-02",
     "posterUrl": "/posters/hvob-seoul-2027-01.webp",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261201/20261201-61434.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261201/20261201-61434.jpg",
+    "signatureSong": {
+      "title": "Dogs",
+      "videoId": "KXntamEu1tk",
+      "channel": "Stil vor Talent",
+      "kind": "pick",
+      "checkedAt": "2026-12-03"
+    }
   }
 ]

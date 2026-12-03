@@ -254,7 +254,7 @@ export interface ConcertEvent {
   setlists?: SetlistEntry[];
   // Notable YouTube videos (official live clips, viral fancams) - see YoutubeVideo.
   youtubeVideos?: YoutubeVideo[];
-  signatureSong?: SignatureSong;
+  signatureSong?: SignatureSong | null; // null = 여러 팀 공연이라 넣지 않음(events:gaps가 다시 묻지 않음)
   // Dated timeline of what's changed or been confirmed since the event was first
   // published - lineup reveals, ticket opens, notable news. Renders as a visible
   // "최근 업데이트" log so readers have a reason to check back on this page.
