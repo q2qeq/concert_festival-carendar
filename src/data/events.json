@@ -6781,8 +6781,8 @@
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-02). 엔믹스의 데뷔 첫 월드투어를 마무리하는 피날레 단독 콘서트. 가격은 지정석 154,000원이에요(NOL 티켓 예매 페이지 기준, 2026-11-17 확인).",
     "sources": [
       {
-        "label": "엔믹스, 11월 인천 인스파이어 아레나 3회차 전석 매진 - JTBC",
-        "url": "https://news.jtbc.co.kr/article"
+        "label": "세계 휩쓴 엔믹스, 인천에 금의환향 \"피날레 공연 전 회차 전석 매진\" - iMBC연예 (2026-10-28)",
+        "url": "https://enews.imbc.com/News/RetrieveNewsInfo/522769"
       },
       {
         "label": "NMIXX 1ST WORLD TOUR 〈EPISODE 1: ZERO FRONTIER〉 FINALE IN INCHEON - NOL 티켓",
@@ -6791,6 +6791,14 @@
       {
         "label": "코리아중앙데일리 - NMIXX to cap off world tour with three-night Incheon encore (2026-08-17)",
         "url": "https://www.koreajoongangdaily.com/entertainment/nmixx-to-cap-off-world-tour-with-threenight-incheon-encore/12828113"
+      },
+      {
+        "label": "엔믹스, 앙코르 콘서트로 첫 월드투어 대미 장식 - OSEN(미주중앙일보 전재, 2026-11-29)",
+        "url": "https://www.koreadaily.com/article/20261129182624250"
+      },
+      {
+        "label": "엔믹스 콘서트 중 무대장치 사고, JYP \"긴급 안전점검, 책임감 통감\" - 스포츠경향 (2026-11-29)",
+        "url": "https://sports.khan.co.kr/article/202611291005003"
       }
     ],
     "shuttleBus": [
@@ -6875,6 +6883,85 @@
     },
     "setlists": [
       {
+        "label": "2026 인천 피날레 마지막 날 셋리스트",
+        "date": "2026-11-29",
+        "venue": "인스파이어 아레나",
+        "songs": [
+          "O.O",
+          "Phoenix",
+          "Run for Roses",
+          "Soñar (Breaker)",
+          "RICO",
+          "See that?",
+          "TANK",
+          "DASH",
+          "TIC TIC",
+          "PAXXWORD",
+          "Young, Dumb, Stupid",
+          "Break the Wall",
+          "High Horse",
+          "SPINNIN′ ON IT",
+          "KNOW ABOUT ME",
+          "Red light sign, but we go",
+          "DICE",
+          "Papillon",
+          "Slingshot",
+          "Reality Hurts",
+          "Love Me Like This",
+          "Blue Valentine",
+          "Heavy Serenade",
+          "Birthday Wish",
+          "Sing to the Moon (릴리·해원)",
+          "Hot 'n Unbothered (설윤·배이)",
+          "WHIP (지우·규진)",
+          "(앵콜) Funky Glitter Christmas",
+          "(앵콜) Moving On",
+          "(앵콜) ADORE U",
+          "(앵콜) Party O'Clock"
+        ],
+        "note": "오후 4시에 시작해 오후 7시 10분에 끝났다고 적혀 있어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/nmixx/2026/inspire-arena-incheon-south-korea-2b71e83e.html"
+      },
+      {
+        "label": "2026 인천 피날레 둘째 날 셋리스트",
+        "date": "2026-11-28",
+        "venue": "인스파이어 아레나",
+        "songs": [
+          "O.O",
+          "Phoenix",
+          "Run for Roses",
+          "Soñar (Breaker)",
+          "RICO",
+          "See that?",
+          "TANK",
+          "DASH",
+          "TIC TIC",
+          "PAXXWORD",
+          "Young, Dumb, Stupid",
+          "Break the Wall",
+          "High Horse",
+          "SPINNIN′ ON IT",
+          "KNOW ABOUT ME",
+          "Red light sign, but we go",
+          "DICE",
+          "Papillon",
+          "Slingshot",
+          "Reality Hurts",
+          "Love Me Like This",
+          "Blue Valentine",
+          "Heavy Serenade",
+          "Birthday Wish",
+          "Sing to the Moon (릴리·해원)",
+          "Hot 'n Unbothered (설윤·배이)",
+          "WHIP (지우·규진)",
+          "(앵콜) Funky Glitter Christmas",
+          "(앵콜) Moving On",
+          "(앵콜) ADORE U",
+          "(앵콜) Party O'Clock"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/nmixx/2026/inspire-arena-incheon-south-korea-2371e83f.html"
+      },
+      {
         "label": "2026 인천 피날레 첫날 셋리스트",
         "date": "2026-11-27",
         "venue": "인스파이어 아레나",
@@ -6912,8 +6999,20 @@
           "(앵콜) ADORE U",
           "(앵콜) Party O'Clock"
         ],
-        "note": "'TIC TIC'·'MEXE'는 파블로 비타르와 함께했다고 적혀 있어요. 28·29일 공연은 순서가 다를 수 있어요.",
+        "note": "'TIC TIC'·'MEXE'는 파블로 비타르와 함께했다고 적혀 있어요.",
         "sourceUrl": "https://www.setlist.fm/setlist/nmixx/2026/inspire-arena-incheon-south-korea-3371e839.html"
+      }
+    ],
+    "updates": [
+      {
+        "date": "2026-11-29",
+        "text": "사흘 공연 종료 · 마지막 날은 국내외 24개 지역 극장 라이브 뷰잉으로 중계",
+        "sourceUrl": "https://www.koreadaily.com/article/20261129182624250"
+      },
+      {
+        "date": "2026-11-28",
+        "text": "둘째 날 오프닝에서 무대 장치 문제로 공연이 약 30분 멈췄다가 재개 · JYP가 사과하고 설비 정밀 점검을 약속",
+        "sourceUrl": "https://sports.khan.co.kr/article/202611291005003"
       }
     ]
   },
