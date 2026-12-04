@@ -1426,3 +1426,27 @@ WONDERLIVET, NMIXX FINALE INCHEON, Xdinary Heroes IMPULSE, MONSTA X ENCORE, YUUR
 - WATERBOMB SEOUL 2027(퀸즈스마일, 티켓 상품) - events.json 미등재, 기존 검토 파일행 그대로 → 보강 대상 아님.
 - 참고: 플레이브·아이브 앙코르, 더보이즈, JX 부산, 슈퍼주니어-D&E, 태연, XIA, 리센느, 악뮤 부산·광주는 기존 검토 파일행, 목록 상태 변화 없어 그대로 둠.
 ---
+---
+## 2026-12-04 09:20 KST 실행
+**스캔 방법:** 카카오 T 셔틀 목록 API `display/item` 2페이지 26건(curl), 판매 중 15건은 `item/{id}/route-group`으로 정류장 상태 확인. 퀸즈스마일 shop 목록 9건(페이지 데이터의 행사 이름), 새 상품 1건(471)은 상세 페이지(`/shop/festival/NDcx/`)를 열어 행사 기간을 읽음. 꽃가마 메인(임윤찬 리사이틀 김해 링크 1건 외 상품 없음).
+
+발견된 후보: 카카오 T 26건(요네즈 켄시, 플레이브 앙코르, SUPER JUNIOR-D&E, 요아소비, 유우리, 히어로 락, COUNTDOWN FANTASY, 데이식스, JX 콘서트, NCT WISH, ATEEZ, 마룬5, 한로로, SBS 가요대전, 브루노 마스, 더보이즈, 악뮤 킨텍스, 아이브, 태연, XIA 뮤지컬콘서트, 리센느, FKJ, 칼리드, THE SIX, 후지이 카제, 이승철) / 퀸즈스마일 9건(WATERBOMB SEOUL 2027, 악뮤 대전·부산·광주, 대구힙합, YUURI, ATEEZ 인천, ZFN 05, **SUPER JUNIOR-D&E**) / 꽃가마 1건(임윤찬, 링크만).
+12/2 대비 변화: 카카오 T는 항목·배지 모두 같음(26건). 정류장 상태만 바뀜(유우리 부산 서면역 매진, FKJ 잠실역 매진·사당역 일부 매진). 퀸즈스마일 신규 1건(471 SUPER JUNIOR-D&E). 꽃가마 변화 없음.
+
+게시함 (0건): 없음.
+
+검토 파일행 (0건 추가, 1건 메모 보강):
+- SUPER JUNIOR-D&E - 기존 검토 파일행(2027-01-09~10, 인스파이어 아레나)과 퀸즈스마일 471(페이지 데이터 행사 기간 2027-01-09~2027-01-10)이 날짜 일치해 같은 공연. 퀸즈스마일 URL을 메모에 덧붙임. 셔틀 운영사 페이지는 예매처 공연일시 근거가 아니고, NOL 상품 페이지(26016656)는 이번에도 열지 않아 5단계 미충족으로 그대로 둠.
+
+기존 공연 셔틀 정보 보강 (2건):
+- shuttle-yuuri-live-seoul-2026-12 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000578 : 부산 서면역이 새로 SOLD_OUT(부산 동래·대구 용산과 함께 매진 3곳), 나머지 20곳 PARTIAL_SOLD_OUT. 상품 도착지 인스파이어 아레나, events.json 12/5~6과 일치.
+- fkj-tyber-tour-korea-2026-12 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000570 : 잠실역 일부 매진 → SOLD_OUT(매진 15곳), 사당역 AVAILABLE → PARTIAL_SOLD_OUT, 강남·합정·미금·영통 4곳 AVAILABLE. 상품 도착지 킨텍스 제2전시장 10홀(공연 12/6).
+- 나머지 판매 중 12건(요네즈 켄시 28·플레이브 앙코르 13·히어로 락 18·COUNTDOWN FANTASY 19·데이식스 9·JX 부산 15·NCT WISH 10·ATEEZ 28·마룬5 23·한로로 28·SBS 가요대전 9, 숫자는 route-group의 AVAILABLE 항목 수)은 전부 AVAILABLE로 기존 "예약 가능" 기록과 같아 손대지 않음. 칼리드(12/5)는 전 정류장 SOLD_OUT·목록 '매진' 배지로 11/27 기록 그대로. 이승철은 '미개설'(DROPPED) 그대로. 수요조사 항목(요아소비·브루노 마스·악뮤 킨텍스·후지이 카제)과 퀸즈스마일 기존 항목(유우리·악뮤 대전·대구힙합·ATEEZ)은 목록 상태가 이전과 같고 상세 페이지를 이번에 열지 않아 확인 날짜만 올리는 일은 하지 않음.
+
+제외함/드롭 (4건):
+- 네이버 X 현대카드 THE SIX - 테니스 대회 → 보강 대상 아님.
+- [ZFN 05] 궁중잔치 : TAL - 격투기 대회로 판단 → 보강 대상 아님.
+- 2026 SBS 가요대전 30th(10000624) - events.json 미등재, 기존 검토 파일행(12/24~25 킨텍스) 그대로 → shuttleBus 보강 대상 아님.
+- WATERBOMB SEOUL 2027(퀸즈스마일, 티켓 상품) - events.json 미등재, 기존 검토 파일행 그대로 → 보강 대상 아님.
+- 참고: 플레이브·아이브 앙코르, 더보이즈, JX 부산, 태연, XIA, 리센느, 악뮤 부산·광주는 기존 검토 파일행, 목록 상태 변화 없어 그대로 둠(events.json 미등재라 shuttleBus 보강 대상 아님).
+---
