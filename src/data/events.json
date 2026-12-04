@@ -7875,7 +7875,13 @@
     },
     "seoTitle": "나루토 '실루엣' 그 밴드 카나분 첫 단독 내한 12/5 예스24 라이브홀",
     "seoDescription": "나루토 질풍전 오프닝 '실루엣', 히로아카 주제가 '스타마커'의 카나분이 12월 5일 예스24 라이브홀에서 첫 단독 내한 공연을 해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "promo": {
+      "text": "나루토 '실루엣'을 라이브로",
+      "why": "첫 단독 내한",
+      "rank": 3,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "shuttle-yuuri-live-seoul-2026-12",
@@ -8886,7 +8892,14 @@
     "aliases": [
       "DOMi & JD BECK",
       "도미 앤 제이디 벡"
-    ]
+    ],
+    "promo": {
+      "text": "RM 앨범 그 연주자들이 와요",
+      "why": "한국 첫 단독 공연",
+      "name": "DOMi & JD BECK",
+      "rank": 5,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "bbc-philharmonic-seoul-2026-12",
@@ -10110,7 +10123,14 @@
     "seoWrittenAt": "2026-12-03",
     "funFacts": [
       "작년(2025년 12월) 같은 이름의 공연은 KSPO DOME 무대를 360도로 열고 전석 매진됐어요."
-    ]
+    ],
+    "promo": {
+      "text": "작년 연말 공연은 전석 매진",
+      "why": "올해는 사흘, KSPO DOME",
+      "name": "데이식스",
+      "rank": 4,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "luck-life-seoul-2026-12",
@@ -12186,7 +12206,13 @@
     ],
     "seoTitle": "Lemon도 KICK BACK도 했다, 요네즈 켄시 GHOST 인천 셋리스트",
     "seoDescription": "일본 GHOST 투어에서 Lemon, KICK BACK, IRIS OUT을 모두 불렀어요. 요네즈 켄시 인천 공연은 1월 14·16·17일 인스파이어 아레나, 첫 내한 때 이틀 매진이었어요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "promo": {
+      "text": "2년 기다렸더니 사흘",
+      "why": "첫 내한 땐 이틀 모두 매진",
+      "rank": 2,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "nct-wish-2nd-concert-tour-seoul-2027-01",
@@ -14402,7 +14428,13 @@
     ],
     "seoTitle": "요아소비 첫 한국 스타디움 단독, 4/17 고양종합운동장 좌석·가격",
     "seoDescription": "요아소비가 처음으로 한국 스타디움에서 여는 단독 공연이에요. 4월 17일(토) 오후 7시 30분 고양종합운동장 주경기장, SR석 18만 7천 원부터예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "promo": {
+      "text": "요아소비, 한국 첫 스타디움",
+      "why": "투어 마지막 공연이 고양",
+      "rank": 6,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "bruno-mars-goyang-2027-05",
@@ -14559,7 +14591,13 @@
     },
     "seoTitle": "4년 만에 돌아오는 브루노 마스 고양종합운동장 6회 날짜별 좌석",
     "seoDescription": "브루노 마스 The Romantic Tour 내한은 4회로 시작해 6회까지 늘었어요. 5월 21·22·25·26·29·30일 고양종합운동장, 지정석 D 9만 9천 원부터 G1 28만 원까지예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "promo": {
+      "text": "4회로 모자라 6회까지",
+      "why": "5월 29·30일 추가 회차",
+      "rank": 1,
+      "writtenAt": "2026-12-04"
+    }
   },
   {
     "id": "asian-kung-fu-generation-goyang-2027-05",

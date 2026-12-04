@@ -130,6 +130,27 @@ for (let i = 0; i < events.length; i++) for (let j = i + 1; j < events.length; j
   for (const [k, list] of count((t) => (t.match(/[,|·:]/g) ?? []).join(''))) if (k && list.length >= 4 && list.length / live.length > 0.4) add('WARN', list[0], `seoTitle ${list.length}개가 같은 기호 패턴("${k}") - 문장 모양을 섞기`);
 }
 
+// '노을이 추천'(promo) 점검(2026-12-04). 매주 월요일 인기 공연 작업이 다시 쓴다.
+{
+  const BANNED = /총정리|완벽|한눈에|꿀팁|역대급|드디어|서두르|매진 임박|!|[\u{1F300}-\u{1FAFF}]/u;
+  const width = (t) => [...t].reduce((n, c) => n + (/[\u0000-\u024f]/.test(c) ? 1 : 2), 0);
+  const live = events.filter((e) => e.promo && e.endDate >= today);
+  for (const e of live) {
+    const p = e.promo;
+    if (!p.text || typeof p.rank !== 'number') add('ERROR', e, 'promo에 text·rank가 없음');
+    if (p.text && width(p.text) > 30) add('WARN', e, `promo.text 폭 ${width(p.text)}칸 - 30칸 안쪽으로(휴대폰 한 줄)`);
+    if (p.why && width(p.why) > 30) add('WARN', e, `promo.why 폭 ${width(p.why)}칸 - 30칸 안쪽으로`);
+    const m = BANNED.exec(`${p.text ?? ''} ${p.why ?? ''}`);
+    if (m) add('WARN', e, `promo에 쓰지 않는 말: "${m[0]}"`);
+    if (/내일|오늘|모레|이번 주/.test(`${p.text} ${p.why ?? ''}`)) add('WARN', e, 'promo에 날짜가 지나면 틀리는 말(내일·오늘 등) - 날짜로 쓰기');
+    if (!p.writtenAt) add('WARN', e, 'promo.writtenAt(쓴 날) 없음');
+    else if ((Date.parse(today) - Date.parse(p.writtenAt)) / 86400000 > 10) add('WARN', e, `promo를 ${p.writtenAt}에 쓰고 10일 넘게 안 바꿈 - 월요일 작업에서 다시 고르기`);
+  }
+  const ranks = live.map((e) => e.promo.rank);
+  if (live.length && live.length < 6) add('WARN', live[0], `노을이 추천이 ${live.length}개뿐 - 6개(큰 카드 2 + 맨 위 4)를 채우기`);
+  if (new Set(ranks).size !== ranks.length) add('WARN', live[0], `promo.rank가 겹침: ${ranks.join(',')}`);
+}
+
 if (process.argv.includes('--links')) {
   const targets = [];
   for (const e of events) {

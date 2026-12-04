@@ -29,7 +29,9 @@ if (!res.ok) {
 const fetched = (await res.json()).rows.map(([day, kind, event, host, n]) => ({ day, kind, event, host, n }));
 // push:on은 링크 클릭이 아니라 '알림 켜기'다(host 칸 = 켠 화면). 따로 보여 주고 클릭 합계에서는 뺀다.
 const alertRows = fetched.filter((r) => r.kind === 'push:on');
-const allRows = fetched.filter((r) => r.kind !== 'push:on');
+// promo:*는 사이트 안 '노을이 추천' 칸 클릭이다(2026-12-04부터). 따로 보여 주고 외부 링크 합계에서는 뺀다.
+const promoRows = fetched.filter((r) => r.kind.startsWith('promo:'));
+const allRows = fetched.filter((r) => r.kind !== 'push:on' && !r.kind.startsWith('promo:'));
 const kstDay = (offset) => new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
 const rows = allRows.filter((r) => r.day > kstDay(days));
 
@@ -74,6 +76,16 @@ console.log();
   for (const r of recentAlerts) bySrc.set(r.host, (bySrc.get(r.host) ?? 0) + r.n);
   console.log(`[알림 켜기: 켠 화면별] 최근 ${days}일 ${total}회 (2026-11-21부터 셈. event=공연 페이지, practice-*=연습 페이지)`);
   [...bySrc.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
+  console.log();
+}
+
+{
+  const recent = promoRows.filter((r) => r.day > kstDay(days));
+  const total = recent.reduce((a, r) => a + r.n, 0);
+  const by = new Map();
+  for (const r of recent) { const k = `${r.kind.slice(6).padEnd(4)}  ${r.event}`; by.set(k, (by.get(k) ?? 0) + r.n); }
+  console.log(`[노을이 추천 클릭: top=맨 위 칸, feed=목록 사이 카드] 최근 ${days}일 ${total}회 (2026-12-04부터 셈)`);
+  [...by.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
   console.log();
 }
 

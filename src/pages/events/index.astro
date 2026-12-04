@@ -6,12 +6,20 @@ import Mascot from '../../components/Mascot.astro';
 import CalendarNav from '../../components/CalendarNav.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import RecentIssues from '../../components/RecentIssues.astro';
+import PromoFeedCard from '../../components/PromoFeedCard.astro';
+import PromoTicker from '../../components/PromoTicker.astro';
 import { schedulePeriods, periodLabel, upcomingEvents, allGenres, allCities, monthLabel, hasTicketsOnSale, hasUpcomingOpen } from '../../lib/events';
 
 const events = upcomingEvents();
 const periods = schedulePeriods();
 const genres = allGenres();
 const cities = allCities();
+
+// '노을이 추천'(events.json promo.rank 순): 1·2위는 목록 사이 큰 카드, 그다음 4개는 맨 위 칸
+const promoted = events.filter((e) => e.promo).sort((a, b) => a.promo!.rank - b.promo!.rank);
+const feedPicks = promoted.slice(0, 2);
+const tickerPicks = promoted.slice(2, 6);
+const feedCats = ['/mascot/peek.webp', '/mascot/groom.webp', '/mascot/stretch.webp'];
 
 const groups: { label: string; items: typeof events }[] = [];
 for (const e of events) {
@@ -29,6 +37,7 @@ for (const e of events) {
     <h1>전체 공연 일정</h1>
     <p class="count mono"><b>{events.length}</b>개 공연 예정</p>
   </section>
+  {tickerPicks.length > 0 && <PromoTicker events={tickerPicks} />}
   <nav class="period-links" aria-label="월별 일정">
     <span class="mono">월별</span>
     {periods.months.map((m) => <a href={`/schedule/${m}/`}>{periodLabel(m)}</a>)}
@@ -78,14 +87,16 @@ for (const e of events) {
   <AdSlot slot="home-top" />
 
   <section id="listing" class="listing">
-    {groups.map((group) => (
+    {groups.map((group, gi) => (
       <div class="month-group">
         <h3>
           <span class="ym mono">{group.label.replace(/^(\d+)년 (\d+)월$/, (_m, y, mo) => `${y}.${String(mo).padStart(2, '0')}`)}</span>
           <span class="cnt mono" data-total={group.items.length}>{group.items.length}개</span>
         </h3>
         <div class="poster-grid">
-          {group.items.map((e) => (
+          {group.items.map((e, i) => (
+            <>
+            {i === 4 && gi < 2 && feedPicks[gi] && <PromoFeedCard event={feedPicks[gi]} cat={feedCats[gi % 3]} />}
             <div
               class="card-wrap"
               data-genre={e.genre}
@@ -97,6 +108,7 @@ for (const e of events) {
             >
               <PosterCard event={e} />
             </div>
+            </>
           ))}
         </div>
       </div>

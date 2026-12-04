@@ -190,6 +190,10 @@ export interface ConcertEvent {
   // 사람이 공연마다 따로 쓴 검색 제목·설명(2026-12-03). 틀로 찍지 않고, 그 공연의 화제(뉴스·블로그에서 많이 나온 말)를 앞세운다.
   // 쓰는 규칙과 겹침 검사는 npm run audit:events. 페이지에 있는 사실만 쓴다. 공연 단계가 바뀌면 다시 쓴다.
   seoTitle?: string;
+  // 공연 목록의 '노을이 추천' 칸(2026-12-04). 월요일 인기 공연 작업이 매주 고르고 다시 쓴다.
+  // text: 눈길을 끄는 짧은 한 줄, why: 추천 이유 한 줄, name: 이름 줄에 쓸 짧은 이름(공연명이 길 때),
+  // rank: 1·2는 목록 사이 큰 카드, 3~6은 맨 위 추천 칸. 사실은 공연 페이지에 이미 있는 것만 쓴다.
+  promo?: { text: string; why?: string; name?: string; rank: number; writtenAt: string };
   seoDescription?: string;
   seoWrittenAt?: string; // YYYY-MM-DD
   genre: string;

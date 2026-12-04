@@ -1,0 +1,50 @@
+---
+// 포스터 목록 사이에 끼우는 한 줄 전체 '노을이 추천' 카드.
+import type { ConcertEvent } from '../lib/events';
+interface Props { event: ConcertEvent; cat?: string }
+const { event, cat = '/mascot/peek.webp' } = Astro.props;
+const md = (s: string) => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}.${d.getDate()}`; };
+const when = event.endDate && event.endDate !== event.startDate ? `${md(event.startDate)}~${md(event.endDate)}` : md(event.startDate);
+---
+<a class="pfeed" data-promo="feed" href={`/events/${event.id}/`}>
+  <img class="pfeed-cat" src={cat} alt="" loading="lazy" />
+  <div class="pfeed-box">
+    <div class="pfeed-text">
+      <p class="pfeed-label">노을이 추천</p>
+      <p class="pfeed-hook">{event.promo!.text}</p>
+      {event.promo!.why && <p class="pfeed-why">{event.promo!.why}</p>}
+      <p class="pfeed-meta">{event.promo!.name ?? event.artist.replace(/\s*\(.*\)$/, '')} · {when}</p>
+    </div>
+    {event.posterUrl && (
+      <span class="pfeed-pwrap">
+        <img class="pfeed-poster" src={event.posterUrl} alt="" width="84" height="112" loading="lazy" />
+        <span class="pfeed-stamp">추천</span>
+      </span>
+    )}
+  </div>
+</a>
+<style>
+  .pfeed { grid-column: 1 / -1; display: block; position: relative; padding-top: 2.1rem; color: var(--ink); text-decoration: none; }
+  .pfeed-cat { position: absolute; left: 0.9rem; top: 0; width: 5.4rem; height: auto; }
+  .pfeed-box { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem 1rem; border-radius: 8px; background: var(--btn); }
+  .pfeed-text { flex: 1; min-width: 0; }
+  .pfeed-label { margin: 0 0 0.3rem; font-size: 0.74rem; font-weight: 800; opacity: 0.6; }
+  .pfeed-hook { margin: 0; font-size: 1.4rem; font-weight: 900; line-height: 1.25; word-break: keep-all; }
+  .pfeed-why { margin: 0.35rem 0 0; font-size: 0.86rem; font-weight: 700; }
+  .pfeed-meta { margin: 0.2rem 0 0; font-size: 0.76rem; font-weight: 700; opacity: 0.6; }
+  .pfeed-pwrap { position: relative; flex: 0 0 auto; transform: rotate(3deg); }
+  .pfeed-poster { display: block; width: 84px; height: 112px; object-fit: cover; border-radius: 4px; }
+  .pfeed-stamp { position: absolute; left: -0.9rem; bottom: -0.5rem; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 2px solid var(--cheese); border-radius: 50%; background: var(--btn); color: var(--cheese); font-size: 0.78rem; font-weight: 900; transform: rotate(-14deg); }
+  .pfeed:hover .pfeed-hook { color: var(--cheese); }
+  @media (min-width: 720px) {
+    .pfeed { padding-top: 2.6rem; }
+    .pfeed-cat { width: 6.6rem; left: 1.4rem; }
+    .pfeed-box { gap: 1.6rem; padding: 1.3rem 2rem 1.4rem 1.6rem; }
+    .pfeed-label { font-size: 0.8rem; }
+    .pfeed-hook { font-size: 2rem; }
+    .pfeed-why { font-size: 1rem; margin-top: 0.5rem; }
+    .pfeed-meta { font-size: 0.85rem; }
+    .pfeed-poster { width: 120px; height: 160px; }
+    .pfeed-stamp { width: 3.6rem; height: 3.6rem; font-size: 0.95rem; left: -1.3rem; }
+  }
+</style>

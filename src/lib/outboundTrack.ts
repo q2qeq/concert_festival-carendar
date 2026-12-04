@@ -30,6 +30,13 @@ function onClick(ev: MouseEvent) {
   if (!a) return;
   let url: URL;
   try { url = new URL(a.href, location.href); } catch { return; }
+  // '노을이 추천' 칸 클릭(사이트 안 링크): 종류 promo:top·promo:feed, 공연 칸에 누른 공연
+  const promo = a.closest('[data-promo]')?.getAttribute('data-promo');
+  if (promo) {
+    const target = url.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? '';
+    send({ kind: `promo:${promo}`, event: target, host: location.hostname });
+    return;
+  }
   if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname) return;
   const eventId = location.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? '';
   send({ kind: kindOf(a, url), event: eventId, host: url.hostname });
