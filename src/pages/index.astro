@@ -16,21 +16,30 @@ import PosterCard from '../components/PosterCard.astro';
 import Mascot from '../components/Mascot.astro';
 import RecentIssues from '../components/RecentIssues.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { wrapSeason } from '../lib/season';
-import cupPool from '../data/wrap2026-cup.json';
-// 연말 월드컵 띠에서 번갈아 맞붙일 포스터(예매 순위 위쪽 32팀)
-const cupPosters = cupPool.slice(0, 32).map((e) => e.p).filter(Boolean) as string[];
-import { spotlightEvents, hasTicketsOnSale, ticketOpenInDays, upcomingEvents, upcomingOpenStages, newlyAddedEvents } from '../lib/events';
+import { spotlightEvents, hasTicketsOnSale, upcomingEvents, upcomingOpenStages, newlyAddedEvents, ticketOpenStages } from '../lib/events';
+import type { ConcertEvent } from '../lib/events';
 import { kstShort } from '../lib/openPhase';
 
-const all = upcomingEvents();
-const next = all.slice(0, 8);
+// 취소된 공연은 첫 화면 어디에도 넣지 않는다(2026-12-06, Khalid 취소 카드가 '다가오는 공연'에 나왔다)
+const all = upcomingEvents().filter((e) => (e.status ?? 'scheduled') !== 'cancelled');
+const todayISO = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+const tomorrowISO = new Date(Date.now() + 33 * 3600_000).toISOString().slice(0, 10);
+// 다가오는 공연 8칸: 판매가 끝난 공연은 빼고, 오늘·내일 공연은 2개까지만 둔다.
+// 주말엔 8칸이 전부 D-DAY 주황 배지로 채워져 앞으로 볼 공연이 안 보였다(2026-12-05).
+const soon = all.filter((e) => e.saleState !== 'closed');
+const next = [...soon.filter((e) => e.startDate <= tomorrowISO).slice(0, 2), ...soon.filter((e) => e.startDate > tomorrowISO)].slice(0, 8);
 const picks = spotlightEvents(3, undefined, true);
+// 아직 안 지난 다음 오픈 단계의 시각
+const nextOpenAt = (e: ConcertEvent) => {
+  const now = Date.now();
+  return ticketOpenStages(e).find((st) => new Date(st.at).getTime() > now)?.at ?? '';
+};
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const shortName = (artist: string) => artist.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+// "ATEEZ (에이티즈) 2027 WORLD TOUR [ZERO TO ALL]" → 이름 ATEEZ, 한글 표기, 투어 이름. 히어로 제목이 잘리지 않게 이름만 크게 쓴다.
 function splitName(artist: string) {
-  const m = artist.match(/^(.*?)\s*\((.+)\)\s*$/);
-  return m ? { name: m[1].trim(), sub: m[2].trim() } : { name: artist, sub: '' };
+  const m = artist.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/);
+  return m ? { name: m[1].trim(), sub: m[2].trim(), tour: m[3].trim() } : { name: artist, sub: '', tour: '' };
 }
 // 배경에 크게 깔 워드마크: 이름에 들어 있는 로마자 표기를 쓰고, 없으면 첫 단어.
 function wordmark(artist: string) {
@@ -82,18 +91,20 @@ const initial = (name: string) => Array.from(name.trim())[0] ?? '';
 
 const items = await Promise.all(picks.map(async (e) => {
   const d = new Date(e.startDate + 'T00:00:00');
-  const { name, sub } = splitName(e.artist);
-  const open = ticketOpenInDays(e);
+  const { name, sub, tour } = splitName(e.artist);
+  const openAt = nextOpenAt(e);
   return {
     href: `/events/${e.id}/`,
     name,
     mark: wordmark(e.artist),
-    sub: [sub, e.venue.replace(/\s*\(.*$/, '')].filter(Boolean).join(' · '),
+    sub: [tour || sub, e.venue.replace(/\s*\(.*$/, '')].filter(Boolean).join(' · '),
     date: e.startDate,
-    dot: `${e.startDate.replace(/-/g, '.')} (${WD[d.getDay()]})`,
+    // 오픈 전이면 큰 숫자는 티켓오픈까지 남은 날이다. 공연 날짜는 아래 작은 줄로 내린다
+    openAt,
+    dot: `${openAt ? '공연 ' : ''}${e.startDate.replace(/-/g, '.')} (${WD[d.getDay()]})${e.endDate > e.startDate ? `~${e.endDate.slice(5).replace('-', '.')}` : ''}`,
     img: e.posterUrl as string,
     rgb: await lightColor(e.posterUrl as string),
-    note: open !== null && open <= 14 ? (open === 0 ? '오늘 티켓오픈' : `티켓오픈 D-${open}`) : hasTicketsOnSale(e) ? '예매 오픈중' : '',
+    note: openAt ? `${kstShort(openAt).split(' ')[1]} 오픈` : e.startDate > todayISO && hasTicketsOnSale(e) ? '예매 중' : '',
   };
 }));
 const first = items[0];
@@ -113,7 +124,8 @@ const fresh = await Promise.all(freshAll.slice(0, 6).map(async (e) => {
   };
 }));
 
-const opens = await Promise.all(upcomingOpenStages(6, Date.now(), true).map(async ({ event, stage, multi }) => ({
+const opensRaw = upcomingOpenStages(6, Date.now(), true);
+const opens = await Promise.all(opensRaw.map(async ({ event, stage, multi }) => ({
   // 같은 공연의 다음 단계 줄에도 포스터를 둔다. 비워 두면 포스터가 빠진 줄로 보인다(2026-12-02)
   thumb: await thumb(event.posterUrl),
   initial: initial(shortName(event.artist)),
@@ -123,10 +135,13 @@ const opens = await Promise.all(upcomingOpenStages(6, Date.now(), true).map(asyn
   at: stage.at,
   short: kstShort(stage.at),
   venue: event.venue.replace(/\s*\(.*$/, ''),
+  id: event.id,
 })));
 
 const sample = opens[0];
-const notiName = sample ? `${sample.artist} ${sample.label}` : '티켓 오픈';
+const notiName = sample ? `${splitName(opensRaw[0].event.artist).name} ${sample.label}` : '티켓 오픈';
+// 폰 화면 날짜: 견본 알림의 오픈 날(한국 시간). 글자로 박아 두면 날이 지나 낡는다
+const phDate = sample ? (() => { const k = new Date(new Date(sample.at).getTime() + 9 * 3600_000); return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${WD[k.getUTCDay()]}요일`; })() : '';
 const notiTime = sample ? sample.short.split(' ')[1] : '20:00';
 const notis = [
   { when: '하루 전', clock: notiTime, title: notiName, body: `내일 ${notiTime}에 열려요. 로그인과 결제수단을 미리 확인해 두세요.` },
@@ -170,7 +185,7 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
             </div>
           </div>
           <div class="dday">
-            <p class="dd-label">공연까지 남은 날</p>
+            <p class="dd-label" id="h-label">{first.openAt ? '티켓오픈까지' : '공연까지 남은 날'}</p>
             <p class="dd-num" id="h-num" data-date={first.date}>—</p>
             <p class="dd-date"><span id="h-dot">{first.dot}</span><i id="h-note">{first.note}</i></p>
           </div>
@@ -210,20 +225,6 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     )}
 
     <div class="wrap">
-      {wrapSeason() && (
-        <a class="yw" href="/2026/" data-posters={JSON.stringify(cupPosters)}>
-          <span class="yw-fo" aria-hidden="true">
-            <img class="yw-p" src={cupPosters[13]} width="360" height="504" alt="" loading="lazy" />
-            <b class="yw-vs">VS</b>
-            <img class="yw-p" src={cupPosters[26]} width="360" height="504" alt="" loading="lazy" />
-          </span>
-          <span class="yw-txt">
-            <b><em>2026</em> 공연 월드컵</b>
-            <small>128강</small>
-          </span>
-          <span class="yw-go">시작하기</span>
-        </a>
-      )}
       {opens.length > 0 && (
         <section class="tt-sec" aria-labelledby="tt-title">
           <header class="sec-head rv">
@@ -232,15 +233,19 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
           </header>
           <div class="rows">
             {opens.slice(0, 4).map((o, i) => (
-              <a class="rv" style={`--d:${i * 80}ms`} href={o.href}>
+              <div class="row rv" style={`--d:${i * 80}ms`}>
                 <span class="t">{o.short.split(' ')[0]}<small>{o.short.split(' ')[1]}</small></span>
                 {o.thumb ? <img class="th" src={o.thumb} alt="" width="44" height="62" />
                   : <span class="th th-none" aria-hidden="true">{o.initial}</span>}
-                <span class="nm">{o.artist}<small>{o.label} · {o.venue}</small></span>
-                <span class="cd" data-at={o.at}>—</span>
-              </a>
+                <a class="nm" href={o.href}>{o.artist}<small>{o.label} · {o.venue}</small></a>
+                <span class="ra">
+                  <span class="cd" data-at={o.at}>—</span>
+                  <button class="push" type="button" data-push-id={o.id} data-push-source="home-timetable" aria-pressed="false" hidden>알림 받기</button>
+                </span>
+              </div>
             ))}
           </div>
+          <p class="push-msg" data-push-msg hidden></p>
         </section>
       )}
 
@@ -270,21 +275,15 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
         <div class="app-copy rv">
           <p class="eyebrow"><Mascot size={40} pose="face" who="cheese" />노을이가 챙기는 티켓오픈 알림</p>
           <h2 id="app-title">오픈 10분 전,<br />폰이 먼저 알려줘요.</h2>
-          <p class="lead">공연마다 하루 전, 30분 전, 10분 전에 알림이 가요. 가입은 필요 없어요.</p>
-          <ol class="how" id="how">
-            <li id="how-pre" hidden><b id="how-pre-t"></b><span id="how-pre-d"></span></li>
-            <li><b>공연 고르기</b><span>티켓오픈 예정 목록이나 공연 페이지를 열어요.</span></li>
-            <li><b>"오픈 알림 받기" 누르기</b><span>알림 허용 창이 뜨면 "허용"을 눌러요.</span></li>
-          </ol>
           <div class="act">
             <a class="btn p" href="/ticket-open/">알림 켤 공연 고르기</a>
             <a class="btn" href="/calendar/">캘린더로 받기</a>
           </div>
-          <p class="fine" id="how-fine">아이폰은 사파리에서 홈 화면에 추가한 뒤에 알림을 켤 수 있어요. <a href="/alerts/">기기별 알림 받는 법</a></p>
+          <p class="fine" id="how-fine" hidden></p>
         </div>
         <div class="phone rv" style="--d:120ms" id="phone" data-notis={JSON.stringify(notis)} aria-hidden="true">
           <div class="ph-notch"></div>
-          <p class="ph-date">12월 3일 목요일</p>
+          <p class="ph-date">{phDate}</p>
           <p class="ph-clock" id="ph-clock">{notis[2].clock}</p>
           <div class="noti" id="noti">
             <img class="noti-ic" src="/icons/icon-192.png" alt="" width="30" height="30" />
@@ -321,45 +320,21 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 </BaseLayout>
 
 <script>
-  // 연말 월드컵 띠: 두 포스터가 번갈아 바뀌며 맞붙는다
-  {
-    const yw = document.querySelector<HTMLElement>('.sg .yw');
-    if (yw && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const ps: string[] = JSON.parse(yw.dataset.posters ?? '[]');
-      const imgs = Array.from(yw.querySelectorAll<HTMLImageElement>('.yw-p'));
-      let side = 0;
-      setInterval(() => {
-        if (document.hidden || !ps.length) return;
-        const img = imgs[side]; side = 1 - side;
-        const src = ps[Math.floor(Math.random() * ps.length)];
-        const pre = new Image(); pre.src = src;
-        pre.onload = () => { img.classList.remove('flip'); void img.offsetWidth; img.src = src; img.classList.add('flip'); };
-      }, 1400);
-    }
-  }
   import { hms, kstDayDiff } from '../lib/openPhase';
   import { deviceKind, chromeIntentUrl, safariUrl } from '../lib/pushClient';
+  import { wirePushButtons } from '../lib/pushButtons';
 
-  // 알림 받는 법: 지금 기기에서 알림을 켜기 전에 꼭 해야 하는 일이 있으면 맨 앞 단계로 보여 준다.
-  // 바로 켤 수 있는 기기(안드로이드 크롬, PC, 홈 화면의 직관냥)는 두 단계만 보인다.
+  // 알림: 이 기기에서 켜기 전에 꼭 해야 하는 일(아이폰 홈 화면 추가, 앱 안 브라우저 벗어나기)이 있을 때만 한 줄 보인다.
+  // 바로 켤 수 있는 기기에서는 아무 말도 하지 않는다(사용법 문장 금지, 2026-12-06).
   {
-    const pre = document.getElementById('how-pre');
     const fine = document.getElementById('how-fine');
-    const t = document.getElementById('how-pre-t');
-    const d = document.getElementById('how-pre-d');
     const kind = deviceKind();
-    const set = (title: string, html: string) => {
-      if (!pre || !t || !d) return;
-      t.textContent = title;
-      d.innerHTML = html;
-      pre.hidden = false;
-    };
-    if (kind === 'ios-safari') set('홈 화면에 추가하기', '아이폰은 공유 버튼 → "홈 화면에 추가"를 한 뒤, 그 아이콘으로 열어야 알림이 와요. <a href="/alerts/#ios-1">그림으로 보기</a>');
-    else if (kind === 'ios-other') set('사파리로 열기', `아이폰은 사파리에서 홈 화면에 추가해야 알림이 와요. <a href="${safariUrl()}">사파리로 열기</a> · <a href="/alerts/">자세히</a>`);
-    else if (kind === 'android-inapp') set('크롬으로 열기', `앱 안에서 열린 화면에서는 알림이 안 와요. <a href="${chromeIntentUrl()}">크롬으로 열기</a>`);
-    // 기기에 맞는 안내를 위에 띄웠거나 아이폰이 아니면, 아이폰용 작은 글씨는 필요 없다
-    if (fine && kind !== 'desktop') fine.innerHTML = '<a href="/alerts/">기기별 알림 받는 법</a>';
+    const say = (html: string) => { if (fine) { fine.innerHTML = html; fine.hidden = false; } };
+    if (kind === 'ios-safari') say('아이폰은 공유 → "홈 화면에 추가" 후 그 아이콘으로 열어야 알림이 와요. <a href="/alerts/#ios-1">그림으로 보기</a>');
+    else if (kind === 'ios-other') say(`아이폰은 사파리에서 홈 화면에 추가해야 알림이 와요. <a href="${safariUrl()}">사파리로 열기</a>`);
+    else if (kind === 'android-inapp') say(`앱 안에서 열린 화면에서는 알림이 안 와요. <a href="${chromeIntentUrl()}">크롬으로 열기</a>`);
   }
+  wirePushButtons('home-timetable');
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -368,7 +343,7 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
   const hero = document.getElementById('hero');
   if (hero) {
-    type Item = { href: string; name: string; mark: string; sub: string; date: string; dot: string; img: string; rgb: [number, number, number]; note: string };
+    type Item = { href: string; name: string; mark: string; sub: string; date: string; openAt: string; dot: string; img: string; rgb: [number, number, number]; note: string };
     const items: Item[] = JSON.parse(hero.dataset.items || '[]');
     const tabs = Array.from(hero.querySelectorAll<HTMLButtonElement>('#h-tabs button'));
     const marks = Array.from(hero.querySelectorAll<HTMLElement>('[data-mark]'));
@@ -415,9 +390,10 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
       const t = new Date(); t.setHours(0, 0, 0, 0);
       return Math.ceil((new Date(iso + 'T00:00:00').getTime() - t.getTime()) / 86400000);
     };
-    const countTo = (n: number) => {
+    const countTo = (n: number, open = false) => {
       const el = $('h-num');
       cancelAnimationFrame(numRaf);
+      if (open) { el.textContent = n <= 0 ? '오늘' : `D-${n}`; return; }
       if (n <= 0) { el.textContent = 'D-DAY'; return; }
       if (reduce) { el.textContent = String(n); return; }
       const t0 = performance.now();
@@ -442,7 +418,9 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
       img.src = it.img; img.alt = `${it.name} 포스터`;
       hero.style.setProperty('--tint', `rgb(${it.rgb.join(' ')})`);
       setMark(it.mark);
-      countTo(daysLeft(it.date));
+      // 오픈 전이면 티켓오픈까지, 아니면 공연까지 센다
+      $('h-label').textContent = it.openAt ? '티켓오픈까지' : daysLeft(it.date) <= 0 ? '' : '공연까지 남은 날';
+      countTo(it.openAt ? kstDayDiff(it.openAt, Date.now()) : daysLeft(it.date), !!it.openAt);
       tabs.forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
     };
 
@@ -873,27 +851,6 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
   /* ── 아래 구역 ── */
   .sg .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-  .sg .yw { display: flex; align-items: center; gap: 2rem; margin-top: 1.6rem; padding: 1.4rem 1.8rem; background: var(--card); border: 1px solid var(--line-2); border-radius: 8px; color: var(--fg); text-decoration: none; overflow: hidden; }
-  .sg .yw:hover { border-color: var(--cheese); }
-  .sg .yw-fo { position: relative; flex: none; display: flex; gap: 0.5rem; }
-  .sg .yw-p { display: block; width: 96px; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 6px; background: var(--bg); }
-  .sg .yw-p:first-child { transform: rotate(-3deg); }
-  .sg .yw-p:last-child { transform: rotate(3deg); }
-  .sg .yw-p.flip { animation: yw-flip 0.45s ease both; }
-  @keyframes yw-flip { from { transform: rotateY(90deg); opacity: 0.3; } }
-  .sg .yw-vs { position: absolute; left: 50%; top: 50%; width: 2.8rem; height: 2.8rem; margin: -1.4rem 0 0 -1.4rem; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--card); background: var(--fg); color: var(--ink); font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 1.1rem; z-index: 2; }
-  .sg .yw-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-  .sg .yw-txt b { font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.02; word-break: keep-all; }
-  .sg .yw-txt em { font-style: normal; color: var(--cheese); }
-  .sg .yw-txt small { color: var(--fg-2); font-family: 'Black Han Sans', Pretendard, sans-serif; font-size: 1.3rem; }
-  .sg .yw-go { flex: none; padding: 0.9rem 1.5rem; border-radius: 6px; background: var(--btn); color: var(--ink); font-size: 1rem; font-weight: 800; }
-  @media (max-width: 640px) {
-    .sg .yw { flex-wrap: wrap; gap: 1rem; padding: 1.1rem; }
-    .sg .yw-fo { flex: 1 0 100%; justify-content: center; gap: 0.7rem; }
-    .sg .yw-p { width: 40%; max-width: 150px; }
-    .sg .yw-txt { flex: 1 1 140px; }
-    .sg .yw-go { flex: 1 0 100%; text-align: center; }
-  }
   .sg .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: 5rem 0 1rem; border-bottom: 1px solid var(--line); }
   .sg .sec-head h2 { margin: 0; font-family: var(--disp); font-weight: 400; font-family: 'Black Han Sans', Pretendard, sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; }
   .sg .sec-head a { font-size: 0.85rem; color: var(--dim); text-decoration: none; white-space: nowrap; padding-bottom: 0.3rem; }
@@ -911,28 +868,28 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
   .sg .fresh a:hover .f-nm { color: var(--cheese); }
   .sg .fresh .f-meta { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
   .sg .fresh .f-add { grid-column: 3; grid-row: 1 / 3; align-self: center; font-size: 0.78rem; font-weight: 700; color: var(--eye); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .sg .rows a { display: grid; grid-template-columns: 10rem 44px 1fr auto; column-gap: 1.4rem; align-items: center; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .sg .rows .row { display: grid; grid-template-columns: 10rem 44px 1fr auto; column-gap: 1.4rem; align-items: center; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
   .sg .rows .t { font-family: var(--disp); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1; white-space: nowrap; display: flex; align-items: baseline; gap: 0.6rem; }
   .sg .rows .t small { font-family: Pretendard, sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--dim); }
-  .sg .rows .nm { min-width: 0; font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-  .sg .rows a:hover .nm { transform: translateX(0.7rem); }
+  .sg .rows .nm { min-width: 0; color: var(--fg); text-decoration: none; font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .sg .rows .nm:hover { transform: translateX(0.7rem); }
   .sg .rows .nm small { display: block; margin-top: 0.25rem; font-size: 0.82rem; font-weight: 400; letter-spacing: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
   .sg .rows .cd { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0.35rem 0.75rem; border: 1px solid var(--line-2); border-radius: 4px; color: var(--fg-2); white-space: nowrap; }
   .sg .rows .cd.hot { border-color: var(--eye); color: var(--eye); }
+  .sg .rows .ra { display: flex; align-items: center; gap: 0.5rem; justify-self: end; }
+  .sg .push { all: unset; box-sizing: border-box; cursor: pointer; padding: 0.35rem 0.75rem; border-radius: 4px; background: var(--btn); color: var(--ink); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+  .sg .push[hidden] { display: none; }
+  .sg .push.is-on { background: none; color: var(--pink); border: 1px solid var(--pink); }
+  .sg .push:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; }
+  .sg .push-msg { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--fg-3); }
+  .sg .push-msg a { color: var(--cheese); }
+  .sg .dd-date i:empty { display: none; }
 
   .sg .app { display: grid; grid-template-columns: 1fr auto; gap: 3rem clamp(2rem, 8vw, 7rem); align-items: center; margin-top: 6rem; padding: 3.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .sg .eyebrow { margin: 0 0 1.2rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 700; color: var(--fg-2); }
   .sg .app h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.1; letter-spacing: -0.05em; font-weight: 800; }
-  .sg .lead { margin: 1.3rem 0 0; max-width: 32rem; color: var(--fg-3); line-height: 1.75; }
   .sg .app .act { margin-top: 1.8rem; }
-  .sg .how { list-style: none; counter-reset: how; margin: 1.6rem 0 0; padding: 0; max-width: 32rem; display: grid; gap: 0.9rem; }
-  .sg .how li { counter-increment: how; display: grid; grid-template-columns: 1.9rem 1fr; column-gap: 0.7rem; row-gap: 0.15rem; }
-  .sg .how li[hidden] { display: none; }
-  .sg .how li::before { content: counter(how); grid-row: span 2; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 0.82rem; font-weight: 700; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-  .sg .how b { font-size: 0.95rem; color: var(--fg); }
-  .sg .how span { font-size: 0.86rem; line-height: 1.6; color: var(--fg-3); }
-  .sg .how a { color: var(--cheese); font-weight: 700; }
-  .sg .how #how-pre::before { border-color: var(--cheese); color: var(--cheese); }
+  .sg .fine[hidden] { display: none; }
   .sg .fine { margin: 1.3rem 0 0; max-width: 32rem; font-size: 0.8rem; line-height: 1.6; color: var(--dim); }
   .sg .fine a { color: var(--cheese); font-weight: 700; white-space: nowrap; }
   .sg .phone { position: relative; width: 256px; height: 500px; padding: 2.8rem 0.8rem 0; border: 1px solid var(--line-2); border-radius: 36px; background: var(--bg-deep); overflow: hidden; }
@@ -991,11 +948,11 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     .sg .led-run.one a.on b { margin-right: 0.6rem; }
     .sg .led-run.one a.on i { display: none; }
     @keyframes sg-led-in { from { opacity: 0; transform: translateY(40%); } }
-    .sg .rows a { padding: 1rem 0; }
+    .sg .rows .row { padding: 1rem 0; }
     .sg .rows .t { font-size: 2.1rem; }
     .sg .wrap { padding: 0 20px; }
     .sg .sec-head { padding-top: 3.6rem; }
-    .sg .rows a { grid-template-columns: 36px 1fr auto; column-gap: 0.9rem; row-gap: 0.6rem; }
+    .sg .rows .row { grid-template-columns: 36px 1fr auto; column-gap: 0.9rem; row-gap: 0.6rem; }
     .sg .th { width: 36px; height: 50px; }
     .sg .fresh a { grid-template-columns: 36px 1fr auto; column-gap: 0.9rem; }
     .sg .rows .t { grid-column: 1 / -1; }

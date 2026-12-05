@@ -415,17 +415,23 @@ function withNextStage(e: ConcertEvent, nowMs: number): ConcertEvent {
 
 export const events: ConcertEvent[] = (raw as ConcertEvent[]).map((e) => withNextStage(e, Date.now()));
 
+// 오늘 날짜는 한국 시간으로 센다. Vercel 빌드는 UTC라 toISOString()을 쓰면 오전 9시 전 빌드에서
+// 어제 끝난 공연이 '다가오는 공연'에 남았다(2026-12-06 발견).
+function kstToday(): string {
+  return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
 export function sortedEvents(): ConcertEvent[] {
   return events.slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
 export function upcomingEvents(fromISO?: string): ConcertEvent[] {
-  const from = fromISO ?? new Date().toISOString().slice(0, 10);
+  const from = fromISO ?? kstToday();
   return sortedEvents().filter((e) => e.endDate >= from);
 }
 
 export function pastEvents(fromISO?: string): ConcertEvent[] {
-  const from = fromISO ?? new Date().toISOString().slice(0, 10);
+  const from = fromISO ?? kstToday();
   return sortedEvents().filter((e) => e.endDate < from);
 }
 
@@ -584,13 +590,13 @@ function daysUntilTicketOpen(e: ConcertEvent, from: string): number | null {
 }
 
 export function ticketOpenInDays(e: ConcertEvent, fromISO?: string): number | null {
-  return daysUntilTicketOpen(e, fromISO ?? new Date().toISOString().slice(0, 10));
+  return daysUntilTicketOpen(e, fromISO ?? kstToday());
 }
 
 // 트래픽이 몰리는 건 "검증된 수요 + 티켓오픈 임박" 공연이다 (2026-11 Vercel Analytics:
 // 후지이 카제 상세가 주간 1위). 그래서 포스터가 아직 없어도 오픈 임박 공연은 노출한다.
 export function spotlightEvents(limit = 4, fromISO?: string, posterOnly = false): ConcertEvent[] {
-  const from = fromISO ?? new Date().toISOString().slice(0, 10);
+  const from = fromISO ?? kstToday();
   const daysTo = (e: ConcertEvent) =>
     Math.floor((new Date(e.startDate + 'T00:00:00').getTime() - new Date(from + 'T00:00:00').getTime()) / 86400000);
   // 편집 고정은 동시에 1개만 인정한다(가장 먼저 만료되는 것) - 하나가 계속 독점하지 않게.
@@ -642,7 +648,7 @@ export function spotlightEvents(limit = 4, fromISO?: string, posterOnly = false)
 }
 
 export function relatedEvents(event: ConcertEvent, limit = 4, fromISO?: string): ConcertEvent[] {
-  const from = fromISO ?? new Date().toISOString().slice(0, 10);
+  const from = fromISO ?? kstToday();
   const pool = events.filter((e) => e.id !== event.id && (e.status ?? 'scheduled') !== 'cancelled');
   function score(e: ConcertEvent): number {
     let s = 0;
@@ -673,7 +679,7 @@ export function relatedEvents(event: ConcertEvent, limit = 4, fromISO?: string):
 // ticketOpenAt이 실제로 확인된 공연만 대상 - 없는 시각을 지어내지 않는다.
 export function upcomingTicketOpens(limit = 8, nowMs = Date.now()): ConcertEvent[] {
   return events
-    .filter((e) => e.ticketOpenAt && (e.status ?? 'scheduled') === 'scheduled' && e.endDate >= new Date(nowMs).toISOString().slice(0, 10))
+    .filter((e) => e.ticketOpenAt && (e.status ?? 'scheduled') === 'scheduled' && e.endDate >= new Date(nowMs + 9 * 3600_000).toISOString().slice(0, 10))
     .filter((e) => new Date(e.ticketOpenAt as string).getTime() >= nowMs - 3600_000)
     .sort((a, b) => new Date(a.ticketOpenAt as string).getTime() - new Date(b.ticketOpenAt as string).getTime())
     .slice(0, limit);
@@ -698,7 +704,7 @@ export function upcomingOpenStages(limit = 60, nowMs = Date.now(), firstOnly = f
 
 // 지금 예매 링크가 있는 공연 중 공연일이 가까운 순 (아직 안 끝난 것만).
 export function onSaleEvents(limit = 6, fromISO?: string): ConcertEvent[] {
-  const from = fromISO ?? new Date().toISOString().slice(0, 10);
+  const from = fromISO ?? kstToday();
   return events
     .filter((e) => e.endDate >= from && (e.status ?? 'scheduled') === 'scheduled' && hasTicketsOnSale(e))
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -707,7 +713,7 @@ export function onSaleEvents(limit = 6, fromISO?: string): ConcertEvent[] {
 
 // 공연 상세 하단 "다음 행동": 같은 날 열리는 다른 공연 / 같은 공연장의 다음 공연.
 export function sameDayEvents(event: ConcertEvent, limit = 3): ConcertEvent[] {
-  const from = new Date().toISOString().slice(0, 10);
+  const from = kstToday();
   return events
     .filter((e) => e.id !== event.id && (e.status ?? 'scheduled') !== 'cancelled' && e.endDate >= from)
     .filter((e) => e.startDate <= event.endDate && e.endDate >= event.startDate)
@@ -715,7 +721,7 @@ export function sameDayEvents(event: ConcertEvent, limit = 3): ConcertEvent[] {
 }
 
 export function sameVenueUpcoming(event: ConcertEvent, limit = 3): ConcertEvent[] {
-  const from = new Date().toISOString().slice(0, 10);
+  const from = kstToday();
   return events
     .filter((e) => e.id !== event.id && e.venue === event.venue && (e.status ?? 'scheduled') !== 'cancelled' && e.endDate >= from)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -780,7 +786,6 @@ export function artistAliases(e: ConcertEvent): string[] {
 }
 
 // ---- 신규 공연 홍보 (배지·홈 섹션·배너) ----
-const kstToday = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 
 // addedAt이 오늘 기준 `days`일 안이면 신규. 미래 날짜는 오타로 보고 제외한다.
 export function isNewlyAdded(event: ConcertEvent, days = 7, fromISO?: string): boolean {
