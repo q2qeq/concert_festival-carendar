@@ -12313,8 +12313,8 @@
     "posterUrl": "/posters/nct-wish-2nd-concert-tour-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102145708e3d2981a-1920-407b-af17-48aff15992c0.jpg",
     "description": "NCT WISH의 두 번째 콘서트 투어 'INTO THE WISH : Face Our WISH' 서울 공연이에요. 2027년 1월 14일(목) 오후 7시, 15일(금) 오후 6시, 16일(토) 오후 5시에 고척스카이돔에서 열려요. 처음 잡힌 15·16일이 팬클럽 선예매에서 매진돼 14일 회차가 더해졌고, 예매는 멜론티켓에서 해요.",
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-04",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-05",
     "youtubeVideos": [
       {
         "title": "NCT WISH 1st CONCERT TOUR 'INTO THE WISH : Our WISH' Recap Video",
@@ -15129,5 +15129,197 @@
     "seoDescription": "영국 팝 가수 프레야 스카이가 첫 헤드라인 투어로 처음 한국에 와요. 2월 20일(토) 오후 7시 명화라이브홀, 스탠딩·지정석 12만 3천 원으로 NOL에서 예매 중이에요.",
     "seoWrittenAt": "2026-12-04",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013626_p.gif"
+  },
+  {
+    "id": "kessoku-band-goyang-2027-05",
+    "artist": "Kessoku Band (결속밴드)",
+    "aliases": [
+      "결속밴드",
+      "結束バンド",
+      "KESSOKUBAND",
+      "케소쿠 밴드",
+      "봇치 더 록",
+      "ぼっち・ざ・ろっく！",
+      "To Asia."
+    ],
+    "genre": "J-POP",
+    "venue": "킨텍스 제1전시장",
+    "city": "고양",
+    "startDate": "2027-05-08",
+    "endDate": "2027-05-08",
+    "description": "애니메이션 '봇치 더 록!' 속 밴드 결속밴드(Kessoku Band)의 아시아 투어 'To Asia.' 한국 공연이에요. 2027년 5월 8일(토) 오후 7시 일산 킨텍스 1·2홀에서 90분 동안 열려요. 투어는 오사카·서울·홍콩 세 도시를 돌아요. 티켓은 12월 10일(목) 오후 8시 멜론티켓에서 열리고 S석 165,000원(특전 포함), A석 138,000원이에요.",
+    "schedule": "5/8(토) 오후 7시, 90분, 8세 이상 · 킨텍스 1·2홀",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 LIVET, 주관 원더로크. 멜론 csoon 13451(12/3 등록), 상품 214483 대조(공연명·2027.05.08·킨텍스 Hall 1, 2 일치). 공연장은 예매처 표기 '일산 킨텍스(KINTEX) Hall 1, 2'.",
+    "funFacts": [
+      "2022년 12월에 낸 앨범 「결속 밴드」는 2023년 오리콘 디지털 앨범 연간 판매량 1위에 올랐어요.",
+      "아시아 투어와 같은 날 극장판 '영화 봇치 더 록! 별의 발자국'의 2027년 개봉도 발표됐어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-10 오후 8시 - 멜론티켓",
+    "ticketOpenAt": "2026-12-10T20:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214483"
+      }
+    ],
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-05",
+    "prices": [
+      {
+        "label": "S석 (특전 포함)",
+        "price": 165000
+      },
+      {
+        "label": "A석",
+        "price": 138000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-05",
+    "pricesSource": {
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214483"
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "runningTime": "90분",
+      "age": "8세 이상",
+      "items": [
+        {
+          "label": "예매·취소 마감",
+          "value": "관람 전날 오전 11시"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
+        }
+      ],
+      "checkedAt": "2026-12-05",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214483"
+      }
+    },
+    "sources": [
+      {
+        "label": "KESSOKUBAND ASIA TOUR 2027 “To Asia.” 티켓 오픈 안내 - 멜론티켓 (2026-12-03)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13451"
+      },
+      {
+        "label": "KESSOKUBAND ASIA TOUR 2027 “To Asia.” - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214483"
+      },
+      {
+        "label": "結束バンド ASIA TOUR 2027 “To Asia.”開催決定！ - 애니플렉스 (2026-11-01)",
+        "url": "https://www.aniplex.co.jp/news/detail/?id=71601"
+      }
+    ],
+    "addedAt": "2026-12-05",
+    "promoBanner": "결속밴드 아시아 투어 한국 공연 - 2027.5.8(토) 킨텍스, 티켓 12/10(목) 20시 멜론티켓",
+    "posterUrl": "/posters/kessoku-band-goyang-2027-05.webp",
+    "signatureSong": {
+      "title": "ギターと孤独と蒼い惑星",
+      "videoId": "B7BxrAAXl94",
+      "channel": "アニメ「ぼっち・ざ・ろっく！」公式チャンネル",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '봇치 더 록!' 5화에 나온 곡이에요.",
+      "reasonSource": {
+        "label": "애니메이션 '봇치 더 록!' 공식 채널 리릭 비디오",
+        "url": "https://www.youtube.com/watch?v=B7BxrAAXl94"
+      },
+      "checkedAt": "2026-12-05"
+    },
+    "seoTitle": "봇치 더 록 결속밴드 킨텍스 5/8, 12월 10일 밤 8시 멜론 예매",
+    "seoDescription": "애니메이션 속 밴드 결속밴드가 오사카·서울·홍콩을 도는 아시아 투어로 5월 8일 오후 7시 킨텍스 1·2홀에 서요. S석 165,000원에는 특전이 들어 있고 A석은 138,000원.",
+    "seoWrittenAt": "2026-12-05",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612041502265a8d0a7b-d8bc-445d-b190-36446b39bd84.png"
+  },
+  {
+    "id": "minami-seoul-2027-03",
+    "artist": "Minami (미나미)",
+    "aliases": [
+      "미나미",
+      "美波",
+      "Minami",
+      "Timesick Traveler",
+      "타임식 트래블러",
+      "카와키오아메쿠"
+    ],
+    "genre": "J-POP",
+    "venue": "예스24 라이브홀",
+    "city": "서울",
+    "startDate": "2027-03-27",
+    "endDate": "2027-03-28",
+    "description": "일본 싱어송라이터 미나미(Minami, 美波)의 아시아 투어 'Timesick Traveler 2027' 서울 공연이에요. 2027년 3월 27일(토)·28일(일) 오후 6시 예스24 라이브홀에서 이틀 동안 열려요. 투어는 일본에서 시작해 싱가포르·방콕·마닐라·타이베이를 거쳐 서울로 와요. 티켓은 12월 16일(수) 오후 6시 예스24 티켓에서 열리고 1층 스탠딩과 2층 지정석 모두 110,000원이에요.",
+    "schedule": "3/27(토)·28(일) 오후 6시, 초등학생 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18942(12/4 등록). 상품 페이지 아직 없음(공지에 상세보기 버튼 없음, 포스터 기본 이미지) - 12/16 오픈 뒤 상품 링크·포스터 채울 것.",
+    "funFacts": [
+      "신곡 'The Lost Seasons'가 투어 발표와 함께 나왔어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-16 오후 6시 - 예스24 티켓",
+    "ticketOpenAt": "2026-12-16T18:00:00+09:00",
+    "prices": [
+      {
+        "label": "1층 스탠딩",
+        "price": 110000
+      },
+      {
+        "label": "2층 지정석",
+        "price": 110000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-05",
+    "pricesSource": {
+      "label": "예스24 티켓 오픈 안내",
+      "url": "https://ticket.yes24.com/Notice#id=18942"
+    },
+    "facts": {
+      "startTime": "오후 6시",
+      "age": "초등학생 이상",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "회차별 1인 2매"
+        },
+        {
+          "label": "촬영",
+          "value": "사진·영상·녹음 금지"
+        }
+      ],
+      "checkedAt": "2026-12-05",
+      "source": {
+        "label": "예스24 티켓 오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=18942"
+      }
+    },
+    "sources": [
+      {
+        "label": "【Minami (美波)】 Timesick Traveler 2027 in Seoul 티켓오픈 안내 - 예스24 티켓 (2026-12-04)",
+        "url": "https://ticket.yes24.com/Notice#id=18942"
+      },
+      {
+        "label": "日本創作才女美波Minami宣布亞洲巡演 - 鏡週刊 (2026-12-04)",
+        "url": "https://www.mirrormedia.mg/story/20261204-90ent-233710"
+      }
+    ],
+    "addedAt": "2026-12-05",
+    "signatureSong": {
+      "title": "カワキヲアメク",
+      "videoId": "0YF8vecQWYs",
+      "channel": "美波",
+      "kind": "signature",
+      "reason": "애니메이션 '도메스틱한 그녀'의 오프닝 곡이에요.",
+      "reasonSource": {
+        "label": "Crunchyroll 공식 채널 'Domestic Girlfriend Opening'",
+        "url": "https://www.youtube.com/watch?v=SaKdpMnwZf0"
+      },
+      "checkedAt": "2026-12-05"
+    },
+    "seoTitle": "미나미 Timesick Traveler 서울 이틀 3/27·28, 예스24 12월 16일 오픈",
+    "seoDescription": "'カワキヲアメク'의 미나미가 아시아 투어로 예스24 라이브홀에 와요. 스탠딩·지정석 모두 110,000원, 회차마다 한 사람 2매까지.",
+    "seoWrittenAt": "2026-12-05",
+    "posterUrl": "/posters/minami-seoul-2027-03.webp",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261204/20261204-c1e80d1f-b419-4f6f-a172-44772e2c15ef.jpg"
   }
 ]
