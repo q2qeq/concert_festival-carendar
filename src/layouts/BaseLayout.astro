@@ -95,7 +95,8 @@ import { xmasSeason } from '../lib/season';
     <script>
       // Client-side D-day computation so it stays accurate between rebuilds/redeploys.
       function updateDday() {
-        const todayISO = new Date().toISOString().slice(0, 10);
+        // 한국 날짜로 센다. toISOString()은 UTC라 오전 9시 전엔 하루 전 날짜가 나왔다(2026-12-06)
+        const todayISO = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
         document.querySelectorAll('[data-dday-start]').forEach((el) => {
           const status = el.getAttribute('data-status') || 'scheduled';
           // A countdown to a date that's no longer happening is misleading, so

@@ -31,7 +31,7 @@ export async function findNews(): Promise<NewsItem[]> {
   } catch {
     return [];
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10); // 한국 날짜
   const seen = readJson<Record<string, string>>(SEEN_KEY, {});
   let changed = false;
   const news: NewsItem[] = [];

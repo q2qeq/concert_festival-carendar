@@ -417,7 +417,7 @@ export const events: ConcertEvent[] = (raw as ConcertEvent[]).map((e) => withNex
 
 // 오늘 날짜는 한국 시간으로 센다. Vercel 빌드는 UTC라 toISOString()을 쓰면 오전 9시 전 빌드에서
 // 어제 끝난 공연이 '다가오는 공연'에 남았다(2026-12-06 발견).
-function kstToday(): string {
+export function kstToday(): string {
   return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 }
 

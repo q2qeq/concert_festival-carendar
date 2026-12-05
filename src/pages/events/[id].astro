@@ -26,7 +26,7 @@ import { postsMentioningEvent, postsMentioningVenue, postDateLabel } from '../..
 import EventCard from '../../components/EventCard.astro';
 import SignatureSong from '../../components/SignatureSong.astro';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
-import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases } from '../../lib/events';
+import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday } from '../../lib/events';
 
 export function getStaticPaths() {
   return events.map((e) => ({ params: { id: e.id }, props: { event: e } }));
@@ -61,7 +61,7 @@ const yp = event.artist.includes(eventYear) ? '' : ` ${eventYear}`;
 // 그럴 때만 연도 뒤에 도시를 붙인다.
 const sameArtistCount = events.filter((x) => x.artist === event.artist).length;
 const cityPart = sameArtistCount > 1 ? ` ${event.city}` : '';
-const titleIsPast = event.endDate < new Date().toISOString().slice(0, 10);
+const titleIsPast = event.endDate < kstToday();
 const opensLater = Boolean(event.ticketOpenAt) && new Date(event.ticketOpenAt as string).getTime() > Date.now();
 // 끝난 공연 제목은 페이지에 실제로 있는 것만 약속한다(셋리스트·굿즈·셔틀). 예전에는 셋리스트가 없어도 "셋리스트"를 달았다.
 // 네이버 7일 자료(2026-11-23)에서 끝난 공연이 "5sos 내한 굿즈·셔틀"로 노출 4천 건에 클릭 0.4~0.6%였다.
@@ -223,7 +223,7 @@ const shareWhen = event.startDate === event.endDate ? md(event.startDate) : `${m
 const shareText = `${event.artist} ${shareWhen} ${event.venue}`;
 const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
 const status = event.status ?? 'scheduled';
-const isPast = event.endDate < new Date().toISOString().slice(0, 10);
+const isPast = event.endDate < kstToday();
 // 오픈 전 공연은 위 오픈 시계에 '오픈 알림 받기'가 있다. 이미 예매 중인 공연엔 소식·전날 알림을 액션바에 둔다.
 // (2026-11-28: 예정 78개 중 73개가 예매 중이라 알림 버튼이 아예 없었고, 3주 동안 공연 페이지에서 켠 알림이 0건이었다)
 const showNewsAlert = status === 'scheduled' && !isPast && !hasUpcomingOpen(event);
@@ -235,7 +235,7 @@ const factStart = showFacts && event.facts?.startTime ? `${event.facts.startTime
 const factMeta = showFacts ? [event.facts?.runningTime, event.facts?.age].filter(Boolean).join(' · ') : '';
 
 // 끝난 공연으로 검색해 들어온 사람에게 다음에 볼 공연을 맨 위에서 바로 보여 준다.
-const todayISO = new Date().toISOString().slice(0, 10);
+const todayISO = kstToday();
 const nextAfterPast = status === 'scheduled' && isPast
   ? relatedEvents(event, 8).filter((e) => e.endDate >= todayISO && (e.status ?? 'scheduled') === 'scheduled').slice(0, 3)
       .sort((a, b) => a.startDate.localeCompare(b.startDate))
