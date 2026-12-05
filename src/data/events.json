@@ -7745,7 +7745,33 @@
     },
     "seoTitle": "Mass Of The Fermenting Dregs 서울, 다브다와 함께 12/4 상상마당",
     "seoDescription": "Mass Of The Fermenting Dregs가 앨범 'Iwaou'를 낸 뒤 여는 World Tour 서울 공연이에요. 12월 4일(금) 오후 7시 30분 상상마당 홍대 라이브홀, 90분.",
-    "seoWrittenAt": "2026-12-04"
+    "seoWrittenAt": "2026-12-04",
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트",
+        "date": "2026-12-04",
+        "venue": "KT&G 상상마당 홍대 라이브홀",
+        "songs": [
+          "Simmer Summer",
+          "Let It Go",
+          "She is inside, He is outside",
+          "Aoi, Koi, Daidai-iro no Hibi",
+          "Sugar",
+          "New Order",
+          "1960",
+          "Dramatic",
+          "Hers",
+          "End Roll",
+          "Iwaou",
+          "Asahinagu",
+          "World Is Yours",
+          "Yuurei",
+          "(앵콜) Dareka ga Kizu wo Ou Sono Shunkan wo",
+          "(앵콜) delusionalism"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/mass-of-the-fermenting-dregs/2026/ktandg-sangsang-madang-hongdae-live-hall-seoul-south-korea-5371a7f1.html"
+      }
+    ]
   },
   {
     "id": "2slimey-seoul-2026-12",
