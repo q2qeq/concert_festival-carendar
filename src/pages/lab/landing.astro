@@ -111,10 +111,15 @@ const items = await Promise.all(picks.map(async (e) => {
     date: e.startDate,
     // 오픈 전이면 큰 숫자는 오픈까지 남은 날, 공연 날짜는 아래 작은 줄로 내린다
     openAt,
-    dot: `${openAt ? '공연 ' : ''}${e.startDate.replace(/-/g, '.')} (${WD[d.getDay()]})`,
+    // 여러 날 공연은 마지막 날까지 적는다
+    dot: `${openAt ? '공연 ' : ''}${e.startDate.replace(/-/g, '.')} (${WD[d.getDay()]})${e.endDate > e.startDate ? `~${e.endDate.slice(5).replace('-', '.')}` : ''}`,
     img: e.posterUrl as string,
     rgb: await lightColor(e.posterUrl as string),
-    note: openAt ? kstShort(openAt).split(' ')[1] + ' 오픈' : hasTicketsOnSale(e) ? '예매 중' : '',
+    // 공연 당일이면 예매 상태보다 시작 시각이 필요하다
+    note: openAt ? kstShort(openAt).split(' ')[1] + ' 오픈'
+      : e.startDate <= todayISO && e.facts?.startTime ? `${e.facts.startTime} 시작`
+      : e.startDate <= todayISO ? '' // 큰 글씨 D-DAY와 같은 말이라 비운다
+      : hasTicketsOnSale(e) ? '예매 중' : '',
   };
 }));
 const first = items[0];
@@ -139,16 +144,16 @@ const opens = await Promise.all(upcomingOpenStages(6, Date.now(), true).map(asyn
   thumb: await thumb(event.posterUrl),
   initial: initial(shortName(event.artist)),
   href: `/events/${event.id}/`,
-  artist: shortName(event.artist),
+  // 괄호를 지우기 전의 원래 이름에서 잘라야 투어 이름이 떨어진다
+  artist: splitName(event.artist).name,
   label: multi ? stage.label : '티켓 오픈',
   at: stage.at,
   short: kstShort(stage.at),
   venue: event.venue.replace(/\s*\(.*$/, ''),
   id: event.id,
+  // 남은 시간을 누르면 그 오픈에 맞춘 티켓팅 시계로 간다(정확한 시각은 시계 페이지가 서버와 맞춘다)
+  clock: `/ticketing-clock/#open=${encodeURIComponent(stage.at)}&artist=${encodeURIComponent(shortName(event.artist))}`,
 })));
-// 시계 칸: 가장 가까운 오픈 하나를 실제로 세어 보인다
-const clockOpen = opens[0];
-const clockHref = clockOpen ? `/ticketing-clock/#open=${encodeURIComponent(clockOpen.at)}&artist=${encodeURIComponent(clockOpen.artist)}` : '/ticketing-clock/';
 
 // 예매 중: 오픈이 끝났고 공연이 일주일 넘게 남은 공연. 찾는 사람이 많은 것과 가격이 확인된 것을 앞에
 const onSale = await Promise.all(all
@@ -156,12 +161,12 @@ const onSale = await Promise.all(all
   .sort((a, b) => (Number(b.demand === 'high') - Number(a.demand === 'high')) || (Number(!!b.prices?.length) - Number(!!a.prices?.length)) || a.startDate.localeCompare(b.startDate))
   // 같은 아티스트의 다른 도시 공연은 하나만
   .filter((e, i, arr) => arr.findIndex((x) => splitName(x.artist).name === splitName(e.artist).name) === i)
-  .slice(0, 4)
+  .slice(0, 6)
   .map(async (e) => {
     const d = new Date(e.startDate + 'T00:00:00');
     return {
       href: `/events/${e.id}/`,
-      img: e.posterUrl ?? null,
+      thumb: await thumb(e.posterUrl),
       initial: initial(shortName(e.artist)),
       artist: splitName(e.artist).name,
       when: `${e.startDate.slice(5).replace('-', '.')} (${WD[d.getDay()]})`,
@@ -174,39 +179,38 @@ const onSale = await Promise.all(all
 // 이번 주 공연: 오늘부터 7일 안. 공연장 정보·셔틀이 있는 공연을 앞에 둔다
 // 빌드 서버(UTC)에선 upcomingEvents가 어제 끝난 공연을 남길 수 있어 한국 날짜로 다시 거른다
 const weekAll = all.filter((e) => e.endDate >= todayISO && e.startDate <= addDays(todayISO, 7));
-const week = weekAll
+const week = await Promise.all(weekAll
   .map((e) => ({ e, v: getVenueInfo(e.venue), sh: (e.shuttleBus ?? [])[0] }))
   .sort((a, b) => (Number(!!b.sh) + Number(!!b.v?.transit?.length)) - (Number(!!a.sh) + Number(!!a.v?.transit?.length)) || a.e.startDate.localeCompare(b.e.startDate))
   .slice(0, 4)
   .sort((a, b) => a.e.startDate.localeCompare(b.e.startDate))
-  .map(({ e, v, sh }) => {
+  .map(async ({ e, v, sh }) => {
     const d = new Date(e.startDate + 'T00:00:00');
     const days = Math.round((Date.parse(e.startDate) - Date.parse(todayISO)) / 86400000);
     const slug = venueSlug(e.venue);
     return {
       href: `/events/${e.id}/`,
       artist: splitName(e.artist).name,
-      img: e.posterUrl ?? null,
+      thumb: await thumb(e.posterUrl),
       initial: initial(shortName(e.artist)),
       day: days <= 0 ? '오늘' : days === 1 ? '내일' : `${e.startDate.slice(5).replace('-', '.')} (${WD[d.getDay()]})`,
       today: days <= 0,
       time: e.facts?.startTime ?? '',
       venue: venueShort(e.venue),
       venueHref: v ? `/venues/${slug}/` : '',
-      rows: [
-        ...(v?.transit?.slice(0, 1) ?? []),
-        ...(v?.parking?.slice(0, 1).map((r) => ({ label: `주차 · ${r.label}`, value: r.value })) ?? []),
-      ],
-      shuttle: sh ? { state: sh.state ?? '', operator: sh.operator, href: `/events/${e.id}/#shuttle` } : null,
+      // 역에서 가는 길 한 줄만(운영 시간·예시 같은 항목은 건너뛴다)
+      transit: v?.transit?.find((r) => /역/.test(r.value)) ?? null,
+      // 같은 카드에 공연장 셔틀과 예약 셔틀이 함께 나올 수 있어 운영사 이름을 붙인다
+      shuttle: sh?.state ? { label: `${sh.operator} ${sh.state}`, href: `/events/${e.id}/#shuttle` } : null,
       tripHref: v ? `/return-trip/#venue=${slug}` : '',
     };
-  });
+  }));
 
-// 어젯밤 셋리스트: 최근 열흘 안에 끝난 공연 중 셋리스트를 확인해 넣은 것
+// 셋리스트: 최근 나흘 안에 열린 공연 중 셋리스트를 확인해 넣은 것. 낡은 셋리스트로 칸을 채우지 않는다(없으면 구역이 빠진다)
 const setRecent = allEventsRaw
   .filter(live)
   .flatMap((e) => {
-    const s = (e.setlists ?? []).filter((x) => x.date && x.date <= todayISO && x.date >= addDays(todayISO, -10) && x.songs.length)
+    const s = (e.setlists ?? []).filter((x) => x.date && x.date <= todayISO && x.date >= addDays(todayISO, -4) && x.songs.length)
       .sort((a, b) => (b.date as string).localeCompare(a.date as string))[0];
     return s ? [{ e, s }] : [];
   })
@@ -217,7 +221,7 @@ const setRecent = allEventsRaw
     return {
       href: `/events/${e.id}/#setlist`,
       artist: splitName(e.artist).name,
-      when: days === 1 ? '어젯밤' : `${(s.date as string).slice(5).replace('-', '.')}`,
+      when: days === 0 ? '오늘' : days === 1 ? '어젯밤' : `${(s.date as string).slice(5).replace('-', '.')}`,
       venue: venueShort(s.venue ?? e.venue),
       count: s.songs.length,
       first: s.songs[0],
@@ -226,7 +230,7 @@ const setRecent = allEventsRaw
   });
 
 const sample = opens[0];
-const notiName = sample ? `${splitName(sample.artist).name} ${sample.label}` : '티켓 오픈';
+const notiName = sample ? `${sample.artist} ${sample.label}` : '티켓 오픈';
 const notiTime = sample ? sample.short.split(' ')[1] : '20:00';
 const minus = (hhmm: string, m: number) => { const [h, mm] = hhmm.split(':').map(Number); const t = (h * 60 + mm - m + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 // 폰 화면: 세 번의 알림이 쌓인 모습. 안내 문장 대신 이 화면이 기능을 말한다
@@ -310,41 +314,55 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
                 {o.thumb ? <img class="th" src={o.thumb} alt="" width="44" height="62" />
                   : <span class="th th-none" aria-hidden="true">{o.initial}</span>}
                 <a class="nm" href={o.href}>{o.artist}<small>{o.label} · {o.venue}</small></a>
-                <span class="cd" data-at={o.at}>—</span>
                 <span class="ra">
+                  <a class="cd" href={o.clock} data-at={o.at} aria-label={`${o.artist} 오픈까지 남은 시간, 티켓팅 시계 열기`}>—</a>
                   <button class="push" type="button" data-push-id={o.id} data-push-source="home-lab" aria-pressed="false" hidden>알림 받기</button>
                 </span>
               </div>
             ))}
           </div>
           <p class="push-msg" data-push-msg hidden></p>
+          <a class="drill rv" href="/practice/">
+            <span class="dr-seat" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i class={[4, 13, 14, 29].includes(i) ? 'on' : ''}></i>)}</span>
+            <b>티켓팅 연습</b>
+            <span class="dr-go" id="k-best">시작</span>
+          </a>
+        </section>
+      )}
 
-          <div class="kit rv">
-            <a class="kit-clock" href={clockHref}>
-              <span class="k-top"><b>티켓팅 시계</b>{clockOpen && <i>{splitName(clockOpen.artist).name} {clockOpen.label}</i>}</span>
-              <span class="k-time" id="k-clock" data-at={clockOpen?.at}>--:--:--.-</span>
-              <span class="k-sub" id="k-sub">서버 시간 기준</span>
-            </a>
-            <a class="kit-practice" href="/practice/">
-              <span class="k-top"><b>티켓팅 연습</b></span>
-              <span class="k-seat" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <i class={[3, 11, 12, 26, 33].includes(i) ? 'on' : ''}></i>)}</span>
-              <span class="k-sub" id="k-best">30초</span>
-            </a>
-          </div>
+      {fresh.length > 0 && (
+        <section class="fresh-sec" aria-labelledby="fresh-title">
+          <header class="sub-head rv">
+            <h2 id="fresh-title">이번 주 새로 올라온 공연</h2>
+            <span class="fresh-count">{freshAll.length}개</span>
+          </header>
+          <ul class="fresh">
+            {fresh.map((f, i) => (
+              <li class="rv" style={`--d:${(i % 2) * 80}ms`}>
+                <a href={f.href}>
+                  {f.thumb ? <img class="th" src={f.thumb} alt="" width="44" height="62" />
+                    : <span class="th th-none" aria-hidden="true">{f.initial}</span>}
+                  <span class="f-nm">{f.artist}</span>
+                  <span class="f-meta">{f.when} · {f.venue}</span>
+                  <span class="f-add">{f.added} 추가</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
       {onSale.length > 0 && (
         <section aria-labelledby="sale-title">
-          <header class="sec-head rv">
+          <header class="sub-head rv">
             <h2 id="sale-title">예매 중</h2>
             <a href="/practice/#stage=cancel">취켓팅 연습</a>
           </header>
           <ul class="sale">
             {onSale.map((s, i) => (
-              <li class="rv" style={`--d:${i * 80}ms`}>
+              <li class="rv" style={`--d:${(i % 2) * 80}ms`}>
                 <a href={s.href}>
-                  {s.img ? <img src={s.img} alt="" loading="lazy" width="300" height="420" /> : <span class="ph" aria-hidden="true">{s.initial}</span>}
+                  {s.thumb ? <img class="th" src={s.thumb} alt="" width="44" height="62" /> : <span class="th th-none" aria-hidden="true">{s.initial}</span>}
                   <span class="s-nm">{s.artist}</span>
                   <span class="s-meta">{s.when} · {s.venue}</span>
                   <span class="s-price">{s.sold ? '매진' : s.price}</span>
@@ -364,17 +382,19 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
           <ul class="week">
             {week.map((w, i) => (
               <li class="rv" style={`--d:${(i % 2) * 80}ms`}>
-                <a class="w-head" href={w.href}>
-                  {w.img ? <img class="th" src={w.img} alt="" width="44" height="62" loading="lazy" /> : <span class="th th-none" aria-hidden="true">{w.initial}</span>}
+                <a class="w-main" href={w.href}>
+                  {w.thumb ? <img class="th" src={w.thumb} alt="" width="44" height="62" /> : <span class="th th-none" aria-hidden="true">{w.initial}</span>}
                   <span class="w-day" data-today={w.today ? '' : undefined}>{w.day}{w.time && <small>{w.time}</small>}</span>
                   <span class="w-nm">{w.artist}</span>
                 </a>
-                <dl class="w-info">
-                  <div><dt>공연장</dt><dd>{w.venueHref ? <a href={w.venueHref}>{w.venue}</a> : w.venue}</dd></div>
-                  {w.rows.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
-                  {w.shuttle && <div><dt>셔틀</dt><dd><a href={w.shuttle.href}>{w.shuttle.operator}</a>{w.shuttle.state && <span class="st">{w.shuttle.state}</span>}</dd></div>}
-                </dl>
-                {w.tripHref && <a class="w-trip" href={w.tripHref}>막차 계산</a>}
+                <p class="w-where">
+                  {w.venueHref ? <a href={w.venueHref}>{w.venue}</a> : <span>{w.venue}</span>}
+                  {w.transit && <span class="w-tr">{w.transit.label} · {w.transit.value}</span>}
+                </p>
+                <p class="w-acts">
+                  {w.shuttle && <a class="chip" href={w.shuttle.href}>{w.shuttle.label}</a>}
+                  {w.tripHref && <a class="chip" href={w.tripHref}>막차 계산</a>}
+                </p>
               </li>
             ))}
           </ul>
@@ -383,7 +403,7 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
       {setRecent.length > 0 && (
         <section aria-labelledby="sl-title">
-          <header class="sec-head rv">
+          <header class="sub-head rv">
             <h2 id="sl-title">셋리스트</h2>
             <a href="/events/archive/">지난 공연</a>
           </header>
@@ -431,27 +451,6 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
         </div>
       </section>
 
-      {fresh.length > 0 && (
-        <section class="fresh-sec" aria-labelledby="fresh-title">
-          <header class="sec-head rv">
-            <h2 id="fresh-title">이번 주 새로 올라온 공연</h2>
-            <span class="fresh-count">{freshAll.length}개</span>
-          </header>
-          <ul class="fresh">
-            {fresh.map((f, i) => (
-              <li class="rv" style={`--d:${(i % 2) * 80}ms`}>
-                <a href={f.href}>
-                  {f.thumb ? <img class="th" src={f.thumb} alt="" width="44" height="62" />
-                    : <span class="th th-none" aria-hidden="true">{f.initial}</span>}
-                  <span class="f-nm">{f.artist}</span>
-                  <span class="f-meta">{f.when} · {f.venue}</span>
-                  <span class="f-add">{f.added} 추가</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <a class="more rv" href="/events/">전체 공연 {all.length}개</a>
     </div>
   </div>
@@ -835,23 +834,10 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
   };
   if (cds.length > 0) { tickCd(); window.setInterval(tickCd, 1000); }
 
-  // ── 시계 칸: 가장 가까운 오픈까지 0.1초 단위로 ─────────────
-  const kc = document.getElementById('k-clock');
-  if (kc && kc.dataset.at) {
-    const at = new Date(kc.dataset.at).getTime();
-    const tick = () => {
-      const left = at - Date.now();
-      if (left <= 0) { kc.textContent = '오픈'; return; }
-      const d = Math.floor(left / 86400000);
-      kc.textContent = (d > 0 ? `${d}일 ` : '') + hms(left % 86400000) + '.' + Math.floor((left % 1000) / 100);
-      requestAnimationFrame(tick);
-    };
-    tick();
-  }
   try {
     const best = Number(localStorage.getItem('krconcerts:practice-best')) || 0;
     const kb = document.getElementById('k-best');
-    if (best && kb) kb.textContent = `내 최고 ${best}점`;
+    if (best && kb) kb.textContent = `내 최고 ${best}점`; // 기록이 있으면 '시작' 대신 기록
   } catch { /* 저장 불가 */ }
   wirePushButtons('home-lab');
 </script>
@@ -1002,7 +988,7 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
   .sg .fresh a:hover .f-nm { color: var(--cheese); }
   .sg .fresh .f-meta { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--dim); font-variant-numeric: tabular-nums; }
   .sg .fresh .f-add { grid-column: 3; grid-row: 1 / 3; align-self: center; font-size: 0.78rem; font-weight: 700; color: var(--eye); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .sg .rows .row { display: grid; grid-template-columns: 10rem 44px 1fr auto 6.5rem; column-gap: 1.4rem; align-items: center; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .sg .rows .row { display: grid; grid-template-columns: 10rem 44px 1fr auto; column-gap: 1.4rem; align-items: center; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
   .sg .rows .t { font-family: var(--disp); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1; white-space: nowrap; display: flex; align-items: baseline; gap: 0.6rem; }
   .sg .rows .t small { font-family: Pretendard, sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--dim); }
   .sg .rows .nm { min-width: 0; color: var(--fg); text-decoration: none; font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -1087,8 +1073,6 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     .sg .wrap { padding: 0 20px; }
     .sg .sec-head { padding-top: 3.6rem; }
     .sg .rows .row { grid-template-columns: 36px 1fr auto; column-gap: 0.9rem; row-gap: 0.6rem; }
-    .sg .rows .ra { grid-column: 2 / -1; justify-self: start; }
-    .sg .rows .ra:has(.push[hidden]) { display: none; }
     .sg .th { width: 36px; height: 50px; }
     .sg .fresh a { grid-template-columns: 36px 1fr auto; column-gap: 0.9rem; }
     .sg .rows .t { grid-column: 1 / -1; }
@@ -1100,64 +1084,66 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
   /* ── 시안: 단계별 구역 ── */
   .sg .dd-date i { font-style: normal; color: var(--eye); font-weight: 700; margin-right: 0.6rem; }
-  .sg .rows .ra { justify-self: end; }
+  /* 큰 제목은 단계가 바뀌는 곳(곧 열려요·이번 주 공연)에만. 나머지는 작은 머리로 리듬을 바꾼다 */
+  .sg .sub-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 3.4rem 0 0.8rem; border-bottom: 1px solid var(--line); }
+  .sg .sub-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sg .sub-head a { font-size: 0.85rem; color: var(--dim); text-decoration: none; white-space: nowrap; }
+  .sg .sub-head a:hover { color: var(--fg); }
+
+  .sg .rows .ra { display: flex; align-items: center; gap: 0.5rem; justify-self: end; }
+  .sg .rows .cd { text-decoration: none; }
+  .sg .rows .cd:hover { border-color: var(--fg); color: var(--fg); }
   .sg .push { all: unset; box-sizing: border-box; cursor: pointer; padding: 0.4rem 0.8rem; border-radius: 4px; background: var(--btn); color: var(--ink); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
   .sg .push[hidden] { display: none; }
   .sg .push.is-on { background: none; color: var(--pink); border: 1px solid var(--pink); }
   .sg .push:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; }
   .sg .push-msg { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--fg-3); }
   .sg .push-msg a { color: var(--cheese); }
-  .sg .kit { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1rem; margin-top: 1.6rem; }
-  .sg .kit a { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.3rem 1.4rem; border: 1px solid var(--line-2); border-radius: 8px; color: var(--fg); text-decoration: none; transition: border-color 0.2s; min-width: 0; }
-  .sg .kit a:hover { border-color: var(--cheese); }
-  .sg .k-top { display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; }
-  .sg .k-top b { font-size: 1rem; white-space: nowrap; }
-  .sg .k-top i { font-style: normal; font-size: 0.82rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sg .k-time { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-variant-numeric: tabular-nums; font-size: clamp(1.6rem, 3.6vw, 2.6rem); font-weight: 700; color: var(--eye); letter-spacing: -0.02em; white-space: nowrap; }
-  .sg .k-sub { font-size: 0.8rem; color: var(--dim); }
-  .sg .k-seat { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 220px; }
-  .sg .k-seat i { aspect-ratio: 1; border-radius: 2px; background: var(--line-2); }
-  .sg .k-seat i.on { background: var(--fg-2); }
-  .sg .kit-practice:hover .k-seat i.on { background: var(--cheese); }
 
-  .sg .sale { list-style: none; margin: 0; padding: 1.6rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
-  .sg .sale li { min-width: 0; }
-  .sg .sale a { display: flex; flex-direction: column; gap: 0.3rem; color: var(--fg); text-decoration: none; }
-  .sg .sale img, .sg .sale .ph { width: 100%; height: auto; aspect-ratio: 5 / 7; object-fit: cover; object-position: top; border-radius: 6px; background: var(--line); margin-bottom: 0.5rem; }
-  .sg .sale .ph { display: grid; place-items: center; color: var(--muted); font-size: 2rem; font-weight: 700; }
-  .sg .s-nm { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sg .drill { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.2rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line-2); border-radius: 8px; color: var(--fg); text-decoration: none; transition: border-color 0.2s; }
+  .sg .drill:hover { border-color: var(--cheese); }
+  .sg .dr-seat { flex: none; display: grid; grid-template-columns: repeat(12, 8px); gap: 3px; }
+  .sg .dr-seat i { width: 8px; height: 8px; border-radius: 2px; background: var(--line-2); }
+  .sg .dr-seat i.on { background: var(--fg-2); }
+  .sg .drill:hover .dr-seat i.on { background: var(--cheese); }
+  .sg .drill b { flex: 1; font-size: 1rem; }
+  .sg .dr-go { flex: none; padding: 0.45rem 0.9rem; border-radius: 4px; background: var(--btn); color: var(--ink); font-size: 0.85rem; font-weight: 800; white-space: nowrap; }
+
+  .sg .sale { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.4rem; }
+  .sg .sale a { display: grid; grid-template-columns: 44px 1fr auto; row-gap: 0.3rem; column-gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .sg .sale .th { grid-row: 1 / 3; }
+  .sg .s-nm { min-width: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: end; }
   .sg .sale a:hover .s-nm { color: var(--cheese); }
-  .sg .s-meta { font-size: 0.82rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sg .s-price { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg-2); min-height: 1.4em; }
+  .sg .s-meta { grid-column: 2; min-width: 0; font-size: 0.82rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: start; }
+  .sg .s-price { grid-column: 3; grid-row: 1 / 3; font-size: clamp(1.05rem, 1.7vw, 1.3rem); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  .sg .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.4rem; }
-  .sg .week li { position: relative; padding: 1.3rem 0 1.4rem; border-bottom: 1px solid var(--line); }
-  .sg .w-head { display: grid; grid-template-columns: 44px 1fr; column-gap: 1rem; row-gap: 0.2rem; color: var(--fg); text-decoration: none; padding-right: 6rem; }
-  .sg .w-head .th { grid-row: 1 / 3; }
+  .sg .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-top: 1.4rem; }
+  .sg .week li { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.1rem 1.2rem; border: 1px solid var(--line-2); border-radius: 8px; min-width: 0; }
+  .sg .w-main { display: grid; grid-template-columns: 44px 1fr; column-gap: 1rem; row-gap: 0.2rem; color: var(--fg); text-decoration: none; }
+  .sg .w-main .th { grid-row: 1 / 3; }
   .sg .w-day { font-size: 0.85rem; font-weight: 700; color: var(--fg-2); font-variant-numeric: tabular-nums; align-self: end; }
   .sg .w-day[data-today] { color: var(--cheese); }
   .sg .w-day small { margin-left: 0.5rem; font-size: 0.8rem; font-weight: 400; color: var(--dim); }
-  .sg .w-nm { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sg .w-head:hover .w-nm { color: var(--cheese); }
-  .sg .w-info { margin: 1rem 0 0 calc(44px + 1rem); display: grid; gap: 0.4rem; font-size: 0.85rem; }
-  .sg .w-info div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.8rem; }
-  .sg .w-info dt { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sg .w-info dd { margin: 0; color: var(--fg-2); min-width: 0; }
-  .sg .w-info a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
-  .sg .w-info a:hover { color: var(--cheese); text-decoration-color: var(--cheese); }
-  .sg .w-info .st { margin-left: 0.5rem; padding: 0.1rem 0.45rem; border: 1px solid var(--line-2); border-radius: 4px; font-size: 0.75rem; color: var(--fg-2); }
-  .sg .w-trip { position: absolute; top: 1.4rem; right: 0; padding: 0.4rem 0.75rem; border: 1px solid var(--line-2); border-radius: 4px; font-size: 0.8rem; font-weight: 700; color: var(--fg); text-decoration: none; }
-  .sg .w-trip:hover { border-color: var(--fg); }
+  .sg .w-nm { min-width: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sg .w-main:hover .w-nm { color: var(--cheese); }
+  .sg .w-where { margin: 0; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.88rem; min-width: 0; }
+  .sg .w-where a { color: var(--fg); font-weight: 700; text-decoration: none; }
+  .sg .w-where a:hover { color: var(--cheese); }
+  .sg .w-tr { color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sg .w-acts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .sg .w-acts:empty { display: none; }
+  .sg .chip { padding: 0.35rem 0.7rem; border: 1px solid var(--line-2); border-radius: 4px; font-size: 0.8rem; font-weight: 700; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .sg .chip:hover { border-color: var(--fg); }
 
   .sg .sl { list-style: none; margin: 0; padding: 0; }
-  .sg .sl a { display: grid; grid-template-columns: 13rem 1fr auto; grid-template-rows: auto auto; column-gap: 1.6rem; row-gap: 0.25rem; align-items: baseline; padding: 1.3rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .sg .sl a { display: grid; grid-template-columns: 13rem 1fr auto; grid-template-rows: auto auto; column-gap: 1.6rem; row-gap: 0.25rem; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
   .sg .sl-when { grid-column: 1; grid-row: 1; font-size: 0.8rem; color: var(--dim); }
-  .sg .sl-nm { grid-column: 1; grid-row: 2; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sg .sl-nm { grid-column: 1; grid-row: 2; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sg .sl a:hover .sl-nm { color: var(--cheese); }
   .sg .sl-songs { grid-column: 2; grid-row: 1 / 3; align-self: center; display: flex; gap: 0.8rem; min-width: 0; font-size: 0.95rem; color: var(--fg-2); }
   .sg .sl-songs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sg .sl-songs i { font-style: normal; color: var(--muted); }
-  .sg .sl-n { grid-column: 3; grid-row: 1 / 3; align-self: center; font-family: var(--disp); font-size: 2rem; line-height: 1; white-space: nowrap; }
+  .sg .sl-n { grid-column: 3; grid-row: 1 / 3; align-self: center; font-family: var(--disp); font-size: 1.8rem; line-height: 1; white-space: nowrap; }
 
   .sg .stack { display: grid; gap: 0.5rem; }
   .sg .stack .noti:nth-child(2) { opacity: 0.75; }
@@ -1166,18 +1152,18 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
   .sg .app { margin-top: 5rem; }
 
   @media (max-width: 860px) {
-    .sg .kit { grid-template-columns: 1fr; }
     /* 휴대폰 첫 화면 안에 버튼까지 들어오게 포스터를 더 줄인다 */
     .sg .card-wrap { width: min(40vw, 21svh, 200px); margin: 1rem auto 1.2rem; }
-    .sg .sale { grid-template-columns: repeat(2, 1fr); gap: 1.2rem 1rem; }
-    .sg .week { grid-template-columns: 1fr; }
-    .sg .w-info { margin-left: 0; }
-    .sg .w-info div { grid-template-columns: 5.5rem 1fr; }
+    .sg .sale { grid-template-columns: 1fr; }
+    .sg .s-price { font-size: 1.05rem; }
+    .sg .week { grid-template-columns: 1fr; gap: 0.7rem; }
     .sg .sl a { grid-template-columns: 1fr auto; }
-    .sg .sl-when { grid-column: 1; }
-    .sg .sl-nm { grid-column: 1; }
     .sg .sl-songs { grid-column: 1; grid-row: 3; font-size: 0.85rem; }
-    .sg .sl-n { grid-column: 2; grid-row: 1 / 4; font-size: 1.6rem; }
+    .sg .sl-n { grid-column: 2; grid-row: 1 / 4; font-size: 1.5rem; }
+    .sg .rows .ra { grid-column: 3; grid-row: 2; }
+    .sg .dr-seat { grid-template-columns: repeat(9, 7px); }
+    .sg .dr-seat i { width: 7px; height: 7px; }
+    .sg .dr-seat i:nth-child(n + 28) { display: none; }
     /* 휴대폰 탭: 번호만 있으면 누를 이유가 없어서 이름을 같이 보인다 */
     .sg .tabs .tt { display: block; font-size: 0.78rem; max-width: 100%; }
     .sg .tabs button { flex-direction: column; align-items: center; gap: 0.15rem; }
