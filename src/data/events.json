@@ -7586,6 +7586,44 @@
   },
   {
     "id": "sunny-day-service-seoul-2026-12",
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트",
+        "date": "2026-12-03",
+        "venue": "무신사 개러지",
+        "songs": [
+          "Aozora de aru Koto",
+          "Aitakatta Shoujo",
+          "Tabi no Techou",
+          "Ajisai",
+          "Mahou",
+          "Koi ni Ochitara",
+          "Kokoro ni Kumo wo Motsu Shonen",
+          "Ichigo Hata de Tsukamaete",
+          "Haru ga Kitanda ne",
+          "Sakura super love",
+          "Suteki janai ka",
+          "Go Kigen Ikaga?",
+          "NOW",
+          "Shiroi Koibito",
+          "Sayonara! Machi no Koibitotachi",
+          "Summer Soldier",
+          "One Day",
+          "Tokyo",
+          "Konbini no Coffee",
+          "Haru no Kaze",
+          "Kowaresou",
+          "Seishunkyo Hashi Kyoku",
+          "Wakamonotachi",
+          "Fusen Sanka",
+          "Setsuna",
+          "(앵콜) Silver Star",
+          "(앵콜) Mune Ippai",
+          "(앵콜) Coffee to Renai"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/sunny-day-service/2026/musinsa-garage-seoul-south-korea-43719f27.html"
+      }
+    ],
     "merchCheckedAt": "2026-11-30",
     "artist": "Sunny Day Service (서니 데이 서비스)",
     "aliases": [
