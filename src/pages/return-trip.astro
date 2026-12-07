@@ -106,7 +106,7 @@ const venues = allVenueNames()
     const links = document.getElementById('last-links')!;
     if (!v) { box.innerHTML = ''; links.textContent = '지하철·버스 앱'; return; }
     const lines = v.transit.map((t) => `<li>${t}</li>`).join('');
-    box.innerHTML = (lines ? `<ul>${lines}</ul>` : '') + (v.tip ? `<p>${v.tip}</p>` : '') + `<a href="/venues/${v.slug}/">공연장 상세 보기 →</a>`;
+    box.innerHTML = (lines ? `<ul>${lines}</ul>` : '') + (v.tip ? `<p>${v.tip}</p>` : '') + '<a href="/venues/' + v.slug + '/">공연장 상세 보기 →</a>';
     links.innerHTML = v.stations.length
       ? v.stations.map((s) => `<a href="https://search.naver.com/search.naver?query=${encodeURIComponent(s + ' 막차 시간')}" target="_blank" rel="noopener noreferrer">${s} 막차 검색 ↗</a>`).join(' · ')
       : '지하철·버스 앱';
