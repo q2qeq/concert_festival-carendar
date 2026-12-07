@@ -7939,13 +7939,7 @@
     },
     "seoTitle": "나루토 '실루엣' 그 밴드 카나분 첫 단독 내한 12/5 예스24 라이브홀",
     "seoDescription": "나루토 질풍전 오프닝 '실루엣', 히로아카 주제가 '스타마커'의 카나분이 12월 5일 예스24 라이브홀에서 첫 단독 내한 공연을 해요.",
-    "seoWrittenAt": "2026-12-03",
-    "promo": {
-      "text": "나루토 '실루엣'을 라이브로",
-      "why": "첫 단독 내한",
-      "rank": 3,
-      "writtenAt": "2026-12-04"
-    }
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "shuttle-yuuri-live-seoul-2026-12",
@@ -8972,8 +8966,7 @@
     "city": "서울",
     "startDate": "2026-12-12",
     "endDate": "2026-12-12",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요.",
-    "description": "지휘 욘 스토르고르스(John Storgårds), 협연 김봄소리, 연주 BBC 필하모닉의 내한 공연. 파니 멘델스존 서곡 C장조, 차이콥스키 바이올린 협주곡, 베토벤 교향곡 7번을 연주해요. 티켓 오픈은 2026-09-10 오후 2시부터, 공연 시간은 오후 5시, R석 24만원/S석 18만원/A석 12만원/B석 8만원, 관람연령 초등학생 이상이에요.",
+    "description": "지휘자 욘 스토르고르스(John Storgårds)와 BBC 필하모닉이 12월 12일(토) 오후 5시 예술의전당 콘서트홀에서 공연해요. 바이올리니스트 김봄소리가 차이콥스키 바이올린 협주곡을 협연하고, 파니 멘델스존 서곡 C장조와 베토벤 교향곡 7번도 연주해요. 초등학생 이상 관람할 수 있어요.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-09-10 오후 2시",
     "ticketOpenAt": "2026-09-10T14:00:00+09:00",
@@ -13657,9 +13650,9 @@
     "city": "서울",
     "startDate": "2027-02-13",
     "endDate": "2027-02-13",
-    "description": "일본 아이돌 리듬 게임에서 시작한 멀티미디어 아이돌 프로젝트 IDOLiSH7의 첫 해외 공연 \"VISIBLIVE TOUR 4WARD JOURNEY in SEOUL\"이에요. 2027년 2월 13일(토) 오후 2시와 7시, 두 번 고려대학교 화정체육관에서 열려요. 멜론티켓 단독 판매이고 티켓은 12월 9일(수) 오후 6시에 열려요. 플로어 R석 154,000원, 2층 S석 143,000원이에요.",
+    "description": "일본 아이돌 리듬 게임에서 시작한 멀티미디어 아이돌 프로젝트 IDOLiSH7의 첫 해외 공연 \"VISIBLIVE TOUR 4WARD JOURNEY in SEOUL\"이에요. 2027년 2월 13일(토) 오후 2시와 7시, 두 번 고려대학교 화정체육관에서 열려요. 투어는 2026년 8월 마쿠하리에서 시작해 오사카와 후쿠오카를 돌았어요. 멜론티켓 단독 판매이고 티켓은 12월 9일(수) 오후 6시에 열려요. 플로어 R석 154,000원, 2층 S석 143,000원이고 모두 지정석이에요.",
     "schedule": "2/13(토) 오후 2시·오후 7시(2회), 만 8세 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 AEG Presents Asia, 주관 엑세스엑스. 멜론 csoon 13415(11/27 등록), 상품 페이지는 공지에 아직 연결되지 않음(오픈 전).",
+    "note": "주최 AEG Presents Asia, 주관 엑세스엑스. 멜론 csoon 13415(11/27 등록). 12/7 기준 공지의 상세보기가 상품 페이지로 이어지지 않음(오픈 전) - 오픈 뒤 ticketLinks 채울 것.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-09 오후 6시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-09T18:00:00+09:00",
@@ -13717,6 +13710,10 @@
       {
         "label": "IDOLiSH7 VISIBLIVE TOUR \"4WARD JOURNEY\" in SEOUL 티켓 오픈 안내 - 멜론티켓 (2026-11-27)",
         "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
+      },
+      {
+        "label": "「アイナナ」16名によるライブツアーが開幕 初日レポ - 아니메!아니메! (2026-08-23)",
+        "url": "https://animeanime.jp/article/2026/08/23/102302.html"
       }
     ],
     "addedAt": "2026-12-01",
@@ -13737,7 +13734,48 @@
     },
     "seoTitle": "아이나나 첫 해외 공연은 서울 화정체육관 12월 9일 티켓 오픈",
     "seoDescription": "IDOLiSH7의 첫 해외 공연이 2월 13일 고려대 화정체육관에서 낮·밤 두 번 열려요. 티켓은 12월 9일 오후 6시에 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "funFacts": [
+      "투어는 2026년 8월 21일 마쿠하리 멧세에서 시작해 오사카(8월 28~30일), 후쿠오카(9월 13일)를 돌았어요. 서울은 그다음 공연이고 첫 해외 공연이에요.",
+      "일본 공연에는 IDOLiSH7, TRIGGER, Re:vale, ŹOOĻ 네 그룹의 아이돌 16명이 모두 나왔어요. 일본 공연 안내에는 성우는 무대에 오르지 않는다고 적혀 있어요.",
+      "마쿠하리 첫날은 네 그룹이 두 곡씩 차례로 부른 뒤 밴드 라이브 연주와 함께 한 번 더 나왔고, 마지막 두 곡은 16명이 같이 불렀어요."
+    ],
+    "setlists": [
+      {
+        "label": "일본 마쿠하리 공연 첫날 (2026년 8월 21일)",
+        "date": "2026-08-21",
+        "venue": "마쿠하리 멧세 국제전시장 1~3홀",
+        "songs": [
+          "YOUR RHAPSODY (Re:vale)",
+          "SILVER SKY (Re:vale)",
+          "THE POLiCY (IDOLiSH7)",
+          "NAGISA Night Temperature (IDOLiSH7)",
+          "4-ROAR (ŹOOĻ)",
+          "Ache (ŹOOĻ)",
+          "PLACES (TRIGGER)",
+          "My Precious World (TRIGGER)",
+          "NAVIGATOR: (Re:vale)",
+          "太陽のEsperanza (Re:vale)",
+          "NEVER LOSE, MY RULE (ŹOOĻ)",
+          "New Sensation (ŹOOĻ)",
+          "Answer (TRIGGER)",
+          "SOL (TRIGGER)",
+          "Viva! Fantastic Life!!!!!!! (IDOLiSH7)",
+          "MY LiFE! (IDOLiSH7)",
+          "STARDOM GENIUS (전원)",
+          "Welcome, Future World!!! (전원)"
+        ],
+        "note": "일본 공연 첫날 곡 순서예요. 서울 공연은 다를 수 있어요.",
+        "sourceUrl": "https://animeanime.jp/article/2026/08/23/102302.html"
+      }
+    ],
+    "promo": {
+      "text": "아이나나 첫 해외 공연은 서울",
+      "why": "12월 9일 오후 6시 멜론티켓",
+      "name": "IDOLiSH7",
+      "rank": 3,
+      "writtenAt": "2026-12-07"
+    }
   },
   {
     "id": "jeffbernat-seoul-2027-02",
