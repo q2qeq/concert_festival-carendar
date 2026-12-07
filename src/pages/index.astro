@@ -16,6 +16,8 @@ import PosterCard from '../components/PosterCard.astro';
 import Mascot from '../components/Mascot.astro';
 import RecentIssues from '../components/RecentIssues.astro';
 import AdSlot from '../components/AdSlot.astro';
+import CupPick from '../components/CupPick.astro';
+import { wrapSeason } from '../lib/season';
 import { spotlightEvents, hasTicketsOnSale, upcomingEvents, upcomingOpenStages, newlyAddedEvents, ticketOpenStages } from '../lib/events';
 import type { ConcertEvent } from '../lib/events';
 import { kstShort } from '../lib/openPhase';
@@ -225,6 +227,8 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     )}
 
     <div class="wrap">
+      {wrapSeason() && <CupPick />}
+
       {opens.length > 0 && (
         <section class="tt-sec" aria-labelledby="tt-title">
           <header class="sec-head rv">

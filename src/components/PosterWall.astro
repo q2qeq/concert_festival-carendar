@@ -1,0 +1,32 @@
+---
+// 2026 공연 월드컵 후보 포스터가 줄마다 반대 방향으로 천천히 흐르는 배경(첫 화면 박스, /2026/ 시작 화면).
+// 썸네일(public/wrap2026/t/)만 쓴다. 움직임 줄이기 설정이면 멈춘다. 장식이라 스크린리더에서는 숨긴다.
+import pool from '../data/wrap2026-cup.json';
+
+interface Props { rows?: number; per?: number; offset?: number }
+const { rows = 3, per = 18, offset = 0 } = Astro.props;
+const thumbs = pool.map((e) => e.p.replace('/wrap2026/', '/wrap2026/t/'));
+const lines = Array.from({ length: rows }, (_, r) => Array.from({ length: per }, (_, k) => thumbs[(offset + r * per + k * 7) % thumbs.length]));
+---
+<div class="pw" aria-hidden="true">
+  {lines.map((line, r) => (
+    <div class={`pw-row ${r % 2 ? 'rev' : ''}`} style={`--dur:${70 + r * 12}s`}>
+      {[0, 1].map(() => (
+        <div class="pw-set">
+          {line.map((src) => <img src={src} alt="" width="120" height="168" loading="lazy" decoding="async" />)}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .pw { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; overflow: hidden; pointer-events: none; opacity: 0.17; }
+  .pw-row { display: flex; width: max-content; animation: pw-run var(--dur) linear infinite; }
+  .pw-row.rev { animation-direction: reverse; }
+  .pw-set { display: flex; gap: 10px; padding-right: 10px; }
+  .pw img { display: block; width: 112px; height: 157px; object-fit: cover; object-position: top; border-radius: 4px; }
+  @keyframes pw-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .pw-row { animation: none; } }
+  @media (max-width: 640px) { .pw img { width: 84px; height: 118px; } .pw { gap: 8px; } .pw-set { gap: 8px; padding-right: 8px; } }
+</style>

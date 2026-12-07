@@ -1,0 +1,128 @@
+---
+// 첫 화면 '둘 중 하나' 박스(2026-12-07). 2026 공연 월드컵의 지금 대결을 보여 주고,
+// 하나를 고르면 /2026/#pick=<id>로 넘긴다. 선택 기록·라운드 넘김·결승은 /2026/이 자기 로직으로 처리한다
+// (첫 화면에서 따로 기록하면 라운드 마지막 판이 두 번 나왔다).
+// - 처음 온 사람: 16강을 새로 뽑아 첫 대결을 보여 준다. 고르는 순간 그 대진을 저장한다.
+// - 하던 사람: 멈춘 대결.  - 끝낸 사람: 우승 공연과 결과 보기.
+// 뒤에는 후보 포스터 벽(PosterWall, 썸네일 public/wrap2026/t/)이 흐른다. 화면 폭 전체를 쓰는 띠라 .wrap 밖까지 나간다.
+// 기간은 연말 정산 입구와 같다(src/lib/season.ts WRAP_UNTIL).
+import pool from '../data/wrap2026-cup.json';
+import { WRAP_UNTIL } from '../lib/season';
+import PosterWall from './PosterWall.astro';
+
+const list = pool.map((e) => ({ id: e.id, a: e.a, p: e.p }));
+---
+<section class="cp" id="cp" data-until={WRAP_UNTIL} aria-labelledby="cp-title">
+  <div class="cp-wall"><PosterWall rows={3} per={18} offset={40} /></div>
+  <div class="cp-in">
+    <header class="cp-head">
+      <h2 id="cp-title"><a href="/2026/"><em>2026</em><br />공연 월드컵</a></h2>
+      <p class="cp-meta"><b id="cp-meta"></b><span>후보 {list.length}팀</span></p>
+    </header>
+    <div class="cp-pair" id="cp-pair">
+      <a class="cp-pick" href="/2026/"><span class="cp-art"></span><span class="cp-name">&nbsp;</span></a>
+      <a class="cp-pick" href="/2026/"><span class="cp-art"></span><span class="cp-name">&nbsp;</span></a>
+      <b class="cp-vs" aria-hidden="true">VS</b>
+    </div>
+  </div>
+  <script type="application/json" id="cp-data" set:html={JSON.stringify(list)} />
+</section>
+
+<script>
+  type Item = { id: string; a: string; p: string };
+  type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[] };
+  const KEY = 'krconcerts:cup2026';
+  const NAMES: Record<number, string> = { 128: '128강', 64: '64강', 32: '32강', 16: '16강', 8: '8강', 4: '준결승', 2: '결승' };
+  const box = document.getElementById('cp');
+  if (box) {
+    const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+    if (today > (box.dataset.until ?? '')) box.hidden = true;
+    const list = JSON.parse(document.getElementById('cp-data')!.textContent || '[]') as Item[];
+    const byId = new Map(list.map((e) => [e.id, e]));
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    let st: Record<string, unknown> = {};
+    try { st = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { /* 처음 온 사람 */ }
+    const okIds = (a: unknown) => Array.isArray(a) && a.every((id) => byId.has(id));
+    const saved = st.run as Run | undefined;
+    let run: Run | null = saved && okIds(saved.round) && okIds(saved.next) ? saved : null;
+    const fresh = !run;
+    const done = st.done as { winner?: string; semis?: string[] } | undefined;
+    const pair = document.getElementById('cp-pair')!;
+    const meta = document.getElementById('cp-meta')!;
+    const card = (e: Item, href: string) => `<a class="cp-pick" href="${href}" data-id="${e.id}">
+        <span class="cp-art"><img src="${e.p}" alt="${esc(e.a)} 포스터" width="360" height="504"></span>
+        <span class="cp-name">${esc(e.a)}</span></a>`;
+
+    if (!run && done?.winner && byId.has(done.winner)) {
+      // 끝낸 사람: 우승 공연 한 장 + 결과 보기, 대진표 자리는 4강
+      const w = byId.get(done.winner)!;
+      meta.textContent = '우승';
+      pair.classList.add('one');
+      pair.innerHTML = card(w, '/2026/#result') + '<a class="cp-res" href="/2026/#result">결과 보기</a>';
+    } else {
+      if (!run) {
+        const ids = list.map((e) => e.id);
+        for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+        run = { start: 16, round: ids.slice(0, 16), next: [], mi: 0, semis: [], finals: [] };
+      }
+      const r = run;
+      const size = r.round.length;
+      const a = byId.get(r.round[r.mi * 2])!, b = byId.get(r.round[r.mi * 2 + 1])!;
+      meta.textContent = size === 2 ? '결승' : `${NAMES[size]} ${r.mi + 1} / ${size / 2}`;
+      pair.innerHTML = card(a, `/2026/#pick=${a.id}`) + card(b, `/2026/#pick=${b.id}`) + '<b class="cp-vs" aria-hidden="true">VS</b>';
+
+      pair.addEventListener('click', (ev) => {
+        const pick = (ev.target as HTMLElement).closest<HTMLAnchorElement>('.cp-pick');
+        if (!pick) return;
+        ev.preventDefault();
+        const id = pick.dataset.id!;
+        // 처음 온 사람은 지금 보이는 대진을 저장해 둔다. 고른 결과는 /2026/이 기록한다.
+        if (fresh) { try { localStorage.setItem(KEY, JSON.stringify({ ...st, size: 16, run: r })); } catch { /* 저장 못 하면 /2026/에서 새로 시작 */ } }
+        pick.classList.add('win');
+        const body = JSON.stringify({ kind: fresh ? 'cup-home-start' : 'cup-home-next', event: id, host: 'jikgwannyang.com' });
+        try { if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }); } catch { /* 집계 실패는 무시 */ }
+        setTimeout(() => { location.href = pick.href; }, 160);
+      });
+    }
+    box.classList.add('ready');
+  }
+</script>
+
+<style is:global>
+  .cp[hidden] { display: none; }
+  .cp { position: relative; width: 100vw; margin: 3.6rem 0 0 calc(50% - 50vw); padding: 3.2rem 0; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cp-wall { position: absolute; inset: 0; z-index: 0; }
+  .cp-in { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 2.4rem; }
+  .cp-head h2 { margin: 0; font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: clamp(3rem, 7vw, 6rem); line-height: 0.98; letter-spacing: -0.01em; }
+  .cp-head h2 a { color: var(--fg); text-decoration: none; }
+  .cp-head h2 a:hover { color: var(--cheese); }
+  .cp-head h2 em { font-style: normal; color: var(--cheese); }
+  .cp-meta { display: flex; gap: 0.8rem; align-items: baseline; margin: 1.2rem 0 0; color: var(--fg-2); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .cp-meta b { color: var(--fg); font-weight: 800; padding: 0.35rem 0.7rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); }
+  .cp-meta b:empty { display: none; }
+  .cp-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .cp-pair.one { grid-template-columns: minmax(0, 220px) auto; justify-content: center; align-items: center; gap: 1.4rem; }
+  .cp-pick { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; color: var(--fg); text-decoration: none; cursor: pointer; }
+  .cp-art { display: block; aspect-ratio: 5/7; border-radius: 8px; overflow: hidden; border: 3px solid var(--bg); background: var(--card); transition: transform 0.18s ease, border-color 0.18s ease; }
+  .cp-pick:first-child .cp-art { transform: rotate(-2deg); }
+  .cp-pick:nth-child(2) .cp-art { transform: rotate(2deg); }
+  .cp-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .cp-pick:hover .cp-art, .cp-pick:focus-visible .cp-art { border-color: var(--fg); transform: translateY(-4px) rotate(0); }
+  .cp-pick:focus-visible { outline: none; }
+  .cp-pick.win .cp-art { border-color: var(--cheese); transform: scale(1.04) rotate(0); }
+  .cp-name { font-weight: 800; font-size: 1.05rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  .cp-vs { position: absolute; left: 50%; top: calc(50% - 1rem); width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; display: grid; place-items: center; border-radius: 50%; background: var(--fg); color: var(--ink); border: 4px solid var(--bg); font-family: 'Black Han Sans', Pretendard, sans-serif; font-weight: 400; font-size: 1.6rem; pointer-events: none; z-index: 2; }
+  .cp:not(.ready) .cp-vs { opacity: 0; }
+  .cp-res { padding: 0.9rem 1.3rem; border-radius: 8px; background: var(--btn); color: var(--ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .cp-res:hover { background: var(--btn-hi); }
+  @media (max-width: 760px) {
+    .cp { margin-top: 2.6rem; padding: 2.2rem 0 2rem; }
+    .cp-in { grid-template-columns: 1fr; gap: 1.4rem; padding: 0 20px; }
+    .cp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+    .cp-head h2 { font-size: 2.6rem; }
+    .cp-meta { flex-direction: column; align-items: flex-end; gap: 0.3rem; margin: 0; font-size: 0.85rem; }
+    .cp-pair { gap: 0.6rem; }
+    .cp-art { aspect-ratio: 5/6; }
+    .cp-vs { width: 3.3rem; height: 3.3rem; margin: -1.65rem 0 0 -1.65rem; font-size: 1.3rem; }
+  }
+</style>

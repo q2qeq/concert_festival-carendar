@@ -1,10 +1,13 @@
 ---
-// 2026 공연 월드컵 - 올해 인기 공연 128개로 이상형 월드컵처럼 '나의 올해의 공연'을 뽑는다(2026-12-02 개편).
-// 붙는 공연마다 갔어요·광탈을 표시하면 그게 올해의 직관 정산이 된다. 끝나면 결과를 한 장씩 보여 주고 공유 카드(1080x1350 PNG)를 만든다.
+// 2026 공연 월드컵 - 올해 인기 공연 128개 중 16개를 뽑아 이상형 월드컵처럼 '나의 올해의 공연'을 고른다(2026-12-02 개편).
+// 2026-12-07: 강 수 고르기를 없애고 16강(15판) 하나로 시작한다. 예전에 32·64·128강으로 하던 기록은 그대로 이어서 할 수 있다.
+// 끝나면 결과(우승·결승·4강·8강)를 한 장씩 보여 주고 공유 카드(1080x1350 PNG)를 만든다.
+// 갔어요·광탈 표시는 2026-12-07에 뺐다(재미없다는 사용자 판단). 예전 저장값의 marks는 읽기만 하고 쓰지 않는다.
 // 후보: src/data/wrap2026-cup.json (scripts/wrap2026-cup.mjs가 KOPIS 주간 예매 순위로 뽑았다). 포스터는 public/wrap2026/.
 // 진행 상황·표시는 이 브라우저(localStorage 'krconcerts:cup2026')에만 저장한다.
 // 서버로 가는 건 우승 공연 id 하나뿐(/api/vote, 공연별 표 수만 센다).
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PosterWall from '../components/PosterWall.astro';
 import pool from '../data/wrap2026-cup.json';
 import videos from '../data/wrap2026-videos.json';
 
@@ -17,17 +20,18 @@ const venue = (v: string) => {
   return again > 0 ? s.slice(again + 1) : s;
 };
 const list = pool.map((e) => ({ id: e.id, a: e.a, t: e.t, d: e.d, e: e.e, v: venue(e.v), more: e.more, p: e.p, y: (videos as Record<string, { v: string; title: string; channel: string }>)[e.id] ?? null }));
-const ROUNDS = [128, 64, 32, 16];
+const ROUNDS = [16];
 ---
 <BaseLayout
-  title="2026 공연 월드컵 - 올해의 공연 128강"
-  description="올해 예매가 많았던 단독 콘서트 128팀으로 이상형 월드컵처럼 나의 2026 올해의 공연을 뽑아요. 다녀온 공연과 광탈한 공연을 표시하면 직관 정산 카드도 만들어져요."
+  title="2026 공연 월드컵 - 올해의 공연 16강"
+  description="올해 예매가 많았던 단독 콘서트 128팀 중 16팀이 맞붙는 이상형 월드컵으로 나의 2026 올해의 공연을 뽑아요. 끝나면 우승·결승·8강을 담은 결과 카드를 저장할 수 있어요."
 >
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" />
   <div class="cup" id="cup" data-step="intro">
     <!-- 시작 -->
     <section class="sc s-intro" aria-labelledby="cup-title">
+      <div class="in-wall"><PosterWall rows={4} per={20} /></div>
       <div class="fo" aria-hidden="true">
         <span class="fo-c"><img id="fo-a" src={list[13].p} alt="" width="360" height="504" /></span>
         <b class="fo-vs">VS</b>
@@ -35,7 +39,7 @@ const ROUNDS = [128, 64, 32, 16];
       </div>
       <h1 id="cup-title"><span>{YEAR}</span> 공연 월드컵</h1>
       <button type="button" class="btn-line" id="resume" hidden></button>
-      <div class="in-rounds" role="group" aria-label="몇 강으로 시작할지">
+      <div class="in-rounds" role="group" aria-label="시작">
         {ROUNDS.map((n) => (
           <button type="button" data-n={n}><b>{n}강</b><span>{n - 1}판</span></button>
         ))}
@@ -52,6 +56,7 @@ const ROUNDS = [128, 64, 32, 16];
       <div class="m-bar"><i id="m-bar"></i></div>
       <div class="pair" id="pair"></div>
       <div class="m-strip" id="m-strip" aria-hidden="true"></div>
+      <ol class="m-board" id="m-board" aria-hidden="true"></ol>
       <div class="player" id="player" hidden></div>
       <div class="m-foot">
         <button type="button" class="m-undo" id="undo">되돌리기</button>
@@ -97,8 +102,11 @@ const ROUNDS = [128, 64, 32, 16];
   :global(.btn-line:hover) { border-color: var(--fg-2); }
   :global(.btn-main:focus-visible), :global(.btn-line:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
 
-  /* 시작 */
-  .s-intro { gap: 0.9rem; }
+  /* 시작: 뒤에 후보 포스터 벽이 흐른다(화면 폭 전체) */
+  :global(html) { overflow-x: clip; }
+  .s-intro { gap: 0.9rem; position: relative; }
+  .in-wall { position: absolute; top: -2rem; bottom: -1rem; left: 50%; width: 100vw; transform: translateX(-50%); z-index: 0; overflow: hidden; }
+  .s-intro > :not(.in-wall) { position: relative; z-index: 1; }
   .fo { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.4rem; }
   .fo-c { display: block; border-radius: 8px; overflow: hidden; background: var(--card); }
   .fo-c img { display: block; width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; }
@@ -116,7 +124,8 @@ const ROUNDS = [128, 64, 32, 16];
   .fo.locked .fo-c { transform: none; outline: 3px solid var(--fg); outline-offset: -3px; }
   .fo.locked .fo-vs { animation: vs-pop 0.5s cubic-bezier(.2,.9,.3,1.6); }
   @keyframes vs-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
-  .in-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .in-rounds { display: grid; grid-template-columns: 1fr; gap: 0.5rem; margin-top: 0.4rem; }
+  .in-rounds button { padding: 1.2rem 1.2rem !important; }
   .in-rounds button { font: inherit; display: flex; justify-content: space-between; align-items: baseline; background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 8px; padding: 1rem 1rem; cursor: pointer; }
   .in-rounds button:hover { background: var(--btn); color: var(--ink); border-color: var(--btn); }
   .in-rounds button:focus-visible { outline: 2px solid var(--cheese); outline-offset: 2px; }
@@ -161,21 +170,16 @@ const ROUNDS = [128, 64, 32, 16];
   :global(.pc-pick:hover) { border-color: var(--fg-3); }
   :global(.pc-pick:focus-visible) { outline: 2px solid var(--cheese); outline-offset: 2px; }
   :global(.pc-pick img) { display: block; width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; }
-  :global(.pc-tag:empty) { display: none; }
-  :global(.pc-tag) { position: absolute; left: 6px; top: 6px; background: var(--bg); color: var(--fg); font-size: 0.75rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid var(--line-2); }
   :global(.pc-name) { margin: 0.55rem 0 0; font-weight: 800; font-size: 1rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
   :global(.pc-meta) { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   :global(.pc-meta em) { font-style: normal; color: var(--cheese); font-weight: 700; margin-right: 0.3rem; }
-  :global(.pc-marks) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-top: 0.55rem; }
-  :global(.pc-marks button) { font: inherit; background: transparent; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.5rem 0; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-  :global(.pc-marks button[aria-pressed='true']) { background: var(--fg-2); color: var(--ink); border-color: var(--fg-2); }
   :global(.pair.done .pc:not(.win)) { opacity: 0.15; filter: grayscale(1); transform: translateY(18px) rotate(var(--fall, -5deg)) scale(0.94); }
   :global(.pair.done .pc:last-child:not(.win)) { --fall: 5deg; }
   :global(.pair.done .pc.win .pc-pick) { border-color: var(--cheese); }
   :global(.pair.done .pc.win) { transform: scale(1.05); z-index: 1; }
   :global(.pc) { transition: opacity 0.35s, transform 0.35s cubic-bezier(.2,.9,.3,1.3), filter 0.35s; }
   @media (prefers-reduced-motion: reduce) { :global(.pc) { transition: opacity 0.2s; } :global(.pair.done .pc) { transform: none !important; } }
-  .m-foot { display: flex; justify-content: space-between; margin-top: auto; padding-top: 1.2rem; }
+  .m-foot { display: flex; justify-content: space-between; margin-top: 1.4rem; }
   .m-undo { font: inherit; background: none; border: 0; color: var(--muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; padding: 0.4rem 0; }
   .m-undo:disabled { visibility: hidden; }
 
@@ -210,17 +214,39 @@ const ROUNDS = [128, 64, 32, 16];
   :global(.rv-final .w img) { opacity: 1; border: 2px solid var(--cheese); }
   :global(.rv-final figcaption) { margin-top: 0.4rem; font-weight: 800; color: var(--muted); }
   :global(.rv-final .w figcaption) { color: var(--cheese); }
-  :global(.rv-big) { font-size: 1.6rem; font-weight: 800; margin: 0; }
-  :global(.rv-big b) { font-size: 5rem; line-height: 1; color: var(--cheese); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  :global(.rv-big b.lose) { color: var(--fg-3); }
-  :global(.rv-list) { list-style: none; padding: 0; margin: 1.4rem 0 0; border-top: 1px solid var(--line); }
-  :global(.rv-list li) { padding: 0.6rem 0; border-bottom: 1px solid var(--line); color: var(--fg-2); text-decoration: line-through; text-decoration-color: var(--faint); }
-  :global(.rv-list li.went) { text-decoration: none; }
-  :global(.rv-list em) { font-style: normal; color: var(--muted); margin-right: 0.6rem; font-variant-numeric: tabular-nums; }
-  :global(.rv-cat) { width: 180px; height: auto; }
   :global(.rv-card) { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
   :global(.rv-acts) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.8rem; }
   :global(.rv-acts .full) { grid-column: 1 / -1; }
+
+  :global(.rv-eight) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  :global(.rv-eight figure) { margin: 0; min-width: 0; }
+  :global(.rv-eight img) { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; border-radius: 6px; opacity: 0.45; }
+  :global(.rv-eight .w img) { opacity: 1; outline: 2px solid var(--cheese); outline-offset: -2px; }
+  :global(.rv-eight .r img), :global(.rv-eight .s img) { opacity: 0.8; }
+  :global(.rv-eight figcaption) { margin-top: 0.3rem; font-size: 0.75rem; font-weight: 700; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.rv-eight .w figcaption) { color: var(--cheese); }
+
+  /* 경기 PC: 포스터를 키우고 오른쪽에 이번 라운드 대진표 */
+  .m-board { display: none; }
+  @media (min-width: 960px) {
+    /* 본문 폭(약 840px)을 넘어 화면 가운데에 넓게 편다 */
+    .cup[data-step='match'] { max-width: none; width: min(1100px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); }
+    .cup[data-step='match'] .s-match { display: grid; grid-template-columns: minmax(0, 700px) 300px; justify-content: center; column-gap: 3rem; align-content: start; }
+    .s-intro h1 { font-size: 4.4rem; }
+    :global(.rv-win) { align-self: center; width: 60%; }
+    .s-reveal :global(.rv-k), .s-reveal :global(.rv-mid), .s-reveal :global(.rv-line), .s-reveal :global(.rv-sub) { text-align: center; }
+    .s-match > :not(.m-board) { grid-column: 1; }
+    .s-match > .m-board { display: grid; grid-column: 2; grid-row: 1 / span 7; align-self: start; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 5px; margin: 3.2rem 0 0; padding: 0; list-style: none; }
+    :global(.m-board li) { border-radius: 4px; overflow: hidden; background: var(--card); }
+    :global(.m-board img) { display: block; width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: top; }
+    :global(.m-board .b-out img) { opacity: 0.12; filter: grayscale(1); }
+    :global(.m-board .b-won) { outline: 2px solid var(--fg-2); outline-offset: -2px; }
+    :global(.m-board .b-now) { outline: 2px solid var(--cheese); outline-offset: -2px; }
+    .m-strip { display: none; }
+    .pair { gap: 1rem; }
+    :global(.pc-name) { font-size: 1.25rem; }
+    :global(.pc-meta) { font-size: 0.9rem; }
+  }
 
   /* 투표 순위 */
   .cup-vote { max-width: 520px; margin: 2rem auto 0; border-top: 1px solid var(--line); padding-top: 1.4rem; }
@@ -238,8 +264,8 @@ const ROUNDS = [128, 64, 32, 16];
 <script>
   type Item = { id: string; a: string; t: string; d: string; e: string; v: string; more: number; p: string; y: { v: string; title: string; channel: string } | null };
   type Mark = 'went' | 'lost';
-  type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[] };
-  type Done = { start: number; winner: string; runner: string; semis: string[] };
+  type Run = { start: number; round: string[]; next: string[]; mi: number; semis: string[]; finals: string[]; quarters?: string[] };
+  type Done = { start: number; winner: string; runner: string; semis: string[]; quarters?: string[] };
   type State = { marks: Record<string, Mark>; size: number; run: Run | null; done: Done | null; voted: string | null };
   type Art = 'groom' | 'nap-pair' | 'peek' | 'play' | 'run' | 'stretch';
 
@@ -257,14 +283,16 @@ const ROUNDS = [128, 64, 32, 16];
   // ── 저장 ──
   const valid = (ids: unknown) => Array.isArray(ids) && ids.every((id) => byId.has(id));
   function load(): State {
-    const base: State = { marks: {}, size: 32, run: null, done: null, voted: null };
+    const base: State = { marks: {}, size: 16, run: null, done: null, voted: null };
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
       const marks: Record<string, Mark> = {};
       for (const [id, m] of Object.entries(v.marks ?? {})) if (byId.has(id) && (m === 'went' || m === 'lost')) marks[id] = m;
       const run = v.run && valid(v.run.round) && valid(v.run.next) && valid(v.run.semis) && valid(v.run.finals) ? v.run : null;
       const done = v.done && byId.has(v.done.winner) && byId.has(v.done.runner) && valid(v.done.semis) ? v.done : null;
-      return { marks, size: [128, 64, 32, 16].includes(v.size) ? v.size : 32, run, done, voted: typeof v.voted === 'string' ? v.voted : null };
+      if (run && !valid(run.quarters ?? [])) delete run.quarters;
+      if (done && !valid(done.quarters ?? [])) delete done.quarters;
+      return { marks, size: [128, 64, 32, 16].includes(v.size) ? v.size : 16, run, done, voted: typeof v.voted === 'string' ? v.voted : null };
     } catch { return base; }
   }
   const state = load();
@@ -347,21 +375,15 @@ const ROUNDS = [128, 64, 32, 16];
       <p><b>${esc(e.a)}</b>${esc(e.y!.title)}</p>`;
   }
   function card(e: Item) {
-    const m = state.marks[e.id];
     return `<div class="pc" data-id="${e.id}">
       <div class="pc-art">
         <button type="button" class="pc-pick" aria-label="${esc(e.a)} 고르기">
           <img src="${e.p}" alt="${esc(e.a)} 포스터" width="360" height="504" draggable="false">
-          <span class="pc-tag">${m === 'went' ? '갔어요' : m === 'lost' ? '광탈' : ''}</span>
         </button>
         ${e.y ? `<button type="button" class="pc-play" data-play="${e.id}" aria-label="${esc(e.a)} ${esc(e.y.title)} 듣기" aria-pressed="${playing === e.id}">${PLAY}</button>` : ''}
       </div>
       <p class="pc-name">${esc(e.a)}</p>
       <p class="pc-meta"><em>${when(e)}</em>${esc(where(e))}</p>
-      <div class="pc-marks">
-        <button type="button" data-m="went" aria-pressed="${m === 'went'}">갔어요</button>
-        <button type="button" data-m="lost" aria-pressed="${m === 'lost'}">광탈</button>
-      </div>
     </div>`;
   }
   function preload(r: Run) {
@@ -387,7 +409,20 @@ const ROUNDS = [128, 64, 32, 16];
     pair.innerHTML = card(a) + card(b);
     pair.querySelector('.pc-art')!.insertAdjacentHTML('beforeend', '<span class="vs" aria-hidden="true">VS</span>');
     $<HTMLButtonElement>('undo').disabled = r.mi === 0;
+    paintBoard(r);
     preload(r);
+  }
+  // PC 오른쪽 대진표: 이번 라운드(최대 32장). 진 공연은 지우고, 지금 판은 주황 테두리.
+  function paintBoard(r: Run) {
+    const board = $('m-board');
+    const from = Math.floor((r.mi * 2) / 32) * 32;
+    const ids = r.round.slice(from, from + 32);
+    board.style.setProperty('--cols', String(ids.length >= 16 ? 6 : ids.length >= 8 ? 4 : 2));
+    board.innerHTML = ids.map((id, k) => {
+      const m = Math.floor((from + k) / 2);
+      const cls = m < r.mi ? (r.next[m] === id ? 'b-won' : 'b-out') : m === r.mi ? 'b-now' : '';
+      return `<li class="${cls}"><img src="${byId.get(id)!.p.replace('/wrap2026/', '/wrap2026/t/')}" alt="" width="120" height="168"></li>`;
+    }).join('');
   }
   $('pair').addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
@@ -395,15 +430,6 @@ const ROUNDS = [128, 64, 32, 16];
     if (!pc || !state.run) return;
     const id = pc.dataset.id!;
     if (t.closest('.pc-play')) { play(playing === id ? null : id); return; }
-    const mb = t.closest<HTMLButtonElement>('[data-m]');
-    if (mb) {
-      const m = mb.dataset.m as Mark;
-      if (state.marks[id] === m) delete state.marks[id]; else state.marks[id] = m;
-      save();
-      pc.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(state.marks[id] === b.dataset.m)));
-      pc.querySelector('.pc-tag')!.textContent = state.marks[id] === 'went' ? '갔어요' : state.marks[id] === 'lost' ? '광탈' : '';
-      return;
-    }
     const pair = $('pair');
     if (!t.closest('.pc-pick') || pair.classList.contains('done')) return;
     pair.classList.add('done');
@@ -414,6 +440,7 @@ const ROUNDS = [128, 64, 32, 16];
     justPicked = true;
     const size = r.round.length;
     if (r.mi >= size / 2) {
+      if (size === 8) r.quarters = [...r.round];
       if (size === 4) r.semis = [...r.round];
       if (size === 2) r.finals = [...r.round];
       r.round = r.next; r.next = []; r.mi = 0;
@@ -438,7 +465,8 @@ const ROUNDS = [128, 64, 32, 16];
     $('st-k').textContent = `${NAMES[prev]} 끝`;
     $('st-big').textContent = n === 2 ? '결승 진출' : `${NAMES[n]} 진출`;
     const grid = $('st-grid');
-    grid.style.setProperty('--cols', String(n >= 32 ? 8 : n >= 8 ? 4 : 2));
+    // 16장 이상은 8열, 4·8장은 4열로 해서 '계속' 버튼이 한 화면 안에 들어오게 한다
+    grid.style.setProperty('--cols', String(n >= 16 ? 8 : n >= 4 ? 4 : 2));
     grid.innerHTML = r.round.map((id, i) => `<img src="${byId.get(id)!.p}" alt="${esc(byId.get(id)!.a)}" style="animation-delay:${Math.min(i * 20, 600)}ms">`).join('');
     go('stage');
   }
@@ -448,7 +476,7 @@ const ROUNDS = [128, 64, 32, 16];
     play(null);
     const r = state.run!;
     const winner = r.round[0];
-    state.done = { start: r.start, winner, runner: r.finals.find((id) => id !== winner)!, semis: r.semis.filter((id) => !r.finals.includes(id)) };
+    state.done = { start: r.start, winner, runner: r.finals.find((id) => id !== winner)!, semis: r.semis.filter((id) => !r.finals.includes(id)), quarters: (r.quarters ?? []).filter((id) => !r.semis.includes(id)) };
     state.run = null;
     save();
     vote(winner);
@@ -456,36 +484,23 @@ const ROUNDS = [128, 64, 32, 16];
   }
 
   // ── 결과 ──
-  function typeOf(win: Item, went: Item[], lost: Item[]): { name: string; line: string; art: Art } {
-    if (state.marks[win.id] === 'lost') return { name: '못 간 공연이 우승', line: '광탈한 공연을 끝까지 골랐어요', art: 'nap-pair' };
-    if (went.length >= 8) return { name: '직관이 본업', line: `월드컵에 나온 공연만 ${went.length}개 다녀왔어요`, art: 'play' };
-    if (lost.length >= 3 && lost.length > went.length) return { name: '광탈 수집가', line: `놓친 공연 ${lost.length}개, 그래도 또 줄 서요`, art: 'peek' };
-    if (went.length === 0) return { name: '마음은 객석에', line: '올해는 화면 너머로 함께했어요', art: 'groom' };
-    if (went.length <= 2) return { name: '한 방 직관러', line: '꼭 보고 싶은 공연만 골라 갔어요', art: 'peek' };
-    return { name: '잡식 직관러', line: '장르를 가리지 않고 다녔어요', art: 'run' };
-  }
   let slides: string[] = [];
   let ri = 0;
   function reveal() {
     const d = state.done!;
     const win = byId.get(d.winner)!, run = byId.get(d.runner)!;
-    const went = list.filter((e) => state.marks[e.id] === 'went'), lost = list.filter((e) => state.marks[e.id] === 'lost');
-    const t = typeOf(win, went, lost);
-    const mark = (e: Item) => (state.marks[e.id] === 'went' ? ' · 다녀옴' : state.marks[e.id] === 'lost' ? ' · 광탈' : '');
-    const rows = [...went.map((e) => ({ e, w: true })), ...lost.map((e) => ({ e, w: false }))].sort((a, b) => a.e.d.localeCompare(b.e.d)).slice(0, 6);
+    const eight = d.quarters && d.quarters.length === 4 ? [win.id, run.id, ...d.semis, ...d.quarters] : [];
     slides = [
       `<p class="rv-k">나의 ${year} 올해의 공연</p>
        <img class="rv-win" src="${win.p}" alt="${esc(win.a)} 포스터">
        <p class="rv-mid">${esc(win.a)}</p>
-       <p class="rv-line"><em>${when(win)}</em> ${esc(where(win))}${mark(win)}</p>
+       <p class="rv-line"><em>${when(win)}</em> ${esc(where(win))}</p>
        <p class="rv-sub" id="rv-share-pct"></p>`,
       `<p class="rv-k">${NAMES[d.start]}에서 결승까지</p>
        <div class="rv-final"><figure class="w"><img src="${win.p}" alt=""><figcaption>우승</figcaption></figure><figure><img src="${run.p}" alt=""><figcaption>준우승 · ${esc(run.a)}</figcaption></figure></div>
        <p class="rv-sub">4강 · ${d.semis.map((id) => esc(byId.get(id)!.a)).join(' · ')}</p>`,
-      `<p class="rv-k">월드컵에 나온 공연 중</p>
-       <p class="rv-big"><b>${went.length}</b>번 갔고 <b class="lose">${lost.length}</b>번 광탈</p>
-       ${rows.length ? `<ul class="rv-list">${rows.map(({ e, w }) => `<li class="${w ? 'went' : ''}"><em>${md(e.d)}</em>${esc(e.a)}</li>`).join('')}</ul>` : ''}`,
-      `<p class="rv-k">나의 직관 유형</p><img class="rv-cat" src="/mascot/${t.art}.webp" alt=""><p class="rv-mid">${t.name}</p><p class="rv-line">${t.line}</p>`,
+      ...(eight.length ? [`<p class="rv-k">나의 8강</p>
+       <div class="rv-eight">${eight.map((id, i) => `<figure class="${i === 0 ? 'w' : i === 1 ? 'r' : i < 4 ? 's' : ''}"><img src="${byId.get(id)!.p}" alt=""><figcaption>${esc(byId.get(id)!.a)}</figcaption></figure>`).join('')}</div>`] : []),
       `<canvas class="rv-card" id="rv-card" width="1080" height="1350" aria-label="${year} 공연 월드컵 결과 카드"></canvas>
        <div class="rv-acts">
          <button type="button" class="btn-main" id="rv-save">이미지 저장</button>
@@ -497,7 +512,7 @@ const ROUNDS = [128, 64, 32, 16];
     ri = 0;
     go('reveal');
     show();
-    drawCard(win, run, d, went.length, lost.length, t);
+    drawCard(win, run, d);
   }
   function show() {
     const box = $('rv');
@@ -518,7 +533,7 @@ const ROUNDS = [128, 64, 32, 16];
   // ── 공유 카드 ──
   const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   let cardCanvas: HTMLCanvasElement | null = null;
-  async function drawCard(win: Item, run: Item, d: Done, went: number, lost: number, t: { name: string; art: Art }) {
+  async function drawCard(win: Item, run: Item, d: Done) {
     const c = document.createElement('canvas');
     c.width = 1080; c.height = 1350;
     const ctx = c.getContext('2d')!;
@@ -526,7 +541,9 @@ const ROUNDS = [128, 64, 32, 16];
     const C = (n: string) => css.getPropertyValue(n).trim();
     const FONT = getComputedStyle(document.body).fontFamily;
     await document.fonts?.ready;
-    const [pw, pr, cat, ...ps] = await Promise.all([loadImg(win.p), loadImg(run.p), loadImg(`/mascot/${t.art}.webp`), ...d.semis.map((id) => loadImg(byId.get(id)!.p))]);
+    const q = d.quarters ?? [];
+    const [pw, pr, ...rest] = await Promise.all([loadImg(win.p), loadImg(run.p), ...d.semis.map((id) => loadImg(byId.get(id)!.p)), ...q.map((id) => loadImg(byId.get(id)!.p))]);
+    const ps = rest.slice(0, d.semis.length), qs = rest.slice(d.semis.length);
     const W = 1080, X = 72, R = W - 72;
     const text = (v: string, x: number, y: number, px: number, color: string, weight = 700, max = R - X, align: CanvasTextAlign = 'left') => {
       let size = px; ctx.font = `${weight} ${size}px ${FONT}`;
@@ -565,20 +582,25 @@ const ROUNDS = [128, 64, 32, 16];
     ps.forEach((img, i) => { poster(img, rx + i * 126, y + 22, 110, 154, 6); });
     y += 210;
     if (y < py + ph - 60) text(d.semis.map((id) => byId.get(id)!.a).join(' · '), rx, y, 26, '--fg-3', 600, rw);
-    // 아래 줄: 기록
+    // 아래 줄: 8강에서 떨어진 네 공연(예전 기록엔 없어서 그땐 시작 강수·판 수)
     const by = 1000;
-    const stats: [string, string][] = [['갔어요', `${went}`], ['광탈', `${lost}`], ['직관 유형', t.name]];
-    const widths = [220, 220, R - X - 220 * 2 - 36];
-    let sx = X;
-    stats.forEach(([label, value], i) => {
-      ctx.fillStyle = C('--card'); ctx.beginPath(); ctx.roundRect(sx, by, widths[i], 170, 12); ctx.fill();
-      text(label, sx + 28, by + 56, 28, '--fg-3', 600, widths[i] - 56);
-      // 고양이는 유형 칸 오른쪽에, 이름 자리를 먼저 남기고 작게
-      const ch = 96, cw = i === 2 && cat ? Math.min((cat.naturalWidth / cat.naturalHeight) * ch, 170) : 0;
-      text(value, sx + 28, by + 132, i < 2 ? 64 : 50, i === 2 ? '--eye' : '--fg', 900, widths[i] - 56 - (cw ? cw + 10 : 0));
-      if (cw && cat) ctx.drawImage(cat, sx + widths[i] - cw - 18, by + 170 - ch - 14, cw, (cw / cat.naturalWidth) * cat.naturalHeight > ch ? ch : (cw / cat.naturalWidth) * cat.naturalHeight);
-      sx += widths[i] + 18;
-    });
+    if (qs.length === 4) {
+      text('8강', X, by + 34, 28, '--fg-3', 700);
+      qs.forEach((img, i) => {
+        const qx = X + i * 234;
+        poster(img, qx, by + 56, 110, 154, 6);
+        text(byId.get(q[i])!.a, qx + 122, by + 100, 26, '--fg-2', 700, 100);
+      });
+    } else {
+      const stats: [string, string][] = [['시작', NAMES[d.start]], ['고른 판', `${d.start - 1}판`]];
+      const cw = (R - X - 18) / 2;
+      stats.forEach(([label, value], i) => {
+        const sx = X + i * (cw + 18);
+        ctx.fillStyle = C('--card'); ctx.beginPath(); ctx.roundRect(sx, by, cw, 170, 12); ctx.fill();
+        text(label, sx + 28, by + 56, 28, '--fg-3', 600, cw - 56);
+        text(value, sx + 28, by + 132, 64, '--fg', 900, cw - 56);
+      });
+    }
     text(SITE, X, 1290, 30, '--fg-3', 600);
     text('KOPIS 예매 순위 기준 후보', R, 1290, 26, '--faint', 600, 500, 'right');
     cardCanvas = c;
@@ -651,4 +673,23 @@ const ROUNDS = [128, 64, 32, 16];
     } catch { /* 실패해도 결과는 그대로 */ }
   }
   fetch(`/api/vote?year=${year}`).then((r) => (r.ok ? r.json() : Promise.reject())).then(paintVotes).catch(() => {});
+
+  // 첫 화면 '둘 중 하나' 박스(CupPick)에서 오면:
+  // #pick=<id>: 저장된 경기를 열고 그 공연을 이 페이지에서 눌러 준다(라운드 넘김·결승도 여기 로직 그대로).
+  // #play: 저장된 경기를 이어 간다.  #result: 결과로.
+  {
+    const h = location.hash;
+    if (h.startsWith('#pick=') || h === '#play' || h === '#result') {
+      history.replaceState(null, '', location.pathname);
+      if (h === '#result' && state.done) reveal();
+      else if (state.run) {
+        go('match'); showMatch();
+        const id = decodeURIComponent(h.slice(6));
+        if (h.startsWith('#pick=')) {
+          const btn = document.querySelector<HTMLButtonElement>(`#pair .pc[data-id="${CSS.escape(id)}"] .pc-pick`);
+          if (btn) setTimeout(() => btn.click(), 250);
+        }
+      }
+    }
+  }
 </script>
