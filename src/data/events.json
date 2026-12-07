@@ -8769,7 +8769,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-01",
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "When the Sun Hits",
       "videoId": "MKYY0IlTMw4",
@@ -8822,7 +8822,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60113"
     },
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "facts": {
       "startTime": "오후 8시",
       "runningTime": "약 100분",
@@ -8924,7 +8924,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-02",
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "TAKE A CHANCE (feat. Anderson .Paak)",
       "videoId": "jJVe_6N8cLY",
@@ -9067,7 +9067,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60203"
     },
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "90분",
@@ -9192,7 +9192,7 @@
     "description": "이승철의 데뷔 40주년 전국투어 'THE VOICE : LEE SEUNG CHUL'의 인천 공연이에요. 투어는 7월 청주에서 시작했고, 하반기에는 광주·대전·대구·인천·부산을 돌아 12월 4~6일 서울 KSPO DOME 공연으로 이어져요. 인천 공연은 인스파이어 아레나에서 열려요.",
     "saleState": "open",
     "saleCheckedAt": "2026-12-01",
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "Never Ending Story (라이브)",
       "videoId": "W2wmvHChSII",
@@ -9270,7 +9270,7 @@
     ],
     "saleState": "open",
     "saleCheckedAt": "2026-12-07",
-    "merchCheckedAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "Castle",
       "videoId": "Ug5ewlgYbzU",
@@ -9280,7 +9280,13 @@
     },
     "seoTitle": "베니싱스 LIVE IN SEOUL 12월 12일 무신사 개러지 스탠딩",
     "seoDescription": "네덜란드 싱어송라이터·프로듀서 베니싱스가 12월 12일 무신사 개러지에서 스탠딩 공연을 해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "officialSns": [
+      {
+        "label": "김밥레코즈 인스타그램 (주최)",
+        "url": "https://www.instagram.com/gimbabrecords/"
+      }
+    ]
   },
   {
     "id": "davichi-in-our-scenes-seoul-2026-12",
@@ -9342,7 +9348,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-01",
-    "merchCheckedAt": "2026-11-23",
+    "merchCheckedAt": "2026-12-07",
     "facts": {
       "runningTime": "120분",
       "age": "8세 이상",
@@ -9481,7 +9487,8 @@
     "aliases": [
       "홈커밍스",
       "Homecomings"
-    ]
+    ],
+    "merchCheckedAt": "2026-12-07"
   },
   {
     "id": "yuki-kuramoto-gimhae-2026-12",
@@ -10359,7 +10366,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-02",
-    "merchCheckedAt": "2026-11-23",
+    "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "…恋に落ちたら",
       "videoId": "4TLlnTKeEqI",
@@ -10374,7 +10381,13 @@
     },
     "seoTitle": "시티팝 밴드 펜트하우스 Neon Garden 서울 12월 19일",
     "seoDescription": "일본 시티팝·소울 밴드 Penthouse의 단독 내한 Neon Garden in Seoul이 12월 19일 예스24 라이브홀에서 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "officialSns": [
+      {
+        "label": "Penthouse 인스타그램",
+        "url": "https://www.instagram.com/penthouse_band/"
+      }
+    ]
   },
   {
     "id": "ron-braunton-jazz-christmas-suwon-2026-12",
@@ -10433,7 +10446,8 @@
     },
     "seoTitle": "론 브랜튼 재즈 크리스마스 수원 12/19 경기아트센터 소극장",
     "seoDescription": "재즈 보컬리스트 론 브랜튼의 재즈 크리스마스 수원 공연이 12월 19일 경기아트센터 소극장에서 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-07"
   },
   {
     "id": "night-hike-tours-seoul-2026-12",
