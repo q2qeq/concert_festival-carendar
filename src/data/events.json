@@ -7949,7 +7949,6 @@
   },
   {
     "id": "shuttle-yuuri-live-seoul-2026-12",
-    "demand": "high",
     "artist": "YUURI (유우리)",
     "genre": "J-POP",
     "venue": "인스파이어 아레나",
@@ -13645,6 +13644,7 @@
   },
   {
     "id": "idolish7-seoul-2027-02",
+    "demand": "high",
     "artist": "IDOLiSH7 (아이돌리쉬 세븐)",
     "aliases": [
       "아이돌리쉬 세븐",
@@ -14407,7 +14407,6 @@
     ],
     "addedAt": "2026-11-09",
     "promoBanner": "요아소비 고양종합운동장 확정 - 11/30(월) 오후 6시 선예매, 8시 일반예매",
-    "featuredUntil": "2026-11-30",
     "prices": [
       {
         "label": "SR석",
