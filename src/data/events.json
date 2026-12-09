@@ -8784,7 +8784,33 @@
     },
     "seoTitle": "영국 슈게이즈 밴드 슬로우다이브 내한 12/8 KBS아레나 다섯 멤버 그대로",
     "seoDescription": "닐 할스테드, 레이첼 고스웰 등 슬로우다이브 다섯 멤버가 12월 8일 KBS아레나(옛 88체육관) 무대에 올라요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트",
+        "date": "2026-12-08",
+        "venue": "KBS 아레나",
+        "songs": [
+          "Avalyn",
+          "shanty",
+          "Star Roving",
+          "Catch the Breeze",
+          "Crazy for You",
+          "Souvlaki Space Station",
+          "chained to a cloud",
+          "Sugar for the Pill",
+          "kisses",
+          "Alison",
+          "Machine Gun",
+          "When the Sun Hits",
+          "Golden Hair (Syd Barrett 커버)",
+          "(앵콜) Slomo",
+          "(앵콜) Dagger",
+          "(앵콜) 40 Days"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/slowdive/2026/kbs-arena-seoul-south-korea-537137e1.html"
+      }
+    ]
   },
   {
     "id": "jane-remover-seoul-2026-12",
@@ -15976,7 +16002,7 @@
     "startDate": "2027-01-30",
     "endDate": "2027-01-31",
     "officialUrl": "https://nol.yanolja.com/ticket/products/26016904",
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-09). 퀸즈스마일 SHOP 475(행사 기간 2027-01-30~31)로 발견. NOL 상품 페이지에서 '2027년 1월 30일(토) 6PM / 1월 31일(일) 5PM', 네이버 아레나 앳 인스파이어(인스파이어 아레나) 확인. 대표곡 미확인.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-09). 퀸즈스마일 SHOP 475(행사 기간 2027-01-30~31)로 발견. NOL 상품 페이지에서 '2027년 1월 30일(토) 6PM / 1월 31일(일) 5PM', 네이버 아레나 앳 인스파이어(인스파이어 아레나) 확인.",
     "sources": [
       {
         "label": "EVAN FAN LIVE 'EVERLASTING' IN KOREA - NOL 티켓 (2027년 1월 30일(토) 6PM / 1월 31일(일) 5PM)",
@@ -16090,6 +16116,18 @@
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016904_p.gif",
     "aliases": [
       "EVAN"
-    ]
+    ],
+    "signatureSong": {
+      "title": "EVAN (에반) 'Ride or Die' Official MV",
+      "videoId": "CsGENgLpyaw",
+      "channel": "HYBE LABELS",
+      "kind": "pick",
+      "reason": "2026년 6월에 나온 솔로 데뷔 싱글이에요.",
+      "reasonSource": {
+        "label": "Evan to hold first fan live tour at Naver Arena in 'January 2027' - 스포츠경향 (2026-12-02)",
+        "url": "https://sports.khan.co.kr/en/article/202612020222007"
+      },
+      "checkedAt": "2026-12-09"
+    }
   }
 ]
