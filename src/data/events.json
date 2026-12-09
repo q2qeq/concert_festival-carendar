@@ -13572,12 +13572,12 @@
     "venue": "예스24 원더로크홀",
     "city": "서울",
     "startDate": "2027-02-13",
-    "endDate": "2027-02-13",
-    "description": "일본 밴드 indigo la End의 한국 단독 공연 \"ONEMAN LIVE in KOREA 「Blue Laundry」\"예요. 2027년 2월 13일(토) 오후 6시 예스24 원더로크홀에서 열리고, 관람 시간은 약 90분이에요. 예스24 티켓 단독 판매이고 티켓은 12월 2일(수) 오후 8시에 열려요. 스탠딩석과 지정석 모두 99,000원이에요.",
-    "schedule": "2/13(토) 오후 6시, 약 90분, 8세 이상",
+    "endDate": "2027-02-14",
+    "description": "일본 밴드 indigo la End의 한국 단독 공연 \"ONEMAN LIVE in KOREA 「Blue Laundry」\"예요. 2027년 2월 13일(토)에 이어 14일(일) 공연이 추가돼, 이틀 모두 오후 6시 예스24 원더로크홀에서 열려요. 관람 시간은 약 90분이에요. 예스24 티켓 단독 판매이고 14일 추가 공연 티켓은 12월 14일(월) 오후 8시에 열려요. 전석 99,000원이에요.",
+    "schedule": "2/13(토)·14(일) 오후 6시, 약 90분, 8세 이상",
     "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 LIVET, 주관 원더로크.",
     "ticketingAnnounced": true,
-    "ticketOpenDate": "2026-12-02 오후 8시 - 예스24 티켓 단독판매",
+    "ticketOpenDate": "2026-12-02 오후 8시 (2/13 공연), 2026-12-14 오후 8시 (2/14 추가 공연) - 예스24 티켓 단독판매",
     "ticketOpenAt": "2026-12-02T20:00:00+09:00",
     "ticketLinks": [
       {
@@ -13633,6 +13633,10 @@
       {
         "label": "indigo la End ONEMAN LIVE in KOREA 「Blue Laundry」 - YES24 티켓 상품 페이지",
         "url": "https://ticket.yes24.com/Perf/60869"
+      },
+      {
+        "label": "indigo la End ONEMAN LIVE in KOREA 「Blue Laundry」 추가 오픈 안내 - YES24 티켓 공지사항 (2026-12-07)",
+        "url": "https://ticket.yes24.com/Notice#id=18952"
       }
     ],
     "addedAt": "2026-11-22",
@@ -13651,9 +13655,26 @@
       },
       "checkedAt": "2026-12-01"
     },
-    "seoTitle": "indigo la End 2월 13일 원더로크홀 단독 공연 Blue Laundry",
-    "seoDescription": "indigo la End의 한국 단독 공연 Blue Laundry가 2월 13일(토) 오후 6시 예스24 원더로크홀에서 약 90분 동안 열려요. 스탠딩·지정석 모두 9만 9천 원이에요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoTitle": "indigo la End 서울 하루 더, 2월 14일 추가 공연은 12/14 밤 8시부터",
+    "seoDescription": "Blue Laundry 서울 공연이 2월 13·14일 이틀로 늘었어요. 예스24 원더로크홀 오후 6시, 전석 99,000원. 14일 표는 12월 14일(월) 오후 8시 예스24에서 열려요.",
+    "seoWrittenAt": "2026-12-09",
+    "ticketOpens": [
+      {
+        "label": "2/13 공연",
+        "at": "2026-12-02T20:00:00+09:00"
+      },
+      {
+        "label": "2/14 추가 공연",
+        "at": "2026-12-14T20:00:00+09:00"
+      }
+    ],
+    "updates": [
+      {
+        "date": "2026-12-07",
+        "text": "2/14(일) 공연 추가 · 12/14(월) 오후 8시 예스24 오픈",
+        "sourceUrl": "https://ticket.yes24.com/Notice#id=18952"
+      }
+    ]
   },
   {
     "id": "idolish7-seoul-2027-02",
@@ -15555,6 +15576,91 @@
     "seoWrittenAt": "2026-12-05",
     "posterUrl": "/posters/minami-seoul-2027-03.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261204/20261204-c1e80d1f-b419-4f6f-a172-44772e2c15ef.jpg"
+  },
+  {
+    "id": "chevon-seoul-2027-02",
+    "artist": "Chevon (셰본)",
+    "aliases": [
+      "셰본",
+      "쉐본",
+      "シェボン",
+      "Yoshinani",
+      "요시나니",
+      "GAIDEN",
+      "쏜애플",
+      "THORNAPPLE"
+    ],
+    "genre": "J-POP",
+    "venue": "예스24 라이브홀",
+    "city": "서울",
+    "startDate": "2027-02-20",
+    "endDate": "2027-02-20",
+    "description": "일본 밴드 셰본(Chevon)이 직접 기획하는 공연 시리즈 'Yoshinani'의 외전 'Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul'이에요. 2027년 2월 20일(토) 오후 6시 예스24 라이브홀에서 열리고, 쏜애플(THORNAPPLE)이 게스트로 나와요. 티켓은 12월 22일(화) 오후 6시 예스24 티켓 단독으로 열리고 1층 스탠딩과 2층 지정석 모두 99,000원이에요.",
+    "schedule": "2/20(토) 오후 6시",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18943(12/7 등록). 상품 페이지 아직 없음(공지에 상세보기 버튼 없음) - 12/22 오픈 뒤 상품 링크 채울 것. 관람 연령·러닝타임은 공지에 없음.",
+    "funFacts": [
+      "셰본은 2026년 11월 22일 킨텍스에서 열린 WONDERLIVET 2026 무대에 섰어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-22 오후 6시 - 예스24 티켓 단독판매",
+    "ticketOpenAt": "2026-12-22T18:00:00+09:00",
+    "prices": [
+      {
+        "label": "1층 스탠딩",
+        "price": 99000
+      },
+      {
+        "label": "2층 지정석",
+        "price": 99000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-08",
+    "pricesSource": {
+      "label": "예스24 티켓 오픈 안내",
+      "url": "https://ticket.yes24.com/Notice#id=18943"
+    },
+    "facts": {
+      "startTime": "오후 6시",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "1인 2매"
+        },
+        {
+          "label": "촬영",
+          "value": "사진·영상·녹음 금지"
+        }
+      ],
+      "checkedAt": "2026-12-08",
+      "source": {
+        "label": "예스24 티켓 오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=18943"
+      }
+    },
+    "sources": [
+      {
+        "label": "Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul 티켓 오픈 안내 - 예스24 티켓 (2026-12-07)",
+        "url": "https://ticket.yes24.com/Notice#id=18943"
+      }
+    ],
+    "addedAt": "2026-12-09",
+    "signatureSong": {
+      "title": "冥冥",
+      "videoId": "cJSttNbgqJI",
+      "channel": "Chevon-シェボン",
+      "kind": "pick",
+      "reason": "2026년 11월 WONDERLIVET 무대에서도 부른 곡이에요.",
+      "reasonSource": {
+        "label": "setlist.fm Chevon 2026-11-22 킨텍스",
+        "url": "https://www.setlist.fm/setlist/chevon/2026/kintex-hall-10-goyang-si-south-korea-33715c75.html"
+      },
+      "checkedAt": "2026-12-09"
+    },
+    "seoTitle": "Chevon이 쏜애플을 부른 Yoshinani 외전, 2/20 예스24 라이브홀",
+    "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani의 서울 편이에요. 게스트는 쏜애플, 스탠딩·지정석 모두 99,000원이고 12월 22일 오후 6시 예스24에서 열려요.",
+    "seoWrittenAt": "2026-12-09",
+    "posterUrl": "/posters/chevon-seoul-2027-02.webp",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261207/20261207-8122db72-7e87-4cce-8c67-e3f634c6cd87.jpg"
   },
   {
     "id": "sultan-of-the-disco-seoul-2026-12",
