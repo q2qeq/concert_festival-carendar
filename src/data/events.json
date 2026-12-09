@@ -13717,12 +13717,20 @@
     "city": "서울",
     "startDate": "2027-02-13",
     "endDate": "2027-02-13",
-    "description": "일본 아이돌 리듬 게임에서 시작한 멀티미디어 아이돌 프로젝트 IDOLiSH7의 첫 해외 공연 \"VISIBLIVE TOUR 4WARD JOURNEY in SEOUL\"이에요. 2027년 2월 13일(토) 오후 2시와 7시, 두 번 고려대학교 화정체육관에서 열려요. 투어는 2026년 8월 마쿠하리에서 시작해 오사카와 후쿠오카를 돌았어요. 멜론티켓 단독 판매이고 티켓은 12월 9일(수) 오후 6시에 열려요. 플로어 R석 154,000원, 2층 S석 143,000원이고 모두 지정석이에요.",
+    "description": "일본 아이돌 리듬 게임에서 시작한 멀티미디어 아이돌 프로젝트 IDOLiSH7의 첫 해외 공연 \"VISIBLIVE TOUR 4WARD JOURNEY in SEOUL\"이에요. 2027년 2월 13일(토) 오후 2시와 7시, 두 번 고려대학교 화정체육관에서 열려요. 투어는 2026년 8월 마쿠하리에서 시작해 오사카와 후쿠오카를 돌았어요. 멜론티켓 단독 판매이고 12월 9일(수) 오후 6시부터 예매가 열렸어요. 플로어 R석 154,000원, 2층 S석 143,000원이고 모두 지정석이에요.",
     "schedule": "2/13(토) 오후 2시·오후 7시(2회), 만 8세 이상",
-    "note": "주최 AEG Presents Asia, 주관 엑세스엑스. 멜론 csoon 13415(11/27 등록). 12/7 기준 공지의 상세보기가 상품 페이지로 이어지지 않음(오픈 전) - 오픈 뒤 ticketLinks 채울 것.",
+    "note": "주최 AEG Presents Asia, 주관 엑세스엑스. 멜론 csoon 13415(11/27 등록). 12/10 공지의 상세보기가 상품 214447로 이어짐 - 공연명·2027.02.13 14시/19시·고려대학교 화정체육관·가격 대조, 날짜·시간 선택과 예매하기 버튼 확인.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-09 오후 6시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-09T18:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214447"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-10",
     "prices": [
       {
         "label": "R석(플로어 지정석)",
@@ -13775,6 +13783,10 @@
     },
     "sources": [
       {
+        "label": "IDOLiSH7 VISIBLIVE TOUR “4WARD JOURNEY” in SEOUL - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214447"
+      },
+      {
         "label": "IDOLiSH7 VISIBLIVE TOUR \"4WARD JOURNEY\" in SEOUL 티켓 오픈 안내 - 멜론티켓 (2026-11-27)",
         "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
       },
@@ -13799,13 +13811,14 @@
       },
       "checkedAt": "2026-12-01"
     },
-    "seoTitle": "아이나나 첫 해외 공연은 서울 화정체육관 12월 9일 티켓 오픈",
-    "seoDescription": "IDOLiSH7의 첫 해외 공연이 2월 13일 고려대 화정체육관에서 낮·밤 두 번 열려요. 티켓은 12월 9일 오후 6시에 열려요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoTitle": "아이돌 16명이 서는 아이나나 서울 2/13, R석·S석 가격과 취소표",
+    "seoDescription": "IDOLiSH7·TRIGGER·Re:vale·ŹOOĻ 16명이 2월 13일 고려대 화정체육관에서 낮·밤 두 번 공연해요. R석 154,000원, S석 143,000원이고 멜론티켓에서 예매 중이에요.",
+    "seoWrittenAt": "2026-12-10",
     "funFacts": [
       "투어는 2026년 8월 21일 마쿠하리 멧세에서 시작해 오사카(8월 28~30일), 후쿠오카(9월 13일)를 돌았어요. 서울은 그다음 공연이고 첫 해외 공연이에요.",
       "일본 공연에는 IDOLiSH7, TRIGGER, Re:vale, ŹOOĻ 네 그룹의 아이돌 16명이 모두 나왔어요. 일본 공연 안내에는 성우는 무대에 오르지 않는다고 적혀 있어요.",
-      "마쿠하리 첫날은 네 그룹이 두 곡씩 차례로 부른 뒤 밴드 라이브 연주와 함께 한 번 더 나왔고, 마지막 두 곡은 16명이 같이 불렀어요."
+      "마쿠하리 첫날은 네 그룹이 두 곡씩 차례로 부른 뒤 밴드 라이브 연주와 함께 한 번 더 나왔고, 마지막 두 곡은 16명이 같이 불렀어요.",
+      "서울 공연도 IDOLiSH7, TRIGGER, Re:vale, ŹOOĻ 네 그룹 16명이 한 무대에 선다고 예매 페이지에 안내돼 있어요."
     ],
     "setlists": [
       {
@@ -13838,7 +13851,7 @@
     ],
     "promo": {
       "text": "아이나나 첫 해외 공연은 서울",
-      "why": "12월 9일 오후 6시 멜론티켓",
+      "why": "2/13 낮·밤 2회, 멜론 예매 중",
       "name": "IDOLiSH7",
       "rank": 3,
       "writtenAt": "2026-12-07"
@@ -16129,5 +16142,103 @@
       },
       "checkedAt": "2026-12-09"
     }
+  },
+  {
+    "id": "katzenjammers-seoul-2027-01",
+    "artist": "프린스턴 카젠재머스 (The Princeton Katzenjammers)",
+    "aliases": [
+      "카젠재머스",
+      "카젠자머스",
+      "Katzenjammers",
+      "Princeton Katzenjammers",
+      "프린스턴대 아카펠라",
+      "An Evening of A Cappella with the Princeton Katzenjammers"
+    ],
+    "genre": "팝",
+    "venue": "아트센터림 아트홀",
+    "city": "서울",
+    "startDate": "2027-01-16",
+    "endDate": "2027-01-16",
+    "description": "미국 프린스턴대학교의 혼성 아카펠라 그룹 카젠재머스(The Princeton Katzenjammers)의 내한공연이에요. 2027년 1월 16일(토) 오후 4시 서울 종로구 아트센터림 아트홀에서 60분 동안 열려요. 1973년에 창단한 팀이고 재즈 명곡부터 K-pop까지 반주 없이 목소리로만 불러요. 티켓은 12월 11일(금) 오전 10시 티켓링크에서 열리고 일반 25,000원이에요.",
+    "schedule": "1/16(토) 오후 4시, 60분, 만 8세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66744(12/9 등록)와 상품 67601 대조(공연명·2027.01.16 16시·아트센터림 아트홀·25,000원 일치, 주소 서울 종로구 율곡로3길 77). 주최 The Princeton Katzenjammers(대관 공연). 공지 제목은 카젠재머스, 본문은 카젠자머스로 표기.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-11 오전 10시 - 티켓링크",
+    "ticketOpenAt": "2026-12-11T10:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "티켓링크",
+        "url": "https://www.ticketlink.co.kr/product/67601"
+      }
+    ],
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-10",
+    "prices": [
+      {
+        "label": "일반",
+        "price": 25000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-10",
+    "pricesSource": {
+      "label": "티켓링크 예매 페이지",
+      "url": "https://www.ticketlink.co.kr/product/67601"
+    },
+    "facts": {
+      "startTime": "오후 4시",
+      "runningTime": "60분",
+      "age": "만 8세 이상",
+      "items": [
+        {
+          "label": "할인",
+          "rows": [
+            {
+              "label": "학생",
+              "value": "18,000원"
+            },
+            {
+              "label": "장애인",
+              "value": "18,000원"
+            }
+          ]
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령만(공연 1시간 전부터, 예매내역서·신분증)"
+        },
+        {
+          "label": "미취학 아동",
+          "value": "입장 불가"
+        }
+      ],
+      "checkedAt": "2026-12-10",
+      "source": {
+        "label": "티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/67601"
+      }
+    },
+    "sources": [
+      {
+        "label": "미국 프린스턴대 아카펠라 그룹 카젠재머스 내한공연 티켓오픈 안내 - 티켓링크 공지사항 (2026-12-09)",
+        "url": "https://www.ticketlink.co.kr/help/notice/66744"
+      },
+      {
+        "label": "미국 프린스턴대 아카펠라 그룹 카젠재머스 내한공연 - 티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/67601"
+      }
+    ],
+    "addedAt": "2026-12-10",
+    "posterUrl": "/posters/katzenjammers-seoul-2027-01.webp",
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_3/katzen_pst_1209.jpg",
+    "signatureSong": {
+      "title": "Misty - Princeton Katzenjammers",
+      "videoId": "szFn75j-O_w",
+      "channel": "Princeton Katzenjammers",
+      "kind": "pick",
+      "checkedAt": "2026-12-10"
+    },
+    "seoTitle": "1973년 창단 프린스턴대 아카펠라 카젠재머스 내한, 1/16 아트센터림",
+    "seoDescription": "프린스턴대 혼성 아카펠라 그룹 카젠재머스가 1월 16일 오후 4시 서울 아트센터림 아트홀에서 60분 공연해요. 일반 25,000원, 12월 11일 오전 10시 티켓링크 오픈.",
+    "seoWrittenAt": "2026-12-10"
   }
 ]
