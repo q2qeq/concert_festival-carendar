@@ -1472,3 +1472,35 @@ WONDERLIVET, NMIXX FINALE INCHEON, Xdinary Heroes IMPULSE, MONSTA X ENCORE, YUUR
 - WATERBOMB SEOUL 2027(퀸즈스마일, 2027-07-24~25) - events.json 미등재, 기존 검토 파일행 그대로 → 보강 대상 아님.
 - 참고: 플레이브·아이브 앙코르, 더보이즈, JX 부산, SUPER JUNIOR-D&E, 태연, XIA, 리센느, 악뮤 부산·광주는 기존 검토 파일행, 목록 상태 변화 없어 그대로 둠(events.json 미등재라 shuttleBus 보강 대상 아님).
 ---
+---
+## 2026-12-09 09:10 KST 실행
+**스캔 방법:** 카카오 T 셔틀 목록 API `display/item` 2페이지 24건(curl), 이번부터 달력 API `display/item/calendar/monthly`도 읽어 항목별 행사 기간(eventStartDate~eventEndDate)을 확인. 판매 중 12건은 `item/{id}/route-group`으로 정류장 상태 확인. 퀸즈스마일 shop 목록 10건(페이지 데이터의 행사 이름·기간), 새 상품 1건(475)은 상세 페이지(`/shop/festival/NDc1/`)를 열어 행사 기간·메뉴·판매 기간을 읽음. 꽃가마 메인(임윤찬 리사이틀 김해 링크 1건 외 상품 없음). NOL 상품 페이지 2건(26016788, 26016904)은 Claude in Chrome으로 열어 읽음.
+
+발견된 후보: 카카오 T 24건(요네즈 켄시, **스트레이키즈 월드투어**, 플레이브 앙코르, SUPER JUNIOR-D&E, 요아소비, 히어로 락, COUNTDOWN FANTASY, JX 콘서트, 데이식스, NCT WISH, ATEEZ, 마룬5, 한로로, SBS 가요대전, 브루노 마스, 더보이즈, 악뮤 킨텍스, 아이브, 태연, XIA 뮤지컬콘서트, 리센느, THE SIX, 후지이 카제, 이승철) / 퀸즈스마일 10건(WATERBOMB SEOUL 2027, 대구힙합, 악뮤 부산·광주, ATEEZ 인천, ZFN 05, SUPER JUNIOR-D&E, 한로로, THE SIX, **EVAN FAN LIVE**) / 꽃가마 1건(임윤찬, 링크만).
+12/7 대비 변화: 카카오 T 신규 1건(10000643 스트레이키즈 월드투어, 판매 중), XIA 뮤지컬콘서트(10000639)가 수요조사 → '미개설'(DROPPED). 퀸즈스마일 신규 1건(475 EVAN FAN LIVE). 꽃가마 변화 없음.
+
+게시함 (2건):
+- Stray Kids World Tour <RUN IT SEOUL SPECIAL> (shuttle-stray-kids-run-it-seoul-special-2027-01) - 카카오 T 10000643(달력 API 2027-01-01~02, 고척 스카이돔)로 발견. events.json·검토 파일에 스트레이 키즈 항목 없음(같은 고척스카이돔의 후지이 카제 1/9, NCT WISH 1/14~16, 플레이브 1/22~24와 날짜가 겹치지 않고 아티스트도 다름). 출처 2곳: NOL 상품 페이지 + 스포츠경향 2026-11-25 기사(JYP 발표, 1월 1·2일 고척스카이돔). 장르 가요. / **날짜 확인: https://nol.yanolja.com/ticket/products/26016788 - 기간 "2027.01.01 ~ 2027.01.02", 장소 고척스카이돔. 페이지 포스터에 "JAN 1, 2027 | 6PM (KST) - JAN 2, 2027 | 5PM (KST)". 요일 표기는 페이지에 없음(달력상 2027-01-01은 금요일).** 가격 SR 165,000 / R 143,000 / S 132,000, 일반 예매 12/9 19:00(페이지 "일반 예매 오늘 19:00"). 미확인: 팬클럽 선예매 시각(기사에 12/7~8로만 나와 ticketOpens에 넣지 않음), 대표곡은 kind 'pick'(근거 문장 없음).
+- EVAN FAN LIVE 'EVERLASTING' IN KOREA (shuttle-evan-fan-live-everlasting-korea-2027-01) - 퀸즈스마일 475(행사 기간 2027-01-30~31)로 발견. events.json·검토 파일에 EVAN 항목 없음(같은 인스파이어 아레나의 ATEEZ 1/22~24와 날짜가 겹치지 않고 아티스트도 다름). 출처 2곳: NOL 상품 페이지 + 스포츠경향 2026-12-02 기사(빌리프랩 발표, 1월 30~31일 네이버 아레나 앳 인스파이어). 장르 가요. / **날짜 확인: https://nol.yanolja.com/ticket/products/26016904 - "2027년 1월 30일(토) 6PM (KST) / 1월 31일(일) 5PM (KST)", 기간 2027.01.30~2027.01.31, 장소 네이버 아레나 앳 인스파이어(주소란 인스파이어 아레나). 2027-01-30은 달력상 토요일로 일치.** 가격 M&G 242,000 / SOUND CHECK 198,000 / 일반 143,000, 국내 선예매 12/15(화)·글로벌 12/16(수)·일반 12/17(목) 각 20:00. 미확인: 대표곡(공식 영상 주소를 확인하지 못해 비움 → events:gaps에 '!' 1건 남음).
+- 두 공연 모두 포스터는 NOL 페이지의 상품 이미지(ticketimage.interpark.com/Play/image/large/26/…_p.gif)를 받아 열어 확인, 공유 카드 생성. `npm run audit:events` ERROR 0, 두 공연에 연도 근거 경고 없음. `npm run events:gaps` `!!` 없음.
+
+검토 파일행 (0건 추가): 없음.
+
+기존 공연 셔틀 정보 보강 (8건) - 오늘 route-group으로 정류장 상태를 다시 읽어 확인 날짜를 12/9로 올림(상태는 전부 '예약 가능' 그대로):
+- shuttle-hero-rock-festival-incheon-2026-12 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000616 (18곳 AVAILABLE, 달력 12/18~20 = events.json 12/18~20)
+- day6-the-present-seoul-2026-12 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000632 (9곳, 달력 12/18~20 = 12/18~20)
+- shuttle-countdown-fantasy-2026-2027 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000631 (19곳, 달력 12/31~1/1, events.json 12/31)
+- shuttle-hanroro-5th-question-mark-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000623 (28곳, 달력 1/2~3 = 1/2~3)
+- kenshi-yonezu-ghost-incheon-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000618 (28곳, 달력 1/14~17 = 1/14~17). 비어 있던 `state`에 '예약 가능'을 넣음.
+- nct-wish-2nd-concert-tour-seoul-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000630 (10곳, 달력 1/15~16, events.json 1/14~16 - 추가 회차 1/14는 카카오 달력에 없음. 셔틀이 1/14에 도는지는 읽지 못해 적지 않음)
+- shuttle-ateez-world-tour-zero-to-all-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000619 (28곳, 달력 1/22~24 = 1/22~24)
+- shuttle-maroon5-seoul-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000586 (23곳, 달력 1/27 = 1/27)
+- 손대지 않은 것: 이승철(12/12)은 '미개설'(DROPPED) 그대로. 수요조사 항목(요아소비 4/17·브루노 마스 5/21~29·악뮤 킨텍스 1/2~3·후지이 카제 1/9)은 목록 배지가 이전과 같고 상세는 로그인 필요라 확인 날짜를 올리지 않음. 퀸즈스마일 기존 항목(대구힙합·ATEEZ·한로로)은 목록에 그대로 있고 상세 페이지를 이번에 열지 않아 그대로 둠.
+
+제외함/드롭 (4건):
+- 네이버 X 현대카드 THE SIX(카카오 T 10000626, 퀸즈스마일 473, 12/25~27) - 테니스 대회 → 보강 대상 아님.
+- [ZFN 05] 궁중잔치 : TAL(퀸즈스마일, 12/19) - 격투기 대회로 판단 → 보강 대상 아님.
+- 2026 SBS 가요대전 30th(10000624, 12/24~25) - events.json 미등재, 기존 검토 파일행(12/24~25 킨텍스) 그대로 → shuttleBus 보강 대상 아님.
+- WATERBOMB SEOUL 2027(퀸즈스마일, 2027-07-24~25) - events.json 미등재, 기존 검토 파일행 그대로 → 보강 대상 아님.
+- 참고: 플레이브 앙코르(1/22~24)·아이브(1/29~31)·더보이즈(12/24~27)·JX 부산(1/2~3, 검토 파일은 1/1~3)·SUPER JUNIOR-D&E(1/9~10)·태연(1/15~17)·XIA(12/18~20, 오늘 '미개설'로 바뀜)·리센느(2/19~21)·악뮤 부산·광주는 기존 검토 파일행과 날짜가 맞아 같은 공연, events.json 미등재라 shuttleBus 보강 대상 아님.
+---

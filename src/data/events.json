@@ -9882,7 +9882,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000616",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 수요조사가 끝나고 예약이 열렸어요. 서울 강남·노원·사당·서울역·잠실·합정, 경기 미금·영통, 광주·대구·대전·부산·전주 정류장이 예약 가능으로 표시돼요. 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 18개 정류장 전부 AVAILABLE). 수요조사가 끝나고 예약이 열렸어요. 서울 강남·노원·사당·서울역·잠실·합정, 경기 미금·영통, 광주·대구·대전·부산·전주 정류장이 예약 가능으로 표시돼요. 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -9890,7 +9890,7 @@
             "value": "서울(강남·노원·사당·서울역·잠실·합정), 경기(미금·영통), 광주·대구·대전·부산·전주"
           }
         ],
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       }
     ],
     "ticketLinks": [
@@ -10099,7 +10099,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000632",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 수요조사가 끝나고 예약이 열렸어요. 경기 백석역, 인천 부평역, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역이 예약 가능으로 표시돼요. 내리는 곳은 올림픽공원 남2문 주차장이에요. 요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 9개 정류장 전부 AVAILABLE). 수요조사가 끝나고 예약이 열렸어요. 경기 백석역, 인천 부평역, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역이 예약 가능으로 표시돼요. 내리는 곳은 올림픽공원 남2문 주차장이에요. 요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -10111,7 +10111,7 @@
             "value": "올림픽공원 남2문 주차장"
           }
         ],
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       }
     ],
     "prices": [
@@ -11040,7 +11040,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000631",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 예약 가능 상태(서울 강남·노원·사당·서울역·왕십리·잠실·합정, 경기 미금·영통, 광주·대구·대전·부산·전주 정류장). 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 19개 정류장 전부 AVAILABLE). 예약 가능 상태(서울 강남·노원·사당·서울역·왕십리·잠실·합정, 경기 미금·영통, 광주·대구·대전·부산·전주 정류장). 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -11048,7 +11048,7 @@
             "value": "서울(강남·노원·사당·서울역·왕십리·잠실·합정), 경기(미금·영통), 광주·대구·대전·부산·전주"
           }
         ],
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       }
     ],
     "addedAt": "2026-11-11",
@@ -11211,9 +11211,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000623",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 예약 가능 상태. 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 28개 정류장 전부 AVAILABLE). 예약 가능 상태. 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       },
       {
         "operator": "퀸즈스마일",
@@ -12027,7 +12027,7 @@
       {
         "operator": "카카오 T 셔틀 (유료)",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000618",
-        "scanNote": "카카오 T 앱 > 전체 서비스 > 셔틀 > 콘서트에서 '요네즈 켄시 내한공연'으로 예약해요. 귀가 시간이나 탑승지가 바뀌면 공연 날 문자로 알려 준다고 하니 당일 문자를 꼭 확인하세요. 예약 전에 유의사항도 읽어 보세요(NOL 예매자 안내 문자, 2026-11-19 확인).",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 28개 정류장 전부 AVAILABLE). 카카오 T 앱 > 전체 서비스 > 셔틀 > 콘서트에서 '요네즈 켄시 내한공연'으로 예약해요. 귀가 시간이나 탑승지가 바뀌면 공연 날 문자로 알려 준다고 하니 당일 문자를 꼭 확인하세요. 예약 전에 유의사항도 읽어 보세요(NOL 예매자 안내 문자, 2026-11-19 확인).",
         "rows": [
           {
             "label": "예약",
@@ -12054,7 +12054,8 @@
             "value": "NOL 예매자 문자"
           }
         ],
-        "checkedAt": "2026-11-19"
+        "checkedAt": "2026-12-09",
+        "state": "예약 가능"
       }
     ],
     "ticketLinks": [
@@ -12317,7 +12318,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000630",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 수요조사가 끝나고 예약이 열렸어요. 지방 출발 노선만 있어요(광주 상무역·종합버스터미널, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역, 전주 월드컵경기장 모두 예약 가능). 요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 10개 정류장 전부 AVAILABLE). 수요조사가 끝나고 예약이 열렸어요. 지방 출발 노선만 있어요(광주 상무역·종합버스터미널, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역, 전주 월드컵경기장 모두 예약 가능). 요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -12325,7 +12326,7 @@
             "value": "지방만: 광주·대구·대전·부산·전주"
           }
         ],
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       }
     ],
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-06). 처음엔 1/15(금)·1/16(토) 양일, 11/26에 1/14(목) 회차 추가 보도. 추가 회차 선예매 시각은 기사에 없어 ticketOpens에 넣지 않음(일반 예매 12/4 20시만 멜론 페이지로 확인).",
@@ -12501,9 +12502,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000619",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 예약 가능 상태(11/15에 수요조사에서 판매 중으로 바뀜). 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 28개 정류장 전부 AVAILABLE). 예약 가능 상태(11/15에 수요조사에서 판매 중으로 바뀜). 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       },
       {
         "operator": "퀸즈스마일",
@@ -13080,7 +13081,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000586",
-        "scanNote": "셔틀 스캔으로 확인 (2026-11-21). 예약 가능 상태(서울/수도권·경기·인천 다수 정류장). 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 예약 가능 상태(route-group 23개 정류장 전부 AVAILABLE). 예약 가능 상태(서울/수도권·경기·인천 다수 정류장). 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -13088,7 +13089,7 @@
             "value": "서울·경기·인천 여러 정류장"
           }
         ],
-        "checkedAt": "2026-11-21"
+        "checkedAt": "2026-12-09"
       }
     ],
     "prices": [
@@ -15742,5 +15743,247 @@
     "seoDescription": "1월 30·31일 오후 6시 블루스퀘어 우리WON뱅킹홀. 스탠딩·지정석 모두 110,000원이고 12월 6일 NOL에서 두 회차 모두 남은 좌석이 없었어요.",
     "seoWrittenAt": "2026-12-06",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016837_p.gif"
+  },
+  {
+    "id": "shuttle-stray-kids-run-it-seoul-special-2027-01",
+    "artist": "Stray Kids (스트레이 키즈) World Tour <RUN IT SEOUL SPECIAL>",
+    "genre": "가요",
+    "venue": "고척스카이돔",
+    "city": "서울",
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-02",
+    "officialUrl": "https://nol.yanolja.com/ticket/products/26016788",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-09). 카카오 T 셔틀 10000643(달력 API 행사 기간 2027-01-01~02, 고척 스카이돔)로 발견. NOL 상품 페이지에서 기간·장소·가격 확인. 팬클럽 선예매(12/7~8)는 기사로만 확인돼 ticketOpens에 넣지 않음. 시작 시각은 NOL 페이지 포스터(JAN 1, 2027 | 6PM - JAN 2, 2027 | 5PM)에서 읽음.",
+    "sources": [
+      {
+        "label": "Stray Kids World Tour <RUN IT SEOUL SPECIAL> - NOL 티켓 (기간 2027.01.01~2027.01.02, 고척스카이돔)",
+        "url": "https://nol.yanolja.com/ticket/products/26016788"
+      },
+      {
+        "label": "Stray Kids to play Gocheok Dome…busy 2027 slate confirmed - 스포츠경향 (2026-11-25)",
+        "url": "https://sports.khan.co.kr/en/article/202611250900007"
+      }
+    ],
+    "shuttleBus": [
+      {
+        "operator": "카카오 T 셔틀",
+        "url": "https://shuttle.kakaomobility.com/shuttles/10000643",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 목록에 새로 등록(판매 중). route-group 13개 정류장 전부 AVAILABLE. 요금·시간은 읽지 않음.",
+        "state": "예약 가능",
+        "rows": [
+          {
+            "label": "출발지",
+            "value": "잠실역 · 광주 · 대구 · 대전 · 부산 · 전주 · 천안 · 청주"
+          }
+        ],
+        "checkedAt": "2026-12-09"
+      }
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-09 오후 7시 (일반예매, NOL 단독)",
+    "ticketOpenAt": "2026-12-09T19:00:00+09:00",
+    "ticketOpens": [
+      {
+        "label": "일반예매",
+        "at": "2026-12-09T19:00:00+09:00"
+      }
+    ],
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26016788"
+      }
+    ],
+    "prices": [
+      {
+        "label": "SR석",
+        "price": 165000
+      },
+      {
+        "label": "R석",
+        "price": 143000
+      },
+      {
+        "label": "S석",
+        "price": 132000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-09",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26016788"
+    },
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-09",
+    "facts": {
+      "age": "만 7세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "value": "1월 1일(금) 오후 6시 · 1월 2일(토) 오후 5시"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "모바일티켓 전용 (배송·현장 수령 없음)"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
+        },
+        {
+          "label": "예매 마감",
+          "value": "공연 전날 오후 5시"
+        }
+      ],
+      "checkedAt": "2026-12-09",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26016788"
+      }
+    },
+    "description": "스트레이 키즈가 2027년 1월 1일(금) 오후 6시와 2일(토) 오후 5시 서울 고척스카이돔에서 월드투어 'RUN IT'의 서울 스페셜 공연을 열어요. 예매는 NOL 티켓 단독이고, 가격은 SR석 165,000원, R석 143,000원, S석 132,000원이에요.",
+    "funFacts": [
+      "월드투어 'RUN IT'은 2026년 7~8월 KSPO DOME 5회 공연으로 시작했고, 스포츠경향은 다섯 회차가 모두 매진됐다고 전했어요.",
+      "2026년 8월에 낸 미니앨범 'THIS & THAT'으로 빌보드 200에 아홉 번 연속 1위로 진입했어요."
+    ],
+    "signatureSong": {
+      "title": "Stray Kids \"神메뉴(God's Menu)\" M/V",
+      "videoId": "TQTlCHxyuu8",
+      "channel": "JYP Entertainment",
+      "kind": "pick",
+      "checkedAt": "2026-12-09"
+    },
+    "seoTitle": "새해 첫 이틀은 고척돔에서, 스트레이 키즈 RUN IT 서울 스페셜",
+    "seoDescription": "KSPO DOME 5회를 매진시킨 RUN IT 투어가 1월 1·2일 고척스카이돔으로 돌아와요. SR석 165,000원부터 S석 132,000원, 일반 예매는 12월 9일 오후 7시 NOL 티켓이에요.",
+    "seoWrittenAt": "2026-12-09",
+    "addedAt": "2026-12-09",
+    "promoBanner": "스트레이 키즈 RUN IT SEOUL SPECIAL - 2027.1.1(금)~2(토) 고척스카이돔, 일반 예매 12/9(수) 오후 7시",
+    "posterUrl": "/posters/shuttle-stray-kids-run-it-seoul-special-2027-01.webp",
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016788_p.gif"
+  },
+  {
+    "id": "shuttle-evan-fan-live-everlasting-korea-2027-01",
+    "artist": "EVAN FAN LIVE 'EVERLASTING' IN KOREA",
+    "genre": "가요",
+    "venue": "인스파이어 아레나",
+    "city": "인천",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-31",
+    "officialUrl": "https://nol.yanolja.com/ticket/products/26016904",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-09). 퀸즈스마일 SHOP 475(행사 기간 2027-01-30~31)로 발견. NOL 상품 페이지에서 '2027년 1월 30일(토) 6PM / 1월 31일(일) 5PM', 네이버 아레나 앳 인스파이어(인스파이어 아레나) 확인. 대표곡 미확인.",
+    "sources": [
+      {
+        "label": "EVAN FAN LIVE 'EVERLASTING' IN KOREA - NOL 티켓 (2027년 1월 30일(토) 6PM / 1월 31일(일) 5PM)",
+        "url": "https://nol.yanolja.com/ticket/products/26016904"
+      },
+      {
+        "label": "Evan to hold first fan live tour at Naver Arena in 'January 2027' - 스포츠경향 (2026-12-02)",
+        "url": "https://sports.khan.co.kr/en/article/202612020222007"
+      }
+    ],
+    "shuttleBus": [
+      {
+        "operator": "퀸즈스마일",
+        "url": "https://queenssmile.co.kr/shop/festival/NDc1/",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-09). 퀸즈스마일 SHOP에 새로 등록됨(행사 기간 2027-01-30~01-31, 판매 기간 2026-12-08 14:00~2027-01-31 23:59 KST). 메뉴는 (토) 1/30·(일) 1/31 각각 서울/수도권·지방권. NOL 상품 페이지 공지에도 퀸즈스마일 셔틀 링크가 있음. 요금·정류장·매진 여부는 읽지 않음.",
+        "rows": [
+          {
+            "label": "운행일",
+            "value": "1/30(토)·1/31(일)"
+          },
+          {
+            "label": "출발 권역",
+            "value": "서울/수도권·지방권"
+          }
+        ],
+        "checkedAt": "2026-12-09"
+      }
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-15 오후 8시 (국내 페이지 선예매), 2026-12-16 오후 8시 (글로벌 페이지 선예매), 2026-12-17 오후 8시 (일반예매)",
+    "ticketOpenAt": "2026-12-15T20:00:00+09:00",
+    "ticketOpens": [
+      {
+        "label": "국내 선예매",
+        "at": "2026-12-15T20:00:00+09:00"
+      },
+      {
+        "label": "글로벌 선예매",
+        "at": "2026-12-16T20:00:00+09:00"
+      },
+      {
+        "label": "일반예매",
+        "at": "2026-12-17T20:00:00+09:00"
+      }
+    ],
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26016904"
+      }
+    ],
+    "prices": [
+      {
+        "label": "M&G석",
+        "price": 242000
+      },
+      {
+        "label": "SOUND CHECK석",
+        "price": 198000
+      },
+      {
+        "label": "일반석",
+        "price": 143000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-09",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26016904"
+    },
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-09",
+    "facts": {
+      "age": "만 9세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "value": "1월 30일(토) 오후 6시 · 1월 31일(일) 오후 5시"
+        },
+        {
+          "label": "선예매 대상",
+          "value": "EVER MEMBERSHIP (국내 페이지 12/15, 글로벌 페이지 12/16)"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "모바일티켓 전용 (배송·현장 수령 없음)"
+        },
+        {
+          "label": "휠체어석",
+          "value": "12월 18일(금) 오전 10시부터 NOL 티켓 고객센터(1544-1555) 전화 예매"
+        }
+      ],
+      "checkedAt": "2026-12-09",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26016904"
+      }
+    },
+    "description": "솔로 가수 EVAN의 첫 팬 라이브 투어 'EVERLASTING' 한국 공연이 2027년 1월 30일(토) 오후 6시, 31일(일) 오후 5시 인천 인스파이어 아레나(네이버 아레나 앳 인스파이어)에서 열려요. 예매는 NOL 티켓이고, M&G석 242,000원, SOUND CHECK석 198,000원, 일반석 143,000원이에요.",
+    "funFacts": [
+      "EVAN은 2026년 6월 디지털 싱글 'RIDE OR DIE'로 솔로 데뷔했고, 이번이 데뷔 약 7개월 만의 첫 팬 라이브 투어예요.",
+      "첫 미니앨범 'DEATH OF ME'로 미국 빌보드 200에 진입했어요."
+    ],
+    "seoTitle": "EVAN 솔로 데뷔 7개월 만의 팬 라이브, 인스파이어 1/30·31 선예매 일정",
+    "seoDescription": "EVAN FAN LIVE EVERLASTING 한국 공연은 1월 30·31일 인스파이어 아레나예요. EVER 멤버십 선예매 12월 15일, 일반 예매 17일 오후 8시, 퀸즈스마일 셔틀도 열렸어요.",
+    "seoWrittenAt": "2026-12-09",
+    "addedAt": "2026-12-09",
+    "promoBanner": "EVAN 첫 팬 라이브 EVERLASTING - 2027.1.30(토)~31(일) 인스파이어 아레나, 선예매 12/15(화) 오후 8시",
+    "posterUrl": "/posters/shuttle-evan-fan-live-everlasting-korea-2027-01.webp",
+    "titleName": "EVAN 팬 라이브 EVERLASTING",
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016904_p.gif",
+    "aliases": [
+      "EVAN"
+    ]
   }
 ]
