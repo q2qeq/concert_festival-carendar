@@ -8848,7 +8848,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60113"
     },
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "facts": {
       "startTime": "오후 8시",
       "runningTime": "약 100분",
@@ -8950,7 +8950,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-02",
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "signatureSong": {
       "title": "TAKE A CHANCE (feat. Anderson .Paak)",
       "videoId": "jJVe_6N8cLY",
@@ -8982,7 +8982,13 @@
       "name": "DOMi & JD BECK",
       "rank": 5,
       "writtenAt": "2026-12-04"
-    }
+    },
+    "officialSns": [
+      {
+        "label": "민트페이퍼 인스타그램 (주최)",
+        "url": "https://www.instagram.com/mintpaper_/"
+      }
+    ]
   },
   {
     "id": "bbc-philharmonic-seoul-2026-12",
@@ -9093,7 +9099,7 @@
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60203"
     },
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "90분",
@@ -9218,7 +9224,7 @@
     "description": "이승철의 데뷔 40주년 전국투어 'THE VOICE : LEE SEUNG CHUL'의 인천 공연이에요. 투어는 7월 청주에서 시작했고, 하반기에는 광주·대전·대구·인천·부산을 돌아 12월 4~6일 서울 KSPO DOME 공연으로 이어져요. 인천 공연은 인스파이어 아레나에서 열려요.",
     "saleState": "open",
     "saleCheckedAt": "2026-12-09",
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "signatureSong": {
       "title": "Never Ending Story (라이브)",
       "videoId": "W2wmvHChSII",
@@ -9233,6 +9239,11 @@
     },
     "updates": [
       {
+        "date": "2026-12-10",
+        "text": "공식 MD 현장 판매 · The Best Live 31 45,000원 · Retro Night Live [KiT] 30,000원",
+        "sourceUrl": "https://nol.yanolja.com/ticket/products/26011556"
+      },
+      {
         "date": "2026-12-01",
         "text": "NOL 잔여석(수시 변동) · VIP 15석 · R 2석 · FS 0석 (11/18 전석 매진)",
         "sourceUrl": "https://nol.yanolja.com/ticket/products/26011556"
@@ -9243,6 +9254,20 @@
     "seoWrittenAt": "2026-12-03",
     "aliases": [
       "이승철"
+    ],
+    "merch": [
+      {
+        "label": "The Best Live 31",
+        "price": "45,000원",
+        "url": "https://nol.yanolja.com/ticket/products/26011556",
+        "note": "명곡 31곡을 담은 베스트 앨범이에요. 정가 52,500원, 현장할인가 45,000원."
+      },
+      {
+        "label": "이승철 Retro Night Live [KiT]",
+        "price": "30,000원",
+        "url": "https://nol.yanolja.com/ticket/products/26011556",
+        "note": "LP로 나온 Retro Night의 키트 앨범이에요. 정가 46,800원, 현장할인가 30,000원."
+      }
     ]
   },
   {
@@ -9296,7 +9321,7 @@
     ],
     "saleState": "open",
     "saleCheckedAt": "2026-12-07",
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "signatureSong": {
       "title": "Castle",
       "videoId": "Ug5ewlgYbzU",
@@ -9374,7 +9399,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-09",
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-10",
     "facts": {
       "runningTime": "120분",
       "age": "8세 이상",
@@ -9514,7 +9539,7 @@
       "홈커밍스",
       "Homecomings"
     ],
-    "merchCheckedAt": "2026-12-07"
+    "merchCheckedAt": "2026-12-10"
   },
   {
     "id": "yuki-kuramoto-gimhae-2026-12",
@@ -9954,6 +9979,20 @@
     "seoWrittenAt": "2026-12-03",
     "aliases": [
       "히어로 락 페스티벌"
+    ],
+    "merchCheckedAt": "2026-12-10",
+    "officialSns": [
+      {
+        "label": "히어로 락 페스티벌 인스타그램",
+        "url": "https://www.instagram.com/herorockfestival/"
+      }
+    ],
+    "updates": [
+      {
+        "date": "2026-12-10",
+        "text": "터치드 출연 취소 · 멤버 건강 사유",
+        "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214275"
+      }
     ]
   },
   {
@@ -10011,7 +10050,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-09",
-    "merchCheckedAt": "2026-11-23",
+    "merchCheckedAt": "2026-12-10",
     "facts": {
       "runningTime": "120분",
       "age": "만 8세 이상",
@@ -10671,7 +10710,8 @@
     },
     "seoTitle": "틱톡 '마법의 융단' 카와사키 타카야 12월 20일 예스24 라이브홀",
     "seoDescription": "2020년 틱톡에서 퍼진 '마법의 융단'의 카와사키 타카야가 12월 20일 예스24 라이브홀에서 단독 내한 공연을 해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-10"
   },
   {
     "id": "jyp-wet-seoul-2026-12",
