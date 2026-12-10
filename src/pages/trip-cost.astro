@@ -118,7 +118,7 @@ const jsonLd = {
     if (!v) { box.innerHTML = ''; return; }
     const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
     const lines = [...v.transit, ...v.parking].map((t) => `<li>${esc(t)}</li>`).join('');
-    box.innerHTML = (lines ? `<ul>${lines}</ul>` : '') + '<a href="/venues/' + v.slug + '/">공연장 상세 보기 →</a>';
+    box.innerHTML = (lines ? `<ul>${lines}</ul>` : '') + '<a href="' + ['', 'venues', v.slug, ''].join('/') + '">공연장 상세 보기 →</a>';
   }
 
   function calc() {

@@ -2,6 +2,18 @@
 
 최신 항목이 맨 위. 기존 기록은 지우지 않는다.
 
+## 2026-12-10 구글 색인 재확인 (서치콘솔 화면, URL 접두어 속성 https://jikgwannyang.com/)
+
+- 서치콘솔은 Claude in Chrome의 기본 계정으로 **URL 접두어 속성**에 들어가진다(도메인 속성 sc-domain은 권한 없음). 11/17 메모의 "권한 없음"은 도메인 속성 기준이었다.
+- 색인 153(11/10) → **272**, 미색인 112 → 118. 발견됨-미색인 105 → **46**.
+- 미색인 사유: 발견됨-미색인 46, 404 19(유효성 검사 12/7 시작), robots.txt 차단 27, 리디렉션 15, noindex 5, 대체 페이지 6(유효성 실패), 크롤링됨-미색인 0.
+- 발견됨-미색인 46건: 옛 블로그 post* 15건, 공연 18건(그중 지난 공연 7건), 공연장 6건, /alerts/·/contact/·/ticket-open/·/venues/·/ticketing-clock/ticketlink/.
+- 새 페이지 색인 속도: 12/4 게시한 신세이 카맛테쨩은 이미 색인됨, 결속밴드·미나미·술탄 1월도 색인됨. 반면 12/9~10 게시분과 12월 공연 일부는 아직 미등록.
+- 12/10 URL 검사로 색인 요청 10건: katzenjammers-seoul-2027-01, chevon-seoul-2027-02, shuttle-evan-fan-live-everlasting-korea-2027-01, shuttle-stray-kids-run-it-seoul-special-2027-01, davichi-in-our-scenes-seoul-2026-12, sung-si-kyung-yearend-seoul-2026-12, jaurim-midnight-express-seoul-2026-12, asian-kung-fu-generation-goyang-2027-05, shuttle-hanroro-5th-question-mark-2027-01, cutie-street-goyang-2027-01.
+- 404 19건은 `/venues/<한글 공연장 이름>/`(12/3~6 크롤)과 `/venues/${n.slug}/`. 지금 빌드에는 한글 이름 링크가 없고, `${n.slug}`는 막차·비용 계산기 스크립트의 문자열 연결을 구글이 주소로 읽은 것이라 join으로 바꿨다.
+- 네이버 서치어드바이저는 Claude in Chrome 안전 제한으로 열리지 않음 → 수집 요청은 사용자가 직접.
+- 다음 확인(12/17 전후): 오늘 요청한 10건의 색인 여부, 발견됨-미색인 46 → 감소 여부, 404 유효성 검사 결과.
+
 ## 2026-12-07 주간 판정 (KST 11/30~12/6 vs 11/23~11/29)
 
 | 기준 숫자 | 이번 7일 | 직전 7일 | 변화 |
