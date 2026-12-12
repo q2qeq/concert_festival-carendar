@@ -77,6 +77,23 @@ const CSS = `
   .set li span { color:var(--muted); width:40px; flex:none; text-align:right; font-variant-numeric:tabular-nums; }
   .set li.enc { color:var(--cheese); }
   .src { position:absolute; left:80px; right:80px; bottom:128px; font-size:26px; color:var(--muted); line-height:1.4; }
+
+  /* 포스터 중심 표지 */
+  .hero { display:flex; gap:40px; align-items:flex-start; }
+  .hero .poster { flex:none; height:800px; border-radius:14px; }
+  .hero .poster img { object-fit:contain; background:var(--card); }
+  .side { flex:1; display:flex; flex-direction:column; gap:22px; min-width:0; height:800px; }
+  .side .chip { font-size:26px; padding:8px 16px; }
+  .side .big { font-size:64px; font-weight:900; letter-spacing:-0.04em; line-height:1.05; }
+  .side .lab { font-size:24px; color:var(--muted); margin-bottom:-14px; }
+  .side .stk { margin-top:auto; align-self:flex-end; }
+  .side .stk svg { width:150px; height:auto; display:block; }
+  .ht { word-break:keep-all; font-size:84px; line-height:1.12; font-weight:900; letter-spacing:-0.05em; margin-top:40px; }
+  .hs { font-size:32px; color:var(--fg-3); margin-top:14px; letter-spacing:-0.02em; }
+  .credit { position:absolute; left:0; right:0; bottom:66px; text-align:center; font-size:22px; color:var(--faint,#6e685f); }
+  .mosaic { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .mosaic .poster { aspect-ratio:3 / 4; border-radius:10px; }
+  .mosaic .poster img { object-fit:contain; background:var(--card); }
   .shotbox { margin-top:40px; align-self:center; border:2px solid var(--line-2); border-radius:24px; overflow:hidden; }
   .shotbox img { display:block; }
   .cta { margin-top:48px; align-self:flex-start; font-size:40px; font-weight:800; color:var(--ink); background:var(--fg); border-radius:8px; padding:24px 36px; letter-spacing:-0.03em; }
@@ -104,14 +121,26 @@ const holo = ev('hololive-our-new-symphony-seoul-2027-01');
 const myth = ev('myth-and-roid-seoul-2026-12');
 const slow = ev('slowdive-seoul-2026-12');
 
+
+// 포스터 중심 표지: 왼쪽 포스터(자르지 않음), 오른쪽 핵심 숫자, 아래 제목. 고양이는 구석 스티커.
+const hero = (e, { series, facts, title, sub, n, total, check, who = 'cheese' }) => {
+  const w = Math.round(800 * 0.72);
+  return `<div class="s"><div class="hero"><div class="poster" style="width:${w}px"><img src="${poster(e)}"></div>
+    <div class="side"><div class="chip">${series}</div>${facts.map(([lab, big, cls]) => `<div class="lab">${lab}</div><div class="big${cls ? ' ' + cls : ''}">${big}</div>`).join('')}
+    <div class="stk">${cat('face', who, 150)}</div></div></div>
+    <div class="ht">${title}</div><div class="hs">${sub}</div><div class="credit">포스터: 주최사 제공</div>${foot(n, total, check)}</div>`;
+};
+
 // ── 게시물
 const posts = {
   // 연재 1: 이번 주 열리는 티켓 (월요일)
   week: [
-    () => `<div class="s">${chip('이번 주 열리는 티켓', '12.14 – 12.20')}
-      <h1>이번 주,<br>티켓이 <em>${week.length}번</em><br>열려요</h1>
-      <p class="sub">J-POP 셋 · 클래식 · 팬라이브 · 팝/락</p>
-      <div class="pcat">${cat('watch', 'duo', 600)}</div>${foot(1, 4, '12/12 확인')}</div>`,
+    () => {
+      const uniq = [...new Map(week.map((w) => [w.e.id, w.e])).values()];
+      return `<div class="s"><div class="mosaic">${uniq.slice(0, 6).map((e) => `<div class="poster"><img src="${poster(e)}"></div>`).join('')}</div>
+      <div class="ht" style="font-size:80px;margin-top:36px">이번 주, 티켓이 <em>${week.length}번</em> 열려요</div>
+      <div class="hs">12/14(월) – 12/18(금) · J-POP 셋 · 클래식 · 팬라이브 · 팝/락</div><div class="credit">포스터: 주최사 제공</div>${foot(1, 4, '12/12 확인')}</div>`;
+    },
     () => `<div class="s">${chip('이번 주 열리는 티켓', `${md(week[0].s.at).split('(')[0]} – ${md(week[3].s.at).split('(')[0]}`)}<div class="rows">${week.slice(0, 4).map(row).join('')}</div>${foot(2, 4, '12/12 확인')}</div>`,
     () => `<div class="s">${chip('이번 주 열리는 티켓', `${md(week[4].s.at).split('(')[0]} – ${md(week[week.length - 1].s.at).split('(')[0]}`)}<div class="rows">${week.slice(4).map(row).join('')}</div>${foot(3, 4, '12/12 확인')}</div>`,
     () => `<div class="s">${chip('이번 주 열리는 티켓', '')}
@@ -123,11 +152,8 @@ const posts = {
   ],
   // 연재 2: 내일 열려요 (오픈 전날)
   tomorrow: [
-    () => `<div class="s">${chip('내일 열려요', '12/16(수)')}
-      <h1>내일 <span class="eye">18:00</span>,<br>미나미</h1>
-      <p class="sub">${dmd(minami.startDate)}·${dmd(minami.endDate)} ${minami.venue}</p>
-      <div class="poster" style="width:430px;height:574px;margin-top:40px">${'<img src="' + poster(minami) + '">'}</div>
-      <div class="pcat" style="bottom:120px">${cat('ticket', 'cheese', 330)}</div>${foot(1, 4, '12/05 확인')}</div>`,
+    () => hero(minami, { series: '내일 열려요', facts: [['오픈', md(minami.ticketOpenAt), ''], ['', hm(minami.ticketOpenAt), 'eye'], ['가격', '110,000원', '']],
+      title: '내일 18시, 미나미', sub: `${dmd(minami.startDate)}·${dmd(minami.endDate)} ${minami.venue} · 예스24`, n: 1, total: 4, check: '12/05 확인' }),
     () => `<div class="s">${chip('내일 열려요', '미나미')}
       <h2>열기 전에<br>이것만 보고 가요</h2>
       <table>
@@ -152,13 +178,8 @@ const posts = {
   ],
   // 연재 3: 지난 공연 셋리스트 (공연 다음 날)
   setlist: [
-    () => `<div class="s">${chip('어젯밤 셋리스트', dmd(zset.date))}
-      <h1>자젠보이즈 서울,<br><em>${zset.songs.length}곡</em></h1>
-      <p class="sub">${dmd(zset.date)} ${zset.venue}</p>
-      <div style="display:flex;gap:40px;margin-top:44px;align-items:flex-start">
-        <div class="poster" style="width:380px;height:507px;flex:none"><img src="${poster(zazen)}"></div>
-        <ol class="set" style="columns:1;margin-top:0;font-size:30px;flex:1">${zset.songs.slice(0, 6).map((s, i) => `<li><span>${i + 1}</span>${s}</li>`).join('')}<li style="color:var(--muted)"><span></span>…</li></ol>
-      </div>${foot(1, 3, 'setlist.fm')}</div>`,
+    () => hero(zazen, { series: '어젯밤 셋리스트', facts: [['공연', dmd(zset.date), ''], ['곡 수', `${zset.songs.length}곡`, ''], ['앵콜', '2곡', '']],
+      title: '자젠보이즈 서울, <em>21곡</em>', sub: `${dmd(zset.date)} ${zset.venue}`, n: 1, total: 3, check: 'setlist.fm', who: 'godeung' }),
     () => `<div class="s">${chip('어젯밤 셋리스트', '자젠보이즈')}
       <ol class="set">${zset.songs.map((s, i) => `<li class="${s.startsWith('(앵콜)') ? 'enc' : ''}"><span>${i + 1}</span>${s.replace('(앵콜) ', '앵콜 · ')}</li>`).join('')}</ol>${foot(2, 3, 'setlist.fm')}</div>`,
     () => `<div class="s">${chip('어젯밤 셋리스트', '자젠보이즈')}
@@ -171,11 +192,8 @@ const posts = {
   ],
   // 연재 4: 처음 듣는 사람에게 한 곡
   song: [
-    () => `<div class="s">${chip('처음이면 이 한 곡', '요네즈 켄시')}
-      <h1>처음이면<br><em>'Lemon'</em>부터</h1>
-      <p class="sub">요네즈 켄시 · ${dmd(kenshi.startDate)}–${dmd(kenshi.endDate)} ${kenshi.venue}</p>
-      <div class="poster" style="width:430px;height:574px;margin-top:40px"><img src="${poster(kenshi)}"></div>
-      <div class="pcat" style="bottom:120px">${cat('heart', 'cheese', 330)}</div>${foot(1, 3, '12/01 확인')}</div>`,
+    () => hero(kenshi, { series: '처음이면 이 한 곡', facts: [['한 곡', 'Lemon', ''], ['공연', '1/14–1/17', ''], ['', '인스파이어<br>아레나', '']],
+      title: "처음이면 <em>'Lemon'</em>부터", sub: '요네즈 켄시 · 드라마 \'언내추럴\' 주제가', n: 1, total: 3, check: '12/01 확인' }),
     () => `<div class="s">${chip('처음이면 이 한 곡', 'Lemon')}
       <h2>드라마 '언내추럴'의<br>주제가예요</h2>
       <div class="talks">
@@ -191,23 +209,12 @@ const posts = {
   ],
   // 격자를 채울 표지만(같은 연재의 다른 회차)
   extra: [
-    () => `<div class="s">${chip('내일 열려요', '12/18(금)')}
-      <h1>내일 <span class="eye">18:00</span>,<br>홀로라이브<br>오케스트라</h1>
-      <p class="sub">${dmd(holo.startDate)}·${dmd(holo.endDate)} ${holo.venue} · 멜론티켓 단독</p>
-      <div class="poster" style="width:380px;height:507px;margin-top:34px"><img src="${poster(holo)}"></div>
-      <div class="pcat" style="bottom:120px">${cat('shock', 'duo', 470)}</div>${foot(1, 4, '12/12 확인')}</div>`,
-    () => `<div class="s">${chip('처음이면 이 한 곡', 'MYTH & ROID')}
-      <h1>처음이면<br><em>'STYX HELIX'</em></h1>
-      <p class="sub">'Re:제로' 첫 엔딩 · ${dmd(myth.startDate)} 상상마당 라이브홀</p>
-      <div class="poster" style="width:430px;height:574px;margin-top:40px"><img src="${poster(myth)}"></div>
-      <div class="pcat" style="bottom:120px">${cat('heart', 'godeung', 330)}</div>${foot(1, 3, '12/01 확인')}</div>`,
-    () => `<div class="s">${chip('어젯밤 셋리스트', dmd(slow.setlists[0].date))}
-      <h1>슬로우다이브 서울,<br><em>${slow.setlists[0].songs.length}곡</em></h1>
-      <p class="sub">${dmd(slow.setlists[0].date)} ${slow.setlists[0].venue}</p>
-      <div style="display:flex;gap:40px;margin-top:44px;align-items:flex-start">
-        <div class="poster" style="width:380px;height:507px;flex:none"><img src="${poster(slow)}"></div>
-        <ol class="set" style="columns:1;margin-top:0;font-size:30px;flex:1">${slow.setlists[0].songs.slice(0, 6).map((s, i) => `<li><span>${i + 1}</span>${s}</li>`).join('')}<li style="color:var(--muted)"><span></span>…</li></ol>
-      </div>${foot(1, 3, 'setlist.fm')}</div>`,
+    () => hero(holo, { series: '내일 열려요', facts: [['오픈', md(holo.ticketOpenAt), ''], ['', hm(holo.ticketOpenAt), 'eye'], ['예매', '멜론티켓<br>단독', '']],
+      title: '내일 18시, 홀로라이브 오케스트라', sub: `${dmd(holo.startDate)}·${dmd(holo.endDate)} ${holo.venue}`, n: 1, total: 4, check: '12/12 확인' }),
+    () => hero(myth, { series: '처음이면 이 한 곡', facts: [['한 곡', 'STYX<br>HELIX', ''], ['공연', dmd(myth.startDate), '']],
+      title: "처음이면 <em>'STYX HELIX'</em>", sub: "MYTH & ROID · 'Re:제로' 첫 엔딩 · 상상마당 라이브홀", n: 1, total: 3, check: '12/01 확인', who: 'godeung' }),
+    () => hero(slow, { series: '어젯밤 셋리스트', facts: [['공연', dmd(slow.setlists[0].date), ''], ['곡 수', `${slow.setlists[0].songs.length}곡`, '']],
+      title: `슬로우다이브 서울, <em>${slow.setlists[0].songs.length}곡</em>`, sub: `${dmd(slow.setlists[0].date)} ${slow.setlists[0].venue}`, n: 1, total: 3, check: 'setlist.fm' }),
   ],
 };
 
