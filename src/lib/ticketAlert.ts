@@ -26,7 +26,7 @@ function vevent(e: OpenAlertEvent): string[] {
     `DTSTAMP:${toUtcStamp(start)}`,
     `DTSTART:${toUtcStamp(start)}`,
     `DTEND:${toUtcStamp(start + DURATION_MIN * 60_000)}`,
-    `SUMMARY:${esc(`🎫 ${e.artist} 티켓 오픈`)}`,
+    `SUMMARY:${esc(`티켓오픈 · ${e.artist}`)}`,
     `DESCRIPTION:${esc(`예매처 공지 기준으로 오픈 시각을 꼭 다시 확인하세요.\n${url}`)}`,
     `URL:${url}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${e.artist} 티켓 오픈 10분 전`)}`, 'TRIGGER:-PT10M', 'END:VALARM',
@@ -47,7 +47,7 @@ export function ticketOpenGoogleUrl(e: OpenAlertEvent): string {
   const start = new Date(e.ticketOpenAt).getTime();
   return (
     'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-    `&text=${encodeURIComponent(`🎫 ${e.artist} 티켓 오픈`)}` +
+    `&text=${encodeURIComponent(`티켓오픈 · ${e.artist}`)}` +
     `&dates=${toUtcStamp(start)}/${toUtcStamp(start + DURATION_MIN * 60_000)}` +
     `&details=${encodeURIComponent(`예매처 공지 기준으로 오픈 시각을 다시 확인하세요.\n${SITE}/events/${e.id}/`)}`
   );

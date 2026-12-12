@@ -40,6 +40,38 @@ const CSS = `
   td { color:var(--fg-2); line-height:1.4; }
   .note { font-size:28px; color:var(--muted); margin-top:28px; }
   .cta { margin-top:64px; display:inline-flex; align-self:flex-start; font-size:44px; font-weight:800; color:var(--ink); background:var(--fg); border-radius:8px; padding:26px 40px; letter-spacing:-0.03em; }
+
+  .phones { display:flex; gap:48px; justify-content:center; margin-top:52px; }
+  .phone { position:relative; border:12px solid #2a2622; border-radius:64px; overflow:hidden; background:#0a0908; flex:none; }
+  .phone .island { position:absolute; top:14px; left:50%; transform:translateX(-50%); width:31%; height:30px; border-radius:20px; background:#000; z-index:3; }
+  .phone .bar { position:absolute; top:0; left:0; right:0; height:62px; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:22px; font-weight:700; color:var(--fg); z-index:2; background:var(--bg); }
+  .phone .bar.clear { background:transparent; }
+  .phone .bar i { font-style:normal; letter-spacing:2px; font-size:18px; }
+  .phone .scr { position:absolute; top:62px; left:0; right:0; bottom:0; overflow:hidden; }
+  .phone .scr img { width:100%; display:block; }
+  .addr { position:absolute; left:0; right:0; bottom:0; background:#1d1a17; display:flex; justify-content:center; align-items:flex-start; padding-top:14px; }
+  .addr span { width:82%; text-align:center; font-size:17px; color:var(--fg-2); background:#2e2a26; border-radius:12px; padding:9px 0; }
+  .lock { position:absolute; inset:0; background:#1d1a17; display:flex; flex-direction:column; align-items:center; }
+  .lock .d { margin-top:96px; font-size:22px; font-weight:600; color:var(--fg-2); }
+  .lock .t { font-size:112px; font-weight:800; letter-spacing:-0.03em; color:var(--fg); line-height:1; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .noti { margin-top:auto; margin-bottom:120px; width:88%; background:#34302b; border-radius:26px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start; }
+  .noti .ic { width:46px; height:46px; border-radius:11px; background:var(--fg); color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; flex:none; line-height:1; }
+  .noti .ic small { font-size:10px; font-weight:700; color:var(--cheese); }
+  .noti .ic b { font-size:22px; font-weight:800; }
+  .noti .bd { flex:1; min-width:0; }
+  .noti .hd { display:flex; justify-content:space-between; font-size:16px; color:var(--fg-3); }
+  .noti .ti, .cal .ev b { word-break:keep-all; }
+  .noti .ti { font-size:19px; font-weight:700; color:var(--fg); margin-top:4px; line-height:1.3; }
+  .noti .tm { font-size:17px; color:var(--fg-2); margin-top:3px; }
+  .cal { position:absolute; inset:62px 0 0; background:#151311; padding:18px 22px; }
+  .cal .mh { font-size:34px; font-weight:800; letter-spacing:-0.03em; color:var(--fg); margin:6px 0 16px; }
+  .cal .day { font-size:16px; font-weight:700; color:var(--muted); margin:18px 0 8px; }
+  .cal .ev { display:flex; gap:12px; padding:12px 12px; background:#211e1b; border-radius:12px; }
+  .cal .ev i { width:5px; border-radius:3px; background:var(--cheese); flex:none; }
+  .cal .ev b { display:block; font-size:16px; color:var(--fg); line-height:1.3; font-weight:700; }
+  .cal .ev span { display:block; font-size:14px; color:var(--fg-3); margin-top:2px; }
+  .cap { display:flex; gap:48px; justify-content:center; margin-top:18px; font-size:26px; color:var(--muted); }
+  .cap span { text-align:center; }
   .url { font-size:40px; color:var(--fg-2); margin-top:28px; font-weight:700; }
   .path { font-size:36px; color:var(--fg-3); margin-top:18px; }
 `;
@@ -48,12 +80,38 @@ const foot = (n, total) => `<div class="foot"><div class="brand">${cat('face', '
 // 캡처를 폭에 맞추고 너무 길면 위쪽만 보이게 자른다
 const shot = (name, width, maxH) => `<div class="shot" style="width:${width}px;${maxH ? `max-height:${maxH}px;` : ''}"><img src="${img(name)}" style="width:${width}px"></div>`;
 
+
+// 폰 테두리. inner는 화면 안쪽 HTML, w는 테두리 포함 폭(높이는 390:844 비율)
+const phone = (w, inner, clearBar = false) => {
+  const h = Math.round((w - 24) * 844 / 390) + 24;
+  return `<div class="phone" style="width:${w}px;height:${h}px"><div class="island"></div><div class="bar${clearBar ? ' clear' : ''}"><span>${clearBar ? '' : '9:41'}</span><i></i></div>${inner}</div>`;
+};
+// 사이트 캡처(390x664, 브라우저 바 제외) + 아래 브라우저 주소창
+const phoneShot = (name, w) => {
+  const contentH = Math.round((w - 24) * 664 / 390);
+  return phone(w, `<div class="scr" style="bottom:auto;height:${contentH}px"><img src="${img(name)}"></div><div class="addr" style="top:${62 + contentH}px"><span>jikgwannyang.com</span></div>`);
+};
+// 잠금화면 알림: indigo la End 티켓오픈(12/14 월 20:00)의 10분 전 알람. 제목은 lib/ticketAlert.ts의 SUMMARY 그대로
+const lockScreen = (w) => phone(w, `<div class="lock"><div class="d">12월 14일 월요일</div><div class="t">19:50</div>
+  <div class="noti"><div class="ic"><small>월</small><b>14</b></div><div class="bd"><div class="hd"><span>캘린더</span><span>지금</span></div>
+  <div class="ti">티켓오픈 · indigo la End (인디고 라 엔드)</div><div class="tm">오후 8:00 – 오후 8:30</div></div></div></div>`, true);
+// 캘린더 일정 목록: 마룬5(1/27) 취켓팅 시간. 제목은 lib/cancelTimes.ts의 SUMMARY 그대로
+const calList = (w) => phone(w, `<div class="cal"><div class="mh">2027년 1월</div>
+  <div class="day">1월 17일 일요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
+  <div class="day">1월 20일 수요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
+  <div class="day">1월 24일 일요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
+  <div class="day">1월 26일 화요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 취소 마감 직전</b><span>오후 4:30</span></div></div></div>`);
+
 const posts = {
   post1: [
     () => `<div class="s"><p class="k">직관냥 · 티켓팅 도구</p>
       <h1>앱 설치 없이<br><em>티켓팅 알림</em></h1>
       <p class="sub">폰에 원래 있는 캘린더로 받아요</p>
       <div class="cover-cat">${cat('ticket', 'duo', 640)}</div></div>`,
+    () => `<div class="s"><h2>알림은 <em>이렇게</em> 와요</h2>
+      <p class="sub">잠금화면 알림 · 캘린더 일정</p>
+      <div class="phones">${lockScreen(400)}${calList(400)}</div>
+      <div class="cap"><span style="width:400px">티켓오픈 10분 전</span><span style="width:400px">취켓팅 시간</span></div></div>`,
     () => `<div class="s"><h2>티켓오픈 시각을<br>캘린더에 <em>그대로</em></h2>
       <p class="sub">.ics로 저장하면 <span class="eye">하루 전 · 10분 전</span> 알림이 와요</p>
       ${shot('ticket-open-rows', 820, 760)}</div>`,
@@ -81,7 +139,7 @@ const posts = {
       <div class="cover-cat">${cat('shock', 'duo', 640)}</div></div>`,
     () => `<div class="s"><h2>초록 좌석이 뜨면<br><em>바로 누르기</em></h2>
       <p class="sub">포도알 잡는 손을 미리 풀어요</p>
-      ${shot('practice-seats', 860)}</div>`,
+      <div class="phones" style="margin-top:44px">${phoneShot('phone-practice', 380)}</div></div>`,
     () => `<div class="s"><h2>예매처마다<br>따로 연습해요</h2>
       <div class="chips"><span class="chip">NOL 티켓</span><span class="chip">예스24</span><span class="chip">멜론티켓</span><span class="chip">티켓링크</span></div>
       ${shot('practice-start', 780, 760)}</div>`,

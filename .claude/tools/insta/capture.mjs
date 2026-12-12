@@ -46,8 +46,21 @@ await shot('practice-start', '#start-screen');
 await open('/practice/#stage=seat');
 await page.addStyleTag({ content: 'header, .xmas-lights { display: none !important; }' });
 await page.waitForFunction(() => document.querySelectorAll('#stage-seats .seat').length > 0 && !document.getElementById('stage-seats').hidden, null, { timeout: 15000 });
-await page.waitForTimeout(1800);
+await page.waitForFunction(() => document.querySelectorAll('#stage-seats .seat.open').length >= 2, null, { timeout: 15000, polling: 30 });
 await shot('practice-seats', '#game-area', '#stage-seats');
+
+// 폰 화면 통째(폰 테두리 안에 넣을 것): 빈 좌석 잡기, 취켓팅 시간
+await open('/practice/#stage=seat');
+await page.waitForFunction(() => document.querySelectorAll('#stage-seats .seat').length > 0 && !document.getElementById('stage-seats').hidden, null, { timeout: 15000 });
+await page.locator('#game-area').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' }));
+// 첫 라운드에 초록 좌석이 2개 이상 떠 있는 순간을 찍는다(놓친 기록이 생기기 전)
+await page.waitForFunction(() => document.querySelectorAll('#stage-seats .seat.open').length >= 2, null, { timeout: 15000, polling: 30 });
+await page.screenshot({ path: path.join(out, 'phone-practice.png') });
+console.log('saved phone-practice');
+await open('/cancel-ticket/#shuttle-maroon5-seoul-2027-01');
+await page.waitForTimeout(500);
+await page.screenshot({ path: path.join(out, 'phone-cancel.png') });
+console.log('saved phone-cancel');
 
 // 4) 티켓팅 시계
 await page.goto('https://jikgwannyang.com/ticketing-clock/', { waitUntil: 'networkidle' });
