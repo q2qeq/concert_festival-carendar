@@ -8949,7 +8949,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26012221"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "merchCheckedAt": "2026-12-10",
     "signatureSong": {
       "title": "TAKE A CHANCE (feat. Anderson .Paak)",
@@ -9603,7 +9603,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26014068"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "facts": {
       "startTime": "오후 7시 30분",
       "runningTime": "100분",
@@ -9706,7 +9706,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26013986"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "facts": {
       "startTime": "오후 7시 30분",
       "runningTime": "100분",
@@ -9973,7 +9973,7 @@
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/202611061445322039bbbf-3d81-4641-8b39-9258ed47dab0.jpg",
     "description": "2026년 12월 18일(금)부터 20일(일)까지 사흘 동안 인천 송도컨벤시아에서 열리는 실내 록 페스티벌이에요. 예매는 멜론티켓에서 하고, 1일권·2일권·3일권으로 나뉘어요.",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "seoTitle": "히어로 락 페스티벌 인천 사흘 송도컨벤시아 12/18~20 1일권부터",
     "seoDescription": "실내 록 페스티벌 히어로 락 페스티벌이 12월 18~20일 송도컨벤시아에서 열려요. 1일권·2일권·3일권과 셔틀을 모았어요.",
     "seoWrittenAt": "2026-12-03",
@@ -10155,6 +10155,11 @@
         "date": "2026-11-21",
         "text": "3회 전석 매진 (JYP 발표) · NOL 예매 버튼은 열려 있어 취소표 구매 가능",
         "sourceUrl": "https://tvreport.co.kr/music/article/1092639/"
+      },
+      {
+        "date": "2026-12-11",
+        "text": "시야 제한 추가 좌석 12/14(월) 오후 8시 오픈 · 1층 1~22구역 12~13열, 154,000원",
+        "sourceUrl": "https://nol.yanolja.com/ticket/products/26016335"
       }
     ],
     "posterUrl": "/posters/day6-the-present-seoul-2026-12.webp",
@@ -10191,7 +10196,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016335"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "youtubeVideos": [
       {
         "title": "[LIVE] Lovin' the Christmas | 2025 DAY6 Special Concert 'The Present'",
@@ -10231,9 +10236,35 @@
         {
           "label": "예매대기",
           "value": "예매대기·동일좌석 재예매 서비스를 쓸 수 없는 공연"
+        },
+        {
+          "label": "추가 좌석 (시야 제한)",
+          "rows": [
+            {
+              "label": "오픈",
+              "value": "12/14(월) 오후 8시, NOL"
+            },
+            {
+              "label": "구역",
+              "value": "1층 1~22구역 12~13열"
+            },
+            {
+              "label": "가격",
+              "value": "154,000원"
+            },
+            {
+              "label": "매수",
+              "value": "기존 예매 포함 회차당 1인 2매"
+            },
+            {
+              "label": "예매 중단",
+              "value": "12/14(월) 오후 2시~7시 59분"
+            }
+          ],
+          "note": "무대에 선 아티스트가 난간에 가려 보이지 않을 수 있고, 이 때문에 환불되지는 않아요."
         }
       ],
-      "checkedAt": "2026-11-21",
+      "checkedAt": "2026-12-11",
       "source": {
         "label": "NOL 티켓 상품 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26016335"
@@ -10307,7 +10338,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213903"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "facts": {
       "runningTime": "120분 (인터미션 없음)",
       "age": "4세 이상",
@@ -10430,7 +10461,7 @@
       "url": "https://ticket.yes24.com/Perf/59886"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "merchCheckedAt": "2026-12-07",
     "signatureSong": {
       "title": "…恋に落ちたら",
@@ -10695,7 +10726,7 @@
       "url": "https://ticket.yes24.com/Perf/59669"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "signatureSong": {
       "title": "魔法の絨毯 (마법의 융단)",
       "videoId": "R7wI90H6Wuc",
@@ -10771,7 +10802,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26014222"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-02",
+    "saleCheckedAt": "2026-12-11",
     "signatureSong": {
       "title": "When We Disco (Duet with 선미)",
       "videoId": "zrsBjYukE8s",
@@ -13770,7 +13801,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-10",
+    "saleCheckedAt": "2026-12-11",
     "prices": [
       {
         "label": "R석(플로어 지정석)",
@@ -13813,12 +13844,33 @@
               "value": "현장 수령만"
             }
           ]
+        },
+        {
+          "label": "좌석",
+          "rows": [
+            {
+              "label": "R석",
+              "value": "플로어에 의자 설치, 단차 없음"
+            },
+            {
+              "label": "S석",
+              "value": "단차 있는 계단식 좌석"
+            }
+          ]
+        },
+        {
+          "label": "티켓 배송",
+          "value": "일괄 배송, 2027/1/19(화)부터"
+        },
+        {
+          "label": "촬영",
+          "value": "사진·영상·녹음 금지"
         }
       ],
-      "checkedAt": "2026-12-01",
+      "checkedAt": "2026-12-11",
       "source": {
-        "label": "멜론티켓 티켓오픈 공지",
-        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13415"
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214447"
       }
     },
     "sources": [
