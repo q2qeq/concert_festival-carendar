@@ -14,7 +14,14 @@ mkdirSync(out, { recursive: true });
 const events = JSON.parse(readFileSync(new URL('src/data/events.json', ROOT)));
 const ev = (id) => events.find((e) => e.id === id);
 const b64 = (file, type) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
-const poster = (e) => b64(new URL(`public${e.posterUrl}`, ROOT), 'image/webp');
+// marketing/instagram/assets/posters/<id>.(jpg|png)에 큰 원본이 있으면 그걸 쓴다(SOURCES.md에 출처)
+const poster = (e) => {
+  for (const [ext, type] of [['jpg', 'image/jpeg'], ['png', 'image/png']]) {
+    const f = new URL(`marketing/instagram/assets/posters/${e.id}.${ext}`, ROOT);
+    if (existsSync(f)) return b64(f, type);
+  }
+  return b64(new URL(`public${e.posterUrl}`, ROOT), 'image/webp');
+};
 const shot = (name) => b64(path.join(shots, `${name}.png`), 'image/png');
 const cat = (pose, who, size) => mascotSvg(pose, who, size, false);
 const W = ['일', '월', '화', '수', '목', '금', '토'];
