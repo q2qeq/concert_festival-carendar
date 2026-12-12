@@ -1,0 +1,184 @@
+---
+// 콘서트 셔틀버스 모아 보기. 공연 페이지의 셔틀(shuttleBus)만 날짜순으로 모은다.
+// "인스파이어 아레나 셔틀", "킨텍스 콘서트 셔틀"처럼 공연 이름 없이 들어오는 검색을 받으려고 만들었다(2026-12-12).
+// 셔틀 스캔(월·수·금)이 채운 state·rows·checkedAt을 그대로 쓰고, 추측한 셔틀은 넣지 않는다.
+// 정적 빌드라 끝난 공연이 남을 수 있어서 브라우저에서 오늘(KST) 기준으로 한 번 더 거른다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { upcomingEvents, kstToday } from '../lib/events';
+import { venueSlug, venueFromSlug } from '../lib/venues';
+
+const today = kstToday();
+const list = upcomingEvents(today).filter(
+  (e) => (e.shuttleBus?.length ?? 0) > 0 && (e.status ?? 'scheduled') !== 'cancelled'
+);
+
+const venueOf = (name: string) => {
+  const slug = venueSlug(name);
+  return { slug, label: venueFromSlug(slug) ?? name };
+};
+
+const venueCounts = new Map<string, { label: string; n: number }>();
+for (const e of list) {
+  const v = venueOf(e.venue);
+  const cur = venueCounts.get(v.slug);
+  venueCounts.set(v.slug, { label: v.label, n: (cur?.n ?? 0) + 1 });
+}
+const venues = [...venueCounts.entries()]
+  .map(([slug, v]) => ({ slug, ...v }))
+  .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'ko'));
+
+const W = ['일', '월', '화', '수', '목', '금', '토'];
+const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+const dateLabel = (s: string, e: string) => (s === e ? md(s) : `${md(s)}–${md(e)}`);
+const weekday = (iso: string) => W[new Date(`${iso}T00:00:00+09:00`).getUTCDay()];
+const isOff = (state?: string) => state === '매진' || state === '미확정';
+
+const title = '콘서트 셔틀버스 예약 - 인스파이어·고척·킨텍스 공연별 상태와 요금';
+const description = `${list.length}개 공연의 셔틀버스를 날짜순으로 모았어요. 카카오 T 셔틀·퀸즈스마일 예약 상태와 요금, 매진 정류장을 공연장별로 볼 수 있어요.`;
+---
+<BaseLayout title={title} description={description}>
+  <section class="head">
+    <h1>콘서트 셔틀버스</h1>
+    <p class="count mono">{list.length}개 공연</p>
+  </section>
+
+  {venues.length > 1 && (
+    <div class="venues" role="group" aria-label="공연장">
+      <button type="button" class="vchip is-on" data-v="" aria-pressed="true">전체</button>
+      {venues.map((v) => (
+        <button type="button" class="vchip" data-v={v.slug} aria-pressed="false">{v.label}<span class="n">{v.n}</span></button>
+      ))}
+    </div>
+  )}
+
+  <ol class="rows" id="rows">
+    {list.map((e) => {
+      const v = venueOf(e.venue);
+      return (
+        <li class="row" data-v={v.slug} data-end={e.endDate}>
+          <a class="d" href={`/events/${e.id}/#shuttle`}>
+            {dateLabel(e.startDate, e.endDate)}
+            <small>{weekday(e.startDate)}</small>
+          </a>
+          <a class="th-link" href={`/events/${e.id}/#shuttle`} tabindex="-1" aria-hidden="true">
+            {e.posterUrl ? <img class="th" src={e.posterUrl} alt="" loading="lazy" decoding="async" /> : <span class="th" />}
+          </a>
+          <div class="b">
+            <a class="t" href={`/events/${e.id}/#shuttle`}>{e.artist}</a>
+            <a class="vn" href={`/venues/${v.slug}/`}>{e.venue}</a>
+            <ul class="ops">
+              {e.shuttleBus!.map((s) => (
+                <li class="op">
+                  <div class="op-head">
+                    {s.url
+                      ? <a class="op-name" href={s.url} target="_blank" rel="noopener noreferrer">{s.operator} ↗</a>
+                      : <span class="op-name">{s.operator}</span>}
+                    {s.state && <span class:list={['state', { 'is-off': isOff(s.state) }]}>{s.state}</span>}
+                    {s.checkedAt && <span class="chk">{md(s.checkedAt)} 확인</span>}
+                  </div>
+                  {(s.rows?.length || s.routes?.length) ? (
+                    <dl class="kv">
+                      {s.routes?.map((r) => <div><dt>노선</dt><dd>{r}</dd></div>)}
+                      {s.rows?.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+                    </dl>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="empty" id="empty" hidden>예정된 셔틀이 없어요.</p>
+
+  <nav class="links">
+    <a href="/return-trip/">공연 끝나고 집에 가기</a>
+    <a href="/venues/">공연장 정보</a>
+    <a href="/schedule/this-week/">이번 주 공연</a>
+    <a href="/events/">전체 공연</a>
+  </nav>
+</BaseLayout>
+<script>
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  const rows = [...document.querySelectorAll<HTMLElement>('#rows .row')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.vchip')];
+  rows.forEach((r) => { if ((r.dataset.end ?? '') < today) r.remove(); });
+  const live = () => rows.filter((r) => r.isConnected);
+  const countEl = document.querySelector('.head .count');
+  if (countEl) countEl.textContent = `${live().length}개 공연`;
+
+  // 끝난 공연을 빼고 나면 공연장 칩의 숫자도 맞춘다. 남은 공연이 없는 공연장은 숨긴다.
+  chips.forEach((c) => {
+    const v = c.dataset.v;
+    if (!v) return;
+    const n = live().filter((r) => r.dataset.v === v).length;
+    const el = c.querySelector('.n');
+    if (el) el.textContent = String(n);
+    c.hidden = n === 0;
+  });
+
+  const apply = (v: string) => {
+    let shown = 0;
+    live().forEach((r) => { const on = !v || r.dataset.v === v; r.hidden = !on; if (on) shown++; });
+    chips.forEach((c) => { const on = (c.dataset.v ?? '') === v; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
+    document.getElementById('empty')!.hidden = shown > 0;
+  };
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const v = c.dataset.v ?? '';
+    apply(v);
+    history.replaceState(null, '', v ? `#${v}` : location.pathname);
+  }));
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  apply(chips.some((c) => c.dataset.v === fromHash && !c.hidden) ? fromHash : '');
+</script>
+<style>
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
+  .head h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -.055em; font-weight: 900; }
+  .count { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+  .venues { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.2rem; }
+  .vchip { font: inherit; font-size: 0.84rem; color: var(--fg-2); background: transparent; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.4rem 0.7rem; cursor: pointer; display: inline-flex; gap: 0.4rem; align-items: baseline; }
+  .vchip:hover { border-color: var(--fg-2); }
+  .vchip .n { font-size: 0.74rem; color: var(--muted); }
+  .vchip.is-on { background: var(--btn); color: var(--ink); border-color: var(--btn); }
+  .vchip.is-on .n { color: var(--ink); }
+  .vchip[hidden] { display: none; }
+
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 6.2rem 3.5rem 1fr; gap: 1rem; align-items: start; padding: 1rem 0.2rem; border-bottom: 1px solid var(--line); }
+  .row[hidden] { display: none; }
+  .d { white-space: nowrap; font-size: 1.25rem; font-weight: 900; letter-spacing: -.04em; line-height: 1.1; color: var(--fg); text-decoration: none; }
+  .d small { display: block; font-size: 0.66rem; font-weight: 500; color: var(--muted); }
+  .th { width: 3.5rem; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: var(--card); display: block; }
+  .b { min-width: 0; }
+  .t { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.3; color: var(--fg); text-decoration: none; }
+  .t:hover { color: var(--cheese); }
+  .vn { display: inline-block; font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; text-decoration: none; }
+  .vn:hover { color: var(--cheese); }
+
+  .ops { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .op { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.75rem; }
+  .op-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; }
+  .op-name { font-size: 0.88rem; font-weight: 700; color: var(--fg); text-decoration: none; }
+  a.op-name:hover { color: var(--cheese); }
+  .state { font-size: 0.74rem; font-weight: 700; color: var(--fg); border: 1px solid var(--fg-3); border-radius: 6px; padding: 0.05rem 0.4rem; }
+  .state.is-off { color: var(--muted); border-color: var(--line-2); }
+  .chk { margin-left: auto; font-size: 0.74rem; color: var(--muted); }
+  .kv { margin: 0.45rem 0 0; }
+  .kv > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.6rem; padding: 0.3rem 0; border-top: 1px solid var(--line); font-size: 0.82rem; line-height: 1.5; }
+  .kv dt { color: var(--muted); word-break: keep-all; }
+  .kv dd { margin: 0; color: var(--fg-2); word-break: keep-all; overflow-wrap: anywhere; }
+
+  .empty { color: var(--fg-3); padding: 1rem 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  .links a { padding: 0.45rem 0.8rem; border: 1px solid var(--line-2); border-radius: 4px; color: var(--fg-2); text-decoration: none; font-size: 0.86rem; }
+  .links a:hover { border-color: var(--cheese); color: var(--cheese); }
+
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 4.6rem 1fr; gap: 0.7rem; }
+    .th-link { display: none; }
+    .d { font-size: 1.05rem; }
+    .kv > div { grid-template-columns: 5.5rem 1fr; }
+  }
+</style>
