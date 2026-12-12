@@ -3,7 +3,7 @@
 // 데이터는 events.json에서 빌드 때 계산한다(지어낸 문구 없음). 취소 공연은 제외.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { scheduleEvents, schedulePeriods, periodLabel, ticketStatusText, hasTicketsOnSale } from '../../lib/events';
+import { scheduleEvents, schedulePeriods, genreSlug, periodLabel, ticketStatusText, hasTicketsOnSale } from '../../lib/events';
 import type { ConcertEvent } from '../../lib/events';
 import { SITE_URL } from '../../../astro.config.mjs';
 
@@ -101,7 +101,7 @@ const jsonLd = {
   <ul class="facts mono">
     <li>예매 오픈중 <b>{onSale}</b></li>
     <li>티켓오픈 예정 <b>{soon.length}</b></li>
-    {genres.slice(0, 4).map(([g, c]) => <li>{g} <b>{c}</b></li>)}
+    {genres.slice(0, 4).map(([g, c]) => <li><a class="gl" href={`/tag/${genreSlug(g)}/`}>{g}</a> <b>{c}</b></li>)}
   </ul>
 
   {isYear ? (
@@ -285,4 +285,6 @@ const jsonLd = {
     .th { width: 3rem; }
     .st { grid-column: 3; justify-self: start; margin-top: -0.2rem; }
   }
+  .gl { color: inherit; text-decoration: none; }
+  .gl:hover { color: var(--cheese); }
 </style>

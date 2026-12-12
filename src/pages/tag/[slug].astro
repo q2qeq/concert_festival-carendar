@@ -1,8 +1,14 @@
 ---
+// 장르별 공연 일정. J-POP은 "일본 가수 내한"으로 검색하는 사람이 많아 제목을 따로 둔다(2026-12-12).
+// 예정 공연의 J-POP 비중이 가장 크고(70개 중 26개) 상위 공연 페이지도 대부분 일본 가수라서,
+// 한 공연 페이지로 들어온 사람이 다른 공연으로 넘어갈 수 있게 장르 목록을 이 페이지로 모은다.
+// 목록 행은 이번 주 공연(/schedule/this-week/)과 같은 rowHtml을 쓴다.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import EventCard from '../../components/EventCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { upcomingEvents, allGenres, genreSlug, monthLabel } from '../../lib/events';
+import { scheduleEvents, allGenres, genreSlug, ticketStatusText, hasTicketsOnSale } from '../../lib/events';
+import { rowHtml, openHtml } from '../../lib/week';
+import { getVenueInfo } from '../../lib/venues';
+import type { WeekEvent, OpenItem } from '../../lib/week';
 
 export function getStaticPaths() {
   return allGenres().map((genre) => ({
@@ -12,80 +18,138 @@ export function getStaticPaths() {
 }
 
 const { genre } = Astro.props as { genre: string };
-const events = upcomingEvents().filter((e) => e.genre === genre);
+const list = scheduleEvents().filter((e) => e.genre === genre);
+const n = list.length;
 
-const groups: { label: string; items: typeof events }[] = [];
-for (const e of events) {
-  const label = monthLabel(e.startDate);
-  let group = groups.find((g) => g.label === label);
-  if (!group) {
-    group = { label, items: [] };
-    groups.push(group);
-  }
-  group.items.push(e);
+const rows: WeekEvent[] = list.map((e) => {
+  const st = ticketStatusText(e);
+  return { id: e.id, a: e.artist, s: e.startDate, e: e.endDate, v: e.venue, c: e.city, g: e.genre, p: e.posterUrl ?? '', t: st.text, k: st.tone };
+});
+const now = Date.now();
+const opens: OpenItem[] = list
+  .filter((e) => e.ticketOpenAt && new Date(e.ticketOpenAt).getTime() > now)
+  .sort((a, b) => new Date(a.ticketOpenAt!).getTime() - new Date(b.ticketOpenAt!).getTime())
+  .map((e) => ({ id: e.id, a: e.artist, at: e.ticketOpenAt as string }));
+const onSale = list.filter((e) => hasTicketsOnSale(e)).length;
+
+const groups: { key: string; items: WeekEvent[] }[] = [];
+for (const r of rows) {
+  const key = r.s.slice(0, 7);
+  const g = groups.find((x) => x.key === key);
+  if (g) g.items.push(r);
+  else groups.push({ key, items: [r] });
 }
+const monthHead = (key: string) => `${key.slice(0, 4)}.${key.slice(5, 7)}`;
 
+const years = [...new Set(list.map((e) => e.startDate.slice(0, 4)))];
+const yearSpan = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : years[0] ?? '';
+// 설명에 넣을 이름: 인기 신호(demand·promo) → 공연장 규모 순. 한글 표기가 있으면 한글로 쓴다.
+const HANGUL = /[가-힣]/;
+const shortName = (artist: string) => {
+  const m = artist.match(/^([^(\[「"]+?)\s*\(([^)]*)\)/);
+  const head = (m ? m[1] : artist.split(/[\[「"]/)[0]).trim();
+  if (HANGUL.test(head) || !m) return head;
+  const inner = m[2].split('/')[0].trim();
+  return HANGUL.test(inner) ? inner : head;
+};
+const cap = (venue: string) => Number(String(getVenueInfo(venue)?.capacity ?? '').replace(/\D/g, '')) || 0;
+const score = (e: (typeof list)[number]) => (e.demand === 'high' ? 1e7 : 0) + (e.promo ? 1e6 : 0) + cap(e.venue);
+const names = [...list].sort((a, b) => score(b) - score(a)).map((e) => shortName(e.artist)).filter((x, i, arr) => x.length <= 16 && arr.indexOf(x) === i).slice(0, 4);
+
+const COPY: Record<string, { h1: string; title: string; desc: string }> = {
+  'J-POP': {
+    h1: '일본 가수 내한 공연',
+    title: `일본 가수 내한 공연 일정 ${yearSpan} - J-POP 콘서트 티켓오픈과 예매 상태`,
+    desc: `J-POP 내한 ${n}개 공연을 날짜순으로 모았어요. ${names.join('·')} 등 공연별 티켓오픈 시각과 예매 상태를 볼 수 있어요.`,
+  },
+  '가요': {
+    h1: '국내 가수 콘서트',
+    title: `국내 가수 콘서트 일정 ${yearSpan} - 티켓오픈과 예매 상태`,
+    desc: `국내 가수 콘서트 ${n}개를 날짜순으로 모았어요. ${names.join('·')} 등 공연별 티켓오픈 시각과 예매 상태를 볼 수 있어요.`,
+  },
+};
+const copy = COPY[genre] ?? {
+  h1: `${genre} 공연`,
+  title: `${genre} 내한·공연 일정 ${yearSpan} - 티켓오픈과 예매 상태`,
+  desc: `${genre} ${n}개 공연을 날짜순으로 모았어요. ${names.join('·')} 등 공연별 티켓오픈 시각과 예매 상태를 볼 수 있어요.`,
+};
 const otherGenres = allGenres().filter((g) => g !== genre);
-const pageTitle = `${genre} 공연 일정 모음`;
-const pageDescription = `${genre} 내한공연·페스티벌 일정을 한 곳에서 확인하세요. 예매 오픈일부터 D-day, 티켓팅 팁까지 한눈에 모아뒀어요.`;
 ---
 {/* 예정 공연이 2건 이하인 장르 목록은 얇아서 색인에서 뺀다(사이트맵에서도 빠짐). 링크는 따라간다. */}
-<BaseLayout title={pageTitle} description={pageDescription} noindex={events.length < 3}>
-  <p class="breadcrumb"><a href="/events/">← 전체 일정</a></p>
-
-  <section class="intro">
-    <h1>{genre} 공연 일정</h1>
-    <p>{pageDescription}</p>
+<BaseLayout title={copy.title} description={copy.desc} noindex={n < 3}>
+  <p class="breadcrumb"><a href="/events/">← 전체 공연</a></p>
+  <section class="head">
+    <h1>{copy.h1}</h1>
+    <p class="count mono">{n}개 공연</p>
   </section>
 
-  <AdSlot slot="tag-top" />
-
-  {groups.map((group) => (
-    <section class="month-group">
-      <h2 class="mono">{group.label.replace(/^(\d+)년 (\d+)월$/, (_m, y, mo) => `${y}.${String(mo).padStart(2, '0')}`)}</h2>
-      {group.items.map((e) => <EventCard event={e} />)}
-    </section>
-  ))}
-
-  {events.length === 0 && (
-    <p class="empty">현재 예정된 {genre} 공연이 없어요. 곧 업데이트할게요.</p>
+  {n > 0 && (
+    <ul class="facts">
+      <li>예매 중 <b class="mono">{onSale}</b></li>
+      <li>티켓오픈 예정 <b class="mono">{opens.length}</b></li>
+    </ul>
   )}
 
+  <div class="wk">
+    {opens.length > 0 && (
+      <section>
+        <h2 class="sec">티켓오픈 예정</h2>
+        <ul class="opens" set:html={opens.map(openHtml).join('')} />
+      </section>
+    )}
+
+    <AdSlot slot="tag-top" />
+
+    {groups.map((g) => (
+      <section>
+        <h2 class="sec mono">{monthHead(g.key)}</h2>
+        <ol class="rows" set:html={g.items.map(rowHtml).join('')} />
+      </section>
+    ))}
+  </div>
+
+  {n === 0 && <p class="empty">예정된 {genre} 공연이 없어요.</p>}
+
   {otherGenres.length > 0 && (
-    <section class="other-tags">
-      <p class="other-tags-label">다른 장르 보기</p>
-      <div class="other-tags-list">
-        {otherGenres.map((g) => (
-          <a class="tag-chip" href={`/tag/${genreSlug(g)}/`}>{g}</a>
-        ))}
-      </div>
-    </section>
+    <nav class="links" aria-label="다른 장르">
+      {otherGenres.map((g) => <a href={`/tag/${genreSlug(g)}/`}>{g}</a>)}
+    </nav>
   )}
 </BaseLayout>
 <style>
-  .breadcrumb { margin: 0 0 1rem; font-size: 0.88rem; }
-  .breadcrumb a { color: var(--muted); text-decoration: none; }
-  .breadcrumb a:hover { color: #fff; }
-  .intro { padding: 0.25rem 0 1.5rem; }
-  .intro h1 { margin-bottom: 0.7rem; }
-  .intro p { color: var(--fg-2); }
-  .month-group { margin-top: 2rem; }
-  .month-group h2 { font-size: 1.15rem; color: var(--muted); margin-bottom: 0.25rem; }
-  .empty { color: var(--muted); margin-top: 1.5rem; }
-  .other-tags { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.08); }
-  .other-tags-label { font-size: 0.72rem; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.6rem; }
-  .other-tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .tag-chip {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    color: var(--fg-2);
-    padding: 0.4rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    text-decoration: none;
+  .breadcrumb a { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
+  .breadcrumb a:hover { color: var(--cheese); }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; }
+  .head h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -.055em; font-weight: 900; }
+  .count { margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0 0 1.6rem; padding: 0; font-size: 0.86rem; color: var(--fg-3); }
+  .facts b { color: var(--fg); margin-left: 0.25rem; }
+  .wk section { margin-bottom: 2rem; }
+  .sec { margin: 0 0 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 1.05rem; letter-spacing: -.02em; color: var(--fg); font-weight: 800; }
+  .rows, .opens { list-style: none; margin: 0; padding: 0; }
+  .wk :global(.row) { display: grid; grid-template-columns: 6.2rem 3.5rem 1fr auto; gap: 1rem; align-items: center; padding: 0.9rem 0.2rem; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .wk :global(.row:hover strong) { color: var(--cheese); }
+  .wk :global(.d) { white-space: nowrap; font-size: 1.25rem; font-weight: 900; letter-spacing: -.04em; line-height: 1.1; }
+  .wk :global(.d small) { display: block; font-size: 0.66rem; font-weight: 500; color: var(--muted); }
+  .wk :global(.th) { width: 3.5rem; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: var(--card); display: block; }
+  .wk :global(.b) { min-width: 0; }
+  .wk :global(.b strong) { display: block; font-size: 1.02rem; line-height: 1.3; }
+  .wk :global(.b em) { display: block; font-style: normal; font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+  .wk :global(.st) { font-size: 0.76rem; font-weight: 700; white-space: nowrap; color: var(--muted); }
+  .wk :global(.st-on) { color: var(--fg); }
+  .wk :global(.st-soon) { color: var(--eye); }
+  .opens :global(li) { padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+  .opens :global(a) { color: var(--fg); text-decoration: none; font-weight: 600; }
+  .opens :global(a:hover) { color: var(--cheese); }
+  .opens :global(.mono) { color: var(--eye); margin-right: 0.6rem; font-size: 0.86rem; }
+  .empty { color: var(--fg-3); padding: 1rem 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  .links a { padding: 0.45rem 0.8rem; border: 1px solid var(--line-2); border-radius: 4px; color: var(--fg-2); text-decoration: none; font-size: 0.86rem; }
+  .links a:hover { border-color: var(--cheese); color: var(--cheese); }
+  @media (max-width: 600px) {
+    .wk :global(.row) { grid-template-columns: 4.6rem 3rem 1fr; gap: 0.7rem; }
+    .wk :global(.d) { font-size: 1.05rem; }
+    .wk :global(.th) { width: 3rem; }
+    .wk :global(.st) { grid-column: 3; justify-self: start; margin-top: -0.2rem; }
   }
-  .tag-chip:hover { background: rgba(255,255,255,0.12); color: #fff; }
-  .intro p { max-width: 38rem; color: var(--fg-3); }
-  .month-group { margin-top: 2.6rem; }
-  .month-group h2 { margin: 0 0 0.9rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: clamp(1.6rem, 4.6vw, 2.6rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; color: var(--fg); }
 </style>
