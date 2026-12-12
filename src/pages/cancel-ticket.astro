@@ -1,0 +1,220 @@
+---
+// 취켓팅 시간 알리미(2026-12-12). 공연을 고르면 예매처 규칙으로 계산한 '표가 돌아오는 시각'과
+// 캘린더 알림을 준다. 실제 취소표를 감지하지 않는다(규칙상 시각만). 계산은 lib/cancelTimes.ts.
+// 대상: 오픈이 지났거나 예매 링크가 있고, 규칙을 확인한 예매처(cancel-rules.json)에서 파는 예정 공연.
+// 푸시 구독은 한 달 4대뿐이라(2026-12-12) 알림은 어느 폰에서나 되는 캘린더 파일로 준다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { scheduleEvents, allTicketLinks, ticketOpenStages, hasTicketsOnSale } from '../lib/events';
+import { vendorOfUrl, VENDORS, type VendorId } from '../lib/vendors';
+import rulesRaw from '../data/cancel-rules.json';
+import holidaysRaw from '../data/kr-holidays.json';
+import type { VendorRule } from '../lib/cancelTimes';
+
+const rules = rulesRaw as Partial<Record<VendorId, VendorRule>>;
+const now = Date.now();
+
+interface Pick { id: string; a: string; v: string; p: string; s: string; e: string; vendor: VendorId; stages: { label: string; at: string }[] }
+const picks: Pick[] = [];
+for (const e of scheduleEvents()) {
+  if (e.saleState === 'closed') continue;
+  const stages = ticketOpenStages(e);
+  const opened = hasTicketsOnSale(e) || (stages.length > 0 && stages.every((s) => Date.parse(s.at) <= now));
+  if (!opened) continue;
+  const vendor = allTicketLinks(e).map((l) => vendorOfUrl(l.url)).find((v): v is VendorId => !!v && !!rules[v]);
+  if (!vendor) continue;
+  picks.push({ id: e.id, a: e.artist, v: e.venue, p: e.posterUrl ?? '', s: e.startDate, e: e.endDate, vendor, stages: stages.map((s) => ({ label: s.label, at: s.at })) });
+}
+const vendorNames = Object.fromEntries((Object.keys(rules) as VendorId[]).map((k) => [k, VENDORS[k].short]));
+const usedVendors = (Object.keys(rules) as VendorId[]);
+
+const title = '취켓팅 시간 알림 - 무통장 자동 취소·수수료·취소 마감 시각 계산';
+const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀리는 시각을 예매처 규칙으로 계산해요. 무통장 미입금 자동 취소, 수수료가 오르기 전, 취소 마감 직전 시각을 캘린더 알림으로 받아요.`;
+---
+<BaseLayout title={title} description={description}>
+  <section class="head">
+    <h1>취켓팅 시간</h1>
+    <p class="count mono">{picks.length}개 공연</p>
+  </section>
+
+  <div class="ct" id="ct" data-picks={JSON.stringify(picks)} data-rules={JSON.stringify(rules)} data-holidays={JSON.stringify(holidaysRaw.dates)} data-vendors={JSON.stringify(vendorNames)}>
+    <label class="pick">
+      <span class="sr">공연</span>
+      <select id="ct-event">
+        <option value="">공연 고르기</option>
+        {picks.map((p) => <option value={p.id}>{p.a}</option>)}
+      </select>
+    </label>
+
+    <div id="ct-body" hidden>
+      <a class="ev" id="ct-ev" href="#">
+        <img class="th" id="ct-th" alt="" width="56" height="76" />
+        <span class="b"><strong id="ct-name"></strong><em id="ct-meta"></em></span>
+      </a>
+      <div class="days" id="ct-days" role="group" aria-label="관람일"></div>
+
+      <ol class="tl" id="ct-list"></ol>
+      <p class="none" id="ct-none" hidden>남은 시각이 없어요.</p>
+
+      <div class="acts">
+        <a class="btn" id="ct-ics" download="cancel-ticket.ics">캘린더에 알림 추가</a>
+        <a class="btn ghost" href="/practice/#stage=cancel">취켓팅 연습</a>
+      </div>
+      <p class="src" id="ct-src"></p>
+    </div>
+  </div>
+
+  <section class="vend">
+    <h2>예매처 규칙</h2>
+    <table>
+      <thead><tr><th>예매처</th><th>무통장 입금 기한</th><th>취소 마감</th><th>확인</th></tr></thead>
+      <tbody>
+        {usedVendors.map((k) => {
+          const r = rules[k]!;
+          const dl = r.deadline;
+          return (
+            <tr>
+              <th>{VENDORS[k].short}</th>
+              <td>{r.deposit ? (r.deposit.afterDays === 0 ? '예매 당일' : r.deposit.afterDays === 1 ? '예매 다음날' : `예매 ${r.deposit.afterDays}일 뒤`) + ` ${r.deposit.time}` : '-'}</td>
+              <td>{dl ? `관람 전날 ${dl.weekday}${dl.saturday && dl.saturday !== dl.weekday ? ` · 토요일 ${dl.saturday}` : ''}${dl.sundayHoliday === 'prevBusinessDay' ? ' · 일요일·공휴일이면 앞 영업일' : ''}` : '-'}</td>
+              <td>{r.sources.map((s, i) => <a href={s.url} target="_blank" rel="noopener noreferrer">{i === 0 ? r.checkedAt.slice(5).replace('-', '/') : `출처${i + 1}`}</a>)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    <p class="warn">공연마다 규칙이 다를 수 있어요. 예매처 상품 페이지의 취소 안내가 우선이에요.</p>
+  </section>
+
+  <nav class="links">
+    <a href="/practice/#stage=cancel">취켓팅 연습</a>
+    <a href="/ticketing-clock/">티켓팅 시계</a>
+    <a href="/ticket-open/">티켓오픈 일정</a>
+  </nav>
+</BaseLayout>
+<script>
+  import { cancelTimes, showDates, fmtAt, cancelIcs, kstDate, type VendorRule } from '../lib/cancelTimes';
+  type Pick = { id: string; a: string; v: string; p: string; s: string; e: string; vendor: string; stages: { label: string; at: string }[] };
+  const root = document.getElementById('ct')!;
+  const picks: Pick[] = JSON.parse(root.dataset.picks || '[]');
+  const rules: Record<string, VendorRule> = JSON.parse(root.dataset.rules || '{}');
+  const holidays = new Set<string>(JSON.parse(root.dataset.holidays || '[]'));
+  const vendorNames: Record<string, string> = JSON.parse(root.dataset.vendors || '{}');
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const sel = $<HTMLSelectElement>('ct-event');
+  const KIND: Record<string, string> = { deposit: '무통장', fee: '수수료', deadline: '마감' };
+  let cur: Pick | null = null;
+  let day = '';
+  let icsUrl = '';
+
+  const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+  function render() {
+    const body = $('ct-body');
+    if (!cur) { body.hidden = true; return; }
+    body.hidden = false;
+    const p = cur;
+    const r = rules[p.vendor];
+    ($('ct-ev') as HTMLAnchorElement).href = `/events/${p.id}/`;
+    const th = $<HTMLImageElement>('ct-th');
+    th.hidden = !p.p; if (p.p) th.src = p.p;
+    $('ct-name').textContent = p.a;
+    $('ct-meta').textContent = `${p.v} · ${vendorNames[p.vendor] ?? ''}`;
+
+    const today = kstDate(Date.now());
+    const dates = showDates(p.s, p.e).filter((d) => d >= today);
+    if (!dates.includes(day)) day = dates[0] ?? p.s;
+    const days = $('ct-days');
+    days.hidden = dates.length < 2;
+    days.innerHTML = dates.map((d) => `<button type="button" class="day${d === day ? ' is-on' : ''}" data-d="${d}" aria-pressed="${d === day}">${md(d)}</button>`).join('');
+
+    const now = Date.now();
+    const items = cancelTimes({ showDate: day, stages: p.stages, rule: r, holidays }).filter((x) => Date.parse(x.at) > now - 10 * 60_000);
+    const list = $('ct-list');
+    const next = items.find((x) => Date.parse(x.at) > now);
+    list.innerHTML = items.map((x) => `<li class="it${x === next ? ' is-next' : ''}"><span class="at mono">${fmtAt(x.at)}</span><span class="k">${KIND[x.kind]}</span><span class="t"><strong>${x.title}</strong><em>${x.sub}</em></span></li>`).join('');
+    $('ct-none').hidden = items.length > 0;
+
+    const ics = $<HTMLAnchorElement>('ct-ics');
+    if (icsUrl) URL.revokeObjectURL(icsUrl);
+    ics.hidden = items.length === 0;
+    if (items.length) {
+      const body = cancelIcs(p.a, `https://jikgwannyang.com/events/${p.id}/`, items.map((x, i) => ({ ...x, uid: `${p.id}-${day}-cancel-${x.kind}-${i}` })));
+      icsUrl = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }));
+      ics.href = icsUrl;
+      ics.download = `취켓팅-${p.id}-${day}.ics`;
+    }
+    $('ct-src').innerHTML = `${vendorNames[p.vendor] ?? ''} 규칙 · ${r.checkedAt.slice(5).replace('-', '/')} 확인`;
+  }
+
+  function choose(id: string) {
+    cur = picks.find((p) => p.id === id) ?? null;
+    sel.value = cur ? cur.id : '';
+    day = '';
+    render();
+  }
+  sel.addEventListener('change', () => {
+    choose(sel.value);
+    history.replaceState(null, '', sel.value ? `#${sel.value}` : location.pathname);
+  });
+  $('ct-days').addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.day');
+    if (!b) return;
+    day = b.dataset.d ?? '';
+    render();
+  });
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  choose(picks.some((p) => p.id === fromHash) ? fromHash : '');
+</script>
+<style>
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
+  .head h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -.055em; font-weight: 900; }
+  .count { margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .pick select { width: 100%; font: inherit; font-size: 1rem; color: var(--fg); background: var(--card); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.75rem 0.9rem; }
+  .ev { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.9rem; align-items: center; margin: 1.2rem 0 0.8rem; color: inherit; text-decoration: none; }
+  .ev:hover strong { color: var(--cheese); }
+  .th { width: 3.5rem; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: var(--card); display: block; height: auto; }
+  .b strong { display: block; font-size: 1.05rem; line-height: 1.3; }
+  .b em { display: block; font-style: normal; font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+
+  .days { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+  .days[hidden] { display: none; }
+  .days :global(.day) { font: inherit; font-size: 0.86rem; color: var(--fg-2); background: transparent; border: 1px solid var(--line-2); border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; }
+  .days :global(.day.is-on) { background: var(--btn); color: var(--ink); border-color: var(--btn); }
+
+  .tl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .tl :global(.it) { display: grid; grid-template-columns: 8.4rem 3.6rem 1fr; gap: 0.8rem; align-items: baseline; padding: 0.85rem 0.2rem; border-bottom: 1px solid var(--line); }
+  .tl :global(.at) { font-size: 0.95rem; color: var(--fg-2); white-space: nowrap; }
+  .tl :global(.is-next .at) { color: var(--eye); font-weight: 700; }
+  .tl :global(.k) { font-size: 0.74rem; color: var(--muted); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.05rem 0.35rem; text-align: center; }
+  .tl :global(.t strong) { display: block; font-size: 0.95rem; }
+  .tl :global(.t em) { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+  .none { color: var(--fg-3); padding: 1rem 0; }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0.5rem; }
+  .btn { display: inline-block; padding: 0.65rem 1rem; border-radius: 6px; background: var(--btn); color: var(--ink); font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+  .btn[hidden] { display: none; }
+  .btn.ghost { background: transparent; color: var(--fg-2); border: 1px solid var(--line-2); }
+  .btn.ghost:hover { border-color: var(--fg-2); }
+  .src { font-size: 0.78rem; color: var(--muted); margin: 0.4rem 0 0; }
+
+  .vend { margin-top: 2.6rem; }
+  .vend h2 { margin: 0 0 0.6rem; font-size: 1.05rem; color: var(--fg-2); }
+  .vend table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .vend th, .vend td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; word-break: keep-all; }
+  .vend thead th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+  .vend td { color: var(--fg-2); }
+  .vend td a { color: var(--cheese); text-decoration: none; margin-right: 0.4rem; }
+  .warn { font-size: 0.8rem; color: var(--fg-3); margin: 0.6rem 0 0; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  .links a { padding: 0.45rem 0.8rem; border: 1px solid var(--line-2); border-radius: 4px; color: var(--fg-2); text-decoration: none; font-size: 0.86rem; }
+  .links a:hover { border-color: var(--cheese); color: var(--cheese); }
+
+  @media (max-width: 600px) {
+    .tl :global(.it) { grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; }
+    .tl :global(.t) { grid-column: 1 / -1; }
+    .vend table { font-size: 0.78rem; }
+  }
+</style>

@@ -14,6 +14,11 @@ import type { ConcertEvent } from '../lib/events';
 import { ticketOpenStages, hasTicketsOnSale } from '../lib/events';
 import { getVenueInfo } from '../lib/venues';
 import { nextStepKind } from '../lib/nextStep';
+import { allTicketLinks } from '../lib/events';
+import { vendorOfUrl, type VendorId } from '../lib/vendors';
+import { cancelTimes, showDates, fmtAt, kstDate, type VendorRule } from '../lib/cancelTimes';
+import cancelRules from '../data/cancel-rules.json';
+import holidaysRaw from '../data/kr-holidays.json';
 interface Props { event: ConcertEvent }
 const { event } = Astro.props;
 
@@ -22,6 +27,20 @@ const scheduled = (event.status ?? 'scheduled') === 'scheduled';
 const onSale = hasTicketsOnSale(event);
 const closed = event.saleState === 'closed';
 const built = nextStepKind({ start: event.startDate, end: event.endDate, stages, onSale, closed }, Date.now());
+// 예매 중일 때: 규칙을 확인한 예매처(cancel-rules.json)면 다음 취켓팅 시각을 보여 주고 /cancel-ticket/으로 보낸다.
+const rules = cancelRules as Partial<Record<VendorId, VendorRule>>;
+const cancelVendor = allTicketLinks(event).map((l) => vendorOfUrl(l.url)).find((v): v is VendorId => !!v && !!rules[v]);
+const cancelRule = cancelVendor ? rules[cancelVendor] : undefined;
+const nextCancel = (nowMs: number) => {
+  if (!cancelRule) return null;
+  const today = kstDate(nowMs);
+  for (const d of showDates(event.startDate, event.endDate).filter((x) => x >= today)) {
+    const hit = cancelTimes({ showDate: d, stages, rule: cancelRule, holidays: new Set(holidaysRaw.dates) }).find((x) => Date.parse(x.at) > nowMs);
+    if (hit) return hit;
+  }
+  return null;
+};
+const builtCancel = nextCancel(Date.now());
 const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIComponent(event.venue)}` : '/return-trip/';
 ---
 {scheduled && (
@@ -34,6 +53,8 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
     data-on-sale={onSale ? '1' : '0'}
     data-closed={closed ? '1' : '0'}
     data-stages={JSON.stringify(stages)}
+    data-cancel-rule={cancelRule ? JSON.stringify(cancelRule) : undefined}
+    data-holidays={cancelRule ? JSON.stringify(holidaysRaw.dates) : undefined}
     hidden={built.kind === 'none'}
   >
     <div class="now-item" data-now-kind="soon" hidden={built.kind !== 'soon'}>
@@ -47,10 +68,22 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
     <div class="now-item" data-now-kind="sale" hidden={built.kind !== 'sale'}>
       <div class="now-text">
         <p class="now-k">예매 중 · 공연까지 <span class="mono" data-now-days>{built.days}</span>일</p>
-        <p class="now-s">매진이어도 취소표는 예고 없이 풀려요</p>
-        <p class="now-sub">뜨는 순간 누를 수 있게 손을 풀어 두세요.</p>
+        {cancelRule ? (
+          <>
+            <p class="now-s" data-cancel-next hidden={!builtCancel}>다음 취켓팅 <em class="mono" data-cancel-at>{builtCancel ? fmtAt(builtCancel.at) : ''}</em></p>
+            <p class="now-sub" data-cancel-sub hidden={!builtCancel}><span data-cancel-title>{builtCancel?.title}</span> · <a href="/practice/#stage=cancel">취켓팅 연습</a></p>
+            <p class="now-s" data-cancel-none hidden={!!builtCancel}>취소 마감이 지났어요</p>
+          </>
+        ) : (
+          <>
+            <p class="now-s">매진이어도 취소표는 예고 없이 풀려요</p>
+            <p class="now-sub">뜨는 순간 누를 수 있게 손을 풀어 두세요.</p>
+          </>
+        )}
       </div>
-      <a class="now-btn" href="/practice/#stage=cancel">취켓팅 연습하기</a>
+      {cancelRule
+        ? <a class="now-btn" href={`/cancel-ticket/#${event.id}`}>취켓팅 시간·알림</a>
+        : <a class="now-btn" href="/practice/#stage=cancel">취켓팅 연습하기</a>}
     </div>
     <div class="now-item" data-now-kind="week" hidden={built.kind !== 'week'}>
       <div class="now-text">
@@ -60,7 +93,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         </p>
         <p class="now-sub">
           {event.venue}에서 돌아오는 차편을 먼저 확인하세요. <a href="#venue">공연장 가는 길</a>
-          <span data-now-practice="cancel" hidden={built.practice !== 'cancel'}> · 취소표를 노린다면 <a href="/practice/#stage=cancel">취켓팅 연습</a></span>
+          <span data-now-practice="cancel" hidden={built.practice !== 'cancel'}> · 취소표를 노린다면 {cancelRule ? <a href={`/cancel-ticket/#${event.id}`}>취켓팅 시간</a> : <a href="/practice/#stage=cancel">취켓팅 연습</a>}</span>
           <span data-now-practice="ticketing" hidden={built.practice !== 'ticketing'}> · 예매 전이라면 <a href="/practice/">티켓팅 연습</a></span>
         </p>
       </div>
@@ -70,6 +103,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
 )}
 <script>
   import { nextStepKind } from '../lib/nextStep';
+  import { cancelTimes, showDates, fmtAt, kstDate, type VendorRule } from '../lib/cancelTimes';
   const box = document.querySelector<HTMLElement>('[data-now]');
   if (box) {
     let stages = [];
@@ -78,6 +112,25 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
     box.hidden = now.kind === 'none';
     box.querySelectorAll<HTMLElement>('[data-now-kind]').forEach((el) => { el.hidden = el.dataset.nowKind !== now.kind; });
     box.querySelectorAll<HTMLElement>('[data-now-practice]').forEach((el) => { el.hidden = el.dataset.nowPractice !== now.practice; });
+    // 빌드 뒤 시간이 지나면 다음 취켓팅 시각을 다시 고른다.
+    if (box.dataset.cancelRule) {
+      try {
+        const rule: VendorRule = JSON.parse(box.dataset.cancelRule);
+        const holidays = new Set<string>(JSON.parse(box.dataset.holidays ?? '[]'));
+        const nowMs = Date.now();
+        const today = kstDate(nowMs);
+        let hit = null;
+        for (const d of showDates(box.dataset.start ?? '', box.dataset.end ?? '').filter((x) => x >= today)) {
+          hit = cancelTimes({ showDate: d, stages, rule, holidays }).find((x) => Date.parse(x.at) > nowMs) ?? null;
+          if (hit) break;
+        }
+        const q = (k: string) => box.querySelector<HTMLElement>(`[data-cancel-${k}]`);
+        if (q('next')) q('next')!.hidden = !hit;
+        if (q('sub')) q('sub')!.hidden = !hit;
+        if (q('none')) q('none')!.hidden = !!hit;
+        if (hit) { q('at')!.textContent = fmtAt(hit.at); q('title')!.textContent = hit.title; }
+      } catch { /* 빌드 시점 표시를 그대로 둔다 */ }
+    }
     const days = box.querySelector('[data-now-days]');
     if (days) days.textContent = String(now.days);
     const week = box.querySelector('[data-now-week]');
@@ -97,7 +150,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
 <style>
   .now { margin: 2rem 0 0; padding: 1.1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .now-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; }
-  .now-item[hidden] { display: none; }
+  .now-item[hidden], .now [hidden] { display: none; }
   .now-text { flex: 1 1 18rem; min-width: 0; }
   .now-k { margin: 0; font-size: 0.8rem; color: var(--muted); }
   .now-s { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; color: var(--fg); }
