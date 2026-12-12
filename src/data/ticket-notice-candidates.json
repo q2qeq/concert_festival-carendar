@@ -259,5 +259,19 @@
     "showDate": "2026-12-20 (검색 스니펫 기준, 미확인)",
     "discoveredAt": "2026-12-10",
     "note": "인터파크(NOL) - 검색 스니펫 기반, 원문 미확인. 스니펫에 첫 한국 단독 공연, 12/20 롤링홀, 10/29 낮 12시 오픈으로 나옴. 이미 예매 중인 공연으로 보이나 보도 2곳 교차 확인을 못 함."
+  },
+  {
+    "artist": "kanekoayano (카네코 아야노)",
+    "source": ["nol-upcoming"],
+    "sourceUrl": [
+      "https://nol.yanolja.com/ticket/display/upcoming?genre=concert",
+      "https://nol.yanolja.com/ticket/products/26017705"
+    ],
+    "noticeTitle": "kanekoayano Live in Seoul 2027",
+    "ticketOpenAt": "2026-12-17T14:00:00+09:00",
+    "venue": "무신사개러지",
+    "showDate": "2027-01-27 (목록 카드의 포스터 이미지에 \"2027.01.27 8PM musinsa garage\"로 보이나 글자가 작아 확실하지 않음 - 상품 페이지 미열람)",
+    "discoveredAt": "2026-12-12",
+    "note": "NOL 오픈 예정(콘서트) 목록에서 발견. 오픈 시각 12/17 14:00과 공연장은 목록에 있지만, 공연일은 작은 포스터 이미지로만 봤고 보도·아티스트 공식 채널에서 서울 공연을 확인하지 못함(WebSearch 2건, 2026-12-12). 2-b 기준(보도 2곳 일치)에 못 미쳐 후보로 둠. 포스터에 AFF CONCERTS PRESENTS 표기. 가격·선예매 여부 미확인. 상품 주소 숫자는 목록 카드 링크에서 읽음."
   }
 ]

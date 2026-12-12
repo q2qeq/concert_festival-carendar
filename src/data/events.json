@@ -8656,7 +8656,41 @@
     },
     "seoTitle": "혼자서 풀 밴드 소리 내는 FKJ 12월 6일 킨텍스 Tyber 투어",
     "seoDescription": "색소폰·키보드·기타를 루프로 쌓아 혼자 밴드 소리를 만드는 FKJ가 12월 6일 킨텍스에서 3집 Tyber 투어 공연을 해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "setlists": [
+      {
+        "label": "2026 고양 공연 셋리스트",
+        "date": "2026-12-06",
+        "venue": "킨텍스 제2전시장 10홀",
+        "songs": [
+          "Intro",
+          "Soulmates",
+          "Instant Need",
+          "Lying Together (Interlude)",
+          "Lying Together",
+          "The Twins",
+          "Roof Over Mi Head",
+          "Tadow",
+          "Changes Rising",
+          "Vibin' Out",
+          "Clear",
+          "Losing My Way",
+          "How Much Does It Take to Shift It All",
+          "Georgia on My Mind",
+          "Burst",
+          "Little Little Voice",
+          "Different Masks For Different Days",
+          "Love Is Everywhere",
+          "100 Roses",
+          "Ylang Ylang",
+          "(앵콜) Journey",
+          "(앵콜) Cashew",
+          "(앵콜) Does It Exist",
+          "(앵콜) Clair de lune"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/fkj/2026/kintex-hall-10-goyang-si-south-korea-5b71f7f8.html"
+      }
+    ]
   },
   {
     "id": "zazen-boys-seoul-2026-12",
@@ -8708,7 +8742,38 @@
     },
     "seoTitle": "넘버걸 무카이 슈토쿠의 자젠보이즈 12/6 무신사 개러지",
     "seoDescription": "전 넘버걸 무카이 슈토쿠가 이끄는 자젠보이즈가 12월 6일 무신사 개러지에서 MATSURI SESSION IN SEOUL 2026 공연을 해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트",
+        "date": "2026-12-06",
+        "venue": "무신사 개러지",
+        "songs": [
+          "DANBIRA",
+          "HIMITSU GIRL'S TOP SECRET",
+          "Weekend",
+          "MABOROSHI IN MY BLOOD",
+          "IKASAMA LOVE",
+          "Anminbou",
+          "Happou Bijin",
+          "Potato Salad",
+          "COLD BEAT",
+          "Friday Night",
+          "Doronuma",
+          "Yureru",
+          "Blue Thunder",
+          "Tchaikovsky de Yoroshiku",
+          "Eien Shoujo",
+          "I Don't Wanna Be With You / The City Dreaming",
+          "Haretsuon no Asa",
+          "Rando",
+          "Muneyake Udon no Tsukurikata",
+          "(앵콜) Honnoji",
+          "(앵콜) Asobi"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/zazen-boys/2026/musinsa-garage-seoul-south-korea-737ec2a1.html"
+      }
+    ]
   },
   {
     "id": "slowdive-seoul-2026-12",
@@ -14359,9 +14424,9 @@
     "city": "서울",
     "startDate": "2027-04-03",
     "endDate": "2027-04-03",
-    "description": "일본 4인조 록 밴드 THE ORAL CIGARETTES의 첫 내한 단독 공연 \"WHAT'S GOOD? ASIA in Seoul\"이에요. 2027년 4월 3일(토) 오후 6시 예스24 라이브홀에서 열리고, 관람 시간은 약 100분이에요. 예스24 티켓 단독 판매이고 티켓은 12월 11일(금) 오후 6시에 열려요. 1층 스탠딩과 2층 좌석 모두 110,000원이에요.",
+    "description": "일본 4인조 록 밴드 THE ORAL CIGARETTES의 첫 내한 단독 공연 \"WHAT'S GOOD? ASIA in Seoul\"이에요. 2027년 4월 3일(토) 오후 6시 예스24 라이브홀에서 열리고, 관람 시간은 약 100분이에요. 예매는 예스24 티켓 단독이고 12월 11일(금) 오후 6시에 열렸어요. 1층 스탠딩과 2층 좌석 모두 110,000원이에요.",
     "schedule": "4/3(토) 오후 6시, 약 100분, 초등학생 이상",
-    "note": "주최 엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 상품 페이지는 11/30 기준 아직 공지에 연결되지 않음(오픈 전). 11/30 공지 재확인: 러닝타임 100분이라 schedule의 90분을 고침, 포스터는 공지 첨부 이미지.",
+    "note": "주최 엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 상품 페이지는 11/30 기준 아직 공지에 연결되지 않음(오픈 전). 11/30 공지 재확인: 러닝타임 100분이라 schedule의 90분을 고침, 포스터는 공지 첨부 이미지. 12/12: 공지 18878의 상세보기가 상품 61287로 이어져 예매 링크로 넣음. 상품 페이지는 예스24 봇 차단으로 열지 못해 saleState 미기재.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-11 오후 6시 - 예스24 티켓 단독판매",
     "ticketOpenAt": "2026-12-11T18:00:00+09:00",
@@ -14422,9 +14487,15 @@
       },
       "checkedAt": "2026-12-01"
     },
-    "seoTitle": "노라가미 오프닝 오럴 시가렛츠 첫 내한, 티켓은 12월 11일",
-    "seoDescription": "애니메이션 '노라가미 ARAGOTO' 오프닝의 THE ORAL CIGARETTES가 4월 3일 예스24 라이브홀에서 첫 내한 단독 공연을 해요. 티켓은 12월 11일 오후 6시에 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoTitle": "노라가미 오프닝 오럴 시가렛츠 첫 내한, 4/3 예스24 라이브홀 스탠딩·지정석",
+    "seoDescription": "'노라가미 ARAGOTO' 오프닝을 부른 THE ORAL CIGARETTES의 서울 단독 공연이에요. 예스24 티켓 단독 예매, 스탠딩·지정석 모두 11만 원, 1인 2매.",
+    "seoWrittenAt": "2026-12-12",
+    "ticketLinks": [
+      {
+        "vendor": "예스24 티켓",
+        "url": "https://ticket.yes24.com/Perf/61287"
+      }
+    ]
   },
   {
     "id": "yoasobi-korea-2027-04",
@@ -15259,9 +15330,9 @@
     "city": "서울",
     "startDate": "2027-02-21",
     "endDate": "2027-02-21",
-    "description": "일본 밴드 신세이 카맛테쨩(Shinsei Kamattechan)의 두 번째 내한 단독 공연 「17세의 처방전」이에요. 2027년 2월 21일(일) 오후 7시 예스24 라이브홀에서 100분 동안 열려요. 애니메이션 '진격의 거인 The Final Season' 오프닝 '僕の戦争'을 부른 밴드예요. 티켓은 12월 11일(금) 오후 6시 멜론티켓에서 열리고 전석 110,000원이에요.",
+    "description": "일본 밴드 신세이 카맛테쨩(Shinsei Kamattechan)의 두 번째 내한 단독 공연 「17세의 처방전」이에요. 2027년 2월 21일(일) 오후 7시 예스24 라이브홀에서 100분 동안 열려요. 애니메이션 '진격의 거인 The Final Season' 오프닝 '僕の戦争'을 부른 밴드예요. 멜론티켓에서 예매 중이고 전석 110,000원이에요.",
     "schedule": "2/21(일) 오후 7시, 100분, 전체 관람가",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최·주관 ㈜이릴레반트. 멜론 csoon 13441(12/2 등록), 상품 214468 대조(공연명·2027.02.21·예스24 라이브홀 일치).",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최·주관 ㈜이릴레반트. 멜론 csoon 13441(12/2 등록), 상품 214468 대조(공연명·2027.02.21·예스24 라이브홀 일치). 12/12: 멜론 214468 날짜·시간 선택과 전석 잔여 표시 확인 → open. 예스24 공지에도 올라와 있었으나(12/11 목록) 상품 링크는 확인 못 함.",
     "funFacts": [
       "'진격의 거인' 원작자 이사야마 하지메가 이 밴드의 팬이라고 밝혀 왔고, Season 2 주제가 '夕暮れの鳥'도 그의 요청으로 성사됐어요."
     ],
@@ -15274,8 +15345,8 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214468"
       }
     ],
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-04",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-12",
     "prices": [
       {
         "label": "전석",
@@ -15325,9 +15396,9 @@
       },
       "checkedAt": "2026-12-04"
     },
-    "seoTitle": "진격의 거인 오프닝 그 밴드 신세이 카맛테쨩, 2/21 서울 두 번째 내한",
-    "seoDescription": "'진격의 거인 The Final Season' 오프닝 '僕の戦争'의 신세이 카맛테쨩이 2월 21일 오후 7시 예스24 라이브홀에 와요. 예매는 12월 11일 오후 6시 멜론티켓, 전석 11만 원.",
-    "seoWrittenAt": "2026-12-04",
+    "seoTitle": "신세이 카맛테쨩 두 번째 내한 「17세의 처방전」, 멜론티켓 예매 중",
+    "seoDescription": "2월 21일 일요일 오후 7시 예스24 라이브홀, 100분. '진격의 거인 The Final Season' 오프닝 '僕の戦争'을 부른 밴드예요. 전석 11만 원.",
+    "seoWrittenAt": "2026-12-12",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/2026120211425453b772c0-1e72-4df6-bd7f-727009ef12bc.jpg"
   },
   {
@@ -16450,5 +16521,143 @@
         "url": "https://ticket.yes24.com/Perf/61358"
       }
     ]
+  },
+  {
+    "id": "bleech-9-3-babo-seoul-2027-02",
+    "artist": "Bleech 9:3 · BABO",
+    "aliases": [
+      "Bleech 9:3",
+      "Bleech",
+      "블리치 9:3",
+      "BABO",
+      "바보"
+    ],
+    "genre": "팝/락",
+    "venue": "예스24 원더로크홀",
+    "city": "서울",
+    "startDate": "2027-02-24",
+    "endDate": "2027-02-24",
+    "description": "아일랜드 더블린에서 결성된 밴드 Bleech 9:3의 첫 내한 공연이에요. 2027년 2월 24일(수) 오후 8시 예스24 원더로크홀에서 열리고, 가면을 쓰고 활동하는 3인조 BABO가 먼저 무대에 올라 두 팀이 차례로 2시간을 채워요. 티켓은 12월 14일(월) 낮 12시 예스24 티켓 단독으로 열려요.",
+    "schedule": "2/24(수) 오후 8시",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최·주관 매니아. 예스24 공지 18970(12/10 등록). 공연일·시각·공연장은 공지 포스터 이미지(2027 02.24 8pm, Yes24 Wanderloch Hall)에서 읽음. 공지의 상세보기가 상품 61559로 이어짐(포스터 파일명도 61559) - 상품 페이지를 못 열어 예매 링크는 12/14 오픈 뒤 확인하고 넣을 것(https://ticket.yes24.com/Perf/61559). 예스24 상품 페이지는 봇 차단으로 열지 못해 saleState·가격 미기재. 가격·연령·매수 제한은 공지에 없음.",
+    "funFacts": [
+      "Bleech 9:3은 더블린의 알코올 중독 회복 모임에서 만난 멤버들이 꾸린 밴드예요.",
+      "벨기에 록 베르히터를 비롯한 유럽 페스티벌 무대에 섰어요.",
+      "BABO는 2026년 11월 강서호박나이트에서 첫 단독 공연을 매진시켰어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-14 낮 12시 - 예스24 티켓 단독판매",
+    "ticketOpenAt": "2026-12-14T12:00:00+09:00",
+    "facts": {
+      "startTime": "오후 8시",
+      "checkedAt": "2026-12-12",
+      "source": {
+        "label": "예스24 티켓 오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=18970"
+      }
+    },
+    "sources": [
+      {
+        "label": "Bleech 9:3 BABO 티켓 오픈 안내 - 예스24 티켓 (2026-12-10)",
+        "url": "https://ticket.yes24.com/Notice#id=18970"
+      }
+    ],
+    "addedAt": "2026-12-12",
+    "signatureSong": null,
+    "seoTitle": "더블린에서 온 Bleech 9:3 첫 내한, 가면 3인조 BABO와 2/24 원더로크홀",
+    "seoDescription": "2월 24일 수요일 오후 8시 예스24 원더로크홀. BABO가 먼저 서고 Bleech 9:3이 이어 두 시간을 채워요. 예매는 12월 14일 낮 12시 예스24 단독.",
+    "seoWrittenAt": "2026-12-12",
+    "posterUrl": "/posters/bleech-9-3-babo-seoul-2027-02.webp",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261210/20261210-61559.jpg"
+  },
+  {
+    "id": "hololive-our-new-symphony-seoul-2027-01",
+    "artist": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul",
+    "aliases": [
+      "hololive",
+      "hololive Concert",
+      "Our New Symphony",
+      "홀로라이브",
+      "ホロライブ",
+      "홀로라이브 오케스트라",
+      "진솔",
+      "FLASIC",
+      "플래직",
+      "AZKi",
+      "Tsunomaki Watame",
+      "Ninomae Ina'nis",
+      "Kazama Iroha"
+    ],
+    "genre": "J-POP",
+    "venue": "KBS홀",
+    "city": "서울",
+    "startDate": "2027-01-23",
+    "endDate": "2027-01-24",
+    "description": "홀로라이브의 노래를 오케스트라 연주로 듣는 공연이에요. 2027년 1월 23일(토) 오후 5시와 24일(일) 오후 2시 여의도 KBS홀에서 열리고, 진솔이 지휘하는 FLASIC Symphony Orchestra & Band가 연주해요. 티켓은 12월 18일(금) 오후 6시 멜론티켓 단독으로 열려요.",
+    "schedule": "1/23(토) 오후 5시, 1/24(일) 오후 2시",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 공동 주최·주관 에스엠지홀딩스·플래직, 원작·협력 COVER Corp. 멜론 csoon 13492(12/10 등록). 상품 페이지 아직 없음 - 12/18 오픈 뒤 상품 링크 채울 것. 출연진 9명 중 공지에 보인 이름은 진솔·AZKi·Tsunomaki Watame·Ninomae Ina'nis·Kazama Iroha 5명(나머지는 펼쳐지지 않음). 홀로라이브 탤런트가 무대에 어떤 식으로 나오는지는 공지에 없어 소개문에 쓰지 않음. 오케스트라 공연이라 대표곡 안 넣음.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-18 오후 6시 - 멜론티켓 단독판매",
+    "ticketOpenAt": "2026-12-18T18:00:00+09:00",
+    "prices": [
+      {
+        "label": "VIP석",
+        "price": 148000
+      },
+      {
+        "label": "피트석",
+        "price": 129000
+      },
+      {
+        "label": "R석",
+        "price": 108000
+      },
+      {
+        "label": "S석",
+        "price": 90000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-12",
+    "pricesSource": {
+      "label": "멜론티켓 티켓 오픈 안내",
+      "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+    },
+    "facts": {
+      "runningTime": "약 150분 (인터미션 포함)",
+      "age": "미취학 아동 입장 불가",
+      "items": [
+        {
+          "label": "시작 시각",
+          "rows": [
+            {
+              "label": "1/23(토)",
+              "value": "오후 5시"
+            },
+            {
+              "label": "1/24(일)",
+              "value": "오후 2시"
+            }
+          ]
+        }
+      ],
+      "checkedAt": "2026-12-12",
+      "source": {
+        "label": "멜론티켓 티켓 오픈 안내",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+      }
+    },
+    "sources": [
+      {
+        "label": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul 티켓 오픈 안내 - 멜론티켓 (2026-12-10)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+      }
+    ],
+    "addedAt": "2026-12-12",
+    "signatureSong": null,
+    "seoTitle": "홀로라이브 노래를 오케스트라로, Our New Symphony 서울 1/23·24 KBS홀",
+    "seoDescription": "진솔 지휘, FLASIC Symphony Orchestra & Band 연주로 이틀 동안 열려요. VIP 148,000원부터 S석 90,000원까지, 멜론티켓 단독 예매는 12월 18일 오후 6시.",
+    "seoWrittenAt": "2026-12-12",
+    "posterUrl": "/posters/hololive-our-new-symphony-seoul-2027-01.webp",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/20261211170217ca6134f2-0195-46c5-8c7e-9925b3f10081.png"
   }
 ]
