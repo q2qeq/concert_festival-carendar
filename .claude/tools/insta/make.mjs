@@ -115,18 +115,18 @@ const posts = {
   post1: [
     () => `<div class="s"><p class="k">직관냥 · 티켓팅 도구</p>
       <h1>앱 설치 없이<br><em>티켓팅 알림</em></h1>
-      <p class="sub">사이트에서 알림 받기만 누르면 돼요</p>
+      <p class="sub">공연마다 알림 받기만 눌러 두면 끝</p>
       <div class="cover-cat">${cat('ticket', 'duo', 640)}</div></div>`,
     () => `<div class="s"><h2>오픈 직전,<br><em>폰이 먼저</em> 알려줘요</h2>
       <p class="sub">하루 전 · 30분 전 · 10분 전</p>
       <div class="phones" style="margin-top:44px">${pushLock(372)}</div></div>`,
-    () => `<div class="s"><h2>캘린더로도<br><em>받을 수 있어요</em></h2>
-      <p class="sub">.ics로 저장하면 <span class="eye">하루 전 · 10분 전</span> 알림이 와요</p>
+    () => `<div class="s"><h2>알림이 안 되는 폰은<br><em>캘린더로</em></h2>
+      <p class="sub">.ics로 저장하면 <span class="eye">하루 전 · 10분 전</span> 알람까지</p>
       ${shot('ticket-open-rows', 820, 760)}</div>`,
     () => `<div class="s"><h2>매진이어도<br><em>취소표 시간</em>은 있어요</h2>
       <p class="sub">무통장 자동 취소 · 수수료 오르기 전<br>취소 마감 직전</p>
       ${shot('cancel-ticket', 840, 700)}</div>`,
-    () => `<div class="s"><h2>예매처 규칙으로<br>계산해요</h2>
+    () => `<div class="s"><h2>예매처마다<br><em>취소 마감</em>이 달라요</h2>
       <table>
         <tr><th>NOL 티켓</th><td>관람 전날 17:00<br>전날이 토요일이면 11:00</td></tr>
         <tr><th>예스24</th><td>관람 전날 17:00 · 토요일 11:00<br>일요일·공휴일이면 앞 영업일</td></tr>
@@ -134,7 +134,7 @@ const posts = {
         <tr><th>티켓링크</th><td>관람 전날 17:00</td></tr>
       </table>
       <p class="note">2026년 12월 12일 각 예매처 안내 기준<br>공연별 공지가 있으면 그쪽이 우선이에요</p></div>`,
-    () => `<div class="s"><h2>프로필 링크에서<br>바로 써 보세요</h2>
+    () => `<div class="s"><h2>다음 오픈,<br>알림 켜 두고 가요</h2>
       <div class="cta">직관냥 → 도구</div>
       <p class="url">jikgwannyang.com</p>
       <p class="path">티켓오픈 일정 · 취켓팅 시간</p>
@@ -148,14 +148,14 @@ const posts = {
     () => `<div class="s"><h2>초록 좌석이 뜨면<br><em>바로 누르기</em></h2>
       <p class="sub">포도알 잡는 손을 미리 풀어요</p>
       <div class="phones" style="margin-top:44px">${phoneShot('phone-practice', 380)}</div></div>`,
-    () => `<div class="s"><h2>예매처마다<br>따로 연습해요</h2>
+    () => `<div class="s"><h2>예매처 골라서<br>연습하기</h2>
       <div class="chips"><span class="chip">NOL 티켓</span><span class="chip">예스24</span><span class="chip">멜론티켓</span><span class="chip">티켓링크</span></div>
       ${shot('practice-start', 780, 760)}</div>`,
     () => `<div class="s"><h2>오픈 전엔<br><em>티켓팅 시계</em></h2>
-      <p class="sub">표준시 서버에 맞춘 밀리초 시계</p>
+      <p class="sub">표준시 서버에 맞춘 밀리초 단위</p>
       ${shot('ticketing-clock', 860)}
-      <p class="sub" style="margin-top:44px">오픈 시각을 넣으면 카운트다운도 돼요</p></div>`,
-    () => `<div class="s"><h2>프로필 링크에서<br>바로 해 보세요</h2>
+      <p class="sub" style="margin-top:44px">오픈 시각 넣으면 카운트다운까지</p></div>`,
+    () => `<div class="s"><h2>한 판 해 보고 가요</h2>
       <div class="cta">직관냥 → 도구</div>
       <p class="url">jikgwannyang.com</p>
       <p class="path">티켓팅 연습 · 티켓팅 시계 · 취켓팅 단계</p>
