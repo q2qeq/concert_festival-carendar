@@ -5,11 +5,13 @@
     "sources": [
       {
         "label": "NOL 상품 페이지 취소 및 환불 안내사항(한스 짐머 수원)",
-        "url": "https://nol.yanolja.com/ticket/products/26010712"
+        "url": "https://nol.yanolja.com/ticket/products/26010712",
+        "short": "취소 안내"
       },
       {
         "label": "NOL 상품 페이지 취소 및 환불 규정(마룬5)",
-        "url": "https://nol.yanolja.com/ticket/products/26011315"
+        "url": "https://nol.yanolja.com/ticket/products/26011315",
+        "short": "마룬5 상품 안내"
       }
     ],
     "deposit": {
@@ -43,15 +45,18 @@
     "sources": [
       {
         "label": "예스24 티켓 취소/환불 안내",
-        "url": "https://m.ticket.yes24.com/UserGuide/Cancel"
+        "url": "https://m.ticket.yes24.com/UserGuide/Cancel",
+        "short": "취소 안내"
       },
       {
         "label": "예스24 티켓 FAQ(무통장 입금·자동 취소)",
-        "url": "https://m.yes24.com/Help/Faq?faqGb=38"
+        "url": "https://m.yes24.com/Help/Faq?faqGb=38",
+        "short": "FAQ"
       },
       {
         "label": "예스24 티켓 예매/취소 수수료",
-        "url": "https://m.ticket.yes24.com/UserGuide/Commission"
+        "url": "https://m.ticket.yes24.com/UserGuide/Commission",
+        "short": "수수료"
       }
     ],
     "deposit": {
@@ -87,11 +92,13 @@
     "sources": [
       {
         "label": "멜론티켓 이용안내(취소·환불)",
-        "url": "https://ticket.melon.com/customerservice/howto.htm"
+        "url": "https://ticket.melon.com/customerservice/howto.htm",
+        "short": "이용안내"
       },
       {
         "label": "멜론티켓 FAQ",
-        "url": "https://ticket.melon.com/customerservice/faq.htm"
+        "url": "https://ticket.melon.com/customerservice/faq.htm",
+        "short": "FAQ"
       }
     ],
     "deadline": {
@@ -121,15 +128,18 @@
     "sources": [
       {
         "label": "티켓링크 취소/환불안내",
-        "url": "https://www.ticketlink.co.kr/help/guide/cancel"
+        "url": "https://www.ticketlink.co.kr/help/guide/cancel",
+        "short": "취소 안내"
       },
       {
         "label": "티켓링크 결제수단안내(무통장입금)",
-        "url": "https://www.ticketlink.co.kr/help/guide/payment"
+        "url": "https://www.ticketlink.co.kr/help/guide/payment",
+        "short": "무통장 안내"
       },
       {
         "label": "티켓링크 수수료안내",
-        "url": "https://www.ticketlink.co.kr/help/guide/charge"
+        "url": "https://www.ticketlink.co.kr/help/guide/charge",
+        "short": "수수료"
       }
     ],
     "deposit": {

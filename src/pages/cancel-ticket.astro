@@ -76,7 +76,7 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
               <th>{VENDORS[k].short}</th>
               <td>{r.deposit ? (r.deposit.afterDays === 0 ? '예매 당일' : r.deposit.afterDays === 1 ? '예매 다음날' : `예매 ${r.deposit.afterDays}일 뒤`) + ` ${r.deposit.time}` : '-'}</td>
               <td>{dl ? `관람 전날 ${dl.weekday}${dl.saturday && dl.saturday !== dl.weekday ? ` · 토요일 ${dl.saturday}` : ''}${dl.sundayHoliday === 'prevBusinessDay' ? ' · 일요일·공휴일이면 앞 영업일' : ''}` : '-'}</td>
-              <td>{r.sources.map((s, i) => <a href={s.url} target="_blank" rel="noopener noreferrer">{i === 0 ? r.checkedAt.slice(5).replace('-', '/') : `출처${i + 1}`}</a>)}</td>
+              <td><span class="chk">{r.checkedAt.slice(5).replace('-', '/')}</span>{r.sources.map((s) => <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.label}>{s.short ?? s.label}</a>)}</td>
             </tr>
           );
         })}
@@ -92,7 +92,7 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
   </nav>
 </BaseLayout>
 <script>
-  import { cancelTimes, showDates, fmtAt, cancelIcs, kstDate, type VendorRule } from '../lib/cancelTimes';
+  import { cancelTimes, showDates, fmtAt, cancelIcs, cancelGoogleUrl, kstDate, type VendorRule } from '../lib/cancelTimes';
   type Pick = { id: string; a: string; v: string; p: string; s: string; e: string; vendor: string; stages: { label: string; at: string }[] };
   const root = document.getElementById('ct')!;
   const picks: Pick[] = JSON.parse(root.dataset.picks || '[]');
@@ -131,7 +131,7 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
     const items = cancelTimes({ showDate: day, stages: p.stages, rule: r, holidays }).filter((x) => Date.parse(x.at) > now - 10 * 60_000);
     const list = $('ct-list');
     const next = items.find((x) => Date.parse(x.at) > now);
-    list.innerHTML = items.map((x) => `<li class="it${x === next ? ' is-next' : ''}"><span class="at mono">${fmtAt(x.at)}</span><span class="k">${KIND[x.kind]}</span><span class="t"><strong>${x.title}</strong><em>${x.sub}</em></span></li>`).join('');
+    list.innerHTML = items.map((x) => `<li class="it${x === next ? ' is-next' : ''}"><span class="at mono">${fmtAt(x.at)}</span><span class="k">${KIND[x.kind]}</span><span class="t"><strong>${x.title}</strong><em>${x.sub}</em></span><a class="g" href="${cancelGoogleUrl(p.a, `https://jikgwannyang.com/events/${p.id}/`, x).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">구글 캘린더</a></li>`).join('');
     $('ct-none').hidden = items.length > 0;
 
     const ics = $<HTMLAnchorElement>('ct-ics');
@@ -184,12 +184,14 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
   .days :global(.day.is-on) { background: var(--btn); color: var(--ink); border-color: var(--btn); }
 
   .tl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .tl :global(.it) { display: grid; grid-template-columns: 8.4rem 3.6rem 1fr; gap: 0.8rem; align-items: baseline; padding: 0.85rem 0.2rem; border-bottom: 1px solid var(--line); }
+  .tl :global(.it) { display: grid; grid-template-columns: 8.4rem 3.6rem 1fr auto; gap: 0.8rem; align-items: baseline; padding: 0.85rem 0.2rem; border-bottom: 1px solid var(--line); }
   .tl :global(.at) { font-size: 0.95rem; color: var(--fg-2); white-space: nowrap; }
   .tl :global(.is-next .at) { color: var(--eye); font-weight: 700; }
   .tl :global(.k) { font-size: 0.74rem; color: var(--muted); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.05rem 0.35rem; text-align: center; }
   .tl :global(.t strong) { display: block; font-size: 0.95rem; }
   .tl :global(.t em) { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+  .tl :global(.g) { font-size: 0.76rem; color: var(--fg-3); text-decoration: none; white-space: nowrap; }
+  .tl :global(.g:hover) { color: var(--cheese); }
   .none { color: var(--fg-3); padding: 1rem 0; }
 
   .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0.5rem; }
@@ -205,7 +207,8 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
   .vend th, .vend td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; word-break: keep-all; }
   .vend thead th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
   .vend td { color: var(--fg-2); }
-  .vend td a { color: var(--cheese); text-decoration: none; margin-right: 0.4rem; }
+  .vend td a { color: var(--cheese); text-decoration: none; margin-right: 0.5rem; white-space: nowrap; }
+  .vend .chk { color: var(--muted); margin-right: 0.5rem; }
   .warn { font-size: 0.8rem; color: var(--fg-3); margin: 0.6rem 0 0; }
 
   .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
@@ -215,6 +218,7 @@ const description = `예매 중인 ${picks.length}개 공연의 취소표가 풀
   @media (max-width: 600px) {
     .tl :global(.it) { grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; }
     .tl :global(.t) { grid-column: 1 / -1; }
+    .tl :global(.g) { grid-column: 1 / -1; }
     .vend table { font-size: 0.78rem; }
   }
 </style>

@@ -27,7 +27,7 @@ export interface FeeStep {
 export interface VendorRule {
   name: string;
   checkedAt: string;
-  sources: { label: string; url: string }[];
+  sources: { label: string; url: string; short?: string }[];
   deposit?: DepositRule;
   deadline?: DeadlineRule;
   fees?: FeeStep[];
@@ -168,4 +168,13 @@ export function cancelIcs(artist: string, url: string, items: (CancelTime & { ui
   }
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
+}
+
+// 구글 캘린더 추가 링크(한 줄씩). 안드로이드 구글 캘린더 앱은 .ics 파일을 바로 열지 못하는 경우가 많다.
+export function cancelGoogleUrl(artist: string, url: string, x: CancelTime): string {
+  const ms = Date.parse(x.at);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + `&text=${encodeURIComponent(`취켓팅 · ${artist} · ${x.title}`)}`
+    + `&dates=${utc(ms)}/${utc(ms + 20 * 60_000)}`
+    + `&details=${encodeURIComponent(`${x.sub}\n${url}`)}`;
 }
