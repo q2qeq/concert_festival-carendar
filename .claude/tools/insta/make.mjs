@@ -72,6 +72,15 @@ const CSS = `
   .cal .ev span { display:block; font-size:14px; color:var(--fg-3); margin-top:2px; }
   .cap { display:flex; gap:48px; justify-content:center; margin-top:18px; font-size:26px; color:var(--muted); }
   .cap span { text-align:center; }
+
+  .stack { width:90%; margin-top:44px; display:flex; flex-direction:column; gap:12px; }
+  .pn { background:#2b2724; border-radius:24px; padding:16px 18px; display:flex; gap:14px; align-items:flex-start; }
+  .pn img { width:44px; height:44px; border-radius:10px; flex:none; }
+  .pn .bd { flex:1; min-width:0; }
+  .pn .hd { display:flex; justify-content:space-between; font-size:16px; color:var(--muted); }
+  .pn .hd b { color:var(--fg-2); font-weight:700; }
+  .pn .ti { font-size:19px; font-weight:800; color:var(--fg); margin-top:3px; word-break:keep-all; }
+  .pn .tm { font-size:16.5px; color:var(--fg-3); margin-top:3px; line-height:1.4; word-break:keep-all; }
   .url { font-size:40px; color:var(--fg-2); margin-top:28px; font-weight:700; }
   .path { font-size:36px; color:var(--fg-3); margin-top:18px; }
 `;
@@ -91,28 +100,27 @@ const phoneShot = (name, w) => {
   const contentH = Math.round((w - 24) * 664 / 390);
   return phone(w, `<div class="scr" style="bottom:auto;height:${contentH}px"><img src="${img(name)}"></div><div class="addr" style="top:${62 + contentH}px"><span>jikgwannyang.com</span></div>`);
 };
-// 잠금화면 알림: indigo la End 티켓오픈(12/14 월 20:00)의 10분 전 알람. 제목은 lib/ticketAlert.ts의 SUMMARY 그대로
-const lockScreen = (w) => phone(w, `<div class="lock"><div class="d">12월 14일 월요일</div><div class="t">19:50</div>
-  <div class="noti"><div class="ic"><small>월</small><b>14</b></div><div class="bd"><div class="hd"><span>캘린더</span><span>지금</span></div>
-  <div class="ti">티켓오픈 · indigo la End (인디고 라 엔드)</div><div class="tm">오후 8:00 – 오후 8:30</div></div></div></div>`, true);
-// 캘린더 일정 목록: 마룬5(1/27) 취켓팅 시간. 제목은 lib/cancelTimes.ts의 SUMMARY 그대로
-const calList = (w) => phone(w, `<div class="cal"><div class="mh">2027년 1월</div>
-  <div class="day">1월 17일 일요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
-  <div class="day">1월 20일 수요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
-  <div class="day">1월 24일 일요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 수수료 오르기 전 취소</b><span>오후 11:00</span></div></div>
-  <div class="day">1월 26일 화요일</div><div class="ev"><i></i><div><b>취켓팅 · Maroon 5 (마룬5) · 취소 마감 직전</b><span>오후 4:30</span></div></div></div>`);
+// 직관냥 푸시 알림 잠금화면: indigo la End 2/14 추가 공연 오픈(12/14 월 20:00)의 10분 전.
+// 제목·본문은 api/push-send.js message() 그대로(하루 전·30분 전·10분 전 세 번), 아이콘은 public/icons/icon-192.png
+const ICON = `data:image/png;base64,${readFileSync(new URL('../../../public/icons/icon-192.png', import.meta.url)).toString('base64')}`;
+const pushNoti = (when, body) => `<div class="pn"><img src="${ICON}"><div class="bd"><div class="hd"><b>직관냥</b><span>${when}</span></div>
+  <div class="ti">indigo la End 2/14 추가 공연</div><div class="tm">${body}</div></div></div>`;
+const pushLock = (w) => phone(w, `<div class="lock"><div class="d">12월 14일 월요일</div><div class="t">19:50</div><div class="stack">
+  ${pushNoti('지금', '오늘 20:00 오픈, 약 10분 남았어요. 예매 창을 띄워 두세요.')}
+  ${pushNoti('20분 전', '오늘 20:00 오픈, 약 30분 남았어요. 예매 창을 띄워 두세요.')}
+  ${pushNoti('어제', '내일 20:00에 열려요. 로그인과 결제수단을 미리 확인해 두세요.')}
+  </div></div>`, true);
 
 const posts = {
   post1: [
     () => `<div class="s"><p class="k">직관냥 · 티켓팅 도구</p>
       <h1>앱 설치 없이<br><em>티켓팅 알림</em></h1>
-      <p class="sub">폰에 원래 있는 캘린더로 받아요</p>
+      <p class="sub">사이트에서 알림 받기만 누르면 돼요</p>
       <div class="cover-cat">${cat('ticket', 'duo', 640)}</div></div>`,
-    () => `<div class="s"><h2>알림은 <em>이렇게</em> 와요</h2>
-      <p class="sub">잠금화면 알림 · 캘린더 일정</p>
-      <div class="phones">${lockScreen(400)}${calList(400)}</div>
-      <div class="cap"><span style="width:400px">티켓오픈 10분 전</span><span style="width:400px">취켓팅 시간</span></div></div>`,
-    () => `<div class="s"><h2>티켓오픈 시각을<br>캘린더에 <em>그대로</em></h2>
+    () => `<div class="s"><h2>오픈 직전,<br><em>폰이 먼저</em> 알려줘요</h2>
+      <p class="sub">하루 전 · 30분 전 · 10분 전</p>
+      <div class="phones" style="margin-top:44px">${pushLock(372)}</div></div>`,
+    () => `<div class="s"><h2>캘린더로도<br><em>받을 수 있어요</em></h2>
       <p class="sub">.ics로 저장하면 <span class="eye">하루 전 · 10분 전</span> 알림이 와요</p>
       ${shot('ticket-open-rows', 820, 760)}</div>`,
     () => `<div class="s"><h2>매진이어도<br><em>취소표 시간</em>은 있어요</h2>
