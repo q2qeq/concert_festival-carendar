@@ -7,6 +7,7 @@
 - `2026-12-first-posts/` 고정 게시물 2개(알림·연습)
 - `concept-2026-12/` 연재 게시물(이번 주·미나미·자젠보이즈·요네즈 켄시)과 격자용 표지(extra)
 - 다시 만들기: `.claude/tools/insta/` (capture → make → make-concept → make-launch → make-reels)
+- 매주 연재: `.claude/tools/insta/make-series.mjs` → `posts/<올리는 날>-<연재>-<공연id>/` (아래 '연재 뽑는 명령')
 
 ---
 
@@ -57,11 +58,29 @@
 | 12/15 화 | 19시 | 게시물 내일 열려요 · 미나미 | `concept-2026-12/tomorrow-01~04` |
 | 12/15 화 | 19시 | 스토리 + 카운트다운 스티커(12/16 18:00) → 하이라이트 '내일 열려요'(`hl-3-tomorrow.png`) | `story-3-minami.png` |
 | 12/17 목 | 19시 | 게시물 내일 열려요 · 홀로라이브 | `concept-2026-12/extra-01` + `launch-2026-12/holo-02~04` |
-| 12/19 토~ | 공연 다음 날 | 게시물 어젯밤 셋리스트: NEE(12/18)·럭라이프(12/19) 셋리스트가 채워지면 새로 뽑는다. 못 채우면 자젠보이즈로 대신 | `concept-2026-12/setlist-01~03` → 하이라이트 '셋리스트'(`hl-4-setlist.png`) |
-| 12/20 일 | 21시 | 게시물 다음 주 이번 주 열리는 티켓(12/21~12/27) | make-concept.mjs 주간 날짜 바꿔 다시 뽑기 |
-| 12/22 월 | 저녁 | 게시물 처음이면 'STYX HELIX'(MYTH & ROID 12/25) | 표지 `extra-02`, 안쪽 장은 새로 뽑기 → 하이라이트 '한 곡'(`hl-5-song.png`) |
+| 12/19 토~ | 공연 다음 날 | 게시물 어젯밤 셋리스트: NEE(12/18)·럭라이프(12/19) 셋리스트가 채워지면 `make-series.mjs setlist nee-seoul-2026-12`. 못 채우면 자젠보이즈로 대신 | `concept-2026-12/setlist-01~03` → 하이라이트 '셋리스트'(`hl-4-setlist.png`) |
+| 12/20 일 | 21시 | 게시물·릴스 다음 주 이번 주 열리는 티켓(12/21~12/27) | 12/20에 `make-series.mjs week 2026-12-21` (지금 데이터로는 셰본 하나뿐이라 그날 다시 뽑는다) |
+| 12/21 일 | 19시 | 게시물 내일 열려요 · 셰본(12/22 18:00) | `posts/2026-12-21-tomorrow-chevon-seoul-2027-02/` (올리기 전 다시 뽑기) |
+| 12/22 월 | 저녁 | 게시물 처음이면 'STYX HELIX'(MYTH & ROID 12/25) | `posts/2026-12-13-song-myth-and-roid-seoul-2026-12/` → 하이라이트 '한 곡'(`hl-5-song.png`) |
 
 올리는 시각은 저녁 7~9시로 시작하고, 2주 뒤 인사이트의 '팔로워 활동 시간'을 보고 바꾼다.
+
+## 연재 뽑는 명령
+
+`.claude/tools/insta/`에서 실행한다. 이미지와 `caption.md`(글·해시태그·대체 텍스트)가 `marketing/instagram/posts/<올리는 날>-<연재>-<공연id>/`에 생긴다. 내용은 그 순간의 events.json이라 **올리는 날 다시 뽑는다.**
+
+```
+node make-series.mjs week 2026-12-21                     # 그 주 월요일. 게시물 + reel.mp4 + story.png
+node make-series.mjs tomorrow <공연id> --shots=<캡처폴더>  # 오픈 전날. 캡처폴더에 practice-seats.png가 있으면 연습 장이 붙는다
+node make-series.mjs setlist <공연id> [YYYY-MM-DD]        # setlists가 채워진 공연만
+node make-series.mjs song <공연id>                        # signatureSong이 있는 공연만
+```
+
+- 고양이 대사 기본값은 데이터 사실로 만든다(첫 오픈·가장 바쁜 요일·대표곡 이유·마지막 곡). 매주 새로 쓰려면 `--talk=대사.json`:
+  `{"title":"월·화 밤 8시,<br>이틀 연속이에요","lines":[["노을이","..."],["새벽이","..."]]}`
+- 오픈이 한두 개뿐인 주는 포스터를 크게 쓰는 표지로 바뀐다. 오픈이 없으면 아무것도 만들지 않는다.
+- '대표곡'은 signatureSong.kind가 signature일 때만, 아니면 '먼저 들어볼 곡'.
+- 캡처폴더는 `node capture.mjs <폴더>`로 만든다(로컬 미리보기 필요).
 
 ## 3단계 · 매주 반복
 
