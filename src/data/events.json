@@ -16659,5 +16659,147 @@
     "seoWrittenAt": "2026-12-12",
     "posterUrl": "/posters/hololive-our-new-symphony-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/20261211170217ca6134f2-0195-46c5-8c7e-9925b3f10081.png"
+  },
+  {
+    "id": "thomanerchor-gewandhaus-seoul-2027-03",
+    "artist": "성 토마스 합창단 & 라이프치히 게반트하우스 오케스트라",
+    "titleName": "성 토마스 합창단 마태수난곡",
+    "aliases": [
+      "성 토마스 합창단",
+      "라이프치히 게반트하우스 오케스트라",
+      "게반트하우스 오케스트라",
+      "Thomanerchor Leipzig",
+      "Gewandhausorchester",
+      "마태수난곡",
+      "바흐 마태수난곡",
+      "St. Matthew Passion",
+      "안드레아스 라이체",
+      "Andreas Reize"
+    ],
+    "genre": "클래식",
+    "venue": "예술의전당 콘서트홀",
+    "city": "서울",
+    "startDate": "2027-03-13",
+    "endDate": "2027-03-13",
+    "description": "독일 라이프치히의 성 토마스 합창단과 게반트하우스 오케스트라가 바흐 '마태수난곡' 전곡을 연주해요. 2027년 3월 13일(토) 오후 5시 예술의전당 콘서트홀에서 열리고, 지휘는 안드레아스 라이체예요. 두 단체가 함께 오는 건 2016년 이후 11년 만이에요. 일반 예매는 12월 16일(수) 오후 2시에 열리고 R석 26만 원부터 합창석 5만 원까지예요.",
+    "schedule": "3/13(토) 오후 5시, 120분, 초등학생 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. NOL 오픈 예정 목록(전체 장르 상단, 2026-12-13)에서 발견: '성 토마스 합창단 & 라이프치히 게반트하우스 오케스트라 - 바흐 마태수난곡' 12/16(수) 14:00 오픈, 카드 링크 상품 26017236. 예술의전당 공연 페이지(SN=80504)에서 공연명·2027-03-13 17:00·콘서트홀·가격·예매 일정 확인(일반 예매 12/16 14시가 NOL 목록과 일치). 주최 빈체로, 후원 HL그룹. NOL 상품 페이지는 열지 않아 ticketLinks에 넣지 않음 - 오픈 뒤 공연명·날짜·공연장 대조 후 추가할 것. 예술의전당 페이지의 관람 시간은 120분인데 소개 글에는 연주 시간 '약 3시간'으로 적혀 있음. 합창단+오케스트라 공연이라 대표곡은 넣지 않음.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-15 오후 2시 (예술의전당 유료회원 선예매), 2026-12-16 오후 2시 (일반 예매)",
+    "ticketOpenAt": "2026-12-15T14:00:00+09:00",
+    "ticketOpens": [
+      {
+        "label": "예술의전당 유료회원 선예매",
+        "at": "2026-12-15T14:00:00+09:00"
+      },
+      {
+        "label": "일반 예매",
+        "at": "2026-12-16T14:00:00+09:00"
+      }
+    ],
+    "ticketLinks": [
+      {
+        "vendor": "예술의전당",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80504"
+      }
+    ],
+    "prices": [
+      {
+        "label": "R석",
+        "price": 260000
+      },
+      {
+        "label": "S석",
+        "price": 180000
+      },
+      {
+        "label": "A석",
+        "price": 120000
+      },
+      {
+        "label": "B석",
+        "price": 80000
+      },
+      {
+        "label": "합창석",
+        "price": 50000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-13",
+    "pricesSource": {
+      "label": "예술의전당 공연 정보",
+      "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80504"
+    },
+    "facts": {
+      "startTime": "오후 5시",
+      "runningTime": "120분",
+      "age": "초등학생 이상 (2020년생까지)",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "1인 4매"
+        },
+        {
+          "label": "선예매 대상",
+          "value": "예술의전당 골드·블루·그린회원 (12/15 오후 2시)"
+        },
+        {
+          "label": "자막",
+          "value": "합창석 G블록에서 송출",
+          "note": "합창석 G블록은 자막 화면 시야가 제한되고, 당일 변경·취소·환불이 안 돼요."
+        },
+        {
+          "label": "출연",
+          "rows": [
+            {
+              "label": "지휘",
+              "value": "안드레아스 라이체"
+            },
+            {
+              "label": "소프라노",
+              "value": "니콜라 힐레브란트"
+            },
+            {
+              "label": "메조소프라노",
+              "value": "에마 니콜롭스카"
+            },
+            {
+              "label": "테너",
+              "value": "율리안 프레가르디엔 · 율리안 하베르만"
+            },
+            {
+              "label": "베이스",
+              "value": "알렉스 애시워스 · 딩글 얀델"
+            }
+          ]
+        }
+      ],
+      "checkedAt": "2026-12-13",
+      "source": {
+        "label": "예술의전당 공연 정보",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80504"
+      }
+    },
+    "funFacts": [
+      "마태수난곡은 1727년 라이프치히 성 토마스 교회에서 초연됐어요. 2027년이 초연 300년이에요.",
+      "성 토마스 합창단은 1212년에 창단된 소년합창단이에요. 바흐가 1723년부터 1750년까지 이 합창단을 이끄는 토마스칸토르였어요."
+    ],
+    "sources": [
+      {
+        "label": "성 토마스 합창단 & 라이프치히 게반트하우스 오케스트라 - 바흐 마태수난곡 - 예술의전당 공연 정보",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80504"
+      },
+      {
+        "label": "NOL 티켓 오픈 예정 목록 (12/16 오후 2시 오픈, 2026-12-13 확인)",
+        "url": "https://nol.yanolja.com/ticket/display/upcoming"
+      }
+    ],
+    "addedAt": "2026-12-13",
+    "posterUrl": "/posters/thomanerchor-gewandhaus-seoul-2027-03.webp",
+    "signatureSong": null,
+    "seoTitle": "마태수난곡 초연 300년, 성 토마스 합창단·게반트하우스 3/13 내한",
+    "seoDescription": "바흐가 이끌던 성 토마스 합창단이 라이프치히 게반트하우스 오케스트라와 11년 만에 함께 와요. 3월 13일 토요일 오후 5시 예술의전당 콘서트홀, 일반 예매는 12월 16일 오후 2시.",
+    "seoWrittenAt": "2026-12-13",
+    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/950a80ad202a4801a18fb7c3780772ca"
   }
 ]
