@@ -1,0 +1,2 @@
+21시: node make-series.mjs week 2026-12-21
+게시물 + 다음 날 아침 릴스(reel.mp4) + 스토리(story.png, 링크 스티커)

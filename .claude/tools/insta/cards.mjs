@@ -52,6 +52,12 @@ export const josa = (word, withF, without) => {
   if (/[0-9]$/.test(word)) return word + ('013678'.includes(word.slice(-1)) ? withF : without);
   return word + without;
 };
+// 스토리·글처럼 좁은 곳에 쓰는 더 짧은 이름: ' & '·따옴표 앞까지, 그래도 길면 앞 단어 몇 개
+export const tiny = (artist) => {
+  let t = short(artist).split(/\s+&\s+|\s+'|\s+"|\s+[-–]\s+/)[0].trim();
+  if (t.length > 16) t = t.split(/\s+/).slice(0, 3).join(' ');
+  return t;
+};
 export const venueShort = (v) => v.replace(/\s*\(.*\)$/, '');
 
 // 예매처 이름: 링크 표기가 제각각이라 묶는다. 링크가 없으면 소개문에서 찾는다

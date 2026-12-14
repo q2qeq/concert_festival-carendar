@@ -1,5 +1,6 @@
 // 인스타 연재 게시물을 데이터(events.json)로 뽑는다. 이미지 + caption.md(글·해시태그·대체 텍스트).
 //   node make-series.mjs week 2026-12-21           그 주(월~일) 이번 주 열리는 티켓 + 릴스·스토리
+//        --from=2026-12-15  주 중간에 올릴 때 그날부터 남은 오픈만
 //   node make-series.mjs tomorrow <공연id>          내일 열려요(오픈 전날)
 //   node make-series.mjs setlist <공연id> [날짜]     어젯밤 셋리스트(setlists 맨 앞 또는 그 날짜)
 //   node make-series.mjs song <공연id>              처음이면 이 한 곡(signatureSong)
@@ -11,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  josa, ROOT, events, ev, poster, cat, formSvg, md, hm, wd, dmd, won, todayKst, mmdd, esc, short, venueShort,
+  tiny, josa, ROOT, events, ev, poster, cat, formSvg, md, hm, wd, dmd, won, todayKst, mmdd, esc, short, venueShort,
   vendorOf, stagesOf, priceText, GENRE_TAG, nameTags, foot, talk, chip, credit, hero, render, imgData,
 } from './cards.mjs';
 
@@ -37,7 +38,10 @@ else { console.log(readFileSync(new URL(import.meta.url)).toString().split('\n')
 // ── 이번 주 열리는 티켓
 async function week(monday) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(monday ?? '')) throw new Error('week 다음에 월요일 날짜(YYYY-MM-DD)를 넣어 주세요');
-  const t0 = Date.parse(`${monday}T00:00:00+09:00`), t1 = t0 + 7 * 86400_000;
+  const wk0 = Date.parse(`${monday}T00:00:00+09:00`), t1 = wk0 + 7 * 86400_000;
+  const from = opt.from ? Date.parse(`${opt.from}T00:00:00+09:00`) : wk0;
+  const t0 = Math.max(wk0, from);
+  const rest = t0 > wk0; // 주 중간부터 남은 오픈만
   const sunday = new Date(t1 - 86400_000 + 9 * 3600_000).toISOString().slice(0, 10);
   const range = `${mmdd(monday).replace('/', '.')} – ${mmdd(sunday).replace('/', '.')}`;
   const opens = [];
@@ -52,7 +56,7 @@ async function week(monday) {
   const genres = Object.entries(uniq.reduce((m, e) => ((m[e.genre] = (m[e.genre] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
   const genreLine = genres.map(([g, c]) => `${g === '재즈/내한' ? '재즈' : g} ${c}`).join(' · ');
   const label = (s) => (s.label === '티켓 오픈' ? '티켓 오픈' : s.label);
-  const title = n <= 2 ? `이번 주는 ${opens.map((o) => short(o.e.artist)).join(', ')}` : `이번 주, 티켓이 <em>${n}번</em> 열려요`;
+  const title = n <= 2 ? `이번 주는 ${opens.map((o) => short(o.e.artist)).join(', ')}` : rest ? `이번 주, 아직 <em>${n}번</em> 남았어요` : `이번 주, 티켓이 <em>${n}번</em> 열려요`;
   const cols = uniq.length >= 3 ? 3 : uniq.length;
   const cover = `<div class="s"><div class="mosaic" style="grid-template-columns:repeat(${cols},1fr);${uniq.length < 3 ? 'width:' + (cols * 300) + 'px' : ''}">${uniq.slice(0, 6).map((e) => `<div class="poster"><img src="${poster(e)}"></div>`).join('')}</div>
     <div class="ht" style="margin-top:36px">${title}</div>
@@ -68,7 +72,7 @@ async function week(monday) {
   const [busyDay, busyN] = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
   const dflt = {
     title: n === 1 ? `${wd(first.s.at)}요일 <em>${hm(first.s.at)}</em>,<br>하나뿐이에요` : busyN >= 2 ? `${busyDay}요일에만<br><em>${busyN}번</em> 열려요` : `${wd(first.s.at)}요일 <em>${hm(first.s.at)}</em>부터`,
-    lines: [['노을이', n === 1 ? `${wd(first.s.at)}요일 ${hm(first.s.at)} ${esc(short(first.e.artist))} 하나야. 놓치지 말자!` : `첫 오픈은 ${wd(first.s.at)}요일 ${hm(first.s.at)} ${esc(short(first.e.artist))}!`], ['새벽이', '알림은 공연마다 켜야 와. 프로필 링크 → 티켓오픈 일정.']],
+    lines: [['노을이', n === 1 ? `${wd(first.s.at)}요일 ${hm(first.s.at)} ${esc(short(first.e.artist))} 하나야. 놓치지 말자!` : `첫 오픈은 ${wd(first.s.at)}요일 ${hm(first.s.at)} ${esc(tiny(first.e.artist))}!`], ['새벽이', '알림은 공연마다 켜야 와. 프로필 링크 → 티켓오픈 일정.']],
   };
   const t = talkOverride ?? dflt;
   const span = (a, b) => { const x = md(a).split('(')[0], y = md(b).split('(')[0]; return x === y ? md(a) : `${x} – ${y}`; };
@@ -80,14 +84,14 @@ async function week(monday) {
   pages.forEach((p, i) => items.push({ file: `week-0${i + 2}.png`, html: `<div class="s">${chip('이번 주 열리는 티켓', span(p[0].s.at, p[p.length - 1].s.at))}<div class="rows">${p.map(row).join('')}</div>${credit}${foot(i + 2, total, check)}</div>` }));
   items.push({ file: `week-0${total}.png`, html: `<div class="s">${chip('이번 주 열리는 티켓')}<h2>${t.title}</h2>${talksHtml(t.lines)}${foot(total, total, check)}</div>` });
   // 스토리·릴스 표지·릴스 배경
-  items.push({ file: 'story.png', w: 1080, h: 1920, html: `<div class="v">${chip('이번 주 열리는 티켓', range)}<h1 style="font-size:104px">${n <= 2 ? '이번 주 오픈' : `티켓이<br><em>${n}번</em> 열려요`}</h1>
-    <div style="margin-top:50px;font-size:42px;line-height:1.75;font-weight:700">${opens.slice(0, 8).map((o) => `<div><span class="eye">${wd(o.s.at)} ${hm(o.s.at)}</span> ${esc(short(o.e.artist))}</div>`).join('')}</div>
+  items.push({ file: 'story.png', w: 1080, h: 1920, html: `<div class="v">${chip('이번 주 열리는 티켓', range)}<h1 style="font-size:104px">${n <= 2 ? '이번 주 오픈' : rest ? `아직<br><em>${n}번</em> 남았어요` : `티켓이<br><em>${n}번</em> 열려요`}</h1>
+    <div style="margin-top:44px;font-size:40px;line-height:1.7;font-weight:700">${opens.slice(0, 8).map((o) => `<div><span class="eye">${wd(o.s.at)} ${hm(o.s.at)}</span> ${esc(tiny(o.e.artist))}</div>`).join('')}${n > 8 ? `<div style="color:#8c867c">외 ${n - 8}번</div>` : ''}</div>
     <div style="position:absolute;left:90px;right:90px;bottom:300px;border:3px dashed #403b35;border-radius:20px;padding:30px;text-align:center;font-size:32px;color:#8c867c">링크 스티커 자리 → jikgwannyang.com/ticket-open/</div></div>` });
   items.push({ file: 'reel-cover.png', w: 1080, h: 1920, html: `<div style="width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
     ${chip('이번 주 열리는 티켓', range).replace('class="chip"', 'class="chip" style="align-self:center;font-size:36px"')}
-    <h1 style="font-size:120px;margin-top:40px">${n <= 2 ? '이번 주 오픈' : `이번 주,<br>티켓이 <em>${n}번</em>`}</h1><div style="margin-top:50px">${formSvg('calendar', 'godeung', 460)}</div></div>` });
+    <h1 style="font-size:120px;margin-top:40px">${n <= 2 ? '이번 주 오픈' : rest ? `이번 주,<br>아직 <em>${n}번</em>` : `이번 주,<br>티켓이 <em>${n}번</em>`}</h1><div style="margin-top:50px">${formSvg('calendar', 'godeung', 460)}</div></div>` });
   items.push({ file: 'reel-frame.png', w: 1080, h: 1920, html: `<div style="width:1080px;height:1920px;position:relative"><div style="position:absolute;bottom:230px;left:0;right:0;text-align:center;font-size:40px;color:#cfc8bb;font-weight:700">알림은 프로필 링크 → 티켓오픈 일정</div></div>` });
-  const dir = outDir(`${monday}-week`);
+  const dir = outDir(`${opt.from ?? monday}-week`);
   await render(items, dir);
   // 릴스: 표지 1.2초 + 카드마다 2.6초
   const cards = items.filter((x) => /^week-\d+\.png$/.test(x.file)).map((x) => path.join(dir, x.file));
@@ -98,14 +102,14 @@ async function week(monday) {
   fc += `${Array.from({ length: cards.length + 1 }, (_, i) => `[s${i}]`).join('')}concat=n=${cards.length + 1}:v=1[out]`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc, '-map', '[out]', '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', path.join(dir, 'reel.mp4')], { stdio: 'inherit' });
   console.log('saved', path.join(dir, 'reel.mp4'));
-  const lines = opens.map((o) => `${wd(o.s.at)} ${hm(o.s.at)} ${short(o.e.artist)}${o.s.label !== '티켓 오픈' ? ` ${o.s.label}` : ''}`);
+  const lines = opens.map((o) => `${wd(o.s.at)} ${hm(o.s.at)} ${tiny(o.e.artist)}${o.s.label !== '티켓 오픈' ? ` ${o.s.label}` : ''}`);
   const tags = ['#직관냥', '#내한공연', '#티켓오픈', '#티켓팅', ...uniq.flatMap((e) => GENRE_TAG[e.genre] ?? [])];
   writeCaption(dir, `# 이번 주 열리는 티켓 ${range}
 
 게시물(week-01~0${total}) · 릴스(reel.mp4, 표지 reel-cover.png) · 스토리(story.png + 링크 스티커 jikgwannyang.com/ticket-open/)
 
 \`\`\`
-${n <= 2 ? `이번 주는 ${opens.map((o) => short(o.e.artist)).join(', ')}.` : `이번 주는 ${n}번 열려요.`}
+${n <= 2 ? `이번 주는 ${opens.map((o) => tiny(o.e.artist)).join(', ')}.` : rest ? `이번 주는 아직 ${n}번 남았어요.` : `이번 주는 ${n}번 열려요.`}
 
 ${lines.join('\n')}
 
@@ -122,6 +126,8 @@ ${alt([`이번 주 티켓이 열리는 공연 포스터 ${uniq.length}장`, ...p
 }
 
 // ── 내일 열려요
+// 예매 전에 판단이 걸리는 조건부터
+function PRIO(l) { const i = ['매수 제한', '결제', '예매 마감', '티켓 수령', '관람 연령'].indexOf(l); return i < 0 ? 9 : i; }
 async function tomorrow(e) {
   const st = stagesOf(e).filter((s) => Date.parse(s.at) > Date.now());
   const s = st[0] ?? stagesOf(e)[0];
@@ -134,7 +140,8 @@ async function tomorrow(e) {
     ['오픈', `<span class="eye">${md(s.at)} ${hm(s.at)}</span>${vendor ? ` · ${vendor}` : ''}${s.label !== '티켓 오픈' ? ` · ${s.label}` : ''}`],
     ['공연', `${showWhen} · ${esc(venueShort(e.venue))}`],
     e.prices?.length ? ['가격', e.prices.map((p) => `${esc(p.label)} ${won(p.price)}`).join('<br>')] : null,
-    ...(f.items ?? []).filter((x) => x.label !== '시작 시각' && x.value).slice(0, 2).map((x) => [x.label, esc(x.value)]),
+    ...(f.items ?? []).filter((x) => x.label !== '시작 시각' && x.value)
+      .sort((a, b) => PRIO(a.label) - PRIO(b.label)).slice(0, 3).map((x) => [x.label, esc(x.value)]),
     f.age || f.runningTime ? ['관람', [f.runningTime, f.age].filter(Boolean).join(' · ')] : null,
   ].filter(Boolean);
   const sig = e.signatureSong;
@@ -167,7 +174,7 @@ async function tomorrow(e) {
 \`\`\`
 내일 ${hm(s.at)}, ${name}${s.label !== '티켓 오픈' ? ` ${s.label}` : ''} 열려요.
 
-${[vendor && `${vendor}`, `${dmd(e.startDate)}${e.endDate !== e.startDate ? `·${dmd(e.endDate)}` : ''} ${venueShort(e.venue)}`, e.prices?.length && e.prices.map((p) => `${p.label} ${won(p.price)}`).join(' · '), ...(f.items ?? []).filter((x) => x.label !== '시작 시각' && x.value).slice(0, 2).map((x) => `${x.label} ${x.value}`)].filter(Boolean).join('\n')}
+${[vendor && `${vendor}`, `${dmd(e.startDate)}${e.endDate !== e.startDate ? `·${dmd(e.endDate)}` : ''} ${venueShort(e.venue)}`, e.prices?.length && e.prices.map((p) => `${p.label} ${won(p.price)}`).join(' · '), ...(f.items ?? []).filter((x) => x.label !== '시작 시각' && x.value).sort((a, b) => PRIO(a.label) - PRIO(b.label)).slice(0, 3).map((x) => `${x.label} ${x.value}`)].filter(Boolean).join('\n')}
 ${sig ? `\n${sig.kind === 'signature' ? '대표곡' : '먼저 들어볼 곡'} 「${sig.title}」.` : ''}
 ${f.source ? `${f.source.label} 기준, ${mmdd(f.checkedAt)} 확인.` : ''}
 
