@@ -9041,13 +9041,6 @@
       "DOMi & JD BECK",
       "도미 앤 제이디 벡"
     ],
-    "promo": {
-      "text": "RM 앨범 그 연주자들이 와요",
-      "why": "한국 첫 단독 공연",
-      "name": "DOMi & JD BECK",
-      "rank": 5,
-      "writtenAt": "2026-12-04"
-    },
     "officialSns": [
       {
         "label": "민트페이퍼 인스타그램 (주최)",
@@ -10363,14 +10356,7 @@
     "seoWrittenAt": "2026-12-03",
     "funFacts": [
       "작년(2025년 12월) 같은 이름의 공연은 KSPO DOME 무대를 360도로 열고 전석 매진됐어요."
-    ],
-    "promo": {
-      "text": "작년 연말 공연은 전석 매진",
-      "why": "올해는 사흘, KSPO DOME",
-      "name": "데이식스",
-      "rank": 4,
-      "writtenAt": "2026-12-04"
-    }
+    ]
   },
   {
     "id": "luck-life-seoul-2026-12",
@@ -12473,10 +12459,11 @@
     "seoDescription": "일본 GHOST 투어에서 Lemon, KICK BACK, IRIS OUT을 모두 불렀어요. 요네즈 켄시 인천 공연은 1월 14·16·17일 인스파이어 아레나, 첫 내한 때 이틀 매진이었어요.",
     "seoWrittenAt": "2026-12-03",
     "promo": {
-      "text": "2년 기다렸더니 사흘",
-      "why": "첫 내한 땐 이틀 모두 매진",
+      "text": "타이베이돔 다음이 인천",
+      "why": "GHOST 월드투어 두 번째 도시",
+      "name": "요네즈 켄시",
       "rank": 2,
-      "writtenAt": "2026-12-04"
+      "writtenAt": "2026-12-14"
     }
   },
   {
@@ -13352,7 +13339,14 @@
     },
     "seoTitle": "마룬5 3년 만의 내한 1월 27일 킨텍스 셔틀 타는 곳",
     "seoDescription": "마룬5가 3년 만에 내한해요. 1월 27일 오후 8시 킨텍스 제1전시장 4·5홀, 정규 8집 Love Is Like 아시아 투어 공연이에요. 셔틀과 좌석별 가격을 모았어요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "promo": {
+      "text": "3년 만에 다시, 이번엔 킨텍스",
+      "why": "1/27 정규 8집 아시아 투어",
+      "name": "마룬5",
+      "rank": 6,
+      "writtenAt": "2026-12-14"
+    }
   },
   {
     "id": "steve-gadd-bhg-seoul-2027-01",
@@ -14023,11 +14017,11 @@
       }
     ],
     "promo": {
-      "text": "아이나나 첫 해외 공연은 서울",
-      "why": "2/13 낮·밤 2회, 멜론 예매 중",
+      "text": "아이돌 16명이 한 무대에",
+      "why": "2/13 화정체육관 낮·밤 2회",
       "name": "IDOLiSH7",
       "rank": 3,
-      "writtenAt": "2026-12-07"
+      "writtenAt": "2026-12-14"
     }
   },
   {
@@ -14803,13 +14797,7 @@
     ],
     "seoTitle": "요아소비 첫 한국 스타디움 단독, 4/17 고양종합운동장 좌석·가격",
     "seoDescription": "요아소비가 처음으로 한국 스타디움에서 여는 단독 공연이에요. 4월 17일(토) 오후 7시 30분 고양종합운동장 주경기장, SR석 18만 7천 원부터예요.",
-    "seoWrittenAt": "2026-12-03",
-    "promo": {
-      "text": "요아소비, 한국 첫 스타디움",
-      "why": "투어 마지막 공연이 고양",
-      "rank": 6,
-      "writtenAt": "2026-12-04"
-    }
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "bruno-mars-goyang-2027-05",
@@ -14966,13 +14954,7 @@
     },
     "seoTitle": "4년 만에 돌아오는 브루노 마스 고양종합운동장 6회 날짜별 좌석",
     "seoDescription": "브루노 마스 The Romantic Tour 내한은 4회로 시작해 6회까지 늘었어요. 5월 21·22·25·26·29·30일 고양종합운동장, 지정석 D 9만 9천 원부터 G1 28만 원까지예요.",
-    "seoWrittenAt": "2026-12-03",
-    "promo": {
-      "text": "4회로 모자라 6회까지",
-      "why": "5월 29·30일 추가 회차",
-      "rank": 1,
-      "writtenAt": "2026-12-04"
-    }
+    "seoWrittenAt": "2026-12-03"
   },
   {
     "id": "asian-kung-fu-generation-goyang-2027-05",
@@ -15704,7 +15686,14 @@
         "text": "S석 특전은 다기능 기타 스트랩 · 회원 1인 3매 · 스탠딩과 계단식 지정석으로 운영",
         "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214483"
       }
-    ]
+    ],
+    "promo": {
+      "text": "봇치 더 록 그 밴드가 또 와요",
+      "why": "5/8 킨텍스, 두 번째 내한",
+      "name": "결속밴드",
+      "rank": 1,
+      "writtenAt": "2026-12-14"
+    }
   },
   {
     "id": "minami-seoul-2027-03",
@@ -15792,7 +15781,14 @@
     "seoDescription": "'カワキヲアメク'의 미나미가 아시아 투어로 예스24 라이브홀에 와요. 스탠딩·지정석 모두 110,000원, 회차마다 한 사람 2매까지.",
     "seoWrittenAt": "2026-12-05",
     "posterUrl": "/posters/minami-seoul-2027-03.webp",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261209/20261209-61530.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261209/20261209-61530.jpg",
+    "promo": {
+      "text": "카와키오아메쿠의 미나미, 이틀",
+      "why": "3/27·28 예스24 라이브홀",
+      "name": "미나미",
+      "rank": 4,
+      "writtenAt": "2026-12-14"
+    }
   },
   {
     "id": "chevon-seoul-2027-02",
@@ -15877,7 +15873,14 @@
     "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani의 서울 편이에요. 게스트는 쏜애플, 스탠딩·지정석 모두 99,000원이고 12월 22일 오후 6시 예스24에서 열려요.",
     "seoWrittenAt": "2026-12-09",
     "posterUrl": "/posters/chevon-seoul-2027-02.webp",
-    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261207/20261207-8122db72-7e87-4cce-8c67-e3f634c6cd87.jpg"
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261207/20261207-8122db72-7e87-4cce-8c67-e3f634c6cd87.jpg",
+    "promo": {
+      "text": "게스트가 쏜애플",
+      "why": "2/20 셰본 기획 공연 서울 편",
+      "name": "Chevon",
+      "rank": 5,
+      "writtenAt": "2026-12-14"
+    }
   },
   {
     "id": "sultan-of-the-disco-seoul-2026-12",
