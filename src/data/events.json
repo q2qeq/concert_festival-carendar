@@ -10046,7 +10046,7 @@
     "aliases": [
       "히어로 락 페스티벌"
     ],
-    "merchCheckedAt": "2026-12-10",
+    "merchCheckedAt": "2026-12-14",
     "officialSns": [
       {
         "label": "히어로 락 페스티벌 인스타그램",
@@ -10116,7 +10116,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-09",
-    "merchCheckedAt": "2026-12-10",
+    "merchCheckedAt": "2026-12-14",
     "facts": {
       "runningTime": "120분",
       "age": "만 8세 이상",
@@ -10550,7 +10550,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-11",
-    "merchCheckedAt": "2026-12-07",
+    "merchCheckedAt": "2026-12-14",
     "signatureSong": {
       "title": "…恋に落ちたら",
       "videoId": "4TLlnTKeEqI",
@@ -10631,7 +10631,7 @@
     "seoTitle": "론 브랜튼 재즈 크리스마스 수원 12/19 경기아트센터 소극장",
     "seoDescription": "재즈 보컬리스트 론 브랜튼의 재즈 크리스마스 수원 공연이 12월 19일 경기아트센터 소극장에서 열려요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-07"
+    "merchCheckedAt": "2026-12-14"
   },
   {
     "id": "night-hike-tours-seoul-2026-12",
@@ -10830,7 +10830,7 @@
     "seoTitle": "틱톡 '마법의 융단' 카와사키 타카야 12월 20일 예스24 라이브홀",
     "seoDescription": "2020년 틱톡에서 퍼진 '마법의 융단'의 카와사키 타카야가 12월 20일 예스24 라이브홀에서 단독 내한 공연을 해요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-10"
+    "merchCheckedAt": "2026-12-14"
   },
   {
     "id": "jyp-wet-seoul-2026-12",
@@ -10900,7 +10900,8 @@
     },
     "seoTitle": "박진영 크리스마스 콘서트 WET 올림픽홀 12/24~26 사흘",
     "seoDescription": "박진영이 7월에 낸 싱글과 같은 이름의 크리스마스 콘서트 WET을 12월 24~26일 올림픽홀에서 열어요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-14"
   },
   {
     "id": "kopis-PF307421",
@@ -10961,7 +10962,8 @@
     "seoWrittenAt": "2026-12-03",
     "aliases": [
       "크리스마스이브 콘서트"
-    ]
+    ],
+    "merchCheckedAt": "2026-12-14"
   },
   {
     "id": "shuttle-daegu-hiphop-festival-2026-12",
@@ -11030,6 +11032,13 @@
     "seoWrittenAt": "2026-12-03",
     "aliases": [
       "대구힙합페스티벌"
+    ],
+    "merchCheckedAt": "2026-12-14",
+    "officialSns": [
+      {
+        "label": "대구힙합페스티벌 인스타그램",
+        "url": "https://www.instagram.com/daeguhiphop/"
+      }
     ]
   },
   {
@@ -11188,7 +11197,8 @@
     },
     "seoTitle": "인천에서 보는 론 브랜튼 재즈 크리스마스 12월 26일 아트센터인천",
     "seoDescription": "론 브랜튼 재즈 크리스마스 인천 공연이 12월 26일 오후 5시 아트센터인천 콘서트홀에서 열려요. A석 4만 9천 원부터예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-14"
   },
   {
     "id": "shuttle-countdown-fantasy-2026-2027",
@@ -11219,6 +11229,10 @@
       {
         "label": "스포츠경향 - 'Countdown Fantasy 2026-2027' 2차 라인업",
         "url": "https://sports.khan.co.kr/en/article/202611081151007"
+      },
+      {
+        "label": "COUNTDOWN FANTASY 2026-2027 맵 - 민트페이퍼 공지(2026.12.08)",
+        "url": "https://www.mintpaper.co.kr/posts/4889"
       }
     ],
     "shuttleBus": [
@@ -11255,7 +11269,21 @@
     "saleCheckedAt": "2026-12-14",
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "merchCheckedAt": "2026-12-14",
+    "updates": [
+      {
+        "date": "2026-12-14",
+        "text": "공식 MD '민트샵'은 7B홀 콘텐츠존 · 콘텐츠존 13:20~익일 05:00 · 상품·부스별 시간은 추후 안내",
+        "sourceUrl": "https://www.mintpaper.co.kr/posts/4889"
+      }
+    ],
+    "officialSns": [
+      {
+        "label": "카운트다운 판타지 인스타그램",
+        "url": "https://www.instagram.com/countdownfantasy/"
+      }
+    ]
   },
   {
     "id": "sung-si-kyung-yearend-seoul-2026-12",
