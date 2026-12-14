@@ -15732,11 +15732,14 @@
     "city": "서울",
     "startDate": "2027-03-27",
     "endDate": "2027-03-28",
-    "description": "일본 싱어송라이터 미나미(Minami, 美波)의 아시아 투어 'Timesick Traveler 2027' 서울 공연이에요. 2027년 3월 27일(토)·28일(일) 오후 6시 예스24 라이브홀에서 이틀 동안 열려요. 투어는 일본에서 시작해 싱가포르·방콕·마닐라·타이베이를 거쳐 서울로 와요. 티켓은 12월 16일(수) 오후 6시 예스24 티켓에서 열리고 1층 스탠딩과 2층 지정석 모두 110,000원이에요.",
+    "description": "일본 싱어송라이터 미나미(Minami, 美波)의 아시아 투어 'Timesick Traveler 2027' 서울 공연이에요. 2027년 3월 27일(토)·28일(일) 오후 6시 예스24 라이브홀에서 이틀 동안 90분씩 열려요. 투어는 1월 일본에서 시작해 싱가포르·방콕·마닐라·타이베이를 거치고 서울에서 끝나요. 티켓은 12월 16일(수) 오후 6시 예스24 티켓에서 열리고 1층 스탠딩과 2층 지정석 모두 110,000원이에요.",
     "schedule": "3/27(토)·28(일) 오후 6시, 초등학생 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18942(12/4 등록). 상품 페이지 아직 없음(공지에 상세보기 버튼 없음, 포스터 기본 이미지) - 12/16 오픈 뒤 상품 링크·포스터 채울 것.",
+    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18942(12/4 등록). 상품 페이지 https://ticket.yes24.com/Perf/61530 확인(12/14). 12/16 오후 6시 오픈 전이라 ticketLinks에는 아직 넣지 않음(링크가 걸리면 페이지가 예매 중·취켓팅 연습으로 바뀜) - 오픈 뒤 티켓오픈 워치가 넣을 것.",
     "funFacts": [
-      "신곡 'The Lost Seasons'가 투어 발표와 함께 나왔어요."
+      "투어는 2027년 1월 23일 나고야에서 시작해 오사카(1/24)·도쿄(2/11), 싱가포르(3/5)·방콕(3/7)·마닐라(3/13)·타이베이(3/20)를 돌아요. 서울 이틀이 마지막 일정이에요.",
+      "2025년 9월 12일에도 같은 예스24 라이브홀에서 공연했어요.",
+      "신곡 'The Lost Seasons'는 투어 발표와 같은 2026년 12월 4일에 디지털로 나왔어요.",
+      "첫 그림책이 2027년 1월 20일에 나올 예정이에요. 그림을 맡은 작가가 이번 투어 키 비주얼도 그렸어요."
     ],
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-16 오후 6시 - 예스24 티켓",
@@ -15767,13 +15770,22 @@
         {
           "label": "촬영",
           "value": "사진·영상·녹음 금지"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "배송 (2027년 3월 5일부터 순차 배송)"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
         }
       ],
-      "checkedAt": "2026-12-05",
+      "checkedAt": "2026-12-14",
       "source": {
-        "label": "예스24 티켓 오픈 안내",
-        "url": "https://ticket.yes24.com/Notice#id=18942"
-      }
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61530"
+      },
+      "runningTime": "90분 (인터미션 없음)"
     },
     "sources": [
       {
@@ -15783,6 +15795,30 @@
       {
         "label": "日本創作才女美波Minami宣布亞洲巡演 - 鏡週刊 (2026-12-04)",
         "url": "https://www.mirrormedia.mg/story/20261204-90ent-233710"
+      },
+      {
+        "label": "【Minami (美波)】 Timesick Traveler 2027 in Seoul - 예스24 티켓 상품 페이지",
+        "url": "https://ticket.yes24.com/Perf/61530"
+      },
+      {
+        "label": "Minami 투어 일정 - Bandsintown",
+        "url": "https://www.bandsintown.com/a/15593736"
+      },
+      {
+        "label": "美波 일본 공연 예매 - e+",
+        "url": "https://eplus.jp/373/"
+      },
+      {
+        "label": "美波 Timesick Traveler 타이베이 공연 - Bella (2026-12-04)",
+        "url": "https://www.bella.tw/articles/music/61509/minami-timesick-traveler-taipei-music-center"
+      },
+      {
+        "label": "The Lost Seasons - OTOTOY (2026-12-04 발매)",
+        "url": "https://ototoy.jp/_/default/p/3871472"
+      },
+      {
+        "label": "Chevon·Minami·THE ORAL CIGARETTES 내한 - 스포츠경향 (2026-12-09)",
+        "url": "https://sports.khan.co.kr/en/article/202612090619007"
       }
     ],
     "addedAt": "2026-12-05",
@@ -15809,7 +15845,9 @@
       "name": "미나미",
       "rank": 4,
       "writtenAt": "2026-12-14"
-    }
+    },
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-14"
   },
   {
     "id": "chevon-seoul-2027-02",
