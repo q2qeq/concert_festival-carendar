@@ -10375,6 +10375,18 @@
       {
         "label": "멜론티켓 / LUCK LIFE TOUR 2026 「Hanashi no Tsuzuki」 in Korea 티켓 오픈 안내",
         "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=12884"
+      },
+      {
+        "label": "ラックライフ TOUR 2026 「はなしのつづき」 国内公演情報まとめ - 럭라이프 공식 사이트 (2026-09-15)",
+        "url": "https://luck-life.com/news/2026/09/15/8995"
+      },
+      {
+        "label": "럭라이프 공식 사이트 NEWS (해외 공연 안내)",
+        "url": "https://luck-life.com/news"
+      },
+      {
+        "label": "럭라이프 공식 사이트 DISCOGRAPHY",
+        "url": "https://luck-life.com/discography"
       }
     ],
     "posterUrl": "/posters/luck-life-seoul-2026-12.webp",
@@ -10413,6 +10425,10 @@
         {
           "label": "시작 시각",
           "value": "19일(토) 오후 6시 · 20일(일) 오후 5시"
+        },
+        {
+          "label": "입장 시작",
+          "value": "19일(토) 오후 5시 15분 · 20일(일) 오후 4시 15분"
         },
         {
           "label": "할인",
@@ -10484,9 +10500,14 @@
       },
       "checkedAt": "2026-12-01"
     },
-    "seoTitle": "문호 스트레이독스 엔딩 그 밴드, 럭라이프 12/19·20 무신사 개러지",
-    "seoDescription": "애니메이션 문호 스트레이독스 엔딩곡을 부른 럭라이프가 12월 19·20일 무신사 개러지에서 공연해요. 일반석 9만 9천 원부터예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoTitle": "럭라이프 はなしのつづき 투어, 일본 12곳 돌고 서울 이틀로 끝나요",
+    "seoDescription": "10월 요코하마에서 시작한 럭라이프 투어의 마지막 일정이 12월 19·20일 무신사 개러지예요. 19일 오후 6시, 20일 오후 5시에 시작하고 일반석은 99,000원이에요.",
+    "seoWrittenAt": "2026-12-14",
+    "funFacts": [
+      "투어 'はなしのつづき'는 10월 10일 요코하마에서 시작해 일본 12곳을 돌았어요. 12월 5일 타이베이를 거쳐, 서울 이틀이 일정표의 마지막이에요.",
+      "요코하마·지바·교토·니시카와구치 공연은 매진됐어요.",
+      "투어 이름은 2026년 9월 16일에 나온 미니앨범 「はなしのつづき」에서 왔어요. 'Believe', 'きみのめ', 'Dreamer Believer' 등 여섯 곡이 실렸어요."
+    ]
   },
   {
     "id": "penthouse-seoul-2026-12",
