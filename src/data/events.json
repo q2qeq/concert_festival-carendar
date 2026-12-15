@@ -16410,7 +16410,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016904"
     },
     "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-14",
+    "saleCheckedAt": "2026-12-16",
     "facts": {
       "age": "만 9세 이상",
       "items": [
@@ -16558,9 +16558,9 @@
       "첫 미니앨범 'DEATH OF ME'로 미국 빌보드 200에 진입했어요.",
       "'EVERLASTING'은 도쿄에서 시작해 인천, 방콕·홍콩·타이베이, 북미 9개 도시까지 14개 도시를 도는 투어예요."
     ],
-    "seoTitle": "EVAN 솔로 데뷔 7개월 만의 팬 라이브, 인스파이어 1/30·31 선예매 일정",
-    "seoDescription": "EVAN FAN LIVE EVERLASTING 한국 공연은 1월 30·31일 인스파이어 아레나예요. EVER 멤버십 선예매 12월 15일, 일반 예매 17일 오후 8시, 퀸즈스마일 셔틀도 열렸어요.",
-    "seoWrittenAt": "2026-12-09",
+    "seoTitle": "EVAN 팬 라이브 인스파이어 1/30·31, 플로어는 전 구역 SOUND CHECK석",
+    "seoDescription": "M&G석 242,000원은 2층 205·211구역, 일반석은 143,000원이에요. 일반 예매는 12월 17일 오후 8시 NOL 티켓에서 열리고 회차당 1인 2매까지 살 수 있어요.",
+    "seoWrittenAt": "2026-12-16",
     "addedAt": "2026-12-09",
     "promoBanner": "EVAN 첫 팬 라이브 EVERLASTING - 2027.1.30(토)~31(일) 인스파이어 아레나, 선예매 12/15(화) 오후 8시",
     "posterUrl": "/posters/shuttle-evan-fan-live-everlasting-korea-2027-01.webp",
@@ -16857,7 +16857,22 @@
         "vendor": "예스24",
         "url": "https://ticket.yes24.com/Perf/61559"
       }
-    ]
+    ],
+    "prices": [
+      {
+        "label": "스탠딩석",
+        "price": 99000
+      },
+      {
+        "label": "지정석",
+        "price": 99000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-16",
+    "pricesSource": {
+      "label": "예스24 티켓 예매 페이지",
+      "url": "https://ticket.yes24.com/Perf/61559"
+    }
   },
   {
     "id": "hololive-our-new-symphony-seoul-2027-01",
@@ -17086,9 +17101,9 @@
     "addedAt": "2026-12-13",
     "posterUrl": "/posters/thomanerchor-gewandhaus-seoul-2027-03.webp",
     "signatureSong": null,
-    "seoTitle": "마태수난곡 초연 300년, 성 토마스 합창단·게반트하우스 3/13 내한",
-    "seoDescription": "바흐가 이끌던 성 토마스 합창단이 라이프치히 게반트하우스 오케스트라와 11년 만에 함께 와요. 3월 13일 토요일 오후 5시 예술의전당 콘서트홀, 일반 예매는 12월 16일 오후 2시.",
-    "seoWrittenAt": "2026-12-13",
+    "seoTitle": "R석 26만·합창석 5만 원, 성 토마스 합창단 마태수난곡 3/13 예술의전당",
+    "seoDescription": "라이프치히 게반트하우스 오케스트라와 11년 만에 함께 오는 무대예요. 토요일 오후 5시 시작, 1인 4매까지. 자막은 합창석 G블록 쪽에서 나와요. 예술의전당 일반 예매는 12월 16일 오후 2시부터.",
+    "seoWrittenAt": "2026-12-16",
     "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/950a80ad202a4801a18fb7c3780772ca"
   },
   {
