@@ -15,6 +15,7 @@
 | 블로그 글 | `src/content/posts/*.mdx` → `/blog/<파일 이름>/` |
 | 블로그 글 규칙 | `docs/blog-post-rules.md` |
 | 인기 공연 디벨롭 절차 | `docs/popular-event-routine.md` |
+| 구글 색인 요청 절차 | `docs/search-console-index-request.md` |
 | 공연 상세 셀프 점검 | `docs/event-page-review.md` |
 | 성과 기준·효과 판정 | `.claude/skills/traffic-feedback/SKILL.md` 4-0절 |
 | 일별 방문자·유입원 기록(성장 곡선용, Vercel은 31일만 보관) | `src/data/traffic-daily.csv`, 매일 GitHub Action(`traffic-daily.yml`, 시크릿 `VERCEL_TOKEN`)이 한 줄씩 추가. 빠진 날은 스킬 2절 |
@@ -88,6 +89,13 @@
 | 공연장 정보 최신성 점검 | 매월 1일 |
 
 새 스케줄 작업을 늘리기 전에, 그 작업이 만들 결과물이 지금 실제로 방문을 만드는지 먼저 본다.
+
+## 새 페이지는 구글에 색인 요청 (2026-12-15)
+
+새 글·공연·공연장·새 화면은 배포되면 구글 서치콘솔에 색인 생성 요청을 넣는다. 네이버·빙은 IndexNow Action이 푸시할 때 알리지만 구글은 직접 눌러야 한다.
+- `npm run index:due`가 아직 요청 안 한 새 주소를 보여 준다. 절차는 `docs/search-console-index-request.md`.
+- 매일 도는 티켓오픈 워치가 그날 쌓인 주소를 모두 맡는다(하루 약 10건). 다른 스케줄 작업은 따로 넣지 않는다.
+- 사람이 하는 세션은 새 페이지를 푸시하고 배포가 끝나면 넣는다. 크게 고친 기존 페이지는 `--add`로 올려 같이 넣는다.
 
 ## 공연 정보 보강 (빈틈 메우기)
 
