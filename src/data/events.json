@@ -10270,7 +10270,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016335"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-11",
+    "saleCheckedAt": "2026-12-16",
     "youtubeVideos": [
       {
         "title": "[LIVE] Lovin' the Christmas | 2025 DAY6 Special Concert 'The Present'",
@@ -10320,7 +10320,7 @@
             },
             {
               "label": "구역",
-              "value": "1층 1~22구역 12~13열"
+              "value": "1층 1~22구역 12~13열 · 2층 48·49구역 일부"
             },
             {
               "label": "가격",
@@ -10329,16 +10329,12 @@
             {
               "label": "매수",
               "value": "기존 예매 포함 회차당 1인 2매"
-            },
-            {
-              "label": "예매 중단",
-              "value": "12/14(월) 오후 2시~7시 59분"
             }
           ],
           "note": "무대에 선 아티스트가 난간에 가려 보이지 않을 수 있고, 이 때문에 환불되지는 않아요."
         }
       ],
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-16",
       "source": {
         "label": "NOL 티켓 상품 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26016335"
@@ -11488,7 +11484,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015537"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "facts": {
       "runningTime": "120분",
       "age": "전체관람가",
@@ -11961,7 +11957,7 @@
     "posterUrl": "/posters/son-tae-jin-bon-voyage-seoul-2027-01.webp",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016461_p.gif",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "prices": [
       {
         "label": "VIP석",
@@ -13213,7 +13209,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016535"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "seoTitle": "김치쿠라 x 애니사마 서울 1/23·24 사사키 리코·치하라 미노리",
     "seoDescription": "애니송 페스티벌 김치쿠라 x 애니사마가 1월 23·24일 블루스퀘어에서 열려요. 사사키 리코는 1일차, 치하라 미노리는 2일차에 나와요.",
     "seoWrittenAt": "2026-12-03"
@@ -13350,7 +13346,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26011315"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "facts": {
       "startTime": "오후 8시",
       "age": "만 12세 이상",
@@ -13757,7 +13753,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015604"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "youtubeVideos": [
       {
         "title": "\"Unloveu\" (Live from THE WILDWORLD TOUR) | KATSEYE",
@@ -13862,7 +13858,7 @@
     ],
     "addedAt": "2026-11-22",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-04",
+    "saleCheckedAt": "2026-12-16",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg",
     "signatureSong": {
       "title": "夏夜のマジック",
@@ -14198,7 +14194,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015096"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "signatureSong": {
       "title": "The Blower's Daughter",
       "videoId": "5YXVMCHG-Nk",
@@ -14261,7 +14257,7 @@
     "posterUrl": "/posters/koresawa-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261014/20261014-60647_1.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-04",
+    "saleCheckedAt": "2026-12-16",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "약 90분",
@@ -14453,7 +14449,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26014497"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-07",
+    "saleCheckedAt": "2026-12-16",
     "signatureSong": {
       "title": "the perfect pair",
       "videoId": "3WpdCZC9q6w",
