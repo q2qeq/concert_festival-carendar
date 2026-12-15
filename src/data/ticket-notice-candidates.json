@@ -273,5 +273,30 @@
     "showDate": "2027-01-27 (목록 카드의 포스터 이미지에 \"2027.01.27 8PM musinsa garage\"로 보이나 글자가 작아 확실하지 않음 - 상품 페이지 미열람)",
     "discoveredAt": "2026-12-12",
     "note": "NOL 오픈 예정(콘서트) 목록에서 발견. 오픈 시각 12/17 14:00과 공연장은 목록에 있지만, 공연일은 작은 포스터 이미지로만 봤고 보도·아티스트 공식 채널에서 서울 공연을 확인하지 못함(WebSearch 2건, 2026-12-12). 2-b 기준(보도 2곳 일치)에 못 미쳐 후보로 둠. 포스터에 AFF CONCERTS PRESENTS 표기. 가격·선예매 여부 미확인. 상품 주소 숫자는 목록 카드 링크에서 읽음."
+  },
+  {
+    "artist": "치에 아야도 (Chie Ayado, 綾戸智恵)",
+    "source": ["nol-upcoming"],
+    "sourceUrl": [
+      "https://nol.yanolja.com/ticket/display/upcoming?genre=concert",
+      "https://nol.yanolja.com/ticket/products/26017673"
+    ],
+    "noticeTitle": "치에 아야도 내한공연 - Just DO JAZZ",
+    "ticketOpenAt": "2026-12-15T14:00:00+09:00",
+    "venue": "XSCALA (목록 표기 그대로, 어디에 있는 공연장인지 미확인)",
+    "showDate": "",
+    "discoveredAt": "2026-12-15",
+    "note": "NOL 오픈 예정(콘서트) 목록에서 발견. 오픈 시각 12/15 14:00과 공연장 이름은 목록에 있지만 공연일은 목록에 없고, 보도·공식 채널에서 한국 공연을 확인하지 못함(WebSearch 1건, 2026-12-15). 2-b 기준(보도 2곳 일치)에 못 미쳐 후보로 둠. 상품 페이지 미열람. 가격 미확인. 상품 주소 숫자는 목록 카드 링크에서 읽음."
+  },
+  {
+    "artist": "KOLLECTIVE, SEOUL 2027",
+    "source": ["melon-csoon"],
+    "sourceUrl": ["https://ticket.melon.com/csoon/detail.htm?csoonId=13499"],
+    "noticeTitle": "KOLLECTIVE, SEOUL 2027 티켓 오픈 안내",
+    "ticketOpenAt": "2026-12-21T20:00:00+09:00",
+    "venue": "올림픽공원 올림픽홀",
+    "showDate": "2027-01-23 17:00, 2027-01-24 17:00",
+    "discoveredAt": "2026-12-15",
+    "note": "멜론 티켓오픈 공지(12/11 등록)에 일시·장소·가격(스탠딩 140,000원, 지정석 120,000원, 만 14세 이상, 회차별 1인 4매, 멜론 단독)은 분명하지만 출연진이 공지 글에 없음(포스터 이미지에만 있는 듯함). 해외 아티스트 공연인지 국내 공연인지 확인하지 못해 후보로 둠(WebSearch 1건, 보도 없음). 국내 공연이면 지울 것."
   }
 ]
