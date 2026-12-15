@@ -3,9 +3,12 @@
 // 데이터는 events.json에서 빌드 때 계산한다(지어낸 문구 없음). 취소 공연은 제외.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { scheduleEvents, schedulePeriods, genreSlug, periodLabel, ticketStatusText, hasTicketsOnSale } from '../../lib/events';
+import { scheduleEvents, schedulePeriods, genreSlug, periodLabel, ticketStatusText } from '../../lib/events';
 import type { ConcertEvent } from '../../lib/events';
 import { SITE_URL } from '../../../astro.config.mjs';
+import { allPosts, postDateLabel } from '../../lib/posts';
+import eventViews from '../../data/event-views.json';
+import { isBuzzing, isDomestic } from '../../lib/events';
 
 export function getStaticPaths() {
   const { months, years } = schedulePeriods();
@@ -27,7 +30,8 @@ function dayParts(e: ConcertEvent) {
   return { md: md + end, wd: WD[s.getDay()] };
 }
 
-const onSale = list.filter((e) => hasTicketsOnSale(e)).length;
+// 오픈 예정과 겹치지 않게 목록 한 줄의 상태 문구 기준으로 센다(선예매 링크가 미리 걸린 공연은 '오픈 예정').
+const onSale = list.filter((e) => ticketStatusText(e).tone === 'on').length;
 const soon = list.filter((e) => ticketStatusText(e).tone === 'soon');
 const genreCount = new Map<string, number>();
 for (const e of list) genreCount.set(e.genre, (genreCount.get(e.genre) ?? 0) + 1);
@@ -64,10 +68,36 @@ const idx = months.indexOf(period);
 const prev = !isYear && idx > 0 ? months[idx - 1] : null;
 const next = !isYear && idx >= 0 && idx < months.length - 1 ? months[idx + 1] : null;
 
-const title = isYear ? `${period}년 내한공연 일정 - 월별 콘서트·페스티벌 ${n}개 총정리` : `${label} 내한공연·페스티벌 일정 (${n}개) - 티켓오픈·예매처`;
+// 화면·제목에 쓰는 짧은 이름: 괄호 안 한글 이름이 있으면 그걸, 없으면 괄호·부제 앞부분.
+function shortName(e: ConcertEvent): string {
+  const ko = e.artist.match(/\(([^)]*[가-힣][^)]*)\)/);
+  if (ko && !/[가-힣]/.test(e.artist.split('(')[0])) return ko[1].split('/')[0].trim();
+  return e.artist.replace(/\s*[(<\[「'"‘].*$/, '').replace(/\s+-\s.*$/, '').trim();
+}
+// 연도 페이지 맨 위 카드: 최근 28일 공연 페이지 방문자(event-views.json, 매일 갱신) 순.
+// 방문 기록이 아직 없는 새 공연은 우리 글·화제 표시로 조금 끌어올린다.
+const posts = await allPosts();
+const postsOf = new Map(list.map((e) => [e.id, posts.filter((p) => (p.body ?? '').includes(`/events/${e.id}/`))]));
+const views = (eventViews as { visitors: Record<string, number> }).visitors;
+const headliners = isYear
+  ? list
+      .map((e) => ({ e, s: (views[e.id] ?? 0) + Math.min(postsOf.get(e.id)?.length ?? 0, 3) * 3 + (isBuzzing(e) ? 5 : 0) }))
+      .filter((x) => x.s > 0 && x.e.posterUrl && !isDomestic(x.e)) // '내한' 검색으로 오는 페이지라 국내 가수는 뺀다
+      .sort((a, b) => b.s - a.s || a.e.startDate.localeCompare(b.e.startDate))
+      .slice(0, 8)
+      .map((x) => x.e)
+  : [];
+// 이 기간 공연을 다룬 글(최신순)
+const periodPosts = isYear ? posts.filter((p) => list.some((e) => (p.body ?? '').includes(`/events/${e.id}/`))).slice(0, 6) : [];
+const names = headliners.slice(0, 3).map(shortName);
+const title = isYear
+  ? (names.length >= 3 ? `${period} 내한공연 일정 - ${names.join('·')} 등 ${n}개 공연` : `${period}년 내한공연 일정 - 월별 콘서트·페스티벌 ${n}개`)
+  : `${label} 내한공연·페스티벌 일정 (${n}개) - 티켓오픈·예매처`;
 const description = isYear
-  ? `${period}년에 예정된 내한공연과 페스티벌 ${n}개를 월별로 정리했어요. 티켓오픈 일정과 예매 상태, 공연장을 한눈에 확인하세요.`
-  : `${label}에 열리는 내한공연·페스티벌 ${n}개를 날짜순으로 정리했어요. 예매 오픈 여부, 티켓오픈 일시, 공연장을 한눈에 확인하세요.`;
+  ? `${period}년 내한공연·페스티벌 ${n}개를 월별로 모았어요. 예매 중 ${onSale}개, 티켓오픈 예정 ${soon.length}개이고 공연마다 예매처와 공연장 정보가 있어요.`
+  : `${label}에 열리는 내한공연·페스티벌 ${n}개를 날짜순으로 모았어요. 예매 중 ${onSale}개, 티켓오픈 예정 ${soon.length}개예요.`;
+const KD = ['일', '월', '화', '수', '목', '금', '토'];
+const cardDate = (e: ConcertEvent) => { const [, m, d] = e.startDate.split('-').map(Number); const w = KD[new Date(e.startDate + 'T00:00:00Z').getUTCDay()]; return `${m}.${d} (${w})${e.endDate !== e.startDate ? ' ~' : ''}`; };
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -93,37 +123,63 @@ const jsonLd = {
     <p class="count mono"><b>{n}</b>개 공연</p>
   </section>
 
-  <p class="lead">
-    {label}에 열리는 내한공연·페스티벌 {n}개를 {isYear ? '월별로' : '날짜순으로'} 정리했어요.
-    예매 상태는 확인된 것만 표시하고, 아직 공지가 없는 공연은 "예매 일정 미정"으로 둬요.
-  </p>
-
+  {!isYear && (
   <ul class="facts mono">
     <li>예매 오픈중 <b>{onSale}</b></li>
     <li>티켓오픈 예정 <b>{soon.length}</b></li>
     {genres.slice(0, 4).map(([g, c]) => <li><a class="gl" href={`/tag/${genreSlug(g)}/`}>{g}</a> <b>{c}</b></li>)}
   </ul>
+  )}
 
   {isYear ? (
+    <>
+    {headliners.length > 0 && (
+      <section class="heads" aria-labelledby="heads-title">
+        <h2 id="heads-title" class="sec">많이 찾는 공연</h2>
+        <ol class="hl">
+          {headliners.map((e) => {
+            const st = ticketStatusText(e);
+            const ps = postsOf.get(e.id) ?? [];
+            return (
+              <li class="hc">
+                <a class="hc-main" href={`/events/${e.id}/`}>
+                  <img src={e.posterUrl} alt="" loading="lazy" width="240" height="320" />
+                  <strong>{shortName(e)}</strong>
+                  <span class="hc-d">{cardDate(e)} · {e.venue}</span>
+                  <span class={`st st-${st.tone}`}>{st.text}</span>
+                </a>
+                {ps[0] && <a class="hc-post" href={`/blog/${ps[0].id}/`}>{ps[0].data.title}</a>}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )}
     <section class="months">
       {byMonth.map(({ m, items }) => (
         <a class="mcard" href={`/schedule/${m}/`}>
           <span class="mm mono">{m.slice(5)}<small>월</small></span>
           <span class="mn mono">{items.length}개</span>
-          <span class="mt">{items.slice(0, 3).map((e) => e.artist.replace(/\s*\(.*$/, '')).join(' · ')}{items.length > 3 ? ` 외 ${items.length - 3}` : ''}</span>
+          <span class="mt">{[...items].sort((a, b) => (views[b.id] ?? 0) - (views[a.id] ?? 0)).slice(0, 3).map(shortName).join(' · ')}{items.length > 3 ? ` 외 ${items.length - 3}` : ''}</span>
         </a>
       ))}
     </section>
+    <div class="filt" role="group" aria-label="공연 골라 보기">
+      <button type="button" data-f="all" aria-pressed="true">전체 <b>{n}</b></button>
+      {onSale > 0 && <button type="button" data-f="tone:on" aria-pressed="false">예매 중 <b>{onSale}</b></button>}
+      {soon.length > 0 && <button type="button" data-f="tone:soon" aria-pressed="false">티켓오픈 예정 <b>{soon.length}</b></button>}
+      {genres.map(([g, c]) => <button type="button" data-f={`genre:${g}`} aria-pressed="false">{g} <b>{c}</b></button>)}
+    </div>
     <section class="yearlist">
       {byMonth.filter(({ items }) => items.length > 0).map(({ m, items }) => (
-        <>
+        <div class="mblock">
           <h2 class="sec"><a href={`/schedule/${m}/`}>{periodLabel(m)}</a> <small>{items.length}개</small></h2>
           <ol class="rows">
             {items.map((e) => {
               const d = dayParts(e);
               const st = ticketStatusText(e);
               return (
-                <li>
+                <li data-tone={st.tone} data-genre={e.genre}>
                   <a class="row" href={`/events/${e.id}/`}>
                     <span class="d mono">{d.md}<small>{d.wd}</small></span>
                     {e.posterUrl ? <img class="th" src={e.posterUrl} alt="" loading="lazy" width="56" height="76" /> : <span class="th ph" aria-hidden="true"></span>}
@@ -134,9 +190,21 @@ const jsonLd = {
               );
             })}
           </ol>
-        </>
+        </div>
       ))}
     </section>
+    {periodPosts.length > 0 && (
+      <section class="pposts" aria-labelledby="pposts-title">
+        <h2 id="pposts-title" class="sec">{period}년 공연 글</h2>
+        <ul>
+          {periodPosts.map((p) => (
+            <li><a href={`/blog/${p.id}/`}><span>{p.data.title}</span><time class="mono" datetime={p.data.pubDate.toISOString()}>{postDateLabel(p.data.pubDate)}</time></a></li>
+          ))}
+        </ul>
+        <p class="links"><a href="/blog/">글 전체</a></p>
+      </section>
+    )}
+    </>
   ) : (
     <>
       {soon.length > 0 && (
@@ -210,6 +278,27 @@ const jsonLd = {
   // 오늘 칸 표시(정적 빌드라 날짜는 브라우저에서 계산)
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
   document.querySelector(`.cal td[data-date="${today}"]`)?.classList.add('today');
+
+  // 연도 페이지 골라 보기: 예매 상태·장르. 빈 달은 제목째 숨긴다.
+  // 고정 헤더 바로 아래에 붙는다(헤더 높이는 화면 폭마다 달라서 재서 맞춘다).
+  const filt = document.querySelector<HTMLElement>('.filt');
+  const hdr = document.querySelector<HTMLElement>('.site-header');
+  const stick = () => { if (filt && hdr) filt.style.top = `${hdr.offsetHeight - 1}px`; };
+  stick(); addEventListener('resize', stick);
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filt button');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const [k, v] = (b.dataset.f ?? 'all').split(/:(.*)/);
+    document.querySelectorAll<HTMLElement>('.yearlist .mblock').forEach((blk) => {
+      let shown = 0;
+      blk.querySelectorAll<HTMLElement>('li[data-tone]').forEach((li) => {
+        const ok = k === 'all' || li.dataset[k as 'tone' | 'genre'] === v;
+        li.hidden = !ok; if (ok) shown++;
+      });
+      blk.hidden = shown === 0;
+      const sm = blk.querySelector('.sec small'); if (sm) sm.textContent = `${shown}개`;
+    });
+  }));
 </script>
 
 <style>
@@ -284,6 +373,34 @@ const jsonLd = {
     .d { font-size: 1.05rem; }
     .th { width: 3rem; }
     .st { grid-column: 3; justify-self: start; margin-top: -0.2rem; }
+  }
+  .heads { margin: 0 0 2rem; }
+  .hl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1rem; }
+  .hc { display: flex; flex-direction: column; min-width: 0; }
+  .hc-main { display: flex; flex-direction: column; gap: 0.2rem; color: inherit; text-decoration: none; }
+  .hc-main img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; background: var(--card); margin-bottom: 0.4rem; }
+  .hc-main strong { font-size: 1.05rem; line-height: 1.3; letter-spacing: -.02em; }
+  .hc-main:hover strong { color: var(--cheese); }
+  .hc-d { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hc-post { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid var(--line); font-size: 0.8rem; line-height: 1.45; color: var(--fg-3); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hc-post:hover { color: var(--cheese); }
+  .filt { position: sticky; top: 0; z-index: 2; display: flex; gap: 0.4rem; overflow-x: auto; margin: 2.2rem 0 0; padding: 0.7rem 0; background: var(--bg); scrollbar-width: none; }
+  .filt::-webkit-scrollbar { display: none; }
+  .filt button { flex: none; padding: 0.42rem 0.75rem; border: 1px solid var(--line-2); border-radius: 4px; background: none; color: var(--fg-2); font: inherit; font-size: 0.84rem; cursor: pointer; }
+  .filt button b { margin-left: 0.25rem; color: var(--muted); font-weight: 600; }
+  .filt button[aria-pressed='true'] { background: var(--btn); border-color: var(--btn); color: var(--ink); font-weight: 700; }
+  .filt button[aria-pressed='true'] b { color: var(--ink); }
+  .filt + .yearlist { margin-top: 0.4rem; }
+  .yearlist .mblock:first-child .sec { margin-top: 0.8rem; }
+  .pposts { margin-top: 2.6rem; }
+  .pposts ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .pposts li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0.2rem; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .pposts li a:hover span { color: var(--cheese); }
+  .pposts time { flex: none; font-size: 0.78rem; color: var(--muted); }
+  @media (max-width: 760px) {
+    .hl { display: flex; overflow-x: auto; gap: 0.8rem; scroll-snap-type: x mandatory; margin: 0 -1rem; padding: 0 1rem; scrollbar-width: none; }
+    .hl::-webkit-scrollbar { display: none; }
+    .hc { flex: 0 0 42%; scroll-snap-align: start; }
   }
   .gl { color: inherit; text-decoration: none; }
   .gl:hover { color: var(--cheese); }
