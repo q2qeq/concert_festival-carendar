@@ -14,6 +14,8 @@
     { "source": "/blog/post45/", "destination": "/venues/imjingak-peace-nuri/", "permanent": true },
     { "source": "/blog/post46", "destination": "/venues/gangneung-art-center/", "permanent": true },
     { "source": "/blog/post46/", "destination": "/venues/gangneung-art-center/", "permanent": true },
+    { "source": "/2026", "destination": "/schedule/2027/", "permanent": true },
+    { "source": "/2026/", "destination": "/schedule/2027/", "permanent": true },
     { "source": "/game", "destination": "/practice/", "permanent": true },
     { "source": "/game/", "destination": "/practice/", "permanent": true },
     { "source": "/events/kopis-PF304185", "destination": "/events/kenshi-yonezu-ghost-incheon-2027-01/", "permanent": true },
