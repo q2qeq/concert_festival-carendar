@@ -75,6 +75,7 @@ function gapsOf(e) {
   else if (e.seoWrittenAt && days <= 14 && e.seoWrittenAt < new Date(Date.parse(e.startDate) - 14 * 86400000).toISOString().slice(0, 10)) g.push({ key: 'old-seo', level: 'low', msg: '공연 2주 전 - 검색 제목을 셋리스트·셔틀·MD 쪽으로 다시 쓸 때' });
   // 3D 시야 모형이 있는 공연장(src/data/seatmaps)은 공연마다 무대 배치를 적는다(2026-12-16). 없으면 기본 배치로 보여서 틀린 시야가 된다.
   if (SEATMAP_VENUES.has(e.venue) && !e.stageLayout) g.push({ key: 'no-stage', level: 'mid', msg: '3D 시야 무대 배치(stageLayout) 없음 - 예매처 좌석 배치도에서 무대 방향·돌출무대·플로어(스탠딩/좌석)·층 이름 확인' });
+  if (e.stageLayout && e.seoDescription && !/시야|거리/.test(e.seoDescription)) g.push({ key: 'seo-no-view', level: 'mid', msg: '검색 설명에 시야 없음 - 3D 시야가 있는 공연은 seoDescription에 구역별 시야·거리를 공연에 맞게 넣기' });
   // J-POP은 애니·드라마·게임 주제가로 검색되는 일이 많다(2026-12-16 사용자 지시). 확인했으면 tieUpCheckedAt에 날짜를 적는다.
   if (e.genre === 'J-POP' && !e.tieUpCheckedAt) g.push({ key: 'no-tieup', level: 'mid', msg: '애니·드라마 타이업 확인 안 함(tieUpCheckedAt 없음) - 있으면 funFacts·검색 제목에 작품명' });
   if (e.signatureSong === undefined && e.genre !== '페스티벌') g.push({ key: 'no-song', level: 'mid', msg: '대표곡(signatureSong) 없음 (첫 화면 대표곡 줄이 안 보임)' });
