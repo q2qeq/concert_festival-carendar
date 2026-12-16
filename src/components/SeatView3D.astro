@@ -1,0 +1,207 @@
+---
+// 공연장 3D 시야 모형. 좌석 데이터(src/data/seatmaps/)가 있는 공연장 페이지의 '좌석 배치와 구역별 시야'에 붙는다.
+// 구역을 고르면 그 자리 눈높이에서 무대를 본다. 주소 #seat=8&row=front 로 바로 열 수 있다.
+// 그 구역 번호가 들어간 시야 후기(venues.json views)를 아래에 같이 보여 준다.
+import type { SeatMap } from '../lib/seatView3d';
+
+interface ViewItem { zone: string; text: string; src: number[] }
+interface Props {
+  map: SeatMap & { source: { label: string; url: string }; checkedAt: string };
+  views?: { items: ViewItem[] };
+}
+const { map, views } = Astro.props;
+
+// "2층 8구역 1~5열", "3층 28~29구역", "2·3구역 앞열" → 구역 번호. '열' 앞 숫자는 세지 않는다.
+const sectionsOf = (zone: string) => {
+  const out = new Set<number>();
+  for (const m of zone.matchAll(/(\d+)\s*~\s*(\d+)\s*구역/g)) for (let n = +m[1]; n <= +m[2]; n++) out.add(n);
+  for (const m of zone.matchAll(/(\d+)((?:\s*·\s*\d+)+)\s*구역/g)) [m[1], ...m[2].split('·')].forEach((x) => out.add(+x.trim()));
+  for (const m of zone.matchAll(/(\d+)\s*구역/g)) out.add(+m[1]);
+  return [...out];
+};
+const reviews: Record<number, { zone: string; text: string }[]> = {};
+for (const v of views?.items ?? []) for (const n of sectionsOf(v.zone)) (reviews[n] ??= []).push({ zone: v.zone, text: v.text });
+
+const blockName = (b: string) => `${b}블록`;
+const floors = [2, 3].map((f) => ({ f, list: map.sections.filter((s) => s.floor === f).sort((a, b) => a.no - b.no) }));
+const payload = JSON.stringify({ map, reviews });
+---
+<div class="sv3" data-sv3>
+  <div class="sv3-stage" data-sv3-canvas>
+    <a class="sv3-fallback" href={map.source.url} target="_blank" rel="noopener noreferrer">공식 좌석배치도</a>
+  </div>
+  <div class="sv3-bar">
+    <label class="sv3-field">
+      <span>구역</span>
+      <select data-sv3-sec>
+        <option value="">전체 보기</option>
+        {floors.map(({ f, list }) => (
+          <optgroup label={`${f}층`}>
+            {list.map((s) => <option value={s.no}>{`${s.no}구역 · ${blockName(s.block)}${s.box ? ' · BOX' : ''}${reviews[s.no] ? ' · 후기' : ''}`}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+    <div class="sv3-seg" role="group" aria-label="열 위치" data-sv3-rows>
+      <button type="button" data-row="front" aria-pressed="false">앞열</button>
+      <button type="button" data-row="mid" aria-pressed="true">중간</button>
+      <button type="button" data-row="back" aria-pressed="false">뒷열</button>
+    </div>
+    <label class="sv3-field">
+      <span>무대</span>
+      <select data-sv3-dir>
+        <option value="A">A블록 쪽</option>
+        <option value="C">C블록 쪽</option>
+        <option value="B">B블록 쪽</option>
+        <option value="D">D블록 쪽</option>
+      </select>
+    </label>
+    <label class="sv3-check"><input type="checkbox" data-sv3-thrust checked /> 돌출무대</label>
+  </div>
+  <div class="sv3-info" data-sv3-info hidden>
+    <p class="sv3-pick" data-sv3-pick></p>
+    <ul class="sv3-reviews" data-sv3-reviews></ul>
+  </div>
+  <p class="sv3-note">
+    공식 좌석배치도로 만든 단순 모형이에요. 무대 크기·높이와 연출은 공연마다 달라요.
+    · {map.checkedAt} 확인 · 출처: <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>
+  </p>
+  <script type="application/json" data-sv3-data set:html={payload} />
+</div>
+
+<style>
+  .sv3 { margin: 1.2rem 0 1.6rem; }
+  .sv3-stage {
+    position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
+    background: var(--bg-deep); border: 1px solid var(--line);
+  }
+  .sv3-stage :global(canvas) { position: absolute; inset: 0; cursor: grab; }
+  .sv3-stage :global(canvas:active) { cursor: grabbing; }
+  .sv3-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); font-size: 0.9rem; }
+  .sv3-stage.is-live .sv3-fallback { display: none; }
+  @media (max-width: 640px) { .sv3-stage { aspect-ratio: 4 / 5; } }
+
+  .sv3-bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-top: 0.75rem; }
+  .sv3-field { display: inline-flex; gap: 0.45rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
+  .sv3-field select {
+    background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
+    padding: 0.42rem 0.55rem; font: inherit; font-size: 0.9rem;
+  }
+  .sv3-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  .sv3-seg button {
+    background: var(--card); color: var(--fg-2); border: 0; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.88rem; cursor: pointer;
+  }
+  .sv3-seg button + button { border-left: 1px solid var(--line-2); }
+  .sv3-seg button[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
+  .sv3-seg button:disabled { opacity: 0.45; cursor: default; }
+  .sv3-check { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
+
+  .sv3-info { margin-top: 0.8rem; }
+  .sv3-info[hidden] { display: none; }
+  .sv3-pick { margin: 0; font-weight: 700; color: var(--fg); }
+  .sv3-pick :global(span) { font-weight: 400; color: var(--fg-3); margin-left: 0.4rem; }
+  .sv3-reviews { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+  .sv3-reviews :global(li) { font-size: 0.9rem; color: var(--fg-2); line-height: 1.55; }
+  .sv3-reviews :global(b) { color: var(--fg); font-weight: 600; margin-right: 0.4rem; }
+  .sv3-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+  .sv3-note a { color: var(--fg-3); }
+</style>
+
+<script>
+  import type { Row, StageDir, SeatViewHandle } from '../lib/seatView3d';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
+    const { map, reviews } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
+    const box = root.querySelector<HTMLElement>('[data-sv3-canvas]')!;
+    const sel = root.querySelector<HTMLSelectElement>('[data-sv3-sec]')!;
+    const dir = root.querySelector<HTMLSelectElement>('[data-sv3-dir]')!;
+    const thrust = root.querySelector<HTMLInputElement>('[data-sv3-thrust]')!;
+    const rowBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-sv3-rows] button')];
+    const info = root.querySelector<HTMLElement>('[data-sv3-info]')!;
+    const pickLine = root.querySelector<HTMLElement>('[data-sv3-pick]')!;
+    const revList = root.querySelector<HTMLElement>('[data-sv3-reviews]')!;
+    let row: Row = 'mid';
+    let view: SeatViewHandle | null = null;
+
+    const readHash = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      const no = Number(p.get('seat'));
+      const r = p.get('row');
+      return { no: map.sections.some((s: { no: number }) => s.no === no) ? no : null, row: (['front', 'mid', 'back'].includes(r ?? '') ? r : 'mid') as Row };
+    };
+    const writeHash = (no: number | null) => {
+      const url = no == null ? location.pathname + location.search : `${location.pathname}${location.search}#seat=${no}${row !== 'mid' ? `&row=${row}` : ''}`;
+      history.replaceState(null, '', url);
+    };
+
+    const paintRows = (enabled: boolean) => rowBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.row === row));
+      b.disabled = !enabled;
+    });
+
+    const show = (no: number | null, push = true) => {
+      sel.value = no == null ? '' : String(no);
+      paintRows(no != null);
+      if (no == null) {
+        info.hidden = true;
+      } else {
+        const s = map.sections.find((x: { no: number }) => x.no === no);
+        pickLine.innerHTML = '';
+        pickLine.append(`${s.floor}층 ${s.block}블록 ${s.no}구역`);
+        const sub = document.createElement('span');
+        sub.textContent = `${s.seats.toLocaleString()}석${s.box ? ' · BOX 객석' : ''}`;
+        pickLine.append(sub);
+        revList.innerHTML = '';
+        for (const r of reviews[no] ?? []) {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.textContent = r.zone;
+          li.append(b, r.text);
+          revList.append(li);
+        }
+        info.hidden = false;
+      }
+      view?.select(no, row);
+      if (push) writeHash(no);
+    };
+
+    sel.addEventListener('change', () => show(sel.value ? Number(sel.value) : null));
+    rowBtns.forEach((b) => b.addEventListener('click', () => {
+      row = b.dataset.row as Row;
+      show(sel.value ? Number(sel.value) : null);
+    }));
+    const restage = () => view?.setStage(dir.value as StageDir, thrust.checked);
+    dir.addEventListener('change', restage);
+    thrust.addEventListener('change', restage);
+
+    const start = async () => {
+      const { mountSeatView } = await import('../lib/seatView3d');
+      view = mountSeatView(box, map, (no) => show(no));
+      if (!view) return; // WebGL이 안 되면 공식 배치도 그림이 남는다
+      box.classList.add('is-live');
+      restage();
+      new ResizeObserver(() => view?.resize()).observe(box);
+      const h = readHash();
+      row = h.row;
+      if (h.no != null) show(h.no, false);
+      else paintRows(false);
+    };
+
+    const h0 = readHash();
+    if (h0.no != null) {
+      root.scrollIntoView({ block: 'start' });
+      start();
+    } else {
+      paintRows(false);
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '300px' });
+      io.observe(box);
+    }
+    window.addEventListener('hashchange', () => {
+      const h = readHash();
+      row = h.row;
+      show(h.no, false);
+    });
+  }
+</script>

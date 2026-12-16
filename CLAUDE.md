@@ -13,6 +13,7 @@
 | --- | --- |
 | 공연 데이터 | `src/data/events.json` (공연장 `venues.json`, 공연장 공식 출처 `venue-sources.json`) |
 | 블로그 글 | `src/content/posts/*.mdx` → `/blog/<파일 이름>/` |
+| 공연장 3D 시야 모형 | `src/data/seatmaps/<공연장>.json`(공식 좌석배치도에서 구역 각도를 뽑은 값) → `src/lib/seatmaps.ts`에 등록하면 공연장 페이지에 붙는다. 그리는 코드 `src/lib/seatView3d.ts`, 화면 `SeatView3D.astro`. 주소 `#seat=<구역>&row=front|mid|back` |
 | 블로그 글 규칙 | `docs/blog-post-rules.md` |
 | 인기 공연 디벨롭 절차 | `docs/popular-event-routine.md` |
 | 구글 색인 요청 절차 | `docs/search-console-index-request.md` |

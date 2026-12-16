@@ -13,6 +13,8 @@ import { getVenueInfo, allVenueNames, venueSlug, venueFromSlug, mapLinks, rowLin
 import RouteFinder from '../../components/RouteFinder.astro';
 import InfoRows from '../../components/InfoRows.astro';
 import SightlineSearch from '../../components/SightlineSearch.astro';
+import SeatView3D from '../../components/SeatView3D.astro';
+import { SEATMAPS } from '../../lib/seatmaps';
 import { upcomingEvents, pastEvents } from '../../lib/events';
 import { regionOf, isShuttleLikely } from '../../lib/venues';
 import { postsMentioningVenue, postDateLabel } from '../../lib/posts';
@@ -96,6 +98,7 @@ const hasParkingFee = (info?.parking ?? []).some((r) => /\d\s*원/.test(r.value)
 const hasShuttleInfo = (info?.transit ?? []).some((r) => rowLine(r).includes('셔틀'));
 const seating = info?.seating;
 const views = info?.views;
+const seatmap = SEATMAPS[venueName];
 const byHall = seating?.unit === 'hall';
 const byRoom = seating?.unit === 'room';
 const pageTitle = parts.length > 0
@@ -197,6 +200,12 @@ const pageDescription = parts.length > 0
         </p>
         {!views && <h3>실제 관람 후기로 시야 확인하기</h3>}
       </div>
+    )}
+    {seatmap && (
+      <>
+        <h3>구역별 3D 시야</h3>
+        <SeatView3D map={seatmap} views={views} />
+      </>
     )}
     {views && (
       <div class="views">
