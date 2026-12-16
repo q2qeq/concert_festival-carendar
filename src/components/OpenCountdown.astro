@@ -153,7 +153,7 @@ const bigText = phase.kind === 'before'
 
 <script>
   import { openPhase, kstDayDiff, hms } from '../lib/openPhase';
-  import { pushSupport, serverKey, alertEvents, enableAlert, disableAlert, chromeIntentUrl, safariUrl } from '../lib/pushClient';
+  import { pushSupport, serverKey, alertEvents, enableAlert, disableAlert, chromeIntentUrl, safariUrl, countAlertTry } from '../lib/pushClient';
 
   // "오픈 알림 받기" - 하루 전·30분 전·10분 전에 푸시로 알려준다. 서버에 알림 기능이 없으면 버튼을 숨긴 채 둔다.
   function setupPush(root: HTMLElement) {
@@ -189,6 +189,7 @@ const bigText = phase.kind === 'before'
     window.addEventListener('push-alerts:changed', paint);
     btn.addEventListener('click', async () => {
       const support = pushSupport();
+      if (!alertEvents().includes(id)) countAlertTry(id, 'event', support);
       if (support === 'ios-install') {
         say('아이폰은 사파리에서 직관냥을 홈 화면에 추가한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요. 30초면 돼요.', GUIDE('#ios-1'));
         return;

@@ -2,7 +2,7 @@
 // 지금 기기에서 바로 켤 수 없으면(아이폰 사파리, 앱 안 브라우저 등) 알림 받는 법(/alerts/)의 맞는 단계로 보낸다.
 // 버튼에 data-push-label(버튼 글자)·data-push-on(켠 뒤 안내)을 달면 그 문구를 쓴다.
 // 버튼에 data-push-source를 달면 그 이름으로, 없으면 wirePushButtons의 source로 켠 화면을 센다.
-import { pushSupport, serverKey, alertEvents, enableAlert, disableAlert } from './pushClient';
+import { pushSupport, serverKey, alertEvents, enableAlert, disableAlert, countAlertTry } from './pushClient';
 
 const GUIDE_HASH: Record<string, string> = { 'ios-install': '#ios-1', 'inapp-ios': '#ios-0', 'inapp-android': '#android', denied: '#trouble', unsupported: '' };
 
@@ -36,6 +36,8 @@ export function wirePushButtons(source: string, root: ParentNode = document) {
     ev.preventDefault();
     ev.stopPropagation();
     const support = pushSupport();
+    const id0 = b.dataset.pushId ?? '';
+    if (!alertEvents().includes(id0)) countAlertTry(id0, b.dataset.pushSource || source, support);
     if (support !== 'ok') { location.href = `/alerts/${GUIDE_HASH[support] ?? ''}`; return; }
     const id = b.dataset.pushId ?? '';
     const on = alertEvents().includes(id);

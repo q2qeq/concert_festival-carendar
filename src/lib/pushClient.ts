@@ -100,6 +100,16 @@ async function post(subscription: PushSubscription, event: string, action: 'add'
 export type ToggleResult = 'on' | 'off' | 'denied' | 'error';
 
 // 이 브라우저의 푸시 구독을 가져오거나 새로 만든다. 권한을 거절하면 'denied'.
+// 알림 버튼을 누른 것 자체를 센다(종류 push:try, 호스트 칸 = '화면.기기상태'). 2026-12-16 추가.
+// push:on은 켜기에 성공한 것만 세서, 네이버 앱 안 브라우저·아이폰 사파리처럼 안내로 빠진 사람이 보이지 않았다.
+export function countAlertTry(eventId: string, source: string, support: PushSupport) {
+  const body = JSON.stringify({ kind: 'push:try', event: eventId, host: `${source || 'unknown'}.${support}` });
+  try {
+    if (navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) return;
+    void fetch('/api/click', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+  } catch { /* 집계 실패는 무시 */ }
+}
+
 // 반드시 클릭 같은 사용자 동작 안에서 호출한다(권한 요청 창이 그래야 뜬다).
 export async function ensureSubscription(): Promise<PushSubscription | 'denied' | null> {
   const key = await serverKey();
