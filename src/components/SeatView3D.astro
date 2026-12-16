@@ -62,6 +62,8 @@ const blockRange = (b: string) => {
   const ns = map.sections.filter((s) => s.floor === floors[0] && s.block === b).map((s) => s.no);
   return ns.length ? `${Math.min(...ns)}~${Math.max(...ns)}구역 쪽` : b;
 };
+const seatsEstimated = !!(map as { seatsEstimated?: boolean }).seatsEstimated;
+const estBasis = seatsEstimated ? '배치도 그림 크기' : '좌석 수';
 const tierNames = Object.fromEntries(floors.map((f) => [f, tierName(f)]));
 const stageName = (k: string) => (k === 'center' ? '가운데(360°)' : map.stages[k]?.label ?? blockRange(k));
 // 가격 등급: 가격 순위로 밝기 단계(0 = 가장 비싼 등급, 가장 밝다). 같은 가격이면 같은 단계.
@@ -119,12 +121,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   )}
   {layout ? (
     <p class="sv3-est">
-      무대 방향·돌출무대·플로어는 <a href={layout.source.url} target="_blank" rel="noopener noreferrer">{layout.source.label}</a> 좌석 배치도 기준({layout.checkedAt} 확인), 열 수·높이·거리는 좌석 수로 추정한 값이에요.
+      무대 방향·돌출무대·플로어는 <a href={layout.source.url} target="_blank" rel="noopener noreferrer">{layout.source.label}</a> 좌석 배치도 기준({layout.checkedAt} 확인), 열 수·높이·거리는 {estBasis}로 추정한 값이에요.
     </p>
   ) : eventId ? (
-    <p class="sv3-est">이 공연 무대 배치는 아직 확인 전이에요. 열 수·높이·거리는 좌석 수로 추정한 값이에요.</p>
+    <p class="sv3-est">이 공연 무대 배치는 아직 확인 전이에요. 열 수·높이·거리는 {estBasis}로 추정한 값이에요.</p>
   ) : (
-    <p class="sv3-est">구역 위치·좌석 수는 공식 배치도, 열 수·높이·거리는 좌석 수로 추정한 값이에요. 무대 크기와 위치는 공연마다 달라요.</p>
+    <p class="sv3-est">{seatsEstimated ? <>구역 위치는 <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>, 크기·열 수·높이·거리는 그림에서 어림한 값이에요.</> : '구역 위치·좌석 수는 공식 배치도, 열 수·높이·거리는 좌석 수로 추정한 값이에요.'} 무대 크기와 위치는 공연마다 달라요.</p>
   )}
   <div class="sv3-bar">
     <button type="button" class="sv3-toggle" data-sv3-all disabled>전체 보기</button>
@@ -358,7 +360,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   import type { Row, StageDir, Spot, FloorPoint } from '../lib/seatGeom';
   import type { SeatViewHandle, ViewInfo } from '../lib/seatView3d';
   import { mountSeatMap, type SeatMapHandle } from '../lib/seatMap2d';
-  import { gradeAt } from '../lib/seatGeom';
+  import { gradeAt, floorDepthT } from '../lib/seatGeom';
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
@@ -406,6 +408,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (!gradeInfo || spot == null) return '';
       let t = 0.5;
       if (!isFloor(spot) && typeof row === 'number') t = (row - 0.5) / rowsBySection[spot as number];
+      if (isFloor(spot)) t = row && typeof row === 'object' ? floorDepthT(map, dir.value as StageDir, [row.x, row.z]) : row === 'front' ? 0 : row === 'back' ? 1 : 0.5;
       const g = gradeAt(gradeInfo.list, spot as number | 'floor', t);
       if (!g) return '미판매';
       const l = gradeInfo.labels[g];
@@ -656,7 +659,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (isFloor(spot)) sub.textContent = '구역 이름과 배치는 공연마다 달라요';
         else {
           const s = secOf(spot as number);
-          sub.textContent = `${s.seats.toLocaleString()}석 · 약 ${rowsBySection[s.no]}열${s.box ? ' · BOX 객석' : ''}${behind.has(s.no) ? ' · 무대 뒤' : ''}`;
+          sub.textContent = `${map.seatsEstimated ? '' : `${s.seats.toLocaleString()}석 · `}약 ${rowsBySection[s.no]}열${s.box ? ' · BOX 객석' : ''}${behind.has(s.no) ? ' · 무대 뒤' : ''}`;
         }
         pickLine.append(sub);
         revList.replaceChildren();

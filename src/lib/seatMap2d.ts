@@ -5,7 +5,7 @@
 // 단위는 m. 월드 좌표: x 오른쪽, z 아래(배치도 위쪽 = −z).
 import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade, Vec } from './seatGeom';
 import {
-  rowsOf, bandsOf, stageFrame, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot,
+  rowsOf, bandsOf, stageFrame, floorRun, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot,
   STAGE_W, STAGE_D, RUNWAY_L, TIP_R, CENTER_R,
 } from './seatGeom';
 
@@ -35,6 +35,7 @@ export function mountSeatMap(
   const [cx, cz] = map.center;
   let rot = 0; // 화면 회전(라디안): 본무대가 위로 오게
   let st: SeatMapState | null = null;
+  const clipSeq = Math.random().toString(36).slice(2, 8);
   // 월드 → 화면(가운데 기준 회전)
   const W2S = (p: Vec): Vec => {
     const x = p[0] - cx, z = p[1] - cz, c = Math.cos(rot), s = Math.sin(rot);
@@ -199,6 +200,22 @@ export function mountSeatMap(
     const onFloor = st.spot === 'floor' || st.spot === 'floor-seat';
     const floorGrade = grades?.list.find((g) => g.floor);
     floor.setAttribute('class', `sm-floor${onFloor ? ' is-picked' : ''}${floorGrade ? ` g${grades!.shade[floorGrade.name] ?? 4}` : ''}`);
+    // 플로어를 앞뒤로 나눠 파는 공연: 등급마다 무대에서의 깊이 띠를 플로어 모양으로 잘라 칠한다
+    const floorGrades = grades?.list.filter((g) => g.floor && g.floorRange) ?? [];
+    if (floorGrades.length && !stageFrame(map, st.stage).center) {
+      const fr = stageFrame(map, st.stage), { s0, s1 } = floorRun(map, st.stage);
+      const side: Vec = [-fr.fwd[1], fr.fwd[0]];
+      const at = (d: number, w: number): Vec => [fr.pos[0] + fr.fwd[0] * d + side[0] * w, fr.pos[1] + fr.fwd[1] * d + side[1] * w];
+      const clipId = `smclip-${clipSeq}`;
+      const defs = el('defs', {}, gBands);
+      const cp = el('clipPath', { id: clipId }, defs);
+      cp.append(floor.cloneNode());
+      for (const g of floorGrades) {
+        const d0 = g.floorRange![0] <= 0 ? 0 : s0 + (s1 - s0) * g.floorRange![0];
+        const d1 = g.floorRange![1] >= 1 ? s1 + 50 : s0 + (s1 - s0) * g.floorRange![1];
+        el('path', { d: pathOf([at(d0, -200), at(d0, 200), at(d1, 200), at(d1, -200)]), class: `sm-band g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
+      }
+    }
     drawStage();
     gMarks.replaceChildren();
     if (st.cmp) mark(spotXY(st.cmp.spot, st.cmp.row), 'A', 'is-a');

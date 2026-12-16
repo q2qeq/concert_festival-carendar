@@ -206,7 +206,7 @@ export interface ConcertEvent {
     tierNames?: [string, string];
     // 가격 등급(2026-12-17): 구역(·열 범위)별 등급. price는 prices의 label. floor면 플로어 전체가 그 등급.
     // 배치도에 없는 구역은 미판매로 본다. from·to는 구역 깊이 비율(0 = 앞 가장자리, 1 = 뒤, 그림에서 어림).
-    grades?: { name: string; price: string; floor?: boolean; bands: { sections: (number | string)[]; from?: number; to?: number }[] }[]; // 구역 번호 또는 이름(A1 등)
+    grades?: { name: string; price: string; floor?: boolean; floorRange?: [number, number]; bands: { sections: (number | string)[]; from?: number; to?: number }[] }[]; // 구역 번호 또는 이름(A1 등)
     gradesNote?: string;
     source: { label: string; url: string };
     checkedAt: string;

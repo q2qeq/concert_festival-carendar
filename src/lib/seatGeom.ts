@@ -130,6 +130,22 @@ export function isBehindAt(map: SeatMap, dir: StageDir, p: Vec) {
   return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI > 100;
 }
 // 플로어에서 무대 앞 펜스 뒤 ~ 플로어 끝까지를 앞·가운데·뒤로 나눈 지점
+// 본무대 앞 플로어: 무대 가운데에서 앞 방향으로 s0(펜스 뒤) ~ s1(플로어 끝)
+export function floorRun(map: SeatMap, dir: StageDir): { s0: number; s1: number } {
+  const f = stageFrame(map, dir);
+  const s0 = STAGE_D / 2 + 3.5;
+  let s1 = s0;
+  while (floorContains(map, [f.pos[0] + f.fwd[0] * (s1 + 0.5), f.pos[1] + f.fwd[1] * (s1 + 0.5)], 1.5) && s1 < 300) s1 += 0.5;
+  return { s0, s1 };
+}
+// 플로어 지점의 깊이 비율(0 = 무대 앞 펜스, 1 = 플로어 끝). floorSpot의 반대
+export function floorDepthT(map: SeatMap, dir: StageDir, p: Vec): number {
+  const f = stageFrame(map, dir);
+  if (f.center) return 0.5;
+  const { s0, s1 } = floorRun(map, dir);
+  const d = (p[0] - f.pos[0]) * f.fwd[0] + (p[1] - f.pos[1]) * f.fwd[1];
+  return Math.min(1, Math.max(0, (d - s0) / Math.max(1e-6, s1 - s0)));
+}
 export function floorSpot(map: SeatMap, dir: StageDir, t: number, sideOffset = 0): Vec {
   const f = stageFrame(map, dir);
   if (f.center) {
@@ -139,9 +155,7 @@ export function floorSpot(map: SeatMap, dir: StageDir, t: number, sideOffset = 0
     while (floorContains(map, [f.pos[0], f.pos[1] + end + 0.5], 1.5)) end += 0.5;
     return [f.pos[0], f.pos[1] + start + (end - start) * t];
   }
-  const s0 = STAGE_D / 2 + 3.5;
-  let s1 = s0;
-  while (floorContains(map, [f.pos[0] + f.fwd[0] * (s1 + 0.5), f.pos[1] + f.fwd[1] * (s1 + 0.5)], 1.5) && s1 < 300) s1 += 0.5;
+  const { s0, s1 } = floorRun(map, dir);
   const d = s0 + (s1 - s0) * t;
   const side: Vec = [-f.fwd[1], f.fwd[0]];
   return [f.pos[0] + f.fwd[0] * d + side[0] * sideOffset, f.pos[1] + f.fwd[1] * d + side[1] * sideOffset];
@@ -184,9 +198,13 @@ export const sectionRuns = (nos: number[]) => {
 
 // 공연별 가격 등급(events.json stageLayout.grades). 배치도에 없는 구역은 미판매.
 export interface GradeBand { sections: number[]; from?: number; to?: number }
-export interface Grade { name: string; price: string; floor?: boolean; bands: GradeBand[] }
+// floorRange: 플로어를 앞뒤로 나눠 파는 공연에서 이 등급이 차지하는 깊이 비율(0 = 무대 앞)
+export interface Grade { name: string; price: string; floor?: boolean; floorRange?: [number, number]; bands: GradeBand[] }
 export function gradeAt(grades: Grade[], spot: number | 'floor' | 'floor-seat', t = 0.5): string | null {
-  if (spot === 'floor' || spot === 'floor-seat') return grades.find((g) => g.floor)?.name ?? null;
+  if (spot === 'floor' || spot === 'floor-seat') {
+    const fl = grades.filter((g) => g.floor);
+    return (fl.find((g) => t >= (g.floorRange?.[0] ?? 0) && t < (g.floorRange?.[1] ?? 1) + 1e-9) ?? fl[0])?.name ?? null;
+  }
   for (const g of grades) for (const b of g.bands) if (b.sections.includes(spot) && t >= (b.from ?? 0) && t < (b.to ?? 1) + 1e-9) return g.name;
   return null;
 }

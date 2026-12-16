@@ -14757,7 +14757,46 @@
       "rank": 3,
       "writtenAt": "2026-12-14"
     },
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "멜론티켓 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214447"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "R",
+          "price": "R석(플로어 지정석)",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "S",
+          "price": "S석(2층 지정석)",
+          "bands": [
+            {
+              "sections": [
+                "J",
+                "K",
+                "L",
+                "E",
+                "D",
+                "C",
+                "M",
+                "N",
+                "A",
+                "B"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "I·F구역과 J·E구역 무대 쪽 일부는 배치도에서 미판매(2026-12-17)."
+    }
   },
   {
     "id": "jeffbernat-seoul-2027-02",
@@ -18037,6 +18076,74 @@
     ],
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261211173151f0a450e3-6cbb-4639-9a7f-472270e7fd48.jpg",
     "signatureSong": null,
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "멜론티켓 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214503"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석(VIP 패키지 포함)",
+          "floor": true,
+          "floorRange": [
+            0,
+            0.4
+          ],
+          "bands": []
+        },
+        {
+          "name": "P1",
+          "price": "P1석",
+          "floor": true,
+          "floorRange": [
+            0.4,
+            1
+          ],
+          "bands": [
+            {
+              "sections": [
+                "N",
+                "A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "P2",
+          "price": "P2석",
+          "bands": [
+            {
+              "sections": [
+                "K",
+                "L",
+                "D",
+                "C",
+                "M",
+                "B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "P3",
+          "price": "P3석",
+          "bands": [
+            {
+              "sections": [
+                "J",
+                "E"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어 앞쪽 VIP 1·2, 뒤쪽 P1 1·2(경계는 그림에서 어림). I·F구역은 배치도에서 미판매(2026-12-17)."
+    }
   }
 ]
