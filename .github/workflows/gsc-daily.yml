@@ -1,0 +1,50 @@
+name: Record daily Search Console
+
+# 매일 구글 서치콘솔 실적(사이트 합계·페이지별·검색어별)을 src/data/gsc-*.csv 에 쌓는다(2026-12-16).
+# 필요한 시크릿: GSC_SERVICE_ACCOUNT (서비스 계정 키 JSON 전체). 준비 절차는 docs/search-console-api.md.
+# 시크릿이 없으면 아무것도 안 하고 성공으로 끝난다. 빠진 날은 다음 실행이 채운다.
+# [skip ci]: CSV는 사이트에 안 들어가므로 다시 배포하지 않는다.
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # 매일 02:00 UTC (11:00 KST). 서치콘솔은 2~3일 늦게 확정돼 3일 전 하루를 적는다.
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gsc-daily
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Record Search Console
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: node scripts/record-gsc-daily.mjs
+
+      - name: Commit and push
+        run: |
+          git add -N src/data/gsc-daily.csv src/data/gsc-pages.csv src/data/gsc-queries.csv 2>/dev/null || true
+          if git diff --quiet -- src/data/gsc-daily.csv src/data/gsc-pages.csv src/data/gsc-queries.csv; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/data/gsc-daily.csv src/data/gsc-pages.csv src/data/gsc-queries.csv
+          git commit -m "서치콘솔 일별 기록 추가 [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1

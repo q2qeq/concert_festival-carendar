@@ -33,7 +33,8 @@
     "push:schedule": "node scripts/qstash-schedule.mjs",
     "push:report": "node scripts/push-report.mjs",
     "visits:report": "node scripts/visit-report.mjs",
-    "index:due": "node scripts/index-due.mjs"
+    "index:due": "node scripts/index-due.mjs",
+    "gsc:record": "node scripts/record-gsc-daily.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
