@@ -10167,7 +10167,62 @@
     },
     "seoTitle": "스물다섯 스물하나 자우림 연말 MIDNIGHT EXPRESS 올림픽홀 사흘",
     "seoDescription": "자우림 연말 단독 콘서트 MIDNIGHT EXPRESS가 12월 18~20일 올림픽홀에서 열려요. 날마다 시작 시각이 달라요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": true,
+      "floor": "standing",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26015207"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩",
+          "price": "스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "SR",
+          "price": "SR석",
+          "bands": [
+            {
+              "sections": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                21,
+                22,
+                23
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어 스탠딩 A·B 사이로 무대가 길게 나온다. F·A1·E1·G·H구역은 배치도에 없음(2026-12-17)."
+    }
   },
   {
     "id": "day6-the-present-seoul-2026-12",
@@ -10942,7 +10997,70 @@
     "seoTitle": "박진영 크리스마스 콘서트 WET 올림픽홀 12/24~26 사흘",
     "seoDescription": "박진영이 7월에 낸 싱글과 같은 이름의 크리스마스 콘서트 WET을 12월 24~26일 올림픽홀에서 열어요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-14"
+    "merchCheckedAt": "2026-12-14",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26014222"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "SR",
+          "price": "SR석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                21,
+                22,
+                23
+              ]
+            }
+          ]
+        },
+        {
+          "name": "S",
+          "price": "S석",
+          "bands": [
+            {
+              "sections": [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어는 가·나·다 지정석. A1·E1·G·H구역은 배치도에 없음(2026-12-17)."
+    }
   },
   {
     "id": "kopis-PF307421",
@@ -12231,7 +12349,68 @@
     },
     "seoTitle": "손태진 Bon Voyage 전국투어 서울에서 출발 1/9·10 올림픽홀",
     "seoDescription": "손태진 2027 전국투어 Bon Voyage가 1월 9·10일 올림픽홀에서 시작해요. 전석 지정좌석, 8세 이상이에요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": true,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016461"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                21,
+                22,
+                23
+              ]
+            }
+          ]
+        },
+        {
+          "name": "S",
+          "price": "S석",
+          "bands": [
+            {
+              "sections": [
+                15,
+                16,
+                17,
+                18
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어는 가·나 지정석, 무대 앞 원형 돌출. A3·E3구역은 일부만 S석, A1·A2·E1·E2·G·H는 배치도에서 미판매(2026-12-17)."
+    }
   },
   {
     "id": "i-musici-iksan-2027-01",
@@ -14983,7 +15162,85 @@
     },
     "seoTitle": "Glue Song 비바두비 첫 내한 The Powerlines Tour 3/23 올림픽홀",
     "seoDescription": "'Glue Song', 'Coffee'의 비바두비가 첫 내한 공연 The Powerlines Tour를 3월 23일 올림픽홀에서 열어요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoWrittenAt": "2026-12-03",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26014497"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩",
+          "price": "스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "Gold",
+          "price": "Beabadoobee Gold Seat Package",
+          "bands": [
+            {
+              "sections": [
+                8,
+                9,
+                10
+              ],
+              "to": 0.25
+            }
+          ]
+        },
+        {
+          "name": "P",
+          "price": "지정석 P",
+          "bands": [
+            {
+              "sections": [
+                8,
+                9,
+                10
+              ],
+              "from": 0.25
+            },
+            {
+              "sections": [
+                4,
+                5,
+                6,
+                7,
+                21,
+                22,
+                23
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "price": "지정석 R",
+          "bands": [
+            {
+              "sections": [
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "1층 C구역 첫 줄은 골드 시트 패키지(어림). F구역은 배치도에 없음(2026-12-17)."
+    }
   },
   {
     "id": "the-oral-cigarettes-seoul-2027-04",

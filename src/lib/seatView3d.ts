@@ -261,7 +261,7 @@ export function mountSeatView(
     mesh.userData.no = s.no;
     scene.add(mesh);
     meshes.set(s.no, mesh);
-    const sp = labelSprite(String(s.no));
+    const sp = labelSprite(s.name ?? String(s.no));
     sp.position.copy(v3(s.mid, (s.h[0] + s.h[1]) / 2 + 2));
     labels.add(sp);
   }

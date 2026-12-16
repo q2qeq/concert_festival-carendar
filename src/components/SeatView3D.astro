@@ -66,7 +66,12 @@ const tierNames = Object.fromEntries(floors.map((f) => [f, tierName(f)]));
 const stageName = (k: string) => (k === 'center' ? '가운데(360°)' : map.stages[k]?.label ?? blockRange(k));
 // 가격 등급: 가격 순위로 밝기 단계(0 = 가장 비싼 등급, 가장 밝다). 같은 가격이면 같은 단계.
 const priceOf = (label: string) => prices?.find((p) => p.label === label)?.price ?? null;
-const gradeList = layout?.grades ?? [];
+// 구역을 이름(A1 등)으로 적은 등급은 번호로 바꿔 둔다
+const nameToNo: Record<string, number> = Object.fromEntries(map.sections.filter((s) => s.name).map((s) => [s.name, s.no]));
+const gradeList = (layout?.grades ?? []).map((g) => ({
+  ...g,
+  bands: g.bands.map((b) => ({ ...b, sections: (b.sections as (number | string)[]).map((x) => (typeof x === 'string' ? nameToNo[x] : x)).filter((x): x is number => x != null) })),
+}));
 const priceRank = [...new Set(gradeList.map((g) => priceOf(g.price)).filter((v): v is number => v != null))].sort((a, b) => b - a);
 const shade = Object.fromEntries(gradeList.map((g) => [g.name, Math.min(4, Math.max(0, priceRank.indexOf(priceOf(g.price) ?? -1)))]));
 const gradeLabel = (g: { price: string }) => g.price.replace(/\s*\(.*?\)\s*/g, '');
@@ -79,12 +84,12 @@ const gradeInfo = gradeList.length ? { list: gradeList, shade, labels: Object.fr
 const tableStage = layout?.stage && map.stages[layout.stage] ? layout.stage : map.stageOrder[0];
 const r5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 const distRows = blockDistances(map, tableStage).map((b) => ({
-  where: `${tierName(b.tier)} ${b.block ? `${b.block}블록 ` : ''}(${sectionRuns(b.nos)}구역)`,
+  where: `${tierName(b.tier)} ${b.block ? `${b.block}블록 ` : ''}(${b.names ? b.names.join('·') : sectionRuns(b.nos)}구역)`,
   front: b.front === Infinity ? '' : `약 ${r5(b.front)}m`,
   back: b.front === Infinity ? '' : `약 ${r5(b.back)}m`,
-  note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${sectionRuns(b.behind)}구역은 무대 뒤` : '',
+  note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${b.behindNames ? b.behindNames.join('·') : sectionRuns(b.behind)}구역은 무대 뒤` : '',
 }));
-const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : `${stageName(tableStage)} 무대`;
+const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames, gradeInfo });
 ---
 <div class="sv3" data-sv3>
@@ -129,13 +134,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     </label>
     <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
     <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
-    <label class="sv3-field" hidden={!!layout}>
+    <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
       <span>무대</span>
       <select data-sv3-dir>
         {map.stageOrder.map((k) => <option value={k} selected={tableStage === k}>{stageName(k)}</option>)}
       </select>
     </label>
-    <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : true)} hidden={!!layout}>돌출무대</button>
+    <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout}>돌출무대</button>
   </div>
   <div class="sv3-info" data-sv3-info hidden>
     <table class="sv3-cmp" data-sv3-cmptable hidden>
@@ -440,7 +445,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     let spot: Spot = null;
     let row: Row = 'mid';
     let zoom = false;
-    let thrust = layout ? layout.thrust : true;
+    const thrustDefault: boolean = map.thrustDefault ?? true;
+    let thrust = layout ? layout.thrust : thrustDefault;
     let view: SeatViewHandle | null = null;
     const floorSpot: 'floor' | 'floor-seat' = layout?.floor === 'seated' ? 'floor-seat' : 'floor';
 
@@ -521,7 +527,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const p = new URLSearchParams();
       if (spot != null) { p.set('seat', String(spot)); p.set('row', rowStr(row)); }
       if (!layout && dir.value !== map.stageOrder[0]) p.set('stage', dir.value);
-      if (!layout && !thrust) p.set('thrust', '0');
+      if (!layout && thrust !== thrustDefault) p.set('thrust', thrust ? '1' : '0');
       if (cmp && spot != null) p.set('vs', `${cmp.spot}.${rowStr(cmp.row)}`);
       const q = p.toString();
       history.replaceState(null, '', q ? `${location.pathname}${location.search}#${q}` : location.pathname + location.search);
@@ -551,7 +557,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (sp === 'floor') return '플로어 스탠딩';
       if (sp === 'floor-seat') return '플로어 좌석';
       const s = secOf(sp as number);
-      return `${tierNames[s.floor]} ${s.block}블록 ${s.no}구역`;
+      return `${tierNames[s.floor]} ${s.block && !s.name ? `${s.block}블록 ` : ''}${s.name ?? s.no}구역`;
     };
     const rowName = (sp: Spot = spot, r: Row = row) => {
       if (typeof r === 'object') return '누른 곳';
@@ -582,7 +588,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         // 칸 위 표시는 짧게(블록·돌출무대 거리는 아래 표에)
         const sub = document.createElement('span');
         sub.textContent = !v ? '' : v.behind ? '무대 뒤' : `본무대 ${range(v.main)}`;
-        const short = isFloor(sp) ? spotName(sp) : `${tierNames[secOf(sp as number).floor]} ${sp}구역`;
+        const short = isFloor(sp) ? spotName(sp) : `${tierNames[secOf(sp as number).floor]} ${secOf(sp as number).name ?? sp}구역`;
         tag.replaceChildren(b, `${short} ${rowName(sp, r)}`, sub);
       };
       fill(tagA, 'A', cmp.spot, cmp.row, cmp.info);
@@ -672,7 +678,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (sc.spot === 'floor') where.textContent = '플로어 가운데에서 찍은 사진';
         else {
           const o = secOf(sc.spot);
-          where.textContent = `${tierNames[o.floor]} ${o.no}구역${sc.row === 'front' ? ' 앞줄' : sc.row === 'back' ? ' 뒤쪽' : ''} 근처에서 찍은 사진`;
+          where.textContent = `${tierNames[o.floor]} ${o.name ?? o.no}구역${sc.row === 'front' ? ' 앞줄' : sc.row === 'back' ? ' 뒤쪽' : ''} 근처에서 찍은 사진`;
         }
         photo.append(where);
         photo.hidden = false;

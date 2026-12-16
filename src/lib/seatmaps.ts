@@ -1,7 +1,11 @@
-// 3D 시야 모형이 있는 공연장. 키는 venues.json의 공연장 이름. 불러올 때 공통 형식(seatGeom)으로 바꾼다.
+// 3D 시야 모형이 있는 공연장. 키는 공연장 이름과 공연 데이터에 쓰이는 다른 이름(aliases) 모두.
 import { normalizeSeatMap } from './seatGeom';
 import kspoDome from '../data/seatmaps/kspo-dome.json';
+import olympicHall from '../data/seatmaps/olympic-hall.json';
 
-export const SEATMAPS: Record<string, ReturnType<typeof normalizeSeatMap>> = {
-  'KSPO DOME': normalizeSeatMap(kspoDome),
-};
+type Map3D = ReturnType<typeof normalizeSeatMap>;
+export const SEATMAPS: Record<string, Map3D> = {};
+for (const raw of [kspoDome, olympicHall] as { venue: string; aliases?: string[] }[]) {
+  const m = normalizeSeatMap(raw);
+  for (const name of [raw.venue, ...(raw.aliases ?? [])]) SEATMAPS[name] = m;
+}

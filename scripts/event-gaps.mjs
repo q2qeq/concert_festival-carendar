@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 3D 시야 모형이 있는 공연장: src/data/seatmaps/*.json의 venue
 const SEATMAP_VENUES = new Set(
   readdirSync(join(root, 'src/data/seatmaps')).filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(readFileSync(join(root, 'src/data/seatmaps', f), 'utf8')).venue),
+    .flatMap((f) => { const j = JSON.parse(readFileSync(join(root, 'src/data/seatmaps', f), 'utf8')); return [j.venue, ...(j.aliases ?? [])]; }),
 );
 const events = JSON.parse(readFileSync(join(root, 'src/data/events.json'), 'utf8'));
 const args = process.argv.slice(2);

@@ -9,6 +9,7 @@
 export type Vec = [number, number];
 export interface SeatSection {
   no: number;
+  name?: string; // 번호 대신 이름으로 부르는 구역(A1·F2 등). 화면에는 이 이름, 주소·계산에는 no
   floor: number; // 공식 배치도 층 번호(2층·3층 …). 공연마다 부르는 이름은 tierNames로 바꾼다.
   block: string;
   seats: number;
@@ -147,7 +148,9 @@ export function floorSpot(map: SeatMap, dir: StageDir, t: number, sideOffset = 0
 }
 
 // 블록·층별 본무대까지 거리(m, 추정). 3D와 같은 식. 페이지에 글자 표로 남긴다(검색엔진은 3D를 못 읽는다).
-export interface BlockDistance { tier: number; block: string; nos: number[]; front: number; back: number; behind: number[] }
+export interface BlockDistance { tier: number; block: string; nos: number[]; front: number; back: number; behind: number[]; names?: string[]; behindNames?: string[] }
+// 화면에 쓰는 구역 이름: 이름이 있으면 그 이름, 없으면 번호
+export const secLabel = (s: { no: number; name?: string }) => s.name ?? String(s.no);
 export function blockDistances(map: SeatMap, stage: StageDir): BlockDistance[] {
   const fc = stageFocus(map, stage);
   const focus: [number, number, number] = [fc[0], STAGE_H + 1.5, fc[1]];
@@ -157,9 +160,10 @@ export function blockDistances(map: SeatMap, stage: StageDir): BlockDistance[] {
     const key = `${s.floor}${s.block}`;
     const g = groups.get(key) ?? { tier: s.floor, block: s.block, nos: [], front: Infinity, back: 0, behind: [] };
     g.nos.push(s.no);
+    if (s.name) (g.names ??= []).push(s.name);
     const n = rowsOf(map, s);
     const first = seatEye(s, 1, n), last = seatEye(s, n, n);
-    if (isBehindAt(map, stage, [first[0], first[2]])) g.behind.push(s.no);
+    if (isBehindAt(map, stage, [first[0], first[2]])) { g.behind.push(s.no); if (s.name) (g.behindNames ??= []).push(s.name); }
     else { g.front = Math.min(g.front, d3(first)); g.back = Math.max(g.back, d3(last)); }
     groups.set(key, g);
   }
