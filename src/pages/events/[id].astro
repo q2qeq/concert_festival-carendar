@@ -25,6 +25,8 @@ import { existsSync } from 'node:fs';
 import { postsMentioningEvent, postsMentioningVenue, postDateLabel } from '../../lib/posts';
 import EventCard from '../../components/EventCard.astro';
 import SignatureSong from '../../components/SignatureSong.astro';
+import SeatView3D from '../../components/SeatView3D.astro';
+import { SEATMAPS } from '../../lib/seatmaps';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
 import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
 
@@ -179,6 +181,8 @@ const whenLabel = event.startDate === event.endDate ? dotDate(event.startDate) :
 const mentionedEvent = await postsMentioningEvent(event.id);
 const mentionedVenue = (await postsMentioningVenue(venueSlug(event.venue))).filter((p) => !mentionedEvent.some((m) => m.id === p.id));
 const mentionedIn = [...mentionedEvent, ...mentionedVenue].slice(0, 4);
+// 3D 시야 모형이 있는 공연장의 앞으로 열릴 공연에만 붙인다(2026-12-16). 무대 배치는 공연마다 stageLayout으로.
+const seatmap = (event.status ?? 'scheduled') === 'scheduled' && event.endDate >= kstToday() ? SEATMAPS[event.venue] : undefined;
 
 // 이 공연 페이지에 실제로 존재하는 섹션만 골라 오른쪽 목차(TOC)를 만든다 -
 // 이벤트마다 보유 정보가 달라서 하드코딩된 고정 목록을 쓰면 빈 링크가 생긴다.
@@ -187,6 +191,7 @@ const mentionedIn = [...mentionedEvent, ...mentionedVenue].slice(0, 4);
 const tocItems = [
   event.facts?.items?.length && !titleIsPast && (event.status ?? 'scheduled') === 'scheduled' && { id: 'facts', label: saleClosed ? '관람 전 확인' : '예매 전 확인' },
   event.prices && event.prices.length > 0 && { id: 'price', label: '티켓 가격' },
+  seatmap && { id: 'seatview', label: '구역별 3D 시야' },
   isFestival && { id: 'lineup', label: '라인업' },
   event.setlists && event.setlists.length > 0 && { id: 'setlist', label: '셋리스트' },
   !isFestival && { id: 'fanchant', label: '떼창·콜 가이드' },
@@ -497,6 +502,20 @@ const breadcrumbLd = {
     {showFacts && <EventFacts event={event} heading={saleClosed ? '관람 전 확인' : '예매 전 확인'} />}
 
     <PriceBox event={event} />
+
+    {seatmap && (
+      <div class="info-block" id="seatview">
+        <h2>구역별 3D 시야</h2>
+        <SeatView3D
+          slug={venueSlug(event.venue)}
+          eventId={event.id}
+          map={seatmap}
+          views={getVenueInfo(event.venue)?.views}
+          layout={event.stageLayout}
+          poster={event.posterUrl}
+        />
+      </div>
+    )}
 
     <NextSteps event={event} />
 

@@ -196,6 +196,17 @@ export interface ConcertEvent {
   promo?: { text: string; why?: string; name?: string; rank: number; writtenAt: string };
   seoDescription?: string;
   seoWrittenAt?: string; // YYYY-MM-DD
+  // 공연장 3D 시야용 무대 배치(2026-12-16). 예매처 좌석 배치도를 열어 확인한 것만 적는다.
+  // stage: 본무대가 있는 쪽 블록(A·B·C·D, 배치도 기준) 또는 center(플로어 한가운데 360도 무대).
+  // tierNames: 예매처가 부르는 층 이름(공식 배치도의 2층·3층을 '1층·2층'으로 부르는 공연이 많다).
+  stageLayout?: {
+    stage: 'A' | 'B' | 'C' | 'D' | 'center';
+    thrust: boolean;
+    floor: 'standing' | 'seated';
+    tierNames?: [string, string];
+    source: { label: string; url: string };
+    checkedAt: string;
+  };
   tieUpCheckedAt?: string; // YYYY-MM-DD. J-POP 애니·드라마 타이업을 확인한 날(화면엔 안 나옴, events:gaps가 씀)
   genre: string;
   venue: string;

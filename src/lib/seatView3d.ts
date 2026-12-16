@@ -22,12 +22,13 @@ export interface SeatMap {
 }
 // 구역은 1부터 세는 열 번호, 플로어는 앞·가운데·뒤
 export type Row = number | 'front' | 'mid' | 'back';
-export type StageDir = 'A' | 'B' | 'C' | 'D';
+export type StageDir = 'A' | 'B' | 'C' | 'D' | 'center'; // center = 플로어 한가운데 360도 무대
 export type Spot = number | 'floor' | 'floor-seat' | null;
 export interface ViewInfo { main: number; thrust: number | null; behind: boolean }
 export interface SeatViewHandle {
   select(spot: Spot, row: Row): void;
   setStage(dir: StageDir, thrust: boolean): void;
+  setPoster(url: string | null): void;
   setZoom(on: boolean): void;
   isBehind(no: number): boolean;
   resize(): void;
@@ -40,7 +41,9 @@ export const rowsOf = (map: SeatMap, s: SeatSection) => {
   return Math.max(1, Math.round(((r[1] - r[0]) * map.metersPerUnit) / ROW_DEPTH));
 };
 
-const STAGE_ANGLE: Record<StageDir, number> = { C: 0, D: 90, A: 180, B: 270 };
+const STAGE_ANGLE: Record<Exclude<StageDir, 'center'>, number> = { C: 0, D: 90, A: 180, B: 270 };
+const angleOf = (d: StageDir) => (d === 'center' ? 0 : STAGE_ANGLE[d]);
+const CENTER_R = 6.5; // 가운데 원형 무대 반지름(m)
 const FLOOR_T = { front: 0, mid: 0.5, back: 1 } as const;
 const SEATED_EYE = 1.15;
 const STANDING_EYE = 1.6;
@@ -325,6 +328,7 @@ export function mountSeatView(
   // 전광판: 앞면(로컬 -z, 객석 쪽)만 밝다. 뒤에는 기둥 두 개와 가로 트러스를 둬서 무대 뒤 자리에서 '뒷면'으로 읽히게 한다.
   const backMat = keep(new THREE.MeshLambertMaterial({ color: C.box }));
   const face = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
+  const centerFace = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
   // BoxGeometry 면 순서: +x, -x, +y, -y, +z, -z
   const screenY = STAGE_H + 6;
   const screen = new THREE.Mesh(keep(new THREE.BoxGeometry(16, 7, 0.6)), [backMat, backMat, backMat, backMat, backMat, face]);
@@ -362,6 +366,28 @@ export function mountSeatView(
   tipPerformer.position.set(0, 1.2, tip.position.z);
   runway.add(tipPerformer);
   scene.add(stage);
+
+  // 가운데 무대: 원형 무대 + 위에 매단 네 면 전광판(큐브) + 위에서 비추는 조명
+  const centerStage = new THREE.Group();
+  const cDeck = new THREE.Mesh(keep(new THREE.CylinderGeometry(CENTER_R, CENTER_R, STAGE_H, 64)), [stageMat, stageTopMat, stageMat]);
+  cDeck.position.y = STAGE_H / 2;
+  centerStage.add(cDeck);
+  const cube = new THREE.Mesh(keep(new THREE.BoxGeometry(8, 4.8, 8)), [centerFace, centerFace, backMat, backMat, centerFace, centerFace]);
+  cube.position.y = 11.5;
+  centerStage.add(cube);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const spot = new THREE.SpotLight(C.light, 2.2, 40, THREE.MathUtils.degToRad(26), 0.6, 0);
+    spot.position.set(Math.cos(a) * 4.5, 13.5, Math.sin(a) * 4.5);
+    spot.target.position.set(Math.cos(a) * 2.5, STAGE_H, Math.sin(a) * 2.5);
+    centerStage.add(spot, spot.target);
+  }
+  const centerPerformer = new THREE.Mesh(performerGeo, performerMat);
+  centerPerformer.position.set(0, STAGE_H, 0);
+  centerStage.add(centerPerformer);
+  centerStage.visible = false;
+  scene.add(centerStage);
+
   const stageFocus = new THREE.Vector3();
   const stageCenter = new THREE.Vector3();
   const stageForward = new THREE.Vector3();
@@ -385,6 +411,12 @@ export function mountSeatView(
     for (let x = -lim; x <= lim; x += step) {
       for (let z = -lim; z <= lim; z += step) {
         if (x * x + z * z > lim * lim) continue;
+        if (currentStage === 'center') {
+          if (Math.hypot(x, z) < CENTER_R + 2.5) continue; // 가운데 무대 + 둘레 펜스
+          n++;
+          pts.push(new THREE.Vector3(x + (hash01(n, 3) - 0.5) * 0.18, 0, z + (hash01(n, 4) - 0.5) * 0.18));
+          continue;
+        }
         local.set(x, 0, z).applyMatrix4(inv);
         if (Math.abs(local.x) < STAGE_W / 2 + 2 && local.z > -STAGE_D / 2 - 2.5) continue; // 본무대 + 앞 펜스
         if (withThrust) {
@@ -417,7 +449,16 @@ export function mountSeatView(
 
   let thrustOn = true;
   let stageCenterR = 0;
+  let currentStage: StageDir = 'A';
   function placeStage(dir: StageDir) {
+    stage.visible = dir !== 'center';
+    centerStage.visible = dir === 'center';
+    if (dir === 'center') {
+      stageCenter.set(0, 0, 0);
+      stageForward.set(0, 0, 0);
+      stageFocus.set(0, STAGE_H + 1.5, 0);
+      return;
+    }
     const a = STAGE_ANGLE[dir];
     // 무대 뒤쪽 모서리가 플로어 원 안에 들어오게(2층 객석을 뚫지 않게)
     stageCenterR = Math.sqrt(floorR * floorR - (STAGE_W / 2) ** 2) - STAGE_D / 2 - 0.5;
@@ -431,6 +472,7 @@ export function mountSeatView(
   }
   const worldOf = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
   const behindAt = (p: THREE.Vector3) => {
+    if (currentStage === 'center') return false;
     const v = p.clone().sub(stageCenter).setY(0);
     return THREE.MathUtils.radToDeg(v.angleTo(stageForward)) > BEHIND_DEG;
   };
@@ -451,13 +493,12 @@ export function mountSeatView(
   const lookBase = new THREE.Vector3();
   let anim: { from: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; lookTo: THREE.Vector3; t0: number; dur: number } | null = null;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let currentStage: StageDir = 'A';
   let currentRow: Row = 'mid';
   let zoom = false;
 
   // 전체 보기: 공연장 바깥 반지름이 세로·가로 시야각 중 좁은 쪽에 다 들어가는 거리에서 55도로 내려다본다
   function overviewPose() {
-    const back = (STAGE_ANGLE[currentStage] + 180) % 360;
+    const back = (angleOf(currentStage) + 180) % 360;
     const vFov = THREE.MathUtils.degToRad(FOV);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
     const R = outerR + 2;
@@ -470,7 +511,13 @@ export function mountSeatView(
   function spotPose(spot: number | 'floor' | 'floor-seat', row: Row) {
     if (spot === 'floor' || spot === 'floor-seat') {
       // 본무대 앞 펜스 뒤에서 반대편 끝까지를 앞·가운데·뒤로 나눈다
-      const a = STAGE_ANGLE[currentStage];
+      if (currentStage === 'center') {
+        // 가운데 무대: 무대 펜스 바로 뒤에서 플로어 끝(8구역 쪽)까지를 앞·가운데·뒤로
+        const t = typeof row === 'number' ? 0.5 : FLOOR_T[row];
+        const d = CENTER_R + 3.5 + (floorR - 2 - CENTER_R - 3.5) * t;
+        return { eye: pos(0, d, spot === 'floor' ? STANDING_EYE : SEATED_EYE), look: stageFocus.clone() };
+      }
+      const a = angleOf(currentStage);
       const front = stageCenterR - STAGE_D / 2 - 3.5;
       const backEnd = -(floorR - 2);
       const t = typeof row === 'number' ? 0.5 : FLOOR_T[row];
@@ -493,8 +540,8 @@ export function mountSeatView(
   function report(eye: THREE.Vector3 | null) {
     if (!eye) return onView(null);
     const behind = behindAt(eye);
-    const main = eye.distanceTo(worldOf(mainPerformer).setY(STAGE_H + 1.5));
-    const thrust = thrustOn ? eye.distanceTo(worldOf(tipPerformer).setY(1.2 + 1.5)) : null;
+    const main = eye.distanceTo(worldOf(currentStage === 'center' ? centerPerformer : mainPerformer).setY(STAGE_H + 1.5));
+    const thrust = thrustOn && currentStage !== 'center' ? eye.distanceTo(worldOf(tipPerformer).setY(1.2 + 1.5)) : null;
     onView({ main, thrust, behind });
   }
 
@@ -635,7 +682,8 @@ export function mountSeatView(
     },
     setStage(dir, thrust) {
       currentStage = dir;
-      thrustOn = thrust;
+      thrustOn = thrust && dir !== 'center';
+      thrust = thrustOn;
       placeStage(dir);
       runway.visible = thrust;
       buildCrowd(thrust);
@@ -655,6 +703,32 @@ export function mountSeatView(
         settle();
         draw();
       } else draw();
+    },
+    setPoster(url) {
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => {
+        // 전광판 비율의 캔버스에 포스터를 자르지 않고 가운데 놓는다(남는 곳은 배경색)
+        const paint = (mat: THREE.MeshBasicMaterial, w: number, h: number) => {
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const g = c.getContext('2d')!;
+          g.fillStyle = `#${C.bg.getHexString()}`;
+          g.fillRect(0, 0, w, h);
+          const k = Math.min(w / img.width, h / img.height);
+          g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k);
+          const tex = keep(new THREE.CanvasTexture(c));
+          tex.colorSpace = THREE.SRGBColorSpace;
+          mat.map = tex;
+          mat.color.setRGB(1, 1, 1);
+          mat.needsUpdate = true;
+        };
+        paint(face, 1024, 448);
+        paint(centerFace, 1000, 600);
+        draw();
+      };
+      img.src = url;
     },
     setZoom(on) {
       zoom = on;
