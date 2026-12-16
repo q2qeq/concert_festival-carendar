@@ -86,10 +86,10 @@ const gradeInfo = gradeList.length ? { list: gradeList, shade, labels: Object.fr
 const tableStage = layout?.stage && map.stages[layout.stage] ? layout.stage : map.stageOrder[0];
 const r5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 const distRows = blockDistances(map, tableStage).map((b) => ({
-  where: `${tierName(b.tier)} ${b.block ? `${b.block}블록 ` : ''}(${b.names ? b.names.join('·') : sectionRuns(b.nos)}구역)`,
+  where: `${tierName(b.tier)} ${b.block ? (/[A-Z]$/.test(b.block) ? `${b.block}블록 ` : `${b.block} `) : ''}(${b.named ? b.names!.join('·') : sectionRuns(b.nos)}구역)`,
   front: b.front === Infinity ? '' : `약 ${r5(b.front)}m`,
   back: b.front === Infinity ? '' : `약 ${r5(b.back)}m`,
-  note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${b.behindNames ? b.behindNames.join('·') : sectionRuns(b.behind)}구역은 무대 뒤` : '',
+  note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${b.named ? b.behindNames!.join('·') : sectionRuns(b.behind)}구역은 무대 뒤` : '',
 }));
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames, gradeInfo });
@@ -360,7 +360,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   import type { Row, StageDir, Spot, FloorPoint } from '../lib/seatGeom';
   import type { SeatViewHandle, ViewInfo } from '../lib/seatView3d';
   import { mountSeatMap, type SeatMapHandle } from '../lib/seatMap2d';
-  import { gradeAt, floorDepthT } from '../lib/seatGeom';
+  import { gradeAt, floorDepthT, floorSpot as floorSpotAt, TIP_R } from '../lib/seatGeom';
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
@@ -408,8 +408,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (!gradeInfo || spot == null) return '';
       let t = 0.5;
       if (!isFloor(spot) && typeof row === 'number') t = (row - 0.5) / rowsBySection[spot as number];
-      if (isFloor(spot)) t = row && typeof row === 'object' ? floorDepthT(map, dir.value as StageDir, [row.x, row.z]) : row === 'front' ? 0 : row === 'back' ? 1 : 0.5;
-      const g = gradeAt(gradeInfo.list, spot as number | 'floor', t);
+      let fp: [number, number] | undefined;
+      if (isFloor(spot)) {
+        t = row && typeof row === 'object' ? floorDepthT(map, dir.value as StageDir, [row.x, row.z]) : row === 'front' ? 0 : row === 'back' ? 1 : 0.5;
+        fp = row && typeof row === 'object' ? [row.x, row.z] : floorSpotAt(map, dir.value as StageDir, t, thrust && dir.value !== 'center' ? TIP_R + 2.2 : 0);
+      }
+      const g = gradeAt(gradeInfo.list, spot as number | 'floor', t, fp);
       if (!g) return '미판매';
       const l = gradeInfo.labels[g];
       return l.price != null ? `${l.label} ${l.price.toLocaleString()}원` : l.label;
@@ -560,7 +564,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (sp === 'floor') return '플로어 스탠딩';
       if (sp === 'floor-seat') return '플로어 좌석';
       const s = secOf(sp as number);
-      return `${tierNames[s.floor]} ${s.block && !s.name ? `${s.block}블록 ` : ''}${s.name ?? s.no}구역`;
+      return `${tierNames[s.floor]} ${s.block && !s.name && /[A-Z]$/.test(s.block) ? `${s.block}블록 ` : ''}${s.name ?? s.no}구역`;
     };
     const rowName = (sp: Spot = spot, r: Row = row) => {
       if (typeof r === 'object') return '누른 곳';
@@ -776,7 +780,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         // 3D 객석·응원봉 색: 공연별 등급이 있으면 등급 단계, 없으면 층마다 한 색(3D 쪽 기본값)
         const paint = gradeInfo ? {
           section: (no: number, t: number) => { const g = gradeAt(gradeInfo.list, no, t); return g == null ? null : gradeInfo.shade[g] ?? null; },
-          floor: (() => { const g = gradeAt(gradeInfo.list, floorSpot); return g == null ? null : gradeInfo.shade[g] ?? null; })(),
+          floor: (() => { const g = gradeInfo.list.find((x: { floor?: boolean; floorRects?: unknown; floorRange?: unknown; name: string }) => x.floor && !x.floorRects && !x.floorRange)?.name ?? gradeAt(gradeInfo.list, floorSpot); return g == null ? null : gradeInfo.shade[g] ?? null; })(),
         } : null;
         view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback, paint);
       } catch {

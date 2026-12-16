@@ -162,7 +162,7 @@ export function floorSpot(map: SeatMap, dir: StageDir, t: number, sideOffset = 0
 }
 
 // 블록·층별 본무대까지 거리(m, 추정). 3D와 같은 식. 페이지에 글자 표로 남긴다(검색엔진은 3D를 못 읽는다).
-export interface BlockDistance { tier: number; block: string; nos: number[]; front: number; back: number; behind: number[]; names?: string[]; behindNames?: string[] }
+export interface BlockDistance { tier: number; block: string; nos: number[]; front: number; back: number; behind: number[]; names?: string[]; behindNames?: string[]; named?: boolean }
 // 화면에 쓰는 구역 이름: 이름이 있으면 그 이름, 없으면 번호
 export const secLabel = (s: { no: number; name?: string }) => s.name ?? String(s.no);
 export function blockDistances(map: SeatMap, stage: StageDir): BlockDistance[] {
@@ -174,10 +174,11 @@ export function blockDistances(map: SeatMap, stage: StageDir): BlockDistance[] {
     const key = `${s.floor}${s.block}`;
     const g = groups.get(key) ?? { tier: s.floor, block: s.block, nos: [], front: Infinity, back: 0, behind: [] };
     g.nos.push(s.no);
-    if (s.name) (g.names ??= []).push(s.name);
+    (g.names ??= []).push(s.name ?? String(s.no));
+    if (s.name) g.named = true;
     const n = rowsOf(map, s);
     const first = seatEye(s, 1, n), last = seatEye(s, n, n);
-    if (isBehindAt(map, stage, [first[0], first[2]])) { g.behind.push(s.no); if (s.name) (g.behindNames ??= []).push(s.name); }
+    if (isBehindAt(map, stage, [first[0], first[2]])) { g.behind.push(s.no); (g.behindNames ??= []).push(s.name ?? String(s.no)); }
     else { g.front = Math.min(g.front, d3(first)); g.back = Math.max(g.back, d3(last)); }
     groups.set(key, g);
   }
@@ -199,10 +200,15 @@ export const sectionRuns = (nos: number[]) => {
 // 공연별 가격 등급(events.json stageLayout.grades). 배치도에 없는 구역은 미판매.
 export interface GradeBand { sections: number[]; from?: number; to?: number }
 // floorRange: 플로어를 앞뒤로 나눠 파는 공연에서 이 등급이 차지하는 깊이 비율(0 = 무대 앞)
-export interface Grade { name: string; price: string; floor?: boolean; floorRange?: [number, number]; bands: GradeBand[] }
-export function gradeAt(grades: Grade[], spot: number | 'floor' | 'floor-seat', t = 0.5): string | null {
+// floorRects: 플로어 안 블록별로 등급이 다를 때 그 등급 자리(월드 좌표 m, [x0, z0, x1, z1]). 공연장 데이터 기준 좌표.
+export interface Grade { name: string; price: string; floor?: boolean; floorRange?: [number, number]; floorRects?: [number, number, number, number][]; bands: GradeBand[] }
+const inRect = (r: [number, number, number, number], p: Vec) => p[0] >= Math.min(r[0], r[2]) && p[0] <= Math.max(r[0], r[2]) && p[1] >= Math.min(r[1], r[3]) && p[1] <= Math.max(r[1], r[3]);
+export function gradeAt(grades: Grade[], spot: number | 'floor' | 'floor-seat', t = 0.5, p?: Vec): string | null {
   if (spot === 'floor' || spot === 'floor-seat') {
     const fl = grades.filter((g) => g.floor);
+    if (p) { const r = fl.find((g) => g.floorRects?.some((q) => inRect(q, p))); if (r) return r.name; }
+    const plain = fl.filter((g) => !g.floorRects);
+    if (plain.length) return (plain.find((g) => t >= (g.floorRange?.[0] ?? 0) && t < (g.floorRange?.[1] ?? 1) + 1e-9) ?? plain[0]).name;
     return (fl.find((g) => t >= (g.floorRange?.[0] ?? 0) && t < (g.floorRange?.[1] ?? 1) + 1e-9) ?? fl[0])?.name ?? null;
   }
   for (const g of grades) for (const b of g.bands) if (b.sections.includes(spot) && t >= (b.from ?? 0) && t < (b.to ?? 1) + 1e-9) return g.name;

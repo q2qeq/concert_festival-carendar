@@ -198,18 +198,24 @@ export function mountSeatMap(
       }
     }
     const onFloor = st.spot === 'floor' || st.spot === 'floor-seat';
-    const floorGrade = grades?.list.find((g) => g.floor);
+    const floorGrade = grades?.list.find((g) => g.floor && !g.floorRects && !g.floorRange) ?? grades?.list.find((g) => g.floor);
     floor.setAttribute('class', `sm-floor${onFloor ? ' is-picked' : ''}${floorGrade ? ` g${grades!.shade[floorGrade.name] ?? 4}` : ''}`);
     // 플로어를 앞뒤로 나눠 파는 공연: 등급마다 무대에서의 깊이 띠를 플로어 모양으로 잘라 칠한다
+    const rectGrades = grades?.list.filter((g) => g.floor && g.floorRects) ?? [];
     const floorGrades = grades?.list.filter((g) => g.floor && g.floorRange) ?? [];
+    if (rectGrades.length || floorGrades.length) {
+      const clipId = `smclip-${clipSeq}`;
+      const cp = el('clipPath', { id: clipId }, el('defs', {}, gBands));
+      cp.append(floor.cloneNode());
+      for (const g of rectGrades) for (const r of g.floorRects!) {
+        el('path', { d: pathOf([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]), class: `sm-band g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
+      }
+    }
     if (floorGrades.length && !stageFrame(map, st.stage).center) {
       const fr = stageFrame(map, st.stage), { s0, s1 } = floorRun(map, st.stage);
       const side: Vec = [-fr.fwd[1], fr.fwd[0]];
       const at = (d: number, w: number): Vec => [fr.pos[0] + fr.fwd[0] * d + side[0] * w, fr.pos[1] + fr.fwd[1] * d + side[1] * w];
       const clipId = `smclip-${clipSeq}`;
-      const defs = el('defs', {}, gBands);
-      const cp = el('clipPath', { id: clipId }, defs);
-      cp.append(floor.cloneNode());
       for (const g of floorGrades) {
         const d0 = g.floorRange![0] <= 0 ? 0 : s0 + (s1 - s0) * g.floorRange![0];
         const d1 = g.floorRange![1] >= 1 ? s1 + 50 : s0 + (s1 - s0) * g.floorRange![1];
