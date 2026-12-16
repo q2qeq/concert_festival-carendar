@@ -75,7 +75,9 @@ const gradeList = (layout?.grades ?? []).map((g) => ({
   bands: g.bands.map((b) => ({ ...b, sections: (b.sections as (number | string)[]).map((x) => (typeof x === 'string' ? nameToNo[x] : x)).filter((x): x is number => x != null) })),
 }));
 const priceRank = [...new Set(gradeList.map((g) => priceOf(g.price)).filter((v): v is number => v != null))].sort((a, b) => b - a);
-const shade = Object.fromEntries(gradeList.map((g) => [g.name, Math.min(4, Math.max(0, priceRank.indexOf(priceOf(g.price) ?? -1)))]));
+// 색은 다섯 단계뿐이라, 가격이 다섯 가지보다 많으면 순위를 다섯 단계에 고르게 나눠 싣는다
+const rankShade = (i: number) => (i < 0 ? 4 : priceRank.length <= 5 ? i : Math.round((i * 4) / (priceRank.length - 1)));
+const shade = Object.fromEntries(gradeList.map((g) => [g.name, rankShade(priceRank.indexOf(priceOf(g.price) ?? -1))]));
 const gradeLabel = (g: { price: string }) => g.price.replace(/\s*\(.*?\)\s*/g, '');
 const legend = gradeList
   .map((g) => ({ name: gradeLabel(g), shade: shade[g.name], price: priceOf(g.price) }))
@@ -210,6 +212,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-band) { fill-opacity: 0.92; }
   /* 플로어는 넓어서 등급 색을 옅게 깐다(좌석표가 플로어 한 색으로 덮이지 않게) */
   .sv3-map :global(.sm-floor[class*=' g']) { fill-opacity: 0.38; }
+  .sv3-map :global(.sm-fband) { fill-opacity: 0.6; }
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
   .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--bg-deep); }

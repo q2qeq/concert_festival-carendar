@@ -4,10 +4,11 @@ import kspoDome from '../data/seatmaps/kspo-dome.json';
 import olympicHall from '../data/seatmaps/olympic-hall.json';
 import hwajeongGym from '../data/seatmaps/hwajeong-gym.json';
 import gocheok from '../data/seatmaps/gocheok-sky-dome.json';
+import goyang from '../data/seatmaps/goyang-stadium.json';
 
 type Map3D = ReturnType<typeof normalizeSeatMap>;
 export const SEATMAPS: Record<string, Map3D> = {};
-for (const raw of [kspoDome, olympicHall, hwajeongGym, gocheok] as { venue: string; aliases?: string[] }[]) {
+for (const raw of [kspoDome, olympicHall, hwajeongGym, gocheok, goyang] as { venue: string; aliases?: string[] }[]) {
   const m = normalizeSeatMap(raw);
   for (const name of [raw.venue, ...(raw.aliases ?? [])]) SEATMAPS[name] = m;
 }

@@ -208,7 +208,7 @@ export function mountSeatMap(
       const cp = el('clipPath', { id: clipId }, el('defs', {}, gBands));
       cp.append(floor.cloneNode());
       for (const g of rectGrades) for (const r of g.floorRects!) {
-        el('path', { d: pathOf([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]), class: `sm-band g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
+        el('path', { d: pathOf([[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]), class: `sm-band sm-fband g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
       }
     }
     if (floorGrades.length && !stageFrame(map, st.stage).center) {
@@ -219,7 +219,7 @@ export function mountSeatMap(
       for (const g of floorGrades) {
         const d0 = g.floorRange![0] <= 0 ? 0 : s0 + (s1 - s0) * g.floorRange![0];
         const d1 = g.floorRange![1] >= 1 ? s1 + 50 : s0 + (s1 - s0) * g.floorRange![1];
-        el('path', { d: pathOf([at(d0, -200), at(d0, 200), at(d1, 200), at(d1, -200)]), class: `sm-band g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
+        el('path', { d: pathOf([at(d0, -200), at(d0, 200), at(d1, 200), at(d1, -200)]), class: `sm-band sm-fband g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
       }
     }
     drawStage();
