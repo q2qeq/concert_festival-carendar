@@ -63,15 +63,20 @@ const cssColor = (name: string, fallback: string) => {
 };
 
 // 사람 모양: 몸통 + 머리. 발이 y=0, 키 = h
-function personGeometry(h: number, bodyR: number, headR: number, seg = 6) {
+function personGeometry(h: number, bodyR: number, headR: number, seg = 6, hairShade = 0.42) {
   const bodyH = h - headR * 2 - 0.05;
   const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), 2, seg);
   body.translate(0, bodyH / 2, 0);
   const head = new THREE.IcosahedronGeometry(headR, 1);
   head.translate(0, h - headR, 0);
-  const g = mergeGeometries([body.toNonIndexed(), head.toNonIndexed()])!;
-  body.dispose();
-  head.dispose();
+  const b = body.toNonIndexed(), hd = head.toNonIndexed();
+  // 정점 색(재질 색에 곱해진다): 옷은 그대로, 머리는 어둡게(머리카락) → 멀리서도 사람으로 읽힌다
+  const shade = (geo: THREE.BufferGeometry, v: number) =>
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(geo.attributes.position.count * 3).fill(v), 3));
+  shade(b, 1);
+  shade(hd, hairShade);
+  const g = mergeGeometries([b, hd])!;
+  [body, head, b, hd].forEach((x) => x.dispose());
   return g;
 }
 
@@ -134,8 +139,8 @@ export function mountSeatView(
   scene.fog = new THREE.Fog(C.bg, 90, 220);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 500);
 
-  scene.add(new THREE.HemisphereLight(C.light, C.deep, 1.6));
-  const sun = new THREE.DirectionalLight(C.light, 1.1);
+  scene.add(new THREE.HemisphereLight(C.light, C.deep, 1.25));
+  const sun = new THREE.DirectionalLight(C.light, 0.8);
   sun.position.set(20, 60, 30);
   scene.add(sun);
 
@@ -159,55 +164,74 @@ export function mountSeatView(
   );
   wall.position.y = roofH / 2;
   scene.add(wall);
+  // 천장은 자리 보기에서만 보인다(전체 보기에선 위에서 내려다보는 데 방해가 된다)
+  const ceiling = new THREE.Group();
+  scene.add(ceiling);
+  {
+    const rise = 13;
+    const R = (outerR * outerR + rise * rise) / (2 * rise);
+    const theta = Math.asin(outerR / R);
+    const cy = roofH + rise - R;
+    const dome = new THREE.Mesh(
+      keep(new THREE.SphereGeometry(R, 96, 24, 0, Math.PI * 2, 0, theta)),
+      keep(new THREE.MeshLambertMaterial({ color: C.box, side: THREE.BackSide })),
+    );
+    dome.position.y = cy;
+    ceiling.add(dome);
+    const L: number[] = [];
+    const onDome = (th: number, ph: number) => [R * Math.sin(th) * Math.cos(ph), cy + R * Math.cos(th) - 0.15, R * Math.sin(th) * Math.sin(ph)];
+    for (let m = 0; m < 32; m++) {
+      const ph = (m / 32) * Math.PI * 2;
+      for (let j = 0; j < 12; j++) L.push(...onDome((theta * j) / 12 + theta * 0.12, ph), ...onDome((theta * (j + 1)) / 12 + (j === 11 ? 0 : theta * 0.12), ph));
+    }
+    for (const f of [0.35, 0.62, 0.85]) {
+      for (let m = 0; m < 96; m++) L.push(...onDome(theta * f, (m / 96) * Math.PI * 2), ...onDome(theta * f, ((m + 1) / 96) * Math.PI * 2));
+    }
+    const cableGeo = keep(new THREE.BufferGeometry());
+    cableGeo.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+    ceiling.add(new THREE.LineSegments(cableGeo, keep(new THREE.LineBasicMaterial({ color: C.seat }))));
+    const ring = new THREE.Mesh(keep(new THREE.TorusGeometry(theta * R * 0.12, 0.35, 8, 64)), keep(new THREE.MeshBasicMaterial({ color: C.stripeLo })));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = cy + R * Math.cos(theta * 0.12) - 0.3;
+    ceiling.add(ring);
+  }
 
-  // 열 줄무늬(구역 색에 곱해진다)
-  const stripeCanvas = document.createElement('canvas');
-  stripeCanvas.width = 4;
-  stripeCanvas.height = 32;
-  const sg = stripeCanvas.getContext('2d')!;
-  sg.fillStyle = `#${C.stripeHi.getHexString()}`;
-  sg.fillRect(0, 0, 4, 32);
-  sg.fillStyle = `#${C.stripeLo.getHexString()}`;
-  sg.fillRect(0, 22, 4, 10);
-  const stripes = keep(new THREE.CanvasTexture(stripeCanvas));
-  stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping;
-
-  // 구역 하나 = 바깥으로 올라가는 경사면 + 앞 난간
+  // 구역 하나 = 열마다 디딤판과 챌판이 있는 계단 + 앞 벽. 정점 색으로 디딤판은 밝게, 챌판·앞 벽은 어둡게.
+  const railPts: number[] = [];
   function sectionGeometry(s: SeatSection) {
     const { r, h } = tierOf(s);
     const { a0, a1 } = span(s);
     const gap = 0.35;
     const A0 = a0 + gap, A1 = a1 - gap;
-    const segs = Math.max(2, Math.ceil((A1 - A0) / 2));
+    const segs = Math.max(2, Math.ceil((A1 - A0) / 2.5));
     const rowsN = rowsOf(map, s);
-    const P: number[] = [], UV: number[] = [], I: number[] = [];
-    for (let i = 0; i <= segs; i++) {
-      const a = A0 + ((A1 - A0) * i) / segs;
-      for (let j = 0; j <= 1; j++) {
-        const p = pos(a, r[j], h[j]);
-        P.push(p.x, p.y, p.z);
-        UV.push(i / segs, j * rowsN);
+    const P: number[] = [], Col: number[] = [], I: number[] = [];
+    const quad = (q: THREE.Vector3[], c: number) => {
+      const base = P.length / 3;
+      for (const v of q) { P.push(v.x, v.y, v.z); Col.push(c, c, c); }
+      I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    const angle = (i: number) => A0 + ((A1 - A0) * i) / segs;
+    for (let i = 0; i < rowsN; i++) {
+      const r0 = r[0] + ((r[1] - r[0]) * i) / rowsN, r1 = r[0] + ((r[1] - r[0]) * (i + 1)) / rowsN;
+      const y0 = h[0] + ((h[1] - h[0]) * i) / rowsN, y1 = h[0] + ((h[1] - h[0]) * (i + 1)) / rowsN;
+      const tone = i % 2 ? 0.94 : 1; // 줄마다 아주 조금 달리해 열이 읽히게
+      for (let k = 0; k < segs; k++) {
+        const a = angle(k), b = angle(k + 1);
+        quad([pos(a, r0, y0), pos(b, r0, y0), pos(b, r1, y0), pos(a, r1, y0)], tone);
+        quad([pos(a, r1, y0), pos(b, r1, y0), pos(b, r1, y1), pos(a, r1, y1)], 0.55);
       }
     }
-    for (let i = 0; i < segs; i++) {
-      const k = i * 2;
-      I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
-    }
-    const base = P.length / 3;
-    for (let i = 0; i <= segs; i++) {
-      const a = A0 + ((A1 - A0) * i) / segs;
-      const top = pos(a, r[0], h[0] + 0.9); // 앞 난간은 첫 줄보다 0.9m 높다
-      const bottom = pos(a, r[0], h[0] - 1.2);
-      P.push(top.x, top.y, top.z, bottom.x, bottom.y, bottom.z);
-      UV.push(0, 0.1, 0, 0.1);
-    }
-    for (let i = 0; i < segs; i++) {
-      const k = base + i * 2;
-      I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    // 앞 벽: 첫 줄 아래로 1.2m, 위로 0.9m(난간 높이)
+    for (let k = 0; k < segs; k++) {
+      const a = angle(k), b = angle(k + 1);
+      quad([pos(a, r[0], h[0] - 1.2), pos(b, r[0], h[0] - 1.2), pos(b, r[0], h[0] + 0.9), pos(a, r[0], h[0] + 0.9)], 0.45);
+      const p = pos(a, r[0], h[0] + 0.92), q = pos(b, r[0], h[0] + 0.92);
+      railPts.push(p.x, p.y, p.z, q.x, q.y, q.z);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Col, 3));
     g.setIndex(I);
     g.computeVertexNormals();
     return keep(g);
@@ -230,7 +254,7 @@ export function mountSeatView(
   const meshes = new Map<number, THREE.Mesh>();
   const labels = new THREE.Group();
   for (const s of map.sections) {
-    const mat = keep(new THREE.MeshLambertMaterial({ color: s.box ? C.box : C.seat, map: stripes, side: THREE.DoubleSide }));
+    const mat = keep(new THREE.MeshLambertMaterial({ color: s.box ? C.box : C.seat, vertexColors: true, side: THREE.DoubleSide }));
     const mesh = new THREE.Mesh(sectionGeometry(s), mat);
     mesh.userData.no = s.no;
     scene.add(mesh);
@@ -241,8 +265,16 @@ export function mountSeatView(
     labels.add(sp);
   }
   scene.add(labels);
+  // 난간: 구역 앞 벽 위의 가는 선
+  const railGeo = keep(new THREE.BufferGeometry());
+  railGeo.setAttribute('position', new THREE.Float32BufferAttribute(railPts, 3));
+  scene.add(new THREE.LineSegments(railGeo, keep(new THREE.LineBasicMaterial({ color: C.stripeLo }))));
 
-  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: C.crowd }));
+  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: C.crowd, vertexColors: true }));
+  const toneOf = (i: number, salt: number) => {
+    const k = 0.7 + hash01(i, salt) * 0.55; // 옷 밝기 0.7~1.25배
+    return new THREE.Color(k, k, k);
+  };
   const tmp = new THREE.Object3D();
 
   // 앉은 관객: 구역마다 좌석 수만큼 줄을 나눠 앉힌다(90%가 찬 것으로)
@@ -254,9 +286,8 @@ export function mountSeatView(
     const rows = rowsOf(map, s);
     const perRow = Math.max(1, Math.round(s.seats / rows));
     for (let i = 0; i < rows; i++) {
-      const t = (i + 0.5) / rows;
-      const rr = r[0] + (r[1] - r[0]) * t;
-      const yy = h[0] + (h[1] - h[0]) * t;
+      const rr = r[0] + ((r[1] - r[0]) * (i + 0.45)) / rows;
+      const yy = h[0] + ((h[1] - h[0]) * i) / rows;
       for (let k = 0; k < perRow; k++) {
         if (hash01(si++, 1) > 0.9) continue;
         const a = a0 + 0.6 + ((a1 - a0 - 1.2) * (k + 0.5)) / perRow;
@@ -264,14 +295,14 @@ export function mountSeatView(
       }
     }
   }
-  const seatedGeo = keep(personGeometry(1.25, 0.2, 0.11, 4)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
+  const seatedGeo = keep(personGeometry(1.2, 0.19, 0.1, 4, 0.55)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
   seatedGeo.translate(0, -0.42, 0); // 좌석면(경사면)보다 엉덩이가 0.42m 위… 발은 아래로 묻힌다
   const seated = new THREE.InstancedMesh(seatedGeo, crowdMat, seatedSpots.length);
   function writeSeated(hideNear: THREE.Vector3 | null) {
     seatedSpots.forEach((p, i) => {
       tmp.position.copy(p).setY(p.y + 0.42);
       // 내 자리 한 칸만 치운다. 앞줄 사람은 실제처럼 시야에 남긴다.
-      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.4 && Math.abs(p.y - (hideNear.y - SEATED_EYE)) < 0.3;
+      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.5 && Math.abs(p.y - (hideNear.y - SEATED_EYE)) < 0.3;
       const k = 0.94 + hash01(i, 2) * 0.12;
       tmp.scale.setScalar(hidden ? 0.0001 : k);
       tmp.updateMatrix();
@@ -279,6 +310,7 @@ export function mountSeatView(
     });
     seated.instanceMatrix.needsUpdate = true;
   }
+  seatedSpots.forEach((_, i) => seated.setColorAt(i, toneOf(i, 6)));
   writeSeated(null);
   scene.add(seated);
 
@@ -307,6 +339,12 @@ export function mountSeatView(
   const beam = new THREE.Mesh(keep(new THREE.BoxGeometry(17.7, 0.5, 0.5)), stageMat);
   beam.position.set(0, screenY + 3.75, STAGE_D / 2 - 0.4);
   stage.add(beam);
+  for (const x of [-7, 0, 7]) {
+    const spot = new THREE.SpotLight(C.light, 2.2, 40, THREE.MathUtils.degToRad(28), 0.6, 0);
+    spot.position.set(x, screenY + 3.4, -1);
+    spot.target.position.set(x * 0.6, STAGE_H, -STAGE_D / 2 + 1);
+    stage.add(spot, spot.target);
+  }
   const runway = new THREE.Group();
   const walk = new THREE.Mesh(keep(new THREE.BoxGeometry(2.5, 1.2, RUNWAY_L)), stageMat);
   walk.position.set(0, 0.6, -STAGE_D / 2 - RUNWAY_L / 2);
@@ -315,8 +353,8 @@ export function mountSeatView(
   runway.add(walk, tip);
   stage.add(runway);
   // 무대 위 사람(키 1.7m): 본무대 앞쪽 가운데, 돌출무대 끝
-  const performerGeo = keep(personGeometry(1.7, 0.2, 0.12, 8));
-  const performerMat = keep(new THREE.MeshBasicMaterial({ color: C.light }));
+  const performerGeo = keep(personGeometry(1.7, 0.2, 0.12, 8, 0.3));
+  const performerMat = keep(new THREE.MeshBasicMaterial({ color: C.light, vertexColors: true }));
   const mainPerformer = new THREE.Mesh(performerGeo, performerMat);
   mainPerformer.position.set(0, STAGE_H, -STAGE_D / 2 + 1.5);
   stage.add(mainPerformer);
@@ -329,7 +367,7 @@ export function mountSeatView(
   const stageForward = new THREE.Vector3();
 
   // 플로어 관객: 무대·돌출무대와 둘레 펜스 자리를 빼고 0.55m 간격(스탠딩 3명/㎡ 남짓)
-  const standingGeo = keep(personGeometry(1.72, 0.19, 0.11, 5));
+  const standingGeo = keep(personGeometry(1.72, 0.19, 0.105, 5, 0.55));
   let crowd: THREE.InstancedMesh | null = null;
   let crowdSpots: THREE.Vector3[] = [];
   let floorSeated = false;
@@ -359,6 +397,7 @@ export function mountSeatView(
     }
     crowdSpots = pts;
     crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
+    pts.forEach((_, i) => crowd!.setColorAt(i, toneOf(i, 7)));
     writeCrowd(null);
     scene.add(crowd);
   }
@@ -447,8 +486,7 @@ export function mountSeatView(
     const { r, h } = tierOf(s);
     const n = rowsOf(map, s);
     const k = typeof row === 'number' ? THREE.MathUtils.clamp(row, 1, n) : row === 'front' ? 1 : row === 'back' ? n : Math.ceil(n / 2);
-    const t = (k - 0.5) / n;
-    const eye = pos(span(s).mid, r[0] + (r[1] - r[0]) * t, h[0] + (h[1] - h[0]) * t + SEATED_EYE);
+    const eye = pos(span(s).mid, r[0] + ((r[1] - r[0]) * (k - 0.55)) / n, h[0] + ((h[1] - h[0]) * (k - 1)) / n + SEATED_EYE);
     return { eye, look: stageFocus.clone() };
   }
 
@@ -578,6 +616,7 @@ export function mountSeatView(
       yaw = pitch = 0;
       controls.enabled = false;
       labels.visible = mode === 'overview';
+      ceiling.visible = mode === 'seat';
       if (spot == null) {
         writeSeated(null);
         writeCrowd(null);
@@ -656,6 +695,7 @@ export function mountSeatView(
     },
   };
 
+  ceiling.visible = false;
   placeStage('A');
   buildCrowd(true);
   handle.resize();
