@@ -6,6 +6,7 @@
 //   npm run index:due -- --done <url>...   요청 접수됨으로 기록
 //   npm run index:due -- --skip <url>...   요청하지 않고 아는 주소로만 기록
 //   npm run index:due -- --add <url>...    크게 고친 기존 페이지를 요청 대상에 올림
+//   npm run index:due -- --wait <url>...   그 주소가 배포돼 열릴 때까지 기다림(최대 12분)
 //
 // 기록은 git 밖의 메인 체크아웃 .routines/gsc-index-state.json에 둔다. 작업 공간(worktree)에서
 // 돌려도 같은 파일을 쓴다. 처음 돌릴 때는 최근 14일 안에 나온 글·공연만 대상으로 남기고
@@ -70,6 +71,33 @@ const rank = (u) => {
 
 const args = process.argv.slice(2);
 const cmd = args[0];
+
+// 푸시한 새 글이 배포될 때까지 기다린다(30초 간격, 최대 12분). 열리면 0, 시간이 다 되면 1로 끝난다.
+if (cmd === '--wait') {
+  const urls = args.slice(1).map(norm);
+  if (!urls.length) {
+    console.error('주소를 하나 이상 적어 주세요.');
+    process.exit(1);
+  }
+  const deadline = Date.now() + 12 * 60000;
+  const pending = new Set(urls);
+  while (pending.size && Date.now() < deadline) {
+    for (const u of [...pending]) {
+      const res = await fetch(u, { method: 'HEAD', redirect: 'manual' }).catch(() => null);
+      if (res && res.status === 200) {
+        pending.delete(u);
+        console.log(`배포됨: ${u}`);
+      }
+    }
+    if (pending.size) await new Promise((r) => setTimeout(r, 30000));
+  }
+  if (pending.size) {
+    console.error(`12분 안에 열리지 않았어요: ${[...pending].join(', ')}`);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
 let state = load();
 
 if (['--done', '--skip', '--add'].includes(cmd)) {
