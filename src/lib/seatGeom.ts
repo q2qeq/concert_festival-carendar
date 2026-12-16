@@ -82,3 +82,23 @@ export const sectionRuns = (nos: number[]) => {
   }
   return out.join('·');
 };
+
+// 공연별 가격 등급(events.json stageLayout.grades). 배치도에 없는 구역은 미판매.
+export interface GradeBand { sections: number[]; from?: number; to?: number }
+export interface Grade { name: string; price: string; floor?: boolean; bands: GradeBand[] }
+// 구역 깊이 비율 t(0 = 앞, 1 = 뒤)에서의 등급 이름. 없으면 null(미판매)
+export function gradeAt(grades: Grade[], spot: number | 'floor' | 'floor-seat', t = 0.5): string | null {
+  if (spot === 'floor' || spot === 'floor-seat') return grades.find((g) => g.floor)?.name ?? null;
+  for (const g of grades) {
+    for (const b of g.bands) {
+      if (b.sections.includes(spot) && t >= (b.from ?? 0) && t < (b.to ?? 1) + 1e-9) return g.name;
+    }
+  }
+  return null;
+}
+// 한 구역 안의 등급 띠들(앞에서 뒤로). 빈 배열이면 미판매
+export function bandsOf(grades: Grade[], no: number): { name: string; from: number; to: number }[] {
+  const out: { name: string; from: number; to: number }[] = [];
+  for (const g of grades) for (const b of g.bands) if (b.sections.includes(no)) out.push({ name: g.name, from: b.from ?? 0, to: b.to ?? 1 });
+  return out.sort((a, b) => a.from - b.from);
+}

@@ -26,6 +26,8 @@ export interface SeatViewHandle {
   // 두 자리 비교: A 자리를 고정하고 화면을 나눠 A와 지금 자리(B)를 같이 그린다. null이면 비교를 끝낸다. A의 거리 정보를 돌려준다.
   compare(spot: Spot, row: Row): ViewInfo | null;
   isBehind(no: number): boolean;
+  // 좌석표에서 마우스를 올린 구역을 전체 보기에서 밝게(null이면 끔)
+  highlight(no: number | null): void;
   resize(): void;
   dispose(): void;
 }
@@ -558,11 +560,13 @@ export function mountSeatView(
     loop();
   }
 
+  let hover: number | null = null;
   function paintPick() {
     for (const [no, m] of meshes) {
       const s = bySection.get(no)!;
       // 자리 보기에선 내 구역이 화면 아래를 크게 덮으므로 칠하지 않는다
-      (m.material as THREE.MeshLambertMaterial).color.copy(no === picked && mode === 'overview' ? C.pick : s.box ? C.box : C.seat);
+      const c = mode !== 'overview' ? (s.box ? C.box : C.seat) : no === picked ? C.pick : no === hover ? C.stripeLo : s.box ? C.box : C.seat;
+      (m.material as THREE.MeshLambertMaterial).color.copy(c);
     }
   }
 
@@ -784,6 +788,13 @@ export function mountSeatView(
     setZoom(on) {
       zoom = on;
       applyFov();
+      draw();
+    },
+    highlight(no) {
+      if (hover === no) return;
+      hover = no;
+      if (mode !== 'overview') return;
+      paintPick();
       draw();
     },
     isBehind(no) {
