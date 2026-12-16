@@ -424,7 +424,8 @@ export function mountSeatView(
     if (!crowd) return;
     crowdSpots.forEach((p, i) => {
       tmp.position.copy(p);
-      const hidden = hideAt.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.45);
+      // 내 둘레 0.95m는 비운다: 0.55m 간격으로 세운 관객이 눈앞을 통째로 막아 화면 절반이 머리로 덮이던 것(실제로도 공연 중엔 몸 사이 틈이 있다)
+      const hidden = hideAt.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.95);
       const k = (1.55 + hash01(i, 5) * 0.27) / 1.72; // 키 1.55~1.82m
       // 플로어 좌석이면 앉은 키(머리끝 약 1.3m)로 줄인다
       tmp.scale.set(1, hidden ? 0.0001 : floorSeated ? k * 0.76 : k, 1);

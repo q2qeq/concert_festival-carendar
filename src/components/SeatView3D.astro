@@ -190,11 +190,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-stage) { fill: var(--fg-3); pointer-events: none; }
   .sv3-map :global(.sm-stage-label) { fill: var(--ink); font-size: 3px; font-weight: 700; }
   /* 가격 등급: 띠를 밝기 단계로 칠하고, 구역 모양은 위에서 누르기·올리기·선택만 맡는다 */
-  .sv3-map :global(.g0) { fill: var(--fg-3); }
-  .sv3-map :global(.g1) { fill: var(--muted); }
-  .sv3-map :global(.g2) { fill: var(--faint); }
-  .sv3-map :global(.g3) { fill: var(--line-2); }
-  .sv3-map :global(.g4) { fill: var(--line); }
+  .sv3-map :global(.g0) { fill: var(--muted); }
+  .sv3-map :global(.g1) { fill: var(--faint); }
+  .sv3-map :global(.g2) { fill: var(--line-2); }
+  .sv3-map :global(.g3) { fill: var(--line); }
+  .sv3-map :global(.g4) { fill: var(--card-2); }
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
   .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--bg-deep); }
@@ -250,6 +250,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-size :global(.person) { fill: var(--fg); }
   .sv3-cap .sv3-size span { color: var(--fg-2); }
   .sv3-cap span { color: var(--fg-3); font-size: 0.9rem; }
+  @media (max-width: 720px) {
+    /* 휴대폰은 두 줄: 자리 / 등급·본무대·공연자 크기. 돌출무대 거리는 아래 표에 */
+    .sv3-cap { gap: 0.15rem 0.5rem; }
+    .sv3-cap b { flex-basis: 100%; font-size: 0.95rem; }
+    .sv3-cap span { font-size: 0.82rem; }
+    .sv3-cap :global(.sv3-cap-thrust), .sv3-cap :global(.sv3-size-pre) { display: none; }
+    .sv3-size svg { width: 1.6rem; height: 1.25rem; }
+  }
   .sv3-dist {
     position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 1; pointer-events: none;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
@@ -286,11 +294,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
   .sv3-legend span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
   .sv3-legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; display: inline-block; border: 1px solid var(--line-2); }
-  .sv3-legend i.g0 { background: var(--fg-3); }
-  .sv3-legend i.g1 { background: var(--muted); }
-  .sv3-legend i.g2 { background: var(--faint); }
-  .sv3-legend i.g3 { background: var(--line-2); }
-  .sv3-legend i.g4 { background: var(--line); }
+  .sv3-legend i.g0 { background: var(--muted); }
+  .sv3-legend i.g1 { background: var(--faint); }
+  .sv3-legend i.g2 { background: var(--line-2); }
+  .sv3-legend i.g3 { background: var(--line); }
+  .sv3-legend i.g4 { background: var(--card-2); }
   .sv3-legend i.is-unsold { background: var(--bg-deep); }
   .sv3-est { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--fg-2); line-height: 1.55; }
   .sv3-est a { color: var(--fg); }
@@ -371,7 +379,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       body.setAttribute('x', String(x)); body.setAttribute('y', String(y + h * 0.22)); body.setAttribute('width', String(w)); body.setAttribute('height', String(h * 0.78));
       body.setAttribute('rx', String(w / 2)); body.setAttribute('class', 'person');
       sizePerson.replaceChildren(head, body);
-      sizeText.textContent = `공연자 키 = 팔 뻗은 ${thumbText(t)}`;
+      sizeText.replaceChildren();
+      const pre = document.createElement('span');
+      pre.className = 'sv3-size-pre';
+      pre.textContent = '공연자 키 = 팔 뻗은 ';
+      sizeText.append(pre, thumbText(t));
       sizeBox.hidden = false;
     };
     // 이 자리의 가격 등급(공연 페이지에 등급 데이터가 있을 때)
@@ -392,14 +404,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         sizeBox.hidden = true;
         return;
       }
-      const d = (v: ViewInfo | null) => (!v ? '' : v.behind ? '무대 뒤 · 공연마다 미판매·시야제한' : `본무대 ${range(v.main)}${v.thrust != null ? ` · 돌출무대 끝 ${range(v.thrust)}` : ''} (추정)`);
+      const d = (v: ViewInfo | null) => (!v ? '' : v.behind ? '무대 뒤 · 공연마다 미판매·시야제한' : `본무대 ${range(v.main)} (추정)`);
+      const dThrust = (v: ViewInfo | null) => (!v || v.behind || v.thrust == null ? '' : ` · 돌출무대 끝 ${range(v.thrust)}`);
       if (cmp) {
         capWhere.textContent = `A ${spotName(cmp.spot)} ${rowName(cmp.spot, cmp.row)}  ↔  B ${spotName()} ${rowName()}`;
         capDist.textContent = '';
         sizeBox.hidden = true;
       } else {
         capWhere.textContent = `${spotName()} ${rowName()}`;
-        capDist.textContent = [gradeText(), d(infoB)].filter(Boolean).join(' · ');
+        capDist.replaceChildren([gradeText(), d(infoB)].filter(Boolean).join(' · '));
+        const th = dThrust(infoB);
+        if (th) { const e = document.createElement('span'); e.className = 'sv3-cap-thrust'; e.textContent = th; capDist.append(e); }
         paintSize(infoB);
       }
     };
