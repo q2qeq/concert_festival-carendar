@@ -329,5 +329,24 @@
         "url": "https://isplus.com/article/view/isp202611110038"
       }
     ]
+  },
+  {
+    "artist": "D AWARDS 2027 (디 어워즈)",
+    "venue": "인천 남동체육관",
+    "city": "인천",
+    "startDate": "2027-01-16",
+    "endDate": "2027-01-16",
+    "genre": "확정 불가",
+    "note": "직접 게시 보류 (2026-12-16): 카카오 T 셔틀 목록에 \"D AWARDS 2027\"(인천 남동체육관, 수요조사, id 10000644, 달력 2027-01-16)이 새로 올라옴. 검색 결과 요약으로 파리 라데팡스 아레나(1/15~16) 개최를 접고 2027-01-16 인천 남동체육관으로 바꿨다는 12/8 전후 보도가 여러 건 보임(기사 원문은 열지 않음). 2027-01-16은 토요일. 여러 팀이 나오는 시상식이라 genre를 7개 값 중 하나로 정하기 어렵고(TMA·MMA·SBS 가요대전과 같은 사유), 예매처 상품 페이지의 공연일시를 직접 읽지 못함(5단계 미충족). events.json에서 1/16이 걸린 공연(NCT WISH 고척스카이돔 1/14~16, 요네즈 켄시 인스파이어 아레나 1/14~17, 프린스턴 카젠재머스 아트센터림 1/16)과는 공연장·출연진이 달라 별개. (셔틀: 카카오 T 수요조사, 개별 페이지는 로그인 필요라 열지 않음)",
+    "sources": [
+      {
+        "label": "일간스포츠 (2026-12-08, 검색 결과로만 확인)",
+        "url": "https://isplus.com/article/view/isp202612080049"
+      },
+      {
+        "label": "Korea JoongAng Daily - D Awards shifts from Paris to Incheon (검색 결과로만 확인)",
+        "url": "https://www.koreajoongangdaily.com/entertainment/d-awards-shifts-from-paris-to-incheon-over-safety-concerns-other-considerationsnbsp/13011763"
+      }
+    ]
   }
 ]
