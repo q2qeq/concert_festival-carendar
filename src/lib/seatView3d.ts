@@ -190,9 +190,12 @@ export function mountSeatView(
   const deck = new THREE.Mesh(new THREE.BoxGeometry(STAGE_W, STAGE_H, STAGE_D), stageMat);
   deck.position.set(0, STAGE_H / 2, 0);
   stage.add(deck);
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(24, 10), new THREE.MeshBasicMaterial({ color: C.screen }));
+  // 전광판: 앞면(로컬 -z, 객석 쪽)만 밝고 나머지는 구조물 색. 무대 뒤 자리에선 뒷면이 시야를 가린다.
+  const back = new THREE.MeshLambertMaterial({ color: C.box });
+  const face = new THREE.MeshBasicMaterial({ color: C.screen });
+  // BoxGeometry 면 순서: +x, -x, +y, -y, +z, -z
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(24, 10, 0.8), [back, back, back, back, back, face]);
   screen.position.set(0, STAGE_H + 9, STAGE_D / 2 - 0.5);
-  screen.rotation.y = Math.PI; // 객석(로컬 -z) 쪽을 보게
   stage.add(screen);
   const runway = new THREE.Group();
   const walk = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 16), stageMat);
@@ -235,7 +238,7 @@ export function mountSeatView(
     const back = (STAGE_ANGLE[currentStage] + 180) % 360;
     // 세로 화면에선 양옆 3층이 잘리지 않게 더 뒤로 물러난다
     const k = camera.aspect < 1 ? Math.min(1.7, 0.9 / camera.aspect) : 1;
-    return { eye: pos(back, 560 * k, 78 * k), look: new THREE.Vector3(0, 4, 0) };
+    return { eye: pos(back, 470 * k, 125 * k), look: pos(back, 110, 0) };
   }
 
   function seatPose(no: number, row: Row) {
