@@ -165,13 +165,13 @@ export function mountSeatMap(
       const picked = st.spot === s.no;
       const isA = st.cmp?.spot === s.no;
       const unsold = !!grades && bandsOf(grades.list, s.no).length === 0;
-      path.setAttribute('class', `sm-sec${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
+      path.setAttribute('class', `sm-sec${grades ? '' : ` t${s.floor}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
       path.setAttribute('aria-pressed', String(picked));
       const [tx, ty] = P(mid, (r0 + r1) / 2);
       text.setAttribute('x', f(tx));
       text.setAttribute('y', f(ty));
       const firstShade = grades ? grades.shade[bandsOf(grades.list, s.no)[0]?.name ?? ''] : undefined;
-      text.setAttribute('class', `sm-no${picked && !grades ? ' is-picked' : ''}${firstShade === 0 ? ' on-light' : ''}${unsold ? ' is-unsold' : ''}`);
+      text.setAttribute('class', `sm-no${picked && !grades ? ' is-picked' : ''}${!unsold ? ' on-color' : ''}${unsold ? ' is-unsold' : ''}`);
     }
     // 등급 띠: 구역을 깊이 비율대로 나눠 등급 밝기로 칠한다(누르기·올리기는 위의 구역 모양이 받는다)
     gBands.replaceChildren();

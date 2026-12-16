@@ -190,16 +190,26 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-stage) { fill: var(--fg-3); pointer-events: none; }
   .sv3-map :global(.sm-stage-label) { fill: var(--ink); font-size: 3px; font-weight: 700; }
   /* 가격 등급: 띠를 밝기 단계로 칠하고, 구역 모양은 위에서 누르기·올리기·선택만 맡는다 */
-  .sv3-map :global(.g0) { fill: var(--muted); }
-  .sv3-map :global(.g1) { fill: var(--faint); }
-  .sv3-map :global(.g2) { fill: var(--line-2); }
-  .sv3-map :global(.g3) { fill: var(--line); }
-  .sv3-map :global(.g4) { fill: var(--card-2); }
+  .sv3-map :global(.g0) { fill: var(--seat-1); }
+  .sv3-map :global(.g1) { fill: var(--seat-2); }
+  .sv3-map :global(.g2) { fill: var(--seat-3); }
+  .sv3-map :global(.g3) { fill: var(--seat-4); }
+  .sv3-map :global(.g4) { fill: var(--seat-5); }
+  /* 등급 데이터가 없을 때(공연장 페이지): 층마다 한 색 */
+  .sv3-map :global(.sm-sec.t2) { fill: var(--seat-2); }
+  .sv3-map :global(.sm-sec.t3) { fill: var(--seat-4); }
+  .sv3-map :global(.sm-sec.t2.is-box), .sv3-map :global(.sm-sec.t3.is-box) { fill-opacity: 0.7; }
+  .sv3-map :global(.sm-sec.t2.is-picked), .sv3-map :global(.sm-sec.t3.is-picked) { fill: var(--fg); }
+  .sv3-map :global(.sm-sec.t2:hover), .sv3-map :global(.sm-sec.t3:hover) { fill-opacity: 0.75; }
+  .sv3-map :global(.sm-band) { fill-opacity: 0.92; }
+  /* 플로어는 넓어서 등급 색을 옅게 깐다(좌석표가 플로어 한 색으로 덮이지 않게) */
+  .sv3-map :global(.sm-floor[class*=' g']) { fill-opacity: 0.38; }
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
   .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--bg-deep); }
   .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; stroke: var(--fg); stroke-width: 0.7; }
   .sv3-map :global(.sm-no.on-light) { fill: var(--ink); }
+  .sv3-map :global(.sm-no.on-color) { fill: var(--ink); }
   .sv3-map :global(.sm-no.is-unsold) { fill: var(--faint); }
   .sv3-map :global(.sm-mark) { fill: var(--bg); stroke: var(--fg); stroke-width: 0.5; }
   .sv3-map :global(.sm-mark.is-b) { fill: var(--fg); stroke: var(--bg); }
@@ -293,12 +303,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0.55rem 0 0; padding: 0; font-size: 0.82rem; color: var(--fg-2); }
   .sv3-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
   .sv3-legend span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
-  .sv3-legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; display: inline-block; border: 1px solid var(--line-2); }
-  .sv3-legend i.g0 { background: var(--muted); }
-  .sv3-legend i.g1 { background: var(--faint); }
-  .sv3-legend i.g2 { background: var(--line-2); }
-  .sv3-legend i.g3 { background: var(--line); }
-  .sv3-legend i.g4 { background: var(--card-2); }
+  .sv3-legend i { width: 0.8rem; height: 0.8rem; border-radius: 50%; display: inline-block; }
+  .sv3-legend i.is-unsold { border: 1px solid var(--line-2); }
+  .sv3-legend i.g0 { background: var(--seat-1); }
+  .sv3-legend i.g1 { background: var(--seat-2); }
+  .sv3-legend i.g2 { background: var(--seat-3); }
+  .sv3-legend i.g3 { background: var(--seat-4); }
+  .sv3-legend i.g4 { background: var(--seat-5); }
   .sv3-legend i.is-unsold { background: var(--bg-deep); }
   .sv3-est { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--fg-2); line-height: 1.55; }
   .sv3-est a { color: var(--fg); }
@@ -754,7 +765,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       started = true;
       try {
         const { mountSeatView } = await import('../lib/seatView3d');
-        view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback);
+        // 3D 객석·응원봉 색: 공연별 등급이 있으면 등급 단계, 없으면 층마다 한 색(3D 쪽 기본값)
+        const paint = gradeInfo ? {
+          section: (no: number, t: number) => { const g = gradeAt(gradeInfo.list, no, t); return g == null ? null : gradeInfo.shade[g] ?? null; },
+          floor: (() => { const g = gradeAt(gradeInfo.list, floorSpot); return g == null ? null : gradeInfo.shade[g] ?? null; })(),
+        } : null;
+        view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback, paint);
       } catch {
         view = null;
       }
