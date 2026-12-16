@@ -116,6 +116,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   <div class="sv3-info" data-sv3-info hidden>
     <p class="sv3-pick" data-sv3-pick></p>
     <ul class="sv3-reviews" data-sv3-reviews></ul>
+    <a class="sv3-photo" data-sv3-photo target="_blank" rel="noopener noreferrer" hidden></a>
   </div>
   <p class="sv3-note">
     {map.vr && <><a href={map.vr.url} target="_blank" rel="noopener noreferrer">실제 사진 360° (공식 VR)</a> · </>}
@@ -167,6 +168,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-reviews { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
   .sv3-reviews :global(li) { font-size: 0.9rem; color: var(--fg-2); line-height: 1.55; }
   .sv3-reviews :global(b) { color: var(--fg); font-weight: 600; margin-right: 0.4rem; }
+  .sv3-photo { display: inline-block; margin-top: 0.55rem; font-size: 0.9rem; color: var(--cheese); }
+  .sv3-photo[hidden] { display: none; }
+  .sv3-photo :global(span) { color: var(--fg-3); margin-left: 0.35rem; }
   .sv3-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
   .sv3-note a { color: var(--fg-3); }
 </style>
@@ -187,6 +191,27 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const pickLine = root.querySelector<HTMLElement>('[data-sv3-pick]')!;
     const revList = root.querySelector<HTMLElement>('[data-sv3-reviews]')!;
     const dist = root.querySelector<HTMLElement>('[data-sv3-dist]')!;
+    const photo = root.querySelector<HTMLAnchorElement>('[data-sv3-photo]')!;
+    // 공식 360° VR에서 고른 자리와 가장 가까운 장면(같은 층 먼저, 그다음 각도). 장면 위치는 seatmaps JSON의 vr.scenes.
+    type Scene = { scene: string; spot: number | 'floor'; row?: 'front' | 'mid' | 'back' };
+    const scenes: Scene[] = map.vr?.scenes ?? [];
+    const secOf = (no: number) => map.sections.find((x: { no: number }) => x.no === no);
+    const midAngle = (x: { a0: number; a1: number }) => { const a1 = x.a1 < x.a0 ? x.a1 + 360 : x.a1; return ((x.a0 + a1) / 2) % 360; };
+    const angDiff = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    const nearestScene = (sp: Spot): Scene | null => {
+      if (sp == null || !scenes.length) return null;
+      if (isFloor(sp)) return scenes.find((x) => x.spot === 'floor') ?? null;
+      const me = secOf(sp as number);
+      let best: Scene | null = null, score = Infinity;
+      for (const sc of scenes) {
+        if (sc.spot === 'floor') continue;
+        const o = secOf(sc.spot);
+        if (!o) continue;
+        const v = angDiff(midAngle(me), midAngle(o)) + (o.floor === me.floor ? 0 : 25);
+        if (v < score) { score = v; best = sc; }
+      }
+      return best;
+    };
     let spot: Spot = null;
     let row: Row = 'mid';
     let zoom = false;
@@ -328,6 +353,19 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         }
         info.hidden = false;
       }
+      const sc = nearestScene(spot);
+      if (sc) {
+        photo.href = `${map.vr.sceneUrl}${sc.scene}`;
+        photo.replaceChildren('실제 사진 360° 보기');
+        const where = document.createElement('span');
+        if (sc.spot === 'floor') where.textContent = '플로어 가운데에서 찍은 사진';
+        else {
+          const o = secOf(sc.spot);
+          where.textContent = `${tierNames[o.floor]} ${o.no}구역${sc.row === 'front' ? ' 앞줄' : sc.row === 'back' ? ' 뒤쪽' : ''} 근처에서 찍은 사진`;
+        }
+        photo.append(where);
+        photo.hidden = false;
+      } else photo.hidden = true;
     };
 
     // 자리를 고르면 화면 밖에 있던 모형을 화면 안으로 올린다(휴대폰에서 고른 결과가 안 보이는 일을 막는다)
@@ -350,6 +388,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       }
     };
 
+    photo.addEventListener('click', () => {
+      const body = JSON.stringify({ kind: 'seat3d:vr', event: eventId, host: `${slug}.${spot}` });
+      try { navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' })); } catch { /* 무시 */ }
+    });
     sel.addEventListener('change', () => {
       const s = parseSpot(sel.value);
       go(s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user');

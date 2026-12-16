@@ -460,6 +460,119 @@
  "scaleNote": "크기는 추정값이다. 2층 8구역(292석, 약 14.5도)을 좌석 폭 0.5m·열 간격 0.85m로 놓으면 약 22열·한 줄 13석이 되고, 이때 배치도 1단위가 약 0.1m다(후기의 '2층 2구역 20열 이후'와 맞음). 높이는 공식 360도 VR 사진(ksponco.or.kr/vr)에서 보이는 가파른 경사(약 28도)를 따랐다. 공식 치수 자료는 찾지 못했다.",
  "vr": {
   "label": "올림픽공원 KSPO DOME 360° VR(한국체육산업개발)",
-  "url": "https://www.ksponco.or.kr/vr/olympicpark/tour_kspo/tour.html"
+  "url": "https://www.ksponco.or.kr/vr/olympicpark/tour_kspo/tour.html",
+  "scenes": [
+   {
+    "scene": "scene19_1",
+    "spot": "floor"
+   },
+   {
+    "scene": "scene19_2",
+    "spot": 48,
+    "row": "back"
+   },
+   {
+    "scene": "scene19_3",
+    "spot": 49,
+    "row": "back"
+   },
+   {
+    "scene": "scene19_4",
+    "spot": 51,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_5",
+    "spot": 24,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_6",
+    "spot": 26,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_7",
+    "spot": 29,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_8",
+    "spot": 32,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_9",
+    "spot": 33,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_10",
+    "spot": 37,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_11",
+    "spot": 40,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_12",
+    "spot": 43,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_13",
+    "spot": 45,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_14",
+    "spot": 21,
+    "row": "back"
+   },
+   {
+    "scene": "scene19_15",
+    "spot": 25,
+    "row": "front"
+   },
+   {
+    "scene": "scene19_16",
+    "spot": 31,
+    "row": "front"
+   },
+   {
+    "scene": "scene19_17",
+    "spot": 36,
+    "row": "front"
+   },
+   {
+    "scene": "scene19_18",
+    "spot": 41,
+    "row": "front"
+   },
+   {
+    "scene": "scene19_19",
+    "spot": 42,
+    "row": "front"
+   },
+   {
+    "scene": "scene19_20",
+    "spot": 17,
+    "row": "back"
+   },
+   {
+    "scene": "scene19_22",
+    "spot": 10,
+    "row": "mid"
+   },
+   {
+    "scene": "scene19_23",
+    "spot": 6,
+    "row": "mid"
+   }
+  ],
+  "sceneUrl": "https://www.ksponco.or.kr/vr/olympicpark/tour_kspo/tour.html?startscene=",
+  "scenesNote": "장면마다 사방을 보고 구역 번호 표지로 맞춘 근사 위치(2026-12-16). 2층 노란 좌석 장면 2개(scene19_21·24)는 표지가 안 보여 뺐다."
  }
 }
