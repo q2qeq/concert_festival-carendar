@@ -204,7 +204,7 @@ const pageDescription = parts.length > 0
     {seatmap && (
       <>
         <h3>구역별 3D 시야</h3>
-        <SeatView3D map={seatmap} views={views} />
+        <SeatView3D slug={venueSlug(venueName)} map={seatmap} views={views} />
       </>
     )}
     {views && (

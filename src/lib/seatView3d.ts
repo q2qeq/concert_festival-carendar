@@ -1,12 +1,17 @@
 // 공연장 3D 시야 모형 (three.js). 공연장 페이지의 SeatView3D 컴포넌트가 화면에 들어올 때 불러온다.
 //
-// 좌석 구역은 src/data/seatmaps/<공연장>.json 의 각도·반지름·높이로 그린다(공식 좌석배치도 기준 근사값).
-// 각도는 12시 방향(배치도 위쪽)을 0도로 시계 방향. 월드 좌표는 위쪽이 -z, 오른쪽이 +x, 높이가 +y.
-// - 전체 보기: 위에서 내려다보고 끌어서 돌린다. 구역을 누르면 그 자리로 간다.
-// - 자리 보기: 고른 구역·열의 눈높이에서 무대를 본다. 끌면 고개를 돌린다.
+// 좌석 구역은 src/data/seatmaps/<공연장>.json 의 각도·반지름·높이로 그린다.
+// - 구역 위치·좌석 수: 공식 좌석배치도.
+// - 크기(metersPerUnit)·높이: 좌석 수에서 추정(좌석 폭 0.5m·열 간격 0.85m 가정, JSON의 scaleNote). 화면에도 추정이라고 적는다.
+// 각도는 12시 방향(배치도 위쪽)을 0도로 시계 방향. 월드 좌표(m)는 위쪽이 -z, 오른쪽이 +x, 높이가 +y.
+// - 전체 보기: 위에서 내려다보고 끌어서 돌린다. 구역·플로어를 누르면 그 자리로 간다.
+// - 자리 보기: 고른 구역·열(또는 플로어)의 눈높이에서 무대를 본다. 끌면 고개를 돌린다.
+// 객석·플로어에 관객, 무대에 키 1.7m 사람을 세워 얼굴 크기를 가늠하게 한다.
+// 무대 정면에서 100도 넘게 돌아간 자리는 '무대 뒤'로 알린다(공연마다 미판매·시야제한).
 // 색은 BaseLayout의 CSS 변수에서 읽는다.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface SeatSection { no: number; floor: number; block: string; seats: number; a0: number; a1: number; box?: boolean }
 export interface SeatMap {
@@ -15,44 +20,87 @@ export interface SeatMap {
   metersPerUnit: number;
   sections: SeatSection[];
 }
-export type Row = 'front' | 'mid' | 'back';
+// 구역은 1부터 세는 열 번호, 플로어는 앞·가운데·뒤
+export type Row = number | 'front' | 'mid' | 'back';
 export type StageDir = 'A' | 'B' | 'C' | 'D';
+export type Spot = number | 'floor' | 'floor-seat' | null;
+export interface ViewInfo { main: number; thrust: number | null; behind: boolean }
 export interface SeatViewHandle {
-  select(no: number | null, row?: Row): void;
+  select(spot: Spot, row: Row): void;
   setStage(dir: StageDir, thrust: boolean): void;
+  setZoom(on: boolean): void;
+  isBehind(no: number): boolean;
   resize(): void;
   dispose(): void;
 }
 
+export const ROW_DEPTH = 0.85;
+export const rowsOf = (map: SeatMap, s: SeatSection) => {
+  const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3;
+  return Math.max(1, Math.round(((r[1] - r[0]) * map.metersPerUnit) / ROW_DEPTH));
+};
+
 const STAGE_ANGLE: Record<StageDir, number> = { C: 0, D: 90, A: 180, B: 270 };
-const ROW_T: Record<Row, number> = { front: 0.1, mid: 0.5, back: 0.9 };
-const EYE = 1.2; // 앉은 눈높이(m)
+const FLOOR_T = { front: 0, mid: 0.5, back: 1 } as const;
+const SEATED_EYE = 1.15;
+const STANDING_EYE = 1.6;
+const FOV = 55;
+const ZOOM = 3;
+const BEHIND_DEG = 100;
+// 무대 크기(m): 공연마다 다르다. 플로어 안에 들어가는 보통 크기로 둔다.
+const STAGE_W = 22, STAGE_D = 8, STAGE_H = 1.6, RUNWAY_L = 7, TIP_R = 2.8;
 const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// 인덱스로 정해지는 난수: 같은 자리에는 늘 같은 키의 관객
+const hash01 = (i: number, salt: number) => {
+  let x = (i * 374761393 + salt * 668265263) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
 
 const cssColor = (name: string, fallback: string) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return new THREE.Color(v || fallback);
+  try { return new THREE.Color(v || fallback); } catch { return new THREE.Color(fallback); }
 };
+
+// 사람 모양: 몸통 + 머리. 발이 y=0, 키 = h
+function personGeometry(h: number, bodyR: number, headR: number, seg = 6) {
+  const bodyH = h - headR * 2 - 0.05;
+  const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), 2, seg);
+  body.translate(0, bodyH / 2, 0);
+  const head = new THREE.IcosahedronGeometry(headR, 1);
+  head.translate(0, h - headR, 0);
+  const g = mergeGeometries([body.toNonIndexed(), head.toNonIndexed()])!;
+  body.dispose();
+  head.dispose();
+  return g;
+}
 
 export function mountSeatView(
   host: HTMLElement,
   map: SeatMap,
-  onPick: (no: number | null) => void,
+  onPick: (spot: Spot) => void,
+  onView: (info: ViewInfo | null) => void,
+  onLost: () => void,
 ): SeatViewHandle | null {
   const probe = document.createElement('canvas');
-  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
+  const probeCtx = (probe.getContext('webgl2') || probe.getContext('webgl')) as WebGLRenderingContext | null;
+  if (!probeCtx) return null;
+  probeCtx.getExtension('WEBGL_lose_context')?.loseContext();
 
   const M = map.metersPerUnit;
-  const pos = (angleDeg: number, r: number, y: number) => {
+  const pos = (angleDeg: number, rMeters: number, y: number) => {
     const a = THREE.MathUtils.degToRad(angleDeg);
-    return new THREE.Vector3(Math.sin(a) * r * M, y, -Math.cos(a) * r * M);
+    return new THREE.Vector3(Math.sin(a) * rMeters, y, -Math.cos(a) * rMeters);
   };
-  const tierOf = (s: SeatSection) =>
-    s.floor === 2 ? { r: map.radius.tier2, h: map.height.tier2 } : { r: map.radius.tier3, h: map.height.tier3 };
+  const tierOf = (s: SeatSection) => {
+    const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3;
+    return { r: [r[0] * M, r[1] * M] as [number, number], h: s.floor === 2 ? map.height.tier2 : map.height.tier3 };
+  };
   const span = (s: SeatSection) => {
     const a1 = s.a1 < s.a0 ? s.a1 + 360 : s.a1;
     return { a0: s.a0, a1, mid: (s.a0 + a1) / 2 };
   };
+  const bySection = new Map(map.sections.map((s) => [s.no, s]));
 
   const C = {
     bg: cssColor('--bg', '#11100e'),
@@ -60,55 +108,68 @@ export function mountSeatView(
     floor: cssColor('--card-2', '#221f1c'),
     seat: cssColor('--line-2', '#403b35'),
     box: cssColor('--line', '#2e2a26'),
+    crowd: cssColor('--faint', '#6e685f'),
     stage: cssColor('--fg-3', '#aaa397'),
+    stageTop: cssColor('--fg-2', '#cfc8bb'),
     screen: cssColor('--fg-2', '#cfc8bb'),
-    pick: cssColor('--cheese', '#ef8a3a'),
+    light: cssColor('--fg', '#f3eee4'),
+    stripeHi: cssColor('--fg', '#f3eee4'),
+    stripeLo: cssColor('--fg-3', '#aaa397'),
+    pick: cssColor('--btn', '#f3eee4'),
     label: getComputedStyle(document.documentElement).getPropertyValue('--fg').trim() || '#f3eee4',
   };
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(C.bg);
-  host.appendChild(renderer.domElement);
-  renderer.domElement.style.display = 'block';
-  renderer.domElement.style.touchAction = 'none';
+  const el = renderer.domElement;
+  host.appendChild(el);
+  el.style.display = 'block';
+  // 세로로 끌면 페이지가 내려가게 둔다(휴대폰에서 공연장 위에 손가락이 갇히지 않게). 돌리기·고개 돌리기는 가로로.
+  el.style.touchAction = 'pan-y';
+  el.setAttribute('role', 'img');
+  el.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onLost(); });
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(C.bg, 120, 260);
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.3, 600);
+  scene.fog = new THREE.Fog(C.bg, 90, 220);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 500);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, C.deep, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(30, 80, 40);
+  scene.add(new THREE.HemisphereLight(C.light, C.deep, 1.6));
+  const sun = new THREE.DirectionalLight(C.light, 1.1);
+  sun.position.set(20, 60, 30);
   scene.add(sun);
 
-  // 바닥과 바깥 벽
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
+
+  // 바닥·바깥 벽
   const floorR = map.radius.floor * M;
-  const outerR = map.radius.tier3[1] * M + 2;
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(outerR, 96), new THREE.MeshLambertMaterial({ color: C.deep }));
+  const outerR = map.radius.tier3[1] * M + 1.5;
+  const roofH = map.height.tier3[1] + 6;
+  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR, 96)), keep(new THREE.MeshLambertMaterial({ color: C.deep })));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.02;
   scene.add(ground);
-  const arena = new THREE.Mesh(new THREE.CircleGeometry(floorR, 96), new THREE.MeshLambertMaterial({ color: C.floor }));
+  const arena = new THREE.Mesh(keep(new THREE.CircleGeometry(floorR, 96)), keep(new THREE.MeshLambertMaterial({ color: C.floor })));
   arena.rotation.x = -Math.PI / 2;
   scene.add(arena);
   const wall = new THREE.Mesh(
-    new THREE.CylinderGeometry(outerR, outerR, map.height.tier3[1] + 8, 96, 1, true),
-    new THREE.MeshLambertMaterial({ color: C.deep, side: THREE.BackSide }),
+    keep(new THREE.CylinderGeometry(outerR, outerR, roofH, 96, 1, true)),
+    keep(new THREE.MeshLambertMaterial({ color: C.deep, side: THREE.BackSide })),
   );
-  wall.position.y = (map.height.tier3[1] + 8) / 2;
+  wall.position.y = roofH / 2;
   scene.add(wall);
 
-  // 열 줄무늬: 계단식 좌석처럼 보이게
+  // 열 줄무늬(구역 색에 곱해진다)
   const stripeCanvas = document.createElement('canvas');
   stripeCanvas.width = 4;
   stripeCanvas.height = 32;
   const sg = stripeCanvas.getContext('2d')!;
-  sg.fillStyle = '#ffffff';
+  sg.fillStyle = `#${C.stripeHi.getHexString()}`;
   sg.fillRect(0, 0, 4, 32);
-  sg.fillStyle = '#8a8a8a';
-  sg.fillRect(0, 24, 4, 8);
-  const stripes = new THREE.CanvasTexture(stripeCanvas);
+  sg.fillStyle = `#${C.stripeLo.getHexString()}`;
+  sg.fillRect(0, 22, 4, 10);
+  const stripes = keep(new THREE.CanvasTexture(stripeCanvas));
   stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping;
 
   // 구역 하나 = 바깥으로 올라가는 경사면 + 앞 난간
@@ -118,9 +179,8 @@ export function mountSeatView(
     const gap = 0.35;
     const A0 = a0 + gap, A1 = a1 - gap;
     const segs = Math.max(2, Math.ceil((A1 - A0) / 2));
-    const rowsN = Math.round(((r[1] - r[0]) * M) / 0.85);
+    const rowsN = rowsOf(map, s);
     const P: number[] = [], UV: number[] = [], I: number[] = [];
-    // 경사면
     for (let i = 0; i <= segs; i++) {
       const a = A0 + ((A1 - A0) * i) / segs;
       for (let j = 0; j <= 1; j++) {
@@ -133,12 +193,11 @@ export function mountSeatView(
       const k = i * 2;
       I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
     }
-    // 앞 난간(구역 앞 가장자리 아래로 1.1m)
     const base = P.length / 3;
     for (let i = 0; i <= segs; i++) {
       const a = A0 + ((A1 - A0) * i) / segs;
-      const top = pos(a, r[0], h[0]);
-      const bottom = pos(a, r[0], h[0] - 1.1);
+      const top = pos(a, r[0], h[0] + 0.9); // 앞 난간은 첫 줄보다 0.9m 높다
+      const bottom = pos(a, r[0], h[0] - 1.2);
       P.push(top.x, top.y, top.z, bottom.x, bottom.y, bottom.z);
       UV.push(0, 0.1, 0, 0.1);
     }
@@ -151,7 +210,7 @@ export function mountSeatView(
     g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
     g.setIndex(I);
     g.computeVertexNormals();
-    return g;
+    return keep(g);
   }
 
   function labelSprite(text: string) {
@@ -163,98 +222,260 @@ export function mountSeatView(
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text, 32, 34);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-    sp.scale.set(5.5, 5.5, 1);
+    const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: keep(new THREE.CanvasTexture(c)), depthTest: false, transparent: true })));
+    sp.scale.set(3.6, 3.6, 1);
     return sp;
   }
 
   const meshes = new Map<number, THREE.Mesh>();
   const labels = new THREE.Group();
   for (const s of map.sections) {
-    const mat = new THREE.MeshLambertMaterial({ color: s.box ? C.box : C.seat, map: stripes, side: THREE.DoubleSide });
+    const mat = keep(new THREE.MeshLambertMaterial({ color: s.box ? C.box : C.seat, map: stripes, side: THREE.DoubleSide }));
     const mesh = new THREE.Mesh(sectionGeometry(s), mat);
     mesh.userData.no = s.no;
     scene.add(mesh);
     meshes.set(s.no, mesh);
     const { r, h } = tierOf(s);
     const sp = labelSprite(String(s.no));
-    sp.position.copy(pos(span(s).mid, (r[0] + r[1]) / 2, (h[0] + h[1]) / 2 + 2.5));
+    sp.position.copy(pos(span(s).mid, (r[0] + r[1]) / 2, (h[0] + h[1]) / 2 + 2));
     labels.add(sp);
   }
   scene.add(labels);
 
-  // 무대: 플로어 가장자리에 놓는 본무대 + 뒤 전광판 + (켜면) 가운데로 뻗는 돌출무대
+  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: C.crowd }));
+  const tmp = new THREE.Object3D();
+
+  // 앉은 관객: 구역마다 좌석 수만큼 줄을 나눠 앉힌다(90%가 찬 것으로)
+  const seatedSpots: THREE.Vector3[] = [];
+  let si = 0;
+  for (const s of map.sections) {
+    const { r, h } = tierOf(s);
+    const { a0, a1 } = span(s);
+    const rows = rowsOf(map, s);
+    const perRow = Math.max(1, Math.round(s.seats / rows));
+    for (let i = 0; i < rows; i++) {
+      const t = (i + 0.5) / rows;
+      const rr = r[0] + (r[1] - r[0]) * t;
+      const yy = h[0] + (h[1] - h[0]) * t;
+      for (let k = 0; k < perRow; k++) {
+        if (hash01(si++, 1) > 0.9) continue;
+        const a = a0 + 0.6 + ((a1 - a0 - 1.2) * (k + 0.5)) / perRow;
+        seatedSpots.push(pos(a, rr, yy));
+      }
+    }
+  }
+  const seatedGeo = keep(personGeometry(1.25, 0.2, 0.11, 4)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
+  seatedGeo.translate(0, -0.42, 0); // 좌석면(경사면)보다 엉덩이가 0.42m 위… 발은 아래로 묻힌다
+  const seated = new THREE.InstancedMesh(seatedGeo, crowdMat, seatedSpots.length);
+  function writeSeated(hideNear: THREE.Vector3 | null) {
+    seatedSpots.forEach((p, i) => {
+      tmp.position.copy(p).setY(p.y + 0.42);
+      // 내 자리 한 칸만 치운다. 앞줄 사람은 실제처럼 시야에 남긴다.
+      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.4 && Math.abs(p.y - (hideNear.y - SEATED_EYE)) < 0.3;
+      const k = 0.94 + hash01(i, 2) * 0.12;
+      tmp.scale.setScalar(hidden ? 0.0001 : k);
+      tmp.updateMatrix();
+      seated.setMatrixAt(i, tmp.matrix);
+    });
+    seated.instanceMatrix.needsUpdate = true;
+  }
+  writeSeated(null);
+  scene.add(seated);
+
+  // 무대
   const stage = new THREE.Group();
-  const stageMat = new THREE.MeshLambertMaterial({ color: C.stage });
-  const STAGE_W = 34, STAGE_D = 10, STAGE_H = 1.8;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(STAGE_W, STAGE_H, STAGE_D), stageMat);
+  const stageMat = keep(new THREE.MeshLambertMaterial({ color: C.stage }));
+  const stageTopMat = keep(new THREE.MeshLambertMaterial({ color: C.stageTop }));
+  const deckMats = [stageMat, stageMat, stageTopMat, stageMat, stageMat, stageMat];
+  const deck = new THREE.Mesh(keep(new THREE.BoxGeometry(STAGE_W, STAGE_H, STAGE_D)), deckMats);
   deck.position.set(0, STAGE_H / 2, 0);
   stage.add(deck);
-  // 전광판: 앞면(로컬 -z, 객석 쪽)만 밝고 나머지는 구조물 색. 무대 뒤 자리에선 뒷면이 시야를 가린다.
-  const back = new THREE.MeshLambertMaterial({ color: C.box });
-  const face = new THREE.MeshBasicMaterial({ color: C.screen });
+  // 전광판: 앞면(로컬 -z, 객석 쪽)만 밝다. 뒤에는 기둥 두 개와 가로 트러스를 둬서 무대 뒤 자리에서 '뒷면'으로 읽히게 한다.
+  const backMat = keep(new THREE.MeshLambertMaterial({ color: C.box }));
+  const face = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
   // BoxGeometry 면 순서: +x, -x, +y, -y, +z, -z
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(24, 10, 0.8), [back, back, back, back, back, face]);
-  screen.position.set(0, STAGE_H + 9, STAGE_D / 2 - 0.5);
+  const screenY = STAGE_H + 6;
+  const screen = new THREE.Mesh(keep(new THREE.BoxGeometry(16, 7, 0.6)), [backMat, backMat, backMat, backMat, backMat, face]);
+  screen.position.set(0, screenY, STAGE_D / 2 - 0.4);
   stage.add(screen);
+  const trussGeo = keep(new THREE.BoxGeometry(0.5, screenY + 3.5, 0.5));
+  for (const x of [-8.6, 8.6]) {
+    const leg = new THREE.Mesh(trussGeo, stageMat);
+    leg.position.set(x, (screenY + 3.5) / 2, STAGE_D / 2 - 0.4);
+    stage.add(leg);
+  }
+  const beam = new THREE.Mesh(keep(new THREE.BoxGeometry(17.7, 0.5, 0.5)), stageMat);
+  beam.position.set(0, screenY + 3.75, STAGE_D / 2 - 0.4);
+  stage.add(beam);
   const runway = new THREE.Group();
-  const walk = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 16), stageMat);
-  walk.position.set(0, 0.7, -STAGE_D / 2 - 8);
-  const tip = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 1.4, 40), stageMat);
-  tip.position.set(0, 0.7, -STAGE_D / 2 - 16 - 3);
+  const walk = new THREE.Mesh(keep(new THREE.BoxGeometry(2.5, 1.2, RUNWAY_L)), stageMat);
+  walk.position.set(0, 0.6, -STAGE_D / 2 - RUNWAY_L / 2);
+  const tip = new THREE.Mesh(keep(new THREE.CylinderGeometry(TIP_R, TIP_R, 1.2, 40)), [stageMat, stageTopMat, stageMat]);
+  tip.position.set(0, 0.6, -STAGE_D / 2 - RUNWAY_L - TIP_R + 0.5);
   runway.add(walk, tip);
   stage.add(runway);
+  // 무대 위 사람(키 1.7m): 본무대 앞쪽 가운데, 돌출무대 끝
+  const performerGeo = keep(personGeometry(1.7, 0.2, 0.12, 8));
+  const performerMat = keep(new THREE.MeshBasicMaterial({ color: C.light }));
+  const mainPerformer = new THREE.Mesh(performerGeo, performerMat);
+  mainPerformer.position.set(0, STAGE_H, -STAGE_D / 2 + 1.5);
+  stage.add(mainPerformer);
+  const tipPerformer = new THREE.Mesh(performerGeo, performerMat);
+  tipPerformer.position.set(0, 1.2, tip.position.z);
+  runway.add(tipPerformer);
   scene.add(stage);
   const stageFocus = new THREE.Vector3();
+  const stageCenter = new THREE.Vector3();
+  const stageForward = new THREE.Vector3();
 
-  function placeStage(dir: StageDir) {
-    const a = STAGE_ANGLE[dir];
-    const centerR = floorR - STAGE_D / 2 - 1;
-    const p = pos(a, centerR / M, 0);
-    stage.position.copy(p);
-    // 무대 정면(로컬 -z)이 공연장 가운데를 보게: (0,0,-1)을 θ만큼 돌리면 (-sinθ,0,-cosθ) = 가운데 방향(-sin a,0,cos a)
-    stage.rotation.y = Math.PI - THREE.MathUtils.degToRad(a);
-    stageFocus.copy(pos(a, (centerR - 2) / M, STAGE_H + 3));
+  // 플로어 관객: 무대·돌출무대와 둘레 펜스 자리를 빼고 0.55m 간격(스탠딩 3명/㎡ 남짓)
+  const standingGeo = keep(personGeometry(1.72, 0.19, 0.11, 5));
+  let crowd: THREE.InstancedMesh | null = null;
+  let crowdSpots: THREE.Vector3[] = [];
+  let floorSeated = false;
+  function buildCrowd(withThrust: boolean) {
+    if (crowd) {
+      scene.remove(crowd);
+      crowd.dispose();
+    }
+    const inv = new THREE.Matrix4().copy(stage.matrixWorld).invert();
+    const local = new THREE.Vector3();
+    const pts: THREE.Vector3[] = [];
+    const step = 0.55;
+    const lim = floorR - 1.2;
+    let n = 0;
+    for (let x = -lim; x <= lim; x += step) {
+      for (let z = -lim; z <= lim; z += step) {
+        if (x * x + z * z > lim * lim) continue;
+        local.set(x, 0, z).applyMatrix4(inv);
+        if (Math.abs(local.x) < STAGE_W / 2 + 2 && local.z > -STAGE_D / 2 - 2.5) continue; // 본무대 + 앞 펜스
+        if (withThrust) {
+          if (Math.abs(local.x) < 1.25 + 1.5 && local.z < -STAGE_D / 2 && local.z > -STAGE_D / 2 - RUNWAY_L - 1) continue;
+          if (Math.hypot(local.x, local.z - tip.position.z) < TIP_R + 1.5) continue;
+        }
+        n++;
+        pts.push(new THREE.Vector3(x + (hash01(n, 3) - 0.5) * 0.18, 0, z + (hash01(n, 4) - 0.5) * 0.18));
+      }
+    }
+    crowdSpots = pts;
+    crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
+    writeCrowd(null);
+    scene.add(crowd);
+  }
+  function writeCrowd(hideNear: THREE.Vector3 | null) {
+    if (!crowd) return;
+    crowdSpots.forEach((p, i) => {
+      tmp.position.copy(p);
+      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.45;
+      const k = (1.55 + hash01(i, 5) * 0.27) / 1.72; // 키 1.55~1.82m
+      // 플로어 좌석이면 앉은 키(머리끝 약 1.3m)로 줄인다
+      tmp.scale.set(1, hidden ? 0.0001 : floorSeated ? k * 0.76 : k, 1);
+      tmp.updateMatrix();
+      crowd!.setMatrixAt(i, tmp.matrix);
+    });
+    crowd.instanceMatrix.needsUpdate = true;
   }
 
+  let thrustOn = true;
+  let stageCenterR = 0;
+  function placeStage(dir: StageDir) {
+    const a = STAGE_ANGLE[dir];
+    // 무대 뒤쪽 모서리가 플로어 원 안에 들어오게(2층 객석을 뚫지 않게)
+    stageCenterR = Math.sqrt(floorR * floorR - (STAGE_W / 2) ** 2) - STAGE_D / 2 - 0.5;
+    stage.position.copy(pos(a, stageCenterR, 0));
+    // 무대 정면(로컬 -z)이 공연장 가운데를 보게: (0,0,-1)을 θ만큼 돌리면 (-sinθ,0,-cosθ) = 가운데 방향(-sin a,0,cos a)
+    stage.rotation.y = Math.PI - THREE.MathUtils.degToRad(a);
+    stage.updateMatrixWorld(true);
+    stageCenter.copy(stage.position);
+    stageForward.set(-Math.sin(THREE.MathUtils.degToRad(a)), 0, Math.cos(THREE.MathUtils.degToRad(a)));
+    stageFocus.copy(mainPerformer.getWorldPosition(new THREE.Vector3())).setY(STAGE_H + 1.5);
+  }
+  const worldOf = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+  const behindAt = (p: THREE.Vector3) => {
+    const v = p.clone().sub(stageCenter).setY(0);
+    return THREE.MathUtils.radToDeg(v.angleTo(stageForward)) > BEHIND_DEG;
+  };
+
   // 카메라
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, el);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.minDistance = 40;
-  controls.maxDistance = 240;
+  controls.minDistance = 25;
+  controls.maxDistance = 200;
   controls.maxPolarAngle = THREE.MathUtils.degToRad(80);
+  // OrbitControls가 touch-action을 none으로 바꾼다. 세로 끌기는 페이지 스크롤로 돌려준다.
+  el.style.touchAction = 'pan-y';
 
   let mode: 'overview' | 'seat' = 'overview';
-  let picked: number | null = null;
+  let picked: Spot = null;
   let yaw = 0, pitch = 0;
   const lookBase = new THREE.Vector3();
   let anim: { from: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; lookTo: THREE.Vector3; t0: number; dur: number } | null = null;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentStage: StageDir = 'A';
   let currentRow: Row = 'mid';
+  let zoom = false;
 
+  // 전체 보기: 공연장 바깥 반지름이 세로·가로 시야각 중 좁은 쪽에 다 들어가는 거리에서 55도로 내려다본다
   function overviewPose() {
     const back = (STAGE_ANGLE[currentStage] + 180) % 360;
-    // 세로 화면에선 양옆 3층이 잘리지 않게 더 뒤로 물러난다
-    const k = camera.aspect < 1 ? Math.min(1.7, 0.9 / camera.aspect) : 1;
-    return { eye: pos(back, 470 * k, 125 * k), look: pos(back, 110, 0) };
+    const vFov = THREE.MathUtils.degToRad(FOV);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+    const R = outerR + 2;
+    const d = R / Math.sin(Math.min(vFov, hFov) / 2);
+    const el55 = THREE.MathUtils.degToRad(55);
+    const eye = pos(back, d * Math.cos(el55), d * Math.sin(el55));
+    return { eye, look: new THREE.Vector3(0, 0, 0) };
   }
 
-  function seatPose(no: number, row: Row) {
-    const s = map.sections.find((x) => x.no === no)!;
+  function spotPose(spot: number | 'floor' | 'floor-seat', row: Row) {
+    if (spot === 'floor' || spot === 'floor-seat') {
+      // 본무대 앞 펜스 뒤에서 반대편 끝까지를 앞·가운데·뒤로 나눈다
+      const a = STAGE_ANGLE[currentStage];
+      const front = stageCenterR - STAGE_D / 2 - 3.5;
+      const backEnd = -(floorR - 2);
+      const t = typeof row === 'number' ? 0.5 : FLOOR_T[row];
+      const p = pos(a, front + (backEnd - front) * t, spot === 'floor' ? STANDING_EYE : SEATED_EYE);
+      // 돌출무대가 있으면 가운데 줄은 무대 위라서, 돌출무대 옆 5m에 선다
+      if (thrustOn) {
+        const side = new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(a)), 0, Math.sin(THREE.MathUtils.degToRad(a)));
+        p.addScaledVector(side, TIP_R + 2.2);
+      }
+      return { eye: p, look: stageFocus.clone() };
+    }
+    const s = bySection.get(spot)!;
     const { r, h } = tierOf(s);
-    const t = ROW_T[row];
-    const eye = pos(span(s).mid, r[0] + (r[1] - r[0]) * t, h[0] + (h[1] - h[0]) * t + EYE);
+    const n = rowsOf(map, s);
+    const k = typeof row === 'number' ? THREE.MathUtils.clamp(row, 1, n) : row === 'front' ? 1 : row === 'back' ? n : Math.ceil(n / 2);
+    const t = (k - 0.5) / n;
+    const eye = pos(span(s).mid, r[0] + (r[1] - r[0]) * t, h[0] + (h[1] - h[0]) * t + SEATED_EYE);
     return { eye, look: stageFocus.clone() };
   }
 
+  function report(eye: THREE.Vector3 | null) {
+    if (!eye) return onView(null);
+    const behind = behindAt(eye);
+    const main = eye.distanceTo(worldOf(mainPerformer).setY(STAGE_H + 1.5));
+    const thrust = thrustOn ? eye.distanceTo(worldOf(tipPerformer).setY(1.2 + 1.5)) : null;
+    onView({ main, thrust, behind });
+  }
+
   const currentLook = new THREE.Vector3();
+  function settle() {
+    if (mode === 'overview') {
+      controls.target.copy(currentLook);
+      controls.enabled = true;
+      controls.update();
+    } else {
+      lookBase.copy(currentLook);
+    }
+  }
   function flyTo(eye: THREE.Vector3, look: THREE.Vector3) {
     if (reduce) {
       camera.position.copy(eye);
       currentLook.copy(look);
       camera.lookAt(look);
+      settle();
       draw();
       return;
     }
@@ -264,8 +485,8 @@ export function mountSeatView(
 
   function paintPick() {
     for (const [no, m] of meshes) {
-      const s = map.sections.find((x) => x.no === no)!;
-      // 자리 보기에선 내 구역이 화면 아래를 크게 덮으므로 칠하지 않는다(포인트 색이 넓게 깔리지 않게)
+      const s = bySection.get(no)!;
+      // 자리 보기에선 내 구역이 화면 아래를 크게 덮으므로 칠하지 않는다
       (m.material as THREE.MeshLambertMaterial).color.copy(no === picked && mode === 'overview' ? C.pick : s.box ? C.box : C.seat);
     }
   }
@@ -287,13 +508,7 @@ export function mountSeatView(
         if (p < 1) again = true;
         else {
           anim = null;
-          if (mode === 'overview') {
-            controls.target.copy(currentLook);
-            controls.enabled = true;
-            controls.update();
-          } else {
-            lookBase.copy(currentLook);
-          }
+          settle();
         }
       } else if (mode === 'overview') {
         again = controls.update();
@@ -316,85 +531,138 @@ export function mountSeatView(
     draw();
   }
 
-  // 누르기(끌지 않고 뗀 것) = 구역 고르기, 자리 보기에서 끌기 = 고개 돌리기
+  function applyFov() {
+    camera.fov = mode === 'seat' && zoom ? FOV / ZOOM : FOV;
+    camera.updateProjectionMatrix();
+  }
+
+  // 누르기(끌지 않고 뗀 것) = 자리 고르기, 자리 보기에서 끌기 = 고개 돌리기
   const ray = new THREE.Raycaster();
-  let down: { x: number; y: number; yaw: number; pitch: number } | null = null;
-  const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, yaw, pitch }; });
-  el.addEventListener('pointermove', (e) => {
-    if (!down || mode !== 'seat' || anim) return;
-    const k = 0.005;
+  let down: { id: number; x: number; y: number; yaw: number; pitch: number } | null = null;
+  const onDown = (e: PointerEvent) => {
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch };
+    if (mode === 'seat') el.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!down || down.id !== e.pointerId || mode !== 'seat' || anim) return;
+    const k = 0.005 / (zoom ? ZOOM : 1);
     yaw = down.yaw + (e.clientX - down.x) * k;
-    pitch = down.pitch + (e.clientY - down.y) * k;
+    if (e.pointerType === 'mouse') pitch = down.pitch + (e.clientY - down.y) * k;
     applySeatLook();
-  });
-  el.addEventListener('pointerup', (e) => {
+  };
+  const onUp = (e: PointerEvent) => {
     const d = down;
     down = null;
+    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || mode !== 'overview') return;
     const rect = el.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects([...meshes.values()])[0];
-    if (hit) onPick(hit.object.userData.no as number);
-  });
+    const hit = ray.intersectObjects([...meshes.values(), arena])[0];
+    if (!hit) return;
+    onPick(hit.object === arena ? 'floor' : (hit.object.userData.no as number));
+  };
+  const onCancel = () => { down = null; };
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onCancel);
 
   const handle: SeatViewHandle = {
-    select(no, row = 'mid') {
-      picked = no;
+    select(spot, row) {
+      picked = spot;
       currentRow = row;
-      mode = no == null ? 'overview' : 'seat';
+      mode = spot == null ? 'overview' : 'seat';
+      floorSeated = spot === 'floor-seat';
       paintPick();
+      applyFov();
       yaw = pitch = 0;
-      if (no == null) {
-        mode = 'overview';
-        labels.visible = true;
+      controls.enabled = false;
+      labels.visible = mode === 'overview';
+      if (spot == null) {
+        writeSeated(null);
+        writeCrowd(null);
+        report(null);
         const o = overviewPose();
-        controls.enabled = false;
         flyTo(o.eye, o.look);
       } else {
-        mode = 'seat';
-        labels.visible = false;
-        controls.enabled = false;
-        const s = seatPose(no, row);
-        flyTo(s.eye, s.look);
-        if (reduce) lookBase.copy(s.look);
+        const p = spotPose(spot, row);
+        // 내 자리에 있는 관객은 치운다(카메라와 겹친다)
+        const onFloor = spot === 'floor' || spot === 'floor-seat';
+        writeSeated(onFloor ? null : p.eye);
+        writeCrowd(onFloor ? p.eye : null);
+        report(p.eye);
+        flyTo(p.eye, p.look);
       }
     },
     setStage(dir, thrust) {
       currentStage = dir;
+      thrustOn = thrust;
       placeStage(dir);
       runway.visible = thrust;
+      buildCrowd(thrust);
       if (mode === 'seat' && picked != null) {
-        const s = seatPose(picked, currentRow);
-        lookBase.copy(s.look);
+        const p = spotPose(picked, currentRow);
+        camera.position.copy(p.eye);
+        const onFloor = picked === 'floor' || picked === 'floor-seat';
+        writeCrowd(onFloor ? p.eye : null);
+        report(p.eye);
+        lookBase.copy(p.look);
         yaw = pitch = 0;
         applySeatLook();
+      } else if (mode === 'overview' && !anim) {
+        const o = overviewPose();
+        camera.position.copy(o.eye);
+        currentLook.copy(o.look);
+        settle();
+        draw();
       } else draw();
+    },
+    setZoom(on) {
+      zoom = on;
+      applyFov();
+      draw();
+    },
+    isBehind(no) {
+      const s = bySection.get(no);
+      if (!s) return false;
+      const { r, h } = tierOf(s);
+      return behindAt(pos(span(s).mid, (r[0] + r[1]) / 2, h[0]));
     },
     resize() {
       const w = host.clientWidth, h = host.clientHeight;
       renderer.setSize(w, h, false);
-      renderer.domElement.style.width = '100%';
-      renderer.domElement.style.height = '100%';
+      el.style.width = '100%';
+      el.style.height = '100%';
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
+      if (mode === 'overview' && !anim && !controls.enabled) {
+        const o = overviewPose();
+        camera.position.copy(o.eye);
+      }
       draw();
     },
     dispose() {
       cancelAnimationFrame(raf);
       controls.dispose();
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onCancel);
+      seated.dispose();
+      crowd?.dispose();
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
-      renderer.domElement.remove();
+      el.remove();
     },
   };
 
   placeStage('A');
+  buildCrowd(true);
   handle.resize();
   const o = overviewPose();
   camera.position.copy(o.eye);
   currentLook.copy(o.look);
-  controls.target.copy(o.look);
-  controls.update();
+  settle();
   draw();
   return handle;
 }

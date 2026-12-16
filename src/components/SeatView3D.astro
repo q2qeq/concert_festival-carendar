@@ -1,70 +1,102 @@
 ---
 // 공연장 3D 시야 모형. 좌석 데이터(src/data/seatmaps/)가 있는 공연장 페이지의 '좌석 배치와 구역별 시야'에 붙는다.
-// 구역을 고르면 그 자리 눈높이에서 무대를 본다. 주소 #seat=8&row=front 로 바로 열 수 있다.
-// 그 구역 번호가 들어간 시야 후기(venues.json views)를 아래에 같이 보여 준다.
+// 구역·열(또는 플로어)을 고르면 그 자리 눈높이에서 무대를 본다.
+// 주소: #seat=8&row=15&stage=A&thrust=1, #seat=floor&row=back. 무대 방향·돌출무대도 주소에 남아 그대로 공유된다.
+// 그 구역 번호가 들어간 시야 후기(venues.json views) 가운데 고른 열에 맞는 것만 아래에 보여 준다.
+// 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatView3d';
+import { rowsOf } from '../lib/seatView3d';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Props {
-  map: SeatMap & { source: { label: string; url: string }; checkedAt: string };
+  slug: string;
+  map: SeatMap & { source: { label: string; url: string }; checkedAt: string; vr?: { label: string; url: string } };
   views?: { items: ViewItem[] };
 }
-const { map, views } = Astro.props;
+const { slug, map, views } = Astro.props;
 
-// "2층 8구역 1~5열", "3층 28~29구역", "2·3구역 앞열" → 구역 번호. '열' 앞 숫자는 세지 않는다.
-const sectionsOf = (zone: string) => {
+// "2층 8구역 1~5열", "3층 28~29구역", "2·3구역 앞열" → 구역 번호. '열' 앞 숫자는 세지 않는다. "플로어 …"는 floor.
+const spotsOf = (zone: string): (number | 'floor')[] => {
+  if (zone.startsWith('플로어')) return ['floor'];
   const out = new Set<number>();
   for (const m of zone.matchAll(/(\d+)\s*~\s*(\d+)\s*구역/g)) for (let n = +m[1]; n <= +m[2]; n++) out.add(n);
   for (const m of zone.matchAll(/(\d+)((?:\s*·\s*\d+)+)\s*구역/g)) [m[1], ...m[2].split('·')].forEach((x) => out.add(+x.trim()));
   for (const m of zone.matchAll(/(\d+)\s*구역/g)) out.add(+m[1]);
   return [...out];
 };
-const reviews: Record<number, { zone: string; text: string }[]> = {};
-for (const v of views?.items ?? []) for (const n of sectionsOf(v.zone)) (reviews[n] ??= []).push({ zone: v.zone, text: v.text });
+// 후기가 말하는 열 조건. 브라우저에서 고른 열과 맞춰 본다. 조건이 없으면 어느 열이든 보여 준다.
+// [이상, 이하] 범위 목록. 'F'·'M'은 앞열·중간열(구역 열 수에 따라 브라우저에서 정한다).
+const rowRulesOf = (zone: string): (string | [number, number])[] => {
+  const out: (string | [number, number])[] = [];
+  for (const m of zone.matchAll(/(\d+)\s*~\s*(\d+)\s*열/g)) out.push([+m[1], +m[2]]);
+  for (const m of zone.matchAll(/(\d+)\s*열\s*이하/g)) out.push([1, +m[1]]);
+  for (const m of zone.matchAll(/(\d+)\s*열\s*이후/g)) out.push([+m[1], 999]);
+  if (/앞열/.test(zone)) out.push('F');
+  if (/중간열/.test(zone)) out.push('M');
+  return out;
+};
+const reviews: Record<string, { zone: string; text: string; rows: (string | [number, number])[] }[]> = {};
+for (const v of views?.items ?? []) {
+  for (const n of spotsOf(v.zone)) (reviews[String(n)] ??= []).push({ zone: v.zone, text: v.text, rows: rowRulesOf(v.zone) });
+}
 
-const blockName = (b: string) => `${b}블록`;
 const floors = [2, 3].map((f) => ({ f, list: map.sections.filter((s) => s.floor === f).sort((a, b) => a.no - b.no) }));
-const payload = JSON.stringify({ map, reviews });
+const rowsBySection = Object.fromEntries(map.sections.map((s) => [s.no, rowsOf(map, s)]));
+const blockRange = (b: string) => {
+  const ns = map.sections.filter((s) => s.floor === 2 && s.block === b).map((s) => s.no);
+  return `${Math.min(...ns)}~${Math.max(...ns)}구역 쪽`;
+};
+const payload = JSON.stringify({ map, reviews, slug, rowsBySection });
 ---
 <div class="sv3" data-sv3>
   <div class="sv3-stage" data-sv3-canvas>
     <a class="sv3-fallback" href={map.source.url} target="_blank" rel="noopener noreferrer">공식 좌석배치도</a>
+    <span class="sv3-dist" data-sv3-dist aria-live="polite" hidden></span>
   </div>
+  <p class="sv3-est">구역 위치·좌석 수는 공식 배치도, 열 수·높이·거리는 좌석 수로 추정한 값이에요. 무대 크기와 위치는 공연마다 달라요.</p>
   <div class="sv3-bar">
     <label class="sv3-field">
-      <span>구역</span>
+      <span>자리</span>
       <select data-sv3-sec>
         <option value="">전체 보기</option>
+        <optgroup label="플로어">
+          <option value="floor">{`플로어 스탠딩${reviews.floor ? ' · 후기' : ''}`}</option>
+          <option value="floor-seat">플로어 좌석</option>
+        </optgroup>
         {floors.map(({ f, list }) => (
           <optgroup label={`${f}층`}>
-            {list.map((s) => <option value={s.no}>{`${s.no}구역 · ${blockName(s.block)}${s.box ? ' · BOX' : ''}${reviews[s.no] ? ' · 후기' : ''}`}</option>)}
+            {list.map((s) => (
+              <option value={s.no} data-label={`${s.no}구역 · ${s.block}블록${s.box ? ' · BOX' : ''}${reviews[s.no] ? ' · 후기' : ''}`}>
+                {`${s.no}구역 · ${s.block}블록${s.box ? ' · BOX' : ''}${reviews[s.no] ? ' · 후기' : ''}`}
+              </option>
+            ))}
           </optgroup>
         ))}
       </select>
     </label>
-    <div class="sv3-seg" role="group" aria-label="열 위치" data-sv3-rows>
-      <button type="button" data-row="front" aria-pressed="false">앞열</button>
-      <button type="button" data-row="mid" aria-pressed="true">중간</button>
-      <button type="button" data-row="back" aria-pressed="false">뒷열</button>
-    </div>
+    <label class="sv3-field">
+      <span>열</span>
+      <select data-sv3-row disabled></select>
+    </label>
+    <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
     <label class="sv3-field">
       <span>무대</span>
       <select data-sv3-dir>
-        <option value="A">A블록 쪽</option>
-        <option value="C">C블록 쪽</option>
-        <option value="B">B블록 쪽</option>
-        <option value="D">D블록 쪽</option>
+        <option value="A">{blockRange('A')}</option>
+        <option value="C">{blockRange('C')}</option>
+        <option value="B">{blockRange('B')}</option>
+        <option value="D">{blockRange('D')}</option>
       </select>
     </label>
-    <label class="sv3-check"><input type="checkbox" data-sv3-thrust checked /> 돌출무대</label>
+    <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed="true">돌출무대</button>
   </div>
   <div class="sv3-info" data-sv3-info hidden>
     <p class="sv3-pick" data-sv3-pick></p>
     <ul class="sv3-reviews" data-sv3-reviews></ul>
   </div>
   <p class="sv3-note">
-    공식 좌석배치도로 만든 단순 모형이에요. 무대 크기·높이와 연출은 공연마다 달라요.
-    · {map.checkedAt} 확인 · 출처: <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>
+    {map.vr && <><a href={map.vr.url} target="_blank" rel="noopener noreferrer">실제 사진 360° (공식 VR)</a> · </>}
+    {map.checkedAt} 확인 · 출처: <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>
   </p>
   <script type="application/json" data-sv3-data set:html={payload} />
 </div>
@@ -79,22 +111,29 @@ const payload = JSON.stringify({ map, reviews });
   .sv3-stage :global(canvas:active) { cursor: grabbing; }
   .sv3-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); font-size: 0.9rem; }
   .sv3-stage.is-live .sv3-fallback { display: none; }
+  .sv3-dist {
+    position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 1; pointer-events: none;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
+    padding: 0.3rem 0.55rem; font-size: 0.82rem; font-variant-numeric: tabular-nums;
+  }
+  .sv3-dist[hidden] { display: none; }
   @media (max-width: 640px) { .sv3-stage { aspect-ratio: 4 / 5; } }
 
-  .sv3-bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-top: 0.75rem; }
+  .sv3-est { margin: 0.55rem 0 0; font-size: 0.84rem; color: var(--fg-2); line-height: 1.55; }
+
+  .sv3-bar { display: flex; flex-wrap: wrap; gap: 0.6rem 0.9rem; align-items: center; margin-top: 0.75rem; }
   .sv3-field { display: inline-flex; gap: 0.45rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
   .sv3-field select {
     background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
-    padding: 0.42rem 0.55rem; font: inherit; font-size: 0.9rem;
+    padding: 0.42rem 0.55rem; font: inherit; font-size: 0.9rem; max-width: 15rem;
   }
-  .sv3-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
-  .sv3-seg button {
-    background: var(--card); color: var(--fg-2); border: 0; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.88rem; cursor: pointer;
+  .sv3-field select:disabled { opacity: 0.45; }
+  .sv3-toggle {
+    background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px;
+    padding: 0.42rem 0.75rem; font: inherit; font-size: 0.88rem; cursor: pointer;
   }
-  .sv3-seg button + button { border-left: 1px solid var(--line-2); }
-  .sv3-seg button[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
-  .sv3-seg button:disabled { opacity: 0.45; cursor: default; }
-  .sv3-check { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
+  .sv3-toggle[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
+  .sv3-toggle:disabled { opacity: 0.45; cursor: default; }
 
   .sv3-info { margin-top: 0.8rem; }
   .sv3-info[hidden] { display: none; }
@@ -108,51 +147,150 @@ const payload = JSON.stringify({ map, reviews });
 </style>
 
 <script>
-  import type { Row, StageDir, SeatViewHandle } from '../lib/seatView3d';
+  import type { Row, StageDir, Spot, SeatViewHandle, ViewInfo } from '../lib/seatView3d';
 
+  type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
-    const { map, reviews } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
+    const { map, reviews, slug, rowsBySection } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
     const box = root.querySelector<HTMLElement>('[data-sv3-canvas]')!;
     const sel = root.querySelector<HTMLSelectElement>('[data-sv3-sec]')!;
+    const rowSel = root.querySelector<HTMLSelectElement>('[data-sv3-row]')!;
     const dir = root.querySelector<HTMLSelectElement>('[data-sv3-dir]')!;
-    const thrust = root.querySelector<HTMLInputElement>('[data-sv3-thrust]')!;
-    const rowBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-sv3-rows] button')];
+    const thrustBtn = root.querySelector<HTMLButtonElement>('[data-sv3-thrust]')!;
+    const zoomBtn = root.querySelector<HTMLButtonElement>('[data-sv3-zoom]')!;
     const info = root.querySelector<HTMLElement>('[data-sv3-info]')!;
     const pickLine = root.querySelector<HTMLElement>('[data-sv3-pick]')!;
     const revList = root.querySelector<HTMLElement>('[data-sv3-reviews]')!;
+    const dist = root.querySelector<HTMLElement>('[data-sv3-dist]')!;
+    let spot: Spot = null;
     let row: Row = 'mid';
+    let zoom = false;
+    let thrust = true;
     let view: SeatViewHandle | null = null;
+
+    const isFloor = (s: Spot) => s === 'floor' || s === 'floor-seat';
+    const parseSpot = (v: string | null): Spot => {
+      if (v === 'floor' || v === 'floor-seat') return v;
+      const n = Number(v);
+      return v && map.sections.some((s: { no: number }) => s.no === n) ? n : null;
+    };
+    const midRow = (s: number) => Math.ceil(rowsBySection[s] / 2);
+    // 구역은 열 번호, 플로어는 앞·가운데·뒤. 예전 주소의 row=front/mid/back은 구역에서 1열·가운데·끝 열로 읽는다.
+    const normRow = (s: Spot, r: string | number | null): Row => {
+      if (s == null) return 'mid';
+      if (isFloor(s)) return r === 'front' || r === 'back' ? r : 'mid';
+      const n = rowsBySection[s as number];
+      const k = Number(r);
+      if (Number.isInteger(k) && k >= 1) return Math.min(k, n);
+      return r === 'front' ? 1 : r === 'back' ? n : midRow(s as number);
+    };
+
+    const fillRows = () => {
+      rowSel.replaceChildren();
+      if (spot == null) { rowSel.disabled = true; return; }
+      rowSel.disabled = false;
+      const opts: [string, string][] = isFloor(spot)
+        ? [['front', '앞쪽'], ['mid', '가운데'], ['back', '뒤쪽']]
+        : Array.from({ length: rowsBySection[spot as number] }, (_, i) => [String(i + 1), `${i + 1}열`]);
+      for (const [v, t] of opts) rowSel.append(new Option(t, v));
+      rowSel.value = String(row);
+    };
 
     const readHash = () => {
       const p = new URLSearchParams(location.hash.slice(1));
-      const no = Number(p.get('seat'));
-      const r = p.get('row');
-      return { no: map.sections.some((s: { no: number }) => s.no === no) ? no : null, row: (['front', 'mid', 'back'].includes(r ?? '') ? r : 'mid') as Row };
+      const s = parseSpot(p.get('seat'));
+      const st = p.get('stage');
+      return {
+        spot: s,
+        row: normRow(s, p.get('row')),
+        stage: (['A', 'B', 'C', 'D'].includes(st ?? '') ? st : null) as StageDir | null,
+        thrust: p.get('thrust') === '0' ? false : p.get('thrust') === '1' ? true : null,
+      };
     };
-    const writeHash = (no: number | null) => {
-      const url = no == null ? location.pathname + location.search : `${location.pathname}${location.search}#seat=${no}${row !== 'mid' ? `&row=${row}` : ''}`;
-      history.replaceState(null, '', url);
+    const writeHash = () => {
+      if (spot == null && dir.value === 'A' && thrust) { history.replaceState(null, '', location.pathname + location.search); return; }
+      const p = new URLSearchParams();
+      if (spot != null) { p.set('seat', String(spot)); p.set('row', String(row)); }
+      if (dir.value !== 'A') p.set('stage', dir.value);
+      if (!thrust) p.set('thrust', '0');
+      history.replaceState(null, '', `${location.pathname}${location.search}#${p.toString()}`);
     };
 
-    const paintRows = (enabled: boolean) => rowBtns.forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.row === row));
-      b.disabled = !enabled;
-    });
+    // 자리를 바꿀 때만, 같은 자리를 연달아 고르면 한 번만 센다
+    let lastCounted = '';
+    const count = () => {
+      if (spot == null) return;
+      const key = `${slug}.${spot}.${row}`;
+      if (key === lastCounted) return;
+      lastCounted = key;
+      const body = JSON.stringify({ kind: 'seat3d', event: '', host: key });
+      try {
+        if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' })))
+          void fetch('/api/click', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+      } catch { /* 집계 실패는 무시 */ }
+    };
 
-    const show = (no: number | null, push = true) => {
-      sel.value = no == null ? '' : String(no);
-      paintRows(no != null);
-      if (no == null) {
+    const range = (m: number) => {
+      const r5 = (x: number) => Math.max(5, Math.round(x / 5) * 5);
+      const lo = r5(m * 0.85), hi = r5(m * 1.15);
+      return lo === hi ? `약 ${lo}m` : `${lo}~${hi}m`;
+    };
+    const spotName = () => {
+      if (spot === 'floor') return '플로어 스탠딩';
+      if (spot === 'floor-seat') return '플로어 좌석';
+      const s = map.sections.find((x: { no: number }) => x.no === spot);
+      return `${s.floor}층 ${s.block}블록 ${s.no}구역`;
+    };
+    const rowName = () => (isFloor(spot) ? ({ front: '앞쪽', mid: '가운데', back: '뒤쪽' } as Record<string, string>)[row as string] : `${row}열`);
+    const showDist = (v: ViewInfo | null) => {
+      const canvas = box.querySelector('canvas');
+      if (!v) {
+        dist.hidden = true;
+        canvas?.setAttribute('aria-label', 'KSPO DOME 3D 좌석 모형 전체 보기');
+        return;
+      }
+      const text = v.behind
+        ? '무대 뒤 · 공연마다 미판매·시야제한'
+        : `본무대 ${range(v.main)}${v.thrust != null ? ` · 돌출무대 끝 ${range(v.thrust)}` : ''} (추정)`;
+      dist.textContent = text;
+      dist.hidden = false;
+      canvas?.setAttribute('aria-label', `${spotName()} ${rowName()}에서 본 무대. ${text}`);
+    };
+
+    const markBehind = () => {
+      if (!view) return;
+      for (const o of sel.querySelectorAll<HTMLOptionElement>('option[data-label]')) {
+        o.textContent = `${o.dataset.label}${view.isBehind(Number(o.value)) ? ' · 무대 뒤' : ''}`;
+      }
+    };
+
+    const ruleHits = (rules: Rule[]) => {
+      if (!rules.length || typeof row !== 'number' || isFloor(spot)) return true;
+      const n = rowsBySection[spot as number];
+      return rules.some((r) =>
+        r === 'F' ? row <= Math.max(5, Math.round(n * 0.25))
+        : r === 'M' ? row > n * 0.3 && row <= n * 0.7
+        : Array.isArray(r) && row >= r[0] && row <= r[1]);
+    };
+
+    const render = () => {
+      sel.value = spot == null ? '' : String(spot);
+      fillRows();
+      zoomBtn.disabled = spot == null;
+      zoomBtn.setAttribute('aria-pressed', String(spot != null && zoom));
+      if (spot == null) {
         info.hidden = true;
       } else {
-        const s = map.sections.find((x: { no: number }) => x.no === no);
-        pickLine.innerHTML = '';
-        pickLine.append(`${s.floor}층 ${s.block}블록 ${s.no}구역`);
+        pickLine.replaceChildren(spotName());
         const sub = document.createElement('span');
-        sub.textContent = `${s.seats.toLocaleString()}석${s.box ? ' · BOX 객석' : ''}`;
+        if (spot === 'floor' || spot === 'floor-seat') sub.textContent = '구역 이름과 배치는 공연마다 달라요';
+        else {
+          const s = map.sections.find((x: { no: number }) => x.no === spot);
+          sub.textContent = `${s.seats.toLocaleString()}석 · 약 ${rowsBySection[s.no]}열${s.box ? ' · BOX 객석' : ''}`;
+        }
         pickLine.append(sub);
-        revList.innerHTML = '';
-        for (const r of reviews[no] ?? []) {
+        revList.replaceChildren();
+        for (const r of (reviews[isFloor(spot) ? 'floor' : String(spot)] ?? []).filter((x: { rows: Rule[] }) => ruleHits(x.rows))) {
           const li = document.createElement('li');
           const b = document.createElement('b');
           b.textContent = r.zone;
@@ -161,38 +299,77 @@ const payload = JSON.stringify({ map, reviews });
         }
         info.hidden = false;
       }
-      view?.select(no, row);
-      if (push) writeHash(no);
     };
 
-    sel.addEventListener('change', () => show(sel.value ? Number(sel.value) : null));
-    rowBtns.forEach((b) => b.addEventListener('click', () => {
-      row = b.dataset.row as Row;
-      show(sel.value ? Number(sel.value) : null);
-    }));
-    const restage = () => view?.setStage(dir.value as StageDir, thrust.checked);
-    dir.addEventListener('change', restage);
-    thrust.addEventListener('change', restage);
+    // 자리를 고르면 화면 밖에 있던 모형을 화면 안으로 올린다(휴대폰에서 고른 결과가 안 보이는 일을 막는다)
+    const bringIntoView = () => {
+      const r = box.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    const go = (s: Spot, r: Row, from: 'user' | 'hash') => {
+      spot = s;
+      row = normRow(s, r);
+      if (s == null) zoom = false;
+      render();
+      view?.select(spot, row);
+      view?.setZoom(zoom);
+      if (from === 'user') {
+        writeHash();
+        count();
+        bringIntoView();
+      }
+    };
+
+    sel.addEventListener('change', () => {
+      const s = parseSpot(sel.value);
+      go(s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user');
+    });
+    rowSel.addEventListener('change', () => go(spot, isFloor(spot) ? (rowSel.value as Row) : Number(rowSel.value), 'user'));
+    zoomBtn.addEventListener('click', () => {
+      zoom = !zoom;
+      zoomBtn.setAttribute('aria-pressed', String(zoom));
+      view?.setZoom(zoom);
+    });
+    const restage = (fromUser: boolean) => {
+      thrustBtn.setAttribute('aria-pressed', String(thrust));
+      view?.setStage(dir.value as StageDir, thrust);
+      markBehind();
+      if (fromUser) writeHash();
+    };
+    dir.addEventListener('change', () => restage(true));
+    thrustBtn.addEventListener('click', () => { thrust = !thrust; restage(true); });
+
+    const fallback = () => {
+      box.classList.remove('is-live');
+      dist.hidden = true;
+      view?.dispose();
+      view = null;
+    };
 
     const start = async () => {
-      const { mountSeatView } = await import('../lib/seatView3d');
-      view = mountSeatView(box, map, (no) => show(no));
-      if (!view) return; // WebGL이 안 되면 공식 배치도 그림이 남는다
+      try {
+        const { mountSeatView } = await import('../lib/seatView3d');
+        view = mountSeatView(box, map, (s) => go(s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback);
+      } catch {
+        view = null;
+      }
+      if (!view) return; // WebGL이 안 되거나 불러오기에 실패하면 공식 배치도 링크가 남는다
       box.classList.add('is-live');
-      restage();
-      new ResizeObserver(() => view?.resize()).observe(box);
       const h = readHash();
-      row = h.row;
-      if (h.no != null) show(h.no, false);
-      else paintRows(false);
+      if (h.stage) dir.value = h.stage;
+      if (h.thrust != null) thrust = h.thrust;
+      restage(false);
+      new ResizeObserver(() => view?.resize()).observe(box);
+      go(h.spot, h.row, 'hash');
     };
 
+    render();
     const h0 = readHash();
-    if (h0.no != null) {
+    if (h0.spot != null) {
       root.scrollIntoView({ block: 'start' });
       start();
     } else {
-      paintRows(false);
       const io = new IntersectionObserver((es) => {
         if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
       }, { rootMargin: '300px' });
@@ -200,8 +377,9 @@ const payload = JSON.stringify({ map, reviews });
     }
     window.addEventListener('hashchange', () => {
       const h = readHash();
-      row = h.row;
-      show(h.no, false);
+      if (h.stage && h.stage !== dir.value) { dir.value = h.stage; restage(false); }
+      if (h.thrust != null && h.thrust !== thrust) { thrust = h.thrust; restage(false); }
+      go(h.spot, h.row, 'hash');
     });
   }
 </script>

@@ -15,14 +15,14 @@
  "height": {
   "tier2": [
    3.5,
-   11
+   13.5
   ],
   "tier3": [
-   14,
-   24
+   15.5,
+   22.5
   ]
  },
- "metersPerUnit": 0.16,
+ "metersPerUnit": 0.1,
  "sections": [
   {
    "no": 5,
@@ -456,5 +456,10 @@
   "label": "올림픽공원 공연장안내 - KSPO DOME 좌석배치도(한국체육산업개발)",
   "url": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20301030800"
  },
- "checkedAt": "2026-12-16"
+ "checkedAt": "2026-12-16",
+ "scaleNote": "크기는 추정값이다. 2층 8구역(292석, 약 14.5도)을 좌석 폭 0.5m·열 간격 0.85m로 놓으면 약 22열·한 줄 13석이 되고, 이때 배치도 1단위가 약 0.1m다(후기의 '2층 2구역 20열 이후'와 맞음). 높이는 공식 360도 VR 사진(ksponco.or.kr/vr)에서 보이는 가파른 경사(약 28도)를 따랐다. 공식 치수 자료는 찾지 못했다.",
+ "vr": {
+  "label": "올림픽공원 KSPO DOME 360° VR(한국체육산업개발)",
+  "url": "https://www.ksponco.or.kr/vr/olympicpark/tour_kspo/tour.html"
+ }
 }
