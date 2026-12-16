@@ -12,18 +12,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { SeatSection, SeatMap, Row, StageDir, Spot } from './seatGeom';
+import { rowsOf, angleOf, CENTER_R, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, stageCenterRadius } from './seatGeom';
+export type { SeatSection, SeatMap, Row, StageDir, Spot, FloorPoint } from './seatGeom';
+export { rowsOf, angleOf, stageCenterRadius } from './seatGeom';
 
-export interface SeatSection { no: number; floor: number; block: string; seats: number; a0: number; a1: number; box?: boolean }
-export interface SeatMap {
-  radius: { floor: number; tier2: [number, number]; tier3: [number, number] };
-  height: { tier2: [number, number]; tier3: [number, number] };
-  metersPerUnit: number;
-  sections: SeatSection[];
-}
-// 구역은 1부터 세는 열 번호, 플로어는 앞·가운데·뒤
-export type Row = number | 'front' | 'mid' | 'back';
-export type StageDir = 'A' | 'B' | 'C' | 'D' | 'center'; // center = 플로어 한가운데 360도 무대
-export type Spot = number | 'floor' | 'floor-seat' | null;
 export interface ViewInfo { main: number; thrust: number | null; behind: boolean }
 export interface SeatViewHandle {
   select(spot: Spot, row: Row): void;
@@ -37,23 +30,13 @@ export interface SeatViewHandle {
   dispose(): void;
 }
 
-export const ROW_DEPTH = 0.85;
-export const rowsOf = (map: SeatMap, s: SeatSection) => {
-  const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3;
-  return Math.max(1, Math.round(((r[1] - r[0]) * map.metersPerUnit) / ROW_DEPTH));
-};
-
 const STAGE_ANGLE: Record<Exclude<StageDir, 'center'>, number> = { C: 0, D: 90, A: 180, B: 270 };
-const angleOf = (d: StageDir) => (d === 'center' ? 0 : STAGE_ANGLE[d]);
-const CENTER_R = 6.5; // 가운데 원형 무대 반지름(m)
 const FLOOR_T = { front: 0, mid: 0.5, back: 1 } as const;
 const SEATED_EYE = 1.15;
 const STANDING_EYE = 1.6;
 const FOV = 55;
 const ZOOM = 3;
 const BEHIND_DEG = 100;
-// 무대 크기(m): 공연마다 다르다. 플로어 안에 들어가는 보통 크기로 둔다.
-const STAGE_W = 22, STAGE_D = 8, STAGE_H = 1.6, RUNWAY_L = 7, TIP_R = 2.8;
 const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 // 인덱스로 정해지는 난수: 같은 자리에는 늘 같은 키의 관객
 const hash01 = (i: number, salt: number) => {
@@ -463,7 +446,7 @@ export function mountSeatView(
     }
     const a = STAGE_ANGLE[dir];
     // 무대 뒤쪽 모서리가 플로어 원 안에 들어오게(2층 객석을 뚫지 않게)
-    stageCenterR = Math.sqrt(floorR * floorR - (STAGE_W / 2) ** 2) - STAGE_D / 2 - 0.5;
+    stageCenterR = stageCenterRadius(map);
     stage.position.copy(pos(a, stageCenterR, 0));
     // 무대 정면(로컬 -z)이 공연장 가운데를 보게: (0,0,-1)을 θ만큼 돌리면 (-sinθ,0,-cosθ) = 가운데 방향(-sin a,0,cos a)
     stage.rotation.y = Math.PI - THREE.MathUtils.degToRad(a);
@@ -511,18 +494,21 @@ export function mountSeatView(
   }
 
   function spotPose(spot: number | 'floor' | 'floor-seat', row: Row) {
+    if ((spot === 'floor' || spot === 'floor-seat') && typeof row === 'object') {
+      return { eye: new THREE.Vector3(row.x, spot === 'floor' ? STANDING_EYE : SEATED_EYE, row.z), look: stageFocus.clone() };
+    }
     if (spot === 'floor' || spot === 'floor-seat') {
       // 본무대 앞 펜스 뒤에서 반대편 끝까지를 앞·가운데·뒤로 나눈다
       if (currentStage === 'center') {
         // 가운데 무대: 무대 펜스 바로 뒤에서 플로어 끝(8구역 쪽)까지를 앞·가운데·뒤로
-        const t = typeof row === 'number' ? 0.5 : FLOOR_T[row];
+        const t = typeof row === 'string' ? FLOOR_T[row] : 0.5;
         const d = CENTER_R + 3.5 + (floorR - 2 - CENTER_R - 3.5) * t;
         return { eye: pos(0, d, spot === 'floor' ? STANDING_EYE : SEATED_EYE), look: stageFocus.clone() };
       }
       const a = angleOf(currentStage);
       const front = stageCenterR - STAGE_D / 2 - 3.5;
       const backEnd = -(floorR - 2);
-      const t = typeof row === 'number' ? 0.5 : FLOOR_T[row];
+      const t = typeof row === 'string' ? FLOOR_T[row] : 0.5;
       const p = pos(a, front + (backEnd - front) * t, spot === 'floor' ? STANDING_EYE : SEATED_EYE);
       // 돌출무대가 있으면 가운데 줄은 무대 위라서, 돌출무대 옆 5m에 선다
       if (thrustOn) {
