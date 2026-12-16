@@ -101,7 +101,7 @@ const views = info?.views;
 const seatmap = SEATMAPS[venueName];
 const byHall = seating?.unit === 'hall';
 const byRoom = seating?.unit === 'room';
-const pageTitle = parts.length > 0
+const pageTitleBase = parts.length > 0
   ? `${venueName} ${parts.map((p) => p.name.replace(/^킨텍스\s*/, '')).join('·')} 구분·오시는 길·공연 일정`
   : seating
   ? byHall
@@ -118,7 +118,7 @@ const pageTitle = parts.length > 0
   : hasParking
     ? `${venueName} 주차·오시는 길·좌석·시야 정보`
     : `${venueName} 오시는 길·좌석·시야 정보`;
-const pageDescription = parts.length > 0
+const pageDescriptionBase = parts.length > 0
   ? `${venueName}에는 ${parts.map((p) => p.name).join('과 ')}이 따로 있어요. 공연이 어느 전시장인지 확인하는 법, 전시장별 홀 크기·주차·오시는 길 페이지, 두 곳의 예정 공연을 한곳에 모았어요.`
   : seating
   ? byHall
@@ -133,6 +133,13 @@ const pageDescription = parts.length > 0
   : hasParking
     ? `${venueName} 공연 관람 전 알아두면 좋은 주차 안내와 오시는 길, 구역별 시야, 예정된 공연 목록이에요.`
     : `${venueName} 공연 관람 전 알아두면 좋은 오시는 길, 구역별 시야, 주변 편의시설 정보와 예정된 공연 목록이에요.`;
+// 3D 시야 모형이 있는 공연장은 제목·설명에 시야를 앞세운다(검색엔진은 3D를 못 읽어서 아래 거리 표와 함께 읽힌다)
+const pageTitle = seatmap && !pageTitleBase.includes('시야') ? pageTitleBase.replace(`${venueName} `, `${venueName} 구역별 시야·`) : pageTitleBase;
+const pageDescription = !seatmap
+  ? pageDescriptionBase
+  : pageDescriptionBase.includes('구역별 시야')
+  ? pageDescriptionBase.replace('구역별 시야 후기 검색', '구역별 3D 시야·후기 검색').replace(/구역별 시야(?!·후기)/, '구역별 3D 시야')
+  : `${venueName} 구역별 3D 시야, ${pageDescriptionBase.slice(venueName.length + 1)}`;
 ---
 <BaseLayout title={pageTitle} description={pageDescription}>
   <p class="breadcrumb"><a href="/events/">← 전체 일정</a></p>

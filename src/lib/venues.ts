@@ -101,6 +101,7 @@ const VENUE_SLUG_MAP: Record<string, string> = {
   '인스파이어 아레나': 'inspire-arena',
   'KBS스포츠월드(아레나)': 'kbs-sportsworld-arena',
   '고양종합운동장': 'goyang-stadium',
+  '고려대학교 화정체육관': 'korea-univ-hwajeong-gym',
   '파라다이스시티': 'paradise-city',
   '강릉아트센터': 'gangneung-art-center',
   '한국소리문화의전당': 'sori-arts-center-jeonju',
