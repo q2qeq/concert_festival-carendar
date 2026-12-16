@@ -196,6 +196,7 @@ export interface ConcertEvent {
   promo?: { text: string; why?: string; name?: string; rank: number; writtenAt: string };
   seoDescription?: string;
   seoWrittenAt?: string; // YYYY-MM-DD
+  tieUpCheckedAt?: string; // YYYY-MM-DD. J-POP 애니·드라마 타이업을 확인한 날(화면엔 안 나옴, events:gaps가 씀)
   genre: string;
   venue: string;
   city: string;

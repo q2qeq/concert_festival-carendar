@@ -71,6 +71,8 @@ function gapsOf(e) {
   if (!e.seoTitle) g.push({ key: 'no-seo', level: 'mid', msg: '검색 제목(seoTitle) 없음 - 이 공연의 화제를 앞세워 공연마다 다르게' });
   else if (e.seoWrittenAt && openPassed && e.seoWrittenAt < e.ticketOpenAt.slice(0, 10)) g.push({ key: 'old-seo', level: 'mid', msg: `티켓 오픈(${e.ticketOpenAt.slice(0, 10)}) 전에 쓴 검색 제목 - 지금 단계(예매 중·취소표)에 맞게 다시 쓰기` });
   else if (e.seoWrittenAt && days <= 14 && e.seoWrittenAt < new Date(Date.parse(e.startDate) - 14 * 86400000).toISOString().slice(0, 10)) g.push({ key: 'old-seo', level: 'low', msg: '공연 2주 전 - 검색 제목을 셋리스트·셔틀·MD 쪽으로 다시 쓸 때' });
+  // J-POP은 애니·드라마·게임 주제가로 검색되는 일이 많다(2026-12-16 사용자 지시). 확인했으면 tieUpCheckedAt에 날짜를 적는다.
+  if (e.genre === 'J-POP' && !e.tieUpCheckedAt) g.push({ key: 'no-tieup', level: 'mid', msg: '애니·드라마 타이업 확인 안 함(tieUpCheckedAt 없음) - 있으면 funFacts·검색 제목에 작품명' });
   if (e.signatureSong === undefined && e.genre !== '페스티벌') g.push({ key: 'no-song', level: 'mid', msg: '대표곡(signatureSong) 없음 (첫 화면 대표곡 줄이 안 보임)' });
   if (/공지 워치로 막 발견|자동 발견·게시/.test(e.note ?? '') && e.addedAt === undefined && !e.description) {
     g.push({ key: 'thin', level: 'low', msg: '자동 게시 후 보강된 적 없음' });
@@ -97,6 +99,7 @@ function hintsOf(e, gaps) {
     h.push('포스터 주소를 posterUrl에 넣고 npm run posters:cache → npm run og:cards -- <id>');
   }
   if (need.has('no-price') && linksOf(e).some((u) => /yes24|melon/.test(u))) h.push('예스24·멜론 링크가 있으면 npm run prices:sync 로 자동 채움');
+  if (need.has('no-tieup')) h.push(`타이업: 위키백과(일본어)·공식 디스코그래피에서 애니·드라마·게임·영화 주제가를 원문으로 확인해 funFacts에 넣고 검색 제목·설명에 작품명을 쓴다. 없으면 tieUpCheckedAt만 적는다. 검색: https://www.google.com/search?q=${encodeURIComponent(`${e.artist} 主題歌 アニメ`)}`);
   if (need.has('no-seo') || need.has('old-seo')) h.push(`검색 제목: 뉴스에서 이 공연이 가장 많이 언급된 화제(첫 OO, N년 만, 회차 추가, 주제가, 셋리스트 곡)를 원문으로 확인해 앞세우기. seoTitle·seoDescription·seoWrittenAt, 페이지에 있는 사실만. 뉴스 검색: https://www.google.com/search?tbm=nws&q=${q(e)}`);
   if (need.has('no-song')) h.push(`대표곡: 공식 채널·VEVO·Topic 영상만, title·channel은 https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id> 값 그대로. 근거 없으면 kind 'pick'. 여러 팀 공연이면 signatureSong: null (CLAUDE.md 대표곡 규칙). 검색: https://www.youtube.com/results?search_query=${q(e)}`);
   return h;
