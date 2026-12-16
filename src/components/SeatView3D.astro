@@ -85,7 +85,13 @@ const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : `${bloc
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames, gradeInfo });
 ---
 <div class="sv3" data-sv3>
-  <p class="sv3-cap" data-sv3-cap aria-live="polite"><b data-sv3-cap-where></b><span data-sv3-cap-dist></span></p>
+  <p class="sv3-cap" data-sv3-cap aria-live="polite">
+    <b data-sv3-cap-where></b><span data-sv3-cap-dist></span>
+    <span class="sv3-size" data-sv3-size hidden>
+      <svg viewBox="0 0 40 30" aria-hidden="true"><rect class="thumb" x="2" y="6" width="9" height="22" rx="4.5"></rect><g data-sv3-size-person></g></svg>
+      <span data-sv3-size-text></span>
+    </span>
+  </p>
   <div class="sv3-main">
     <div class="sv3-map" data-sv3-map></div>
     <div class="sv3-stage" data-sv3-canvas>
@@ -134,7 +140,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   </div>
   <div class="sv3-info" data-sv3-info hidden>
     <table class="sv3-cmp" data-sv3-cmptable hidden>
-      <thead><tr><th scope="col"></th><th scope="col">자리</th><th scope="col">본무대</th><th scope="col">돌출무대 끝</th></tr></thead>
+      <thead><tr><th scope="col"></th><th scope="col">자리</th><th scope="col">본무대</th><th scope="col">돌출무대 끝</th><th scope="col">공연자 키</th></tr></thead>
       <tbody></tbody>
     </table>
     <p class="sv3-pick" data-sv3-pick></p>
@@ -236,6 +242,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     min-height: 1.6em; font-variant-numeric: tabular-nums;
   }
   .sv3-cap b { color: var(--fg); font-size: 1rem; }
+  /* 공연자가 얼마나 크게 보이나: 팔 뻗은 엄지 폭(약 2도)을 기준으로 키 1.7m 사람을 같은 비율로 그린다 */
+  .sv3-size { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .sv3-size[hidden] { display: none; }
+  .sv3-size svg { width: 2.1rem; height: 1.6rem; }
+  .sv3-size .thumb { fill: none; stroke: var(--fg-3); stroke-width: 1.2; }
+  .sv3-size :global(.person) { fill: var(--fg); }
+  .sv3-cap .sv3-size span { color: var(--fg-2); }
   .sv3-cap span { color: var(--fg-3); font-size: 0.9rem; }
   .sv3-dist {
     position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 1; pointer-events: none;
@@ -339,6 +352,28 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const revList = root.querySelector<HTMLElement>('[data-sv3-reviews]')!;
     const capWhere = root.querySelector<HTMLElement>('[data-sv3-cap-where]')!;
     const capDist = root.querySelector<HTMLElement>('[data-sv3-cap-dist]')!;
+    // 공연자(키 1.7m)가 보이는 크기: 각도 = 2·atan(0.85/거리). 팔을 뻗었을 때 엄지 폭이 약 2도다.
+    const sizeBox = root.querySelector<HTMLElement>('[data-sv3-size]')!;
+    const sizePerson = root.querySelector<SVGGElement>('[data-sv3-size-person]')!;
+    const sizeText = root.querySelector<HTMLElement>('[data-sv3-size-text]')!;
+    const thumbsOf = (m: number) => (2 * Math.atan(0.85 / m) * 180) / Math.PI / 2;
+    const thumbText = (t: number) => (t >= 0.9 ? `엄지 약 ${Math.round(t * 2) / 2}개` : t >= 0.6 ? '엄지 3/4' : t >= 0.4 ? '엄지 반' : '엄지 반보다 작게');
+    const paintSize = (v: ViewInfo | null) => {
+      if (!v || v.behind || cmp) { sizeBox.hidden = true; return; }
+      const t = thumbsOf(v.main);
+      // 엄지(세로 22) 한 개가 사람 키 22에 해당하도록 같은 비율로 그린다(최대 28)
+      const h = Math.min(28, Math.max(2.5, 22 * t)), w = h * 0.3, x = 26 - w / 2, y = 28 - h;
+      const ns = 'http://www.w3.org/2000/svg';
+      const head = document.createElementNS(ns, 'circle');
+      head.setAttribute('cx', String(26)); head.setAttribute('cy', String(y + h * 0.1)); head.setAttribute('r', String(h * 0.1));
+      head.setAttribute('class', 'person');
+      const body = document.createElementNS(ns, 'rect');
+      body.setAttribute('x', String(x)); body.setAttribute('y', String(y + h * 0.22)); body.setAttribute('width', String(w)); body.setAttribute('height', String(h * 0.78));
+      body.setAttribute('rx', String(w / 2)); body.setAttribute('class', 'person');
+      sizePerson.replaceChildren(head, body);
+      sizeText.textContent = `공연자 키 = 팔 뻗은 ${thumbText(t)}`;
+      sizeBox.hidden = false;
+    };
     // 이 자리의 가격 등급(공연 페이지에 등급 데이터가 있을 때)
     const gradeText = () => {
       if (!gradeInfo || spot == null) return '';
@@ -354,15 +389,18 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (spot == null) {
         capWhere.textContent = `${map.venue} 전체 보기`;
         capDist.textContent = '';
+        sizeBox.hidden = true;
         return;
       }
       const d = (v: ViewInfo | null) => (!v ? '' : v.behind ? '무대 뒤 · 공연마다 미판매·시야제한' : `본무대 ${range(v.main)}${v.thrust != null ? ` · 돌출무대 끝 ${range(v.thrust)}` : ''} (추정)`);
       if (cmp) {
         capWhere.textContent = `A ${spotName(cmp.spot)} ${rowName(cmp.spot, cmp.row)}  ↔  B ${spotName()} ${rowName()}`;
         capDist.textContent = '';
+        sizeBox.hidden = true;
       } else {
         capWhere.textContent = `${spotName()} ${rowName()}`;
         capDist.textContent = [gradeText(), d(infoB)].filter(Boolean).join(' · ');
+        paintSize(infoB);
       }
     };
     const cmpBtn = root.querySelector<HTMLButtonElement>('[data-sv3-cmp]')!;
@@ -534,7 +572,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         const cell = (t: string) => { const td = document.createElement('td'); td.textContent = t; return td; };
         tr.append(th, cell(`${spotName(sp)} ${rowName(sp, r)}`),
           cell(!v ? '' : v.behind ? '무대 뒤' : range(v.main)),
-          cell(!v || v.behind || v.thrust == null ? '-' : range(v.thrust)));
+          cell(!v || v.behind || v.thrust == null ? '-' : range(v.thrust)),
+          cell(!v || v.behind ? '-' : thumbText(thumbsOf(v.main))));
         body.append(tr);
       }
     };
