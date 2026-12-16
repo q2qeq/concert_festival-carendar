@@ -97,7 +97,7 @@ console.log();
   const recent = seatRows.filter((r) => r.day > kstDay(days));
   const total = recent.reduce((a, r) => a + r.n, 0);
   const by = new Map();
-  for (const r of recent) { const k = (r.kind === 'seat3d:vr' ? '실사 ' : '') + r.host; by.set(k, (by.get(k) ?? 0) + r.n); }
+  for (const r of recent) { const k = (r.kind === 'seat3d:vr' ? '실사 ' : r.kind === 'seat3d:cmp' ? '비교 ' : '') + r.host; by.set(k, (by.get(k) ?? 0) + r.n); }
   console.log(`[3D 시야: 공연장.자리.열] 최근 ${days}일 ${total}회 (2026-12-16부터 셈)`);
   [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
   console.log();

@@ -30,6 +30,8 @@ export interface SeatViewHandle {
   setStage(dir: StageDir, thrust: boolean): void;
   setPoster(url: string | null): void;
   setZoom(on: boolean): void;
+  // 두 자리 비교: A 자리를 고정하고 화면을 나눠 A와 지금 자리(B)를 같이 그린다. null이면 비교를 끝낸다. A의 거리 정보를 돌려준다.
+  compare(spot: Spot, row: Row): ViewInfo | null;
   isBehind(no: number): boolean;
   resize(): void;
   dispose(): void;
@@ -301,11 +303,11 @@ export function mountSeatView(
   const seatedGeo = keep(personGeometry(1.2, 0.19, 0.1, 4, 0.55)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
   seatedGeo.translate(0, -0.42, 0); // 좌석면(경사면)보다 엉덩이가 0.42m 위… 발은 아래로 묻힌다
   const seated = new THREE.InstancedMesh(seatedGeo, crowdMat, seatedSpots.length);
-  function writeSeated(hideNear: THREE.Vector3 | null) {
+  function writeSeated(hideAt: THREE.Vector3[]) {
     seatedSpots.forEach((p, i) => {
       tmp.position.copy(p).setY(p.y + 0.42);
       // 내 자리 한 칸만 치운다. 앞줄 사람은 실제처럼 시야에 남긴다.
-      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.5 && Math.abs(p.y - (hideNear.y - SEATED_EYE)) < 0.3;
+      const hidden = hideAt.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.5 && Math.abs(p.y - (q.y - SEATED_EYE)) < 0.3);
       const k = 0.94 + hash01(i, 2) * 0.12;
       tmp.scale.setScalar(hidden ? 0.0001 : k);
       tmp.updateMatrix();
@@ -314,7 +316,7 @@ export function mountSeatView(
     seated.instanceMatrix.needsUpdate = true;
   }
   seatedSpots.forEach((_, i) => seated.setColorAt(i, toneOf(i, 6)));
-  writeSeated(null);
+  writeSeated([]);
   scene.add(seated);
 
   // 무대
@@ -430,14 +432,14 @@ export function mountSeatView(
     crowdSpots = pts;
     crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
     pts.forEach((_, i) => crowd!.setColorAt(i, toneOf(i, 7)));
-    writeCrowd(null);
+    writeCrowd([]);
     scene.add(crowd);
   }
-  function writeCrowd(hideNear: THREE.Vector3 | null) {
+  function writeCrowd(hideAt: THREE.Vector3[]) {
     if (!crowd) return;
     crowdSpots.forEach((p, i) => {
       tmp.position.copy(p);
-      const hidden = hideNear && Math.hypot(p.x - hideNear.x, p.z - hideNear.z) < 0.45;
+      const hidden = hideAt.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.45);
       const k = (1.55 + hash01(i, 5) * 0.27) / 1.72; // 키 1.55~1.82m
       // 플로어 좌석이면 앉은 키(머리끝 약 1.3m)로 줄인다
       tmp.scale.set(1, hidden ? 0.0001 : floorSeated ? k * 0.76 : k, 1);
@@ -538,11 +540,13 @@ export function mountSeatView(
   }
 
   function report(eye: THREE.Vector3 | null) {
-    if (!eye) return onView(null);
+    onView(eye ? infoAt(eye) : null);
+  }
+  function infoAt(eye: THREE.Vector3): ViewInfo {
     const behind = behindAt(eye);
     const main = eye.distanceTo(worldOf(currentStage === 'center' ? centerPerformer : mainPerformer).setY(STAGE_H + 1.5));
     const thrust = thrustOn && currentStage !== 'center' ? eye.distanceTo(worldOf(tipPerformer).setY(1.2 + 1.5)) : null;
-    onView({ main, thrust, behind });
+    return { main, thrust, behind };
   }
 
   const currentLook = new THREE.Vector3();
@@ -576,8 +580,47 @@ export function mountSeatView(
     }
   }
 
+  // 두 자리 비교
+  const camA = new THREE.PerspectiveCamera(FOV, 1, 0.2, 500);
+  let cmp: { spot: Exclude<Spot, null>; row: Row; eye: THREE.Vector3; look: THREE.Vector3 } | null = null;
+  let fullAspect = 1;
+  const isFloorSpot = (sp: Spot) => sp === 'floor' || sp === 'floor-seat';
+  // 지금 자리와 비교 자리에 앉은·선 관객을 치운다(카메라와 겹친다)
+  function refreshHides() {
+    const seats: THREE.Vector3[] = [], floor: THREE.Vector3[] = [];
+    if (mode === 'seat' && picked != null) (isFloorSpot(picked) ? floor : seats).push(spotPose(picked, currentRow).eye);
+    if (cmp) (isFloorSpot(cmp.spot) ? floor : seats).push(cmp.eye);
+    writeSeated(seats);
+    writeCrowd(floor);
+  }
+  const splitWide = () => fullAspect >= 1; // 가로 화면은 좌우, 세로 화면은 위아래로 나눈다
+
   let raf = 0;
+  const size = new THREE.Vector2();
   function draw() {
+    renderer.getSize(size);
+    if (cmp && mode === 'seat') {
+      const W = size.x, H = size.y, wide = splitWide();
+      const rects = wide
+        ? [[0, 0, W / 2, H], [W / 2, 0, W / 2, H]]
+        : [[0, H / 2, W, H / 2], [0, 0, W, H / 2]]; // WebGL은 아래가 0: A가 위, B가 아래
+      renderer.setScissorTest(true);
+      [camA, camera].forEach((cam, i) => {
+        const [x, y, w, h] = rects[i];
+        cam.aspect = w / Math.max(1, h);
+        cam.updateProjectionMatrix();
+        renderer.setViewport(x, y, w, h);
+        renderer.setScissor(x, y, w, h);
+        renderer.render(scene, cam);
+      });
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, W, H);
+      return;
+    }
+    if (camera.aspect !== fullAspect) {
+      camera.aspect = fullAspect;
+      camera.updateProjectionMatrix();
+    }
     renderer.render(scene, camera);
   }
   function loop() {
@@ -619,6 +662,8 @@ export function mountSeatView(
   function applyFov() {
     camera.fov = mode === 'seat' && zoom ? FOV / ZOOM : FOV;
     camera.updateProjectionMatrix();
+    camA.fov = zoom ? FOV / ZOOM : FOV;
+    camA.updateProjectionMatrix();
   }
 
   // 누르기(끌지 않고 뗀 것) = 자리 고르기, 자리 보기에서 끌기 = 고개 돌리기
@@ -629,7 +674,7 @@ export function mountSeatView(
     if (mode === 'seat') el.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
-    if (!down || down.id !== e.pointerId || mode !== 'seat' || anim) return;
+    if (!down || down.id !== e.pointerId || mode !== 'seat' || anim || cmp) return;
     const k = 0.005 / (zoom ? ZOOM : 1);
     yaw = down.yaw + (e.clientX - down.x) * k;
     if (e.pointerType === 'mouse') pitch = down.pitch + (e.clientY - down.y) * k;
@@ -665,19 +710,17 @@ export function mountSeatView(
       labels.visible = mode === 'overview';
       ceiling.visible = mode === 'seat';
       if (spot == null) {
-        writeSeated(null);
-        writeCrowd(null);
+        cmp = null;
+        writeSeated([]);
+        writeCrowd([]);
         report(null);
         const o = overviewPose();
         flyTo(o.eye, o.look);
       } else {
         const p = spotPose(spot, row);
-        // 내 자리에 있는 관객은 치운다(카메라와 겹친다)
-        const onFloor = spot === 'floor' || spot === 'floor-seat';
-        writeSeated(onFloor ? null : p.eye);
-        writeCrowd(onFloor ? p.eye : null);
         report(p.eye);
         flyTo(p.eye, p.look);
+        refreshHides();
       }
     },
     setStage(dir, thrust) {
@@ -690,8 +733,14 @@ export function mountSeatView(
       if (mode === 'seat' && picked != null) {
         const p = spotPose(picked, currentRow);
         camera.position.copy(p.eye);
-        const onFloor = picked === 'floor' || picked === 'floor-seat';
-        writeCrowd(onFloor ? p.eye : null);
+        if (cmp) {
+          const a = spotPose(cmp.spot, cmp.row);
+          cmp.eye = a.eye;
+          cmp.look = a.look;
+          camA.position.copy(a.eye);
+          camA.lookAt(a.look);
+        }
+        refreshHides();
         report(p.eye);
         lookBase.copy(p.look);
         yaw = pitch = 0;
@@ -730,6 +779,22 @@ export function mountSeatView(
       };
       img.src = url;
     },
+    compare(spot, row) {
+      if (spot == null) {
+        cmp = null;
+        refreshHides();
+        draw();
+        return null;
+      }
+      const a = spotPose(spot, row);
+      cmp = { spot, row, eye: a.eye, look: a.look };
+      camA.position.copy(a.eye);
+      camA.lookAt(a.look);
+      applyFov();
+      refreshHides();
+      draw();
+      return infoAt(a.eye);
+    },
     setZoom(on) {
       zoom = on;
       applyFov();
@@ -746,7 +811,8 @@ export function mountSeatView(
       renderer.setSize(w, h, false);
       el.style.width = '100%';
       el.style.height = '100%';
-      camera.aspect = w / Math.max(1, h);
+      fullAspect = w / Math.max(1, h);
+      camera.aspect = fullAspect;
       camera.updateProjectionMatrix();
       if (mode === 'overview' && !anim && !controls.enabled) {
         const o = overviewPose();
