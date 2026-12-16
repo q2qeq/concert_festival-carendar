@@ -28,3 +28,57 @@ export const stageCenterRadius = (map: SeatMap) => {
   return Math.sqrt(floorR * floorR - (STAGE_W / 2) ** 2) - STAGE_D / 2 - 0.5;
 };
 
+
+// 블록·층별 본무대까지 거리(m, 추정). 3D 모형과 같은 식으로 계산해 페이지에 글자 표로 남긴다(검색엔진은 3D를 못 읽는다).
+// 앉은 눈높이 1.15m, 본무대 앞쪽 가운데 1.6m 위(사람 얼굴 높이)까지. 무대 정면에서 100도 넘게 돌아간 구역은 무대 뒤.
+export interface BlockDistance { tier: number; block: string; nos: number[]; front: number; back: number; behind: number[] }
+export function blockDistances(map: SeatMap, stage: StageDir): BlockDistance[] {
+  const M = map.metersPerUnit;
+  const STAGE_H = 1.6;
+  const at = (a: number, r: number, y: number) => [Math.sin((a * Math.PI) / 180) * r, y, -Math.cos((a * Math.PI) / 180) * r] as const;
+  let focus: readonly [number, number, number], center: readonly [number, number, number], fwd: readonly [number, number] | null;
+  if (stage === 'center') {
+    focus = [0, STAGE_H + 1.5, 0]; center = [0, 0, 0]; fwd = null;
+  } else {
+    const a = angleOf(stage), c = stageCenterRadius(map);
+    focus = at(a, c - STAGE_D / 2 + 1.5, STAGE_H + 1.5);
+    center = at(a, c, 0);
+    fwd = [-Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+  }
+  const isBehind = (p: readonly [number, number, number]) => {
+    if (!fwd) return false;
+    const vx = p[0] - center[0], vz = p[2] - center[2];
+    const cos = (vx * fwd[0] + vz * fwd[1]) / Math.hypot(vx, vz);
+    return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI > 100;
+  };
+  const eye = (s: SeatSection, k: number) => {
+    const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3, h = s.floor === 2 ? map.height.tier2 : map.height.tier3;
+    const n = rowsOf(map, s);
+    const a1 = s.a1 < s.a0 ? s.a1 + 360 : s.a1;
+    return at((s.a0 + a1) / 2, (r[0] + ((r[1] - r[0]) * (k - 0.55)) / n) * M, h[0] + ((h[1] - h[0]) * (k - 1)) / n + 1.15);
+  };
+  const dist = (p: readonly [number, number, number]) => Math.hypot(p[0] - focus[0], p[1] - focus[1], p[2] - focus[2]);
+  const groups = new Map<string, BlockDistance>();
+  for (const s of map.sections) {
+    const key = `${s.floor}${s.block}`;
+    const g = groups.get(key) ?? { tier: s.floor, block: s.block, nos: [], front: Infinity, back: 0, behind: [] };
+    g.nos.push(s.no);
+    const first = eye(s, 1), last = eye(s, rowsOf(map, s));
+    if (isBehind(first)) g.behind.push(s.no);
+    else { g.front = Math.min(g.front, dist(first)); g.back = Math.max(g.back, dist(last)); }
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => a.tier - b.tier || (a.front === Infinity ? 1 : 0) - (b.front === Infinity ? 1 : 0) || a.front - b.front);
+}
+
+// [23, 45, 46, 47] → '23·45~47'
+export const sectionRuns = (nos: number[]) => {
+  const v = [...nos].sort((a, b) => a - b), out: string[] = [];
+  for (let i = 0; i < v.length; ) {
+    let j = i;
+    while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++;
+    out.push(j > i ? `${v[i]}~${v[j]}` : String(v[i]));
+    i = j + 1;
+  }
+  return out.join('·');
+};

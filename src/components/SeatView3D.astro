@@ -5,7 +5,7 @@
 // 그 구역 번호가 들어간 시야 후기(venues.json views) 가운데 고른 열에 맞는 것만 아래에 보여 준다.
 // 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatGeom';
-import { rowsOf } from '../lib/seatGeom';
+import { rowsOf, blockDistances, sectionRuns } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Layout {
@@ -59,6 +59,16 @@ const blockRange = (b: string) => {
   return `${Math.min(...ns)}~${Math.max(...ns)}구역 쪽`;
 };
 const tierNames = { 2: tierName(2), 3: tierName(3) };
+// 검색엔진이 읽는 글자 표: 블록·층별 본무대 거리(추정). 공연 페이지는 그 공연 무대, 공연장 페이지는 16~22구역 쪽 무대 기준.
+const tableStage = layout?.stage ?? 'A';
+const r5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
+const distRows = blockDistances(map, tableStage).map((b) => ({
+  where: `${tierName(b.tier)} ${b.block}블록 (${sectionRuns(b.nos)}구역)`,
+  front: b.front === Infinity ? '' : `약 ${r5(b.front)}m`,
+  back: b.front === Infinity ? '' : `약 ${r5(b.back)}m`,
+  note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${sectionRuns(b.behind)}구역은 무대 뒤` : '',
+}));
+const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : `${blockRange(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames });
 ---
 <div class="sv3" data-sv3>
@@ -69,6 +79,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <span class="sv3-dist" data-sv3-dist aria-live="polite" hidden></span>
       <span class="sv3-tag" data-sv3-tag="a" hidden></span>
       <span class="sv3-tag" data-sv3-tag="b" hidden></span>
+      <span class="sv3-hint" data-sv3-hint><span class="sv3-hint-arrow" aria-hidden="true"></span><span class="sv3-hint-wide">좌석표에서 자리를 누르면 여기서 그 자리 시야가 보여요</span><span class="sv3-hint-narrow">아래 좌석표에서 자리를 누르면 시야가 보여요</span></span>
     </div>
   </div>
   {layout ? (
@@ -109,6 +120,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     <ul class="sv3-reviews" data-sv3-reviews></ul>
     <a class="sv3-photo" data-sv3-photo target="_blank" rel="noopener noreferrer" hidden></a>
   </div>
+  <details class="sv3-dt">
+    <summary>블록별 본무대 거리 <span>{stageLabel} · 추정</span></summary>
+    <table>
+      <thead><tr><th scope="col">자리</th><th scope="col">앞열</th><th scope="col">뒷열</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {distRows.map((d) => (
+          <tr><th scope="row">{d.where}</th><td>{d.front}</td><td>{d.back}</td><td>{d.note}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
   <p class="sv3-note">
     {map.vr && <><a href={map.vr.url} target="_blank" rel="noopener noreferrer">실제 사진 360° (공식 VR)</a> · </>}
     {map.checkedAt} 확인 · 출처: <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>
@@ -152,11 +174,29 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-stage :global(canvas) { position: absolute; inset: 0; cursor: grab; }
   .sv3-stage :global(canvas:active) { cursor: grabbing; }
   .sv3-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); font-size: 0.9rem; }
+  /* 불러오는 동안엔 비워 두고, WebGL이 안 되거나 실패했을 때만 공식 배치도 링크를 보인다 */
+  .sv3-fallback { visibility: hidden; }
+  .sv3-stage.is-fail .sv3-fallback { visibility: visible; }
   .sv3-stage.is-live .sv3-fallback { display: none; }
   @media (max-width: 720px) {
     .sv3-main { grid-template-columns: minmax(0, 1fr); }
     .sv3-stage { order: -1; aspect-ratio: 4 / 3; }
     .sv3-map { width: min(100%, 22rem); justify-self: center; }
+  }
+  /* 처음(자리 고르기 전)에만 3D 위에 띄우는 안내. 자리를 고르면 사라진다 */
+  .sv3-hint {
+    position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); z-index: 1; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap;
+    background: var(--btn); color: var(--ink); border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.86rem; font-weight: 600;
+  }
+  .sv3-hint[hidden] { display: none; }
+  .sv3-hint-narrow { display: none; }
+  .sv3-hint-arrow { width: 0; height: 0; border-top: 0.35rem solid transparent; border-bottom: 0.35rem solid transparent; border-right: 0.5rem solid var(--ink); }
+  @media (max-width: 720px) {
+    .sv3-hint { font-size: 0.8rem; }
+    .sv3-hint-wide { display: none; }
+    .sv3-hint-narrow { display: inline; }
+    .sv3-hint-arrow { border-left: 0.35rem solid transparent; border-right: 0.35rem solid transparent; border-top: 0.5rem solid var(--ink); border-bottom: 0; }
   }
   .sv3-dist {
     position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 1; pointer-events: none;
@@ -218,6 +258,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-photo { display: inline-block; margin-top: 0.55rem; font-size: 0.9rem; color: var(--cheese); }
   .sv3-photo[hidden] { display: none; }
   .sv3-photo :global(span) { color: var(--fg-3); margin-left: 0.35rem; }
+  .sv3-dt { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+  .sv3-dt summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--fg); }
+  .sv3-dt summary span { font-weight: 400; color: var(--fg-3); margin-left: 0.4rem; }
+  .sv3-dt table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .sv3-dt th, .sv3-dt td { text-align: left; padding: 0.35rem 0.45rem; border-bottom: 1px solid var(--line); color: var(--fg-2); }
+  .sv3-dt thead th { color: var(--muted); font-weight: 500; }
+  .sv3-dt tbody th { color: var(--fg); font-weight: 500; }
   .sv3-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
   .sv3-note a { color: var(--fg-3); }
 </style>
@@ -246,6 +293,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const tagB = root.querySelector<HTMLElement>('[data-sv3-tag="b"]')!;
     const cmpTable = root.querySelector<HTMLTableElement>('[data-sv3-cmptable]')!;
     const photo = root.querySelector<HTMLAnchorElement>('[data-sv3-photo]')!;
+    const hint = root.querySelector<HTMLElement>('[data-sv3-hint]')!;
     // 두 자리 비교: A는 고정한 자리, B는 지금 고른 자리
     let cmp: { spot: Exclude<Spot, null>; row: Row; info: ViewInfo | null } | null = null;
     let infoB: ViewInfo | null = null;
@@ -447,6 +495,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     };
 
     const render = () => {
+      hint.hidden = spot != null;
       fillRows();
       allBtn.disabled = spot == null;
       zoomBtn.disabled = spot == null;
@@ -561,6 +610,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
 
     const fallback = () => {
       box.classList.remove('is-live');
+      box.classList.add('is-fail');
       dist.hidden = true;
       view?.dispose();
       view = null;
@@ -575,7 +625,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       } catch {
         view = null;
       }
-      if (!view) return; // WebGL이 안 되거나 불러오기에 실패하면 공식 배치도 링크가 남는다
+      if (!view) { box.classList.add('is-fail'); return; } // WebGL이 안 되거나 불러오기에 실패하면 공식 배치도 링크를 보인다
       box.classList.add('is-live');
       restage(false);
       view.setPoster(poster);
