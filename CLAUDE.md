@@ -13,7 +13,7 @@
 | --- | --- |
 | 공연 데이터 | `src/data/events.json` (공연장 `venues.json`, 공연장 공식 출처 `venue-sources.json`) |
 | 블로그 글 | `src/content/posts/*.mdx` → `/blog/<파일 이름>/` |
-| 공연장 3D 시야 모형 | `src/data/seatmaps/<공연장>.json`(공식 좌석배치도에서 구역 각도를 뽑은 값) → `src/lib/seatmaps.ts`에 등록하면 공연장 페이지에 붙는다. 그리는 코드 `src/lib/seatView3d.ts`, 화면 `SeatView3D.astro`. 주소 `#seat=<구역>&row=front|mid|back` |
+| 공연장 3D 시야 모형 | `src/data/seatmaps/<공연장>.json`(구역마다 앞·뒤 가장자리 꺾은선(m)·높이, 무대 자리 `stages`, 공연 데이터에 쓰이는 다른 이름 `aliases`. KSPO DOME만 옛 각도 형식) → `src/lib/seatmaps.ts`에 등록하면 공연장·공연 페이지에 붙는다. 지금 KSPO DOME·올림픽홀·화정체육관·고척스카이돔·고양종합운동장(2026-12-17). 공식 좌석 수가 없으면 `seatsEstimated`로 좌석 수를 숨긴다. 그리는 코드 `src/lib/seatView3d.ts`, 화면 `SeatView3D.astro`. 주소 `#seat=<구역>&row=front|mid|back` |
 | 블로그 글 규칙 | `docs/blog-post-rules.md` |
 | 인기 공연 디벨롭 절차 | `docs/popular-event-routine.md` |
 | 구글 색인 요청 절차 | `docs/search-console-index-request.md` |
@@ -126,10 +126,10 @@
   - 공연 페이지는 이 기준으로 저절로 바뀐다(`src/lib/nextStep.ts`, `NextSteps`·`OpenCountdown`). 손으로 고칠 것은 없지만, 오픈 시각과 예매 링크가 비어 있으면 열린 공연이 "발표 전 · 티켓팅 연습"으로 남는다. 그래서 오픈이 지난 공연은 그날 안에 예매 링크를 채운다.
   - 블로그 글 본문은 저절로 바뀌지 않는다. 아래 "블로그 글"의 취켓팅 전환으로 고친다.
 - `saleState`가 `closed`(판매 종료)인 공연은 공연 페이지에서 예매 버튼과 연습 안내가 숨겨지고 "온라인 예매 종료"가 나온다. 그래서 판매 종료는 반드시 예매처에서 확인한 것만 적는다.
-- 3D 시야 모형이 있는 공연장(지금 KSPO DOME)의 공연은 `stageLayout`을 넣는다(2026-12-16). 공연 페이지의 '구역별 3D 시야'가 이 값으로 무대를 세운다.
-  - 예매처 상품 페이지의 좌석 배치도를 열어 본 것만 적는다: `stage`(본무대가 있는 쪽 블록 A·B·C·D, 공식 배치도 기준. 한가운데면 `center`), `thrust`(돌출무대), `floor`(`standing`·`seated`), `tierNames`(예매처가 2·3층을 '1층·2층'처럼 부르면 그 이름), `source`, `checkedAt`.
+- 3D 시야 모형이 있는 공연장(위 표)의 공연은 `stageLayout`을 넣는다(2026-12-16). 공연 페이지의 '구역별 3D 시야'가 이 값으로 무대를 세운다.
+  - 예매처 상품 페이지의 좌석 배치도를 열어 본 것만 적는다: `stage`(그 공연장 JSON의 `stages` 키. KSPO DOME은 본무대 쪽 블록 A·B·C·D 또는 `center`, 다른 곳은 `main`·`end`·`field` 등), `thrust`(돌출무대), `floor`(`standing`·`seated`), `tierNames`(예매처가 층을 다르게 부르면 그 이름, 층 낮은 순), `source`, `checkedAt`.
   - 배치도가 아직 없으면 비워 둔다. 공연 페이지에 '무대 배치 확인 전'이 나오고 `npm run events:gaps`가 '3D 시야 무대 배치 없음'으로 잡는다.
-  - 등급마다 가격이 다른 공연은 `grades`도 넣는다(2026-12-17): 등급별로 구역 목록과, 한 구역 안에서 앞·뒤가 갈리면 깊이 비율(`from`·`to`, 0 = 앞 가장자리)을 배치도 그림에서 어림해 적고 `price`는 `prices`의 label과 맞춘다. 배치도에 없는 구역은 미판매로 그려진다. 좌석표에 등급 밝기와 범례, 캡션에 그 자리 가격이 나온다.
+  - 등급마다 가격이 다른 공연은 `grades`도 넣는다(2026-12-17): 등급별로 구역 목록과, 한 구역 안에서 앞·뒤가 갈리면 깊이 비율(`from`·`to`, 0 = 앞 가장자리)을 배치도 그림에서 어림해 적고 `price`는 `prices`의 label과 맞춘다. 구역은 번호나 이름(A1 등, 층마다 이름이 겹치면 번호)으로 적는다. 플로어가 앞뒤로 갈리면 `floorRange`, 블록마다 갈리면 `floorRects`(공연장 좌표 m)를 쓰고, 둘 다 없는 플로어 등급이 나머지 플로어다. 배치도에 없는 구역은 미판매로 그려진다. 좌석표에 등급 밝기와 범례, 캡션에 그 자리 가격이 나온다.
 - 단독 공연은 대표곡(`signatureSong`) 한 곡을 넣는다(2026-12-01). 공연 상세에 영상 하나로 나와서, 처음 보는 아티스트가 어떤 음악인지 바로 알 수 있게 한다. 페스티벌·여러 팀 공연은 넣지 않는다.
   - 영상은 아티스트 공식 채널·VEVO·"- Topic"·소속사·방송사 공식 채널 것만 쓴다. 팬 업로드·재업로드는 쓰지 않는다. `title`·`channel`은 YouTube oEmbed로 확인한 값을 그대로 적는다.
   - `kind`는 근거(드라마·애니 타이업, 차트, 수상, 공식 소개의 대표곡 언급)를 원문으로 확인했을 때만 `signature`('대표곡')이고, 아니면 `pick`('먼저 들어볼 곡')이다.
