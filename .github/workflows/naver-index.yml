@@ -1,0 +1,50 @@
+name: Naver index request list
+
+# 네이버 서치어드바이저에 수집 요청할 새 주소를 GitHub 이슈 "네이버 수집 요청"으로 사용자에게 알린다(2026-12-16).
+# 새 주소가 생기면 저장소 주인을 @멘션한 댓글이 달린다. 체크한 주소·닫은 이슈는 다음 실행이 요청 끝으로 기록한다.
+# 기록 파일 src/data/naver-index-state.json 커밋은 [skip ci]라 다시 배포하지 않는다.
+
+on:
+  schedule:
+    - cron: '0 3 * * *'  # 12:00 KST
+    - cron: '0 11 * * *' # 20:00 KST (저녁에 올라온 글·공연)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: naver-index
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Update issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/naver-index-issue.mjs
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- src/data/naver-index-state.json; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/data/naver-index-state.json
+          git commit -m "네이버 수집 요청 기록 갱신 [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
