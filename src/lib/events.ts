@@ -200,7 +200,7 @@ export interface ConcertEvent {
   // stage: 본무대가 있는 쪽 블록(A·B·C·D, 배치도 기준) 또는 center(플로어 한가운데 360도 무대).
   // tierNames: 예매처가 부르는 층 이름(공식 배치도의 2층·3층을 '1층·2층'으로 부르는 공연이 많다).
   stageLayout?: {
-    stage: 'A' | 'B' | 'C' | 'D' | 'center';
+    stage: string;
     thrust: boolean;
     floor: 'standing' | 'seated';
     tierNames?: [string, string];

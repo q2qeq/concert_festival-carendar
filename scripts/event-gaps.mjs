@@ -9,13 +9,17 @@
 // 그 결과 예매가 열린 지 몇 주 된 공연이 "발표 전"으로 보이거나(NCT WISH), 예매 버튼이 사라진 공지로
 // 연결되거나(5SOS·FKJ), 가격이 화면에 안 나오는 공연이 대부분이었다. 이 스크립트는 그 빈틈을
 // 한 목록으로 모으고, 어디서 확인하면 되는지(찾는 순서)를 같이 알려준다. 데이터는 고치지 않는다.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 3D 시야 모형이 있는 공연장(src/lib/seatmaps.ts와 맞춘다)
-const SEATMAP_VENUES = new Set(['KSPO DOME']);
+// 3D 시야 모형이 있는 공연장: src/data/seatmaps/*.json의 venue
+const SEATMAP_VENUES = new Set(
+  readdirSync(join(root, 'src/data/seatmaps')).filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(join(root, 'src/data/seatmaps', f), 'utf8')).venue),
+);
 const events = JSON.parse(readFileSync(join(root, 'src/data/events.json'), 'utf8'));
 const args = process.argv.slice(2);
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);

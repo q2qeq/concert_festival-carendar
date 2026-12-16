@@ -9,10 +9,10 @@ import { rowsOf, blockDistances, sectionRuns } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Layout {
-  stage: 'A' | 'B' | 'C' | 'D' | 'center';
+  stage: string;
   thrust: boolean;
   floor: 'standing' | 'seated';
-  tierNames?: [string, string];
+  tierNames?: string[];
   grades?: { name: string; price: string; floor?: boolean; bands: { sections: number[]; from?: number; to?: number }[] }[];
   source: { label: string; url: string };
   checkedAt: string;
@@ -28,7 +28,9 @@ interface Props {
   views?: { items: ViewItem[] };
 }
 const { slug, map, views, eventId, layout, poster, prices } = Astro.props;
-const tierName = (f: number) => (layout?.tierNames ? layout.tierNames[f === 2 ? 0 : 1] : `${f}층`);
+// 층 이름: 공연이 예매처 이름(tierNames, 층 낮은 순)을 주면 그것, 아니면 공연장 기본 이름(floorNames), 아니면 'N층'
+const floors = [...new Set(map.sections.map((s) => s.floor))].sort((a, b) => a - b);
+const tierName = (f: number) => layout?.tierNames?.[floors.indexOf(f)] ?? (map as { floorNames?: Record<string, string> }).floorNames?.[f] ?? `${f}층`;
 
 // "2층 8구역 1~5열", "3층 28~29구역", "2·3구역 앞열" → 구역 번호. '열' 앞 숫자는 세지 않는다. "플로어 …"는 floor.
 const spotsOf = (zone: string): (number | 'floor')[] => {
@@ -57,10 +59,11 @@ for (const v of views?.items ?? []) {
 
 const rowsBySection = Object.fromEntries(map.sections.map((s) => [s.no, rowsOf(map, s)]));
 const blockRange = (b: string) => {
-  const ns = map.sections.filter((s) => s.floor === 2 && s.block === b).map((s) => s.no);
-  return `${Math.min(...ns)}~${Math.max(...ns)}구역 쪽`;
+  const ns = map.sections.filter((s) => s.floor === floors[0] && s.block === b).map((s) => s.no);
+  return ns.length ? `${Math.min(...ns)}~${Math.max(...ns)}구역 쪽` : b;
 };
-const tierNames = { 2: tierName(2), 3: tierName(3) };
+const tierNames = Object.fromEntries(floors.map((f) => [f, tierName(f)]));
+const stageName = (k: string) => (k === 'center' ? '가운데(360°)' : map.stages[k]?.label ?? blockRange(k));
 // 가격 등급: 가격 순위로 밝기 단계(0 = 가장 비싼 등급, 가장 밝다). 같은 가격이면 같은 단계.
 const priceOf = (label: string) => prices?.find((p) => p.label === label)?.price ?? null;
 const gradeList = layout?.grades ?? [];
@@ -73,15 +76,15 @@ const legend = gradeList
 const hasUnsold = gradeList.length > 0 && map.sections.some((s) => !gradeList.some((g) => g.bands.some((b) => b.sections.includes(s.no))));
 const gradeInfo = gradeList.length ? { list: gradeList, shade, labels: Object.fromEntries(gradeList.map((g) => [g.name, { label: gradeLabel(g), price: priceOf(g.price) }])) } : null;
 // 검색엔진이 읽는 글자 표: 블록·층별 본무대 거리(추정). 공연 페이지는 그 공연 무대, 공연장 페이지는 16~22구역 쪽 무대 기준.
-const tableStage = layout?.stage ?? 'A';
+const tableStage = layout?.stage && map.stages[layout.stage] ? layout.stage : map.stageOrder[0];
 const r5 = (m: number) => Math.max(5, Math.round(m / 5) * 5);
 const distRows = blockDistances(map, tableStage).map((b) => ({
-  where: `${tierName(b.tier)} ${b.block}블록 (${sectionRuns(b.nos)}구역)`,
+  where: `${tierName(b.tier)} ${b.block ? `${b.block}블록 ` : ''}(${sectionRuns(b.nos)}구역)`,
   front: b.front === Infinity ? '' : `약 ${r5(b.front)}m`,
   back: b.front === Infinity ? '' : `약 ${r5(b.back)}m`,
   note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${sectionRuns(b.behind)}구역은 무대 뒤` : '',
 }));
-const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : `${blockRange(tableStage)} 무대`;
+const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames, gradeInfo });
 ---
 <div class="sv3" data-sv3>
@@ -129,11 +132,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     <label class="sv3-field" hidden={!!layout}>
       <span>무대</span>
       <select data-sv3-dir>
-        <option value="A" selected={layout?.stage === 'A'}>{blockRange('A')}</option>
-        <option value="C" selected={layout?.stage === 'C'}>{blockRange('C')}</option>
-        <option value="B" selected={layout?.stage === 'B'}>{blockRange('B')}</option>
-        <option value="D" selected={layout?.stage === 'D'}>{blockRange('D')}</option>
-        <option value="center" selected={layout?.stage === 'center'}>가운데(360°)</option>
+        {map.stageOrder.map((k) => <option value={k} selected={tableStage === k}>{stageName(k)}</option>)}
       </select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : true)} hidden={!!layout}>돌출무대</button>
@@ -449,7 +448,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     type Scene = { scene: string; spot: number | 'floor'; row?: 'front' | 'mid' | 'back' };
     const scenes: Scene[] = map.vr?.scenes ?? [];
     const secOf = (no: number) => map.sections.find((x: { no: number }) => x.no === no);
-    const midAngle = (x: { a0: number; a1: number }) => { const a1 = x.a1 < x.a0 ? x.a1 + 360 : x.a1; return ((x.a0 + a1) / 2) % 360; };
+    const midAngle = (x: { mid: [number, number] }) => ((Math.atan2(x.mid[0] - map.center[0], -(x.mid[1] - map.center[1])) * 180) / Math.PI + 360) % 360;
     const angDiff = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
     const isFloor = (s: Spot) => s === 'floor' || s === 'floor-seat';
     const nearestScene = (sp: Spot): Scene | null => {
@@ -509,7 +508,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       return {
         spot: s,
         row: normRow(s, p.get('row')),
-        stage: (['A', 'B', 'C', 'D', 'center'].includes(st ?? '') ? st : null) as StageDir | null,
+        stage: (st && map.stages[st] ? st : null) as StageDir | null,
         thrust: p.get('thrust') === '0' ? false : p.get('thrust') === '1' ? true : null,
         vs: (() => {
           const [a, r] = (p.get('vs') ?? '').split('.');
@@ -521,7 +520,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const writeHash = () => {
       const p = new URLSearchParams();
       if (spot != null) { p.set('seat', String(spot)); p.set('row', rowStr(row)); }
-      if (!layout && dir.value !== 'A') p.set('stage', dir.value);
+      if (!layout && dir.value !== map.stageOrder[0]) p.set('stage', dir.value);
       if (!layout && !thrust) p.set('thrust', '0');
       if (cmp && spot != null) p.set('vs', `${cmp.spot}.${rowStr(cmp.row)}`);
       const q = p.toString();
@@ -659,7 +658,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
           const li = document.createElement('li');
           const b = document.createElement('b');
           // 후기는 공식 배치도 층 이름(2층·3층)으로 쓰여 있다. 이 공연이 다르게 부르면(1층·2층) 바꿔 보여 준다.
-          b.textContent = layout?.tierNames ? r.zone.replace(/([23])층/g, (_: string, f: string) => tierNames[f]) : r.zone;
+          b.textContent = layout?.tierNames ? r.zone.replace(/(\d)층/g, (m: string, f: string) => tierNames[f] ?? m) : r.zone;
           li.append(b, r.text);
           revList.append(li);
         }

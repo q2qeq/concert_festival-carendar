@@ -12,10 +12,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { SeatSection, SeatMap, Row, StageDir, Spot } from './seatGeom';
-import { rowsOf, angleOf, CENTER_R, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, stageCenterRadius } from './seatGeom';
+import type { SeatSection, SeatMap, Row, StageDir, Spot, Vec } from './seatGeom';
+import {
+  rowsOf, CENTER_R, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, SEAT_W,
+  sectionPoint, sectionHeight, seatEye, stageFrame, floorSpot, floorContains, floorBounds, isBehindAt, sectionWidth,
+} from './seatGeom';
 export type { SeatSection, SeatMap, Row, StageDir, Spot, FloorPoint } from './seatGeom';
-export { rowsOf, angleOf, stageCenterRadius } from './seatGeom';
+export { rowsOf } from './seatGeom';
 
 export interface ViewInfo { main: number; thrust: number | null; behind: boolean }
 export interface SeatViewHandle {
@@ -32,7 +35,6 @@ export interface SeatViewHandle {
   dispose(): void;
 }
 
-const STAGE_ANGLE: Record<Exclude<StageDir, 'center'>, number> = { C: 0, D: 90, A: 180, B: 270 };
 const FLOOR_T = { front: 0, mid: 0.5, back: 1 } as const;
 const SEATED_EYE = 1.15;
 const STANDING_EYE = 1.6;
@@ -85,19 +87,9 @@ export function mountSeatView(
   if (!probeCtx) return null;
   probeCtx.getExtension('WEBGL_lose_context')?.loseContext();
 
-  const M = map.metersPerUnit;
-  const pos = (angleDeg: number, rMeters: number, y: number) => {
-    const a = THREE.MathUtils.degToRad(angleDeg);
-    return new THREE.Vector3(Math.sin(a) * rMeters, y, -Math.cos(a) * rMeters);
-  };
-  const tierOf = (s: SeatSection) => {
-    const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3;
-    return { r: [r[0] * M, r[1] * M] as [number, number], h: s.floor === 2 ? map.height.tier2 : map.height.tier3 };
-  };
-  const span = (s: SeatSection) => {
-    const a1 = s.a1 < s.a0 ? s.a1 + 360 : s.a1;
-    return { a0: s.a0, a1, mid: (s.a0 + a1) / 2 };
-  };
+  const v3 = (p: Vec, y: number) => new THREE.Vector3(p[0], y, p[1]);
+  // 구역 안 (u 가로, t 깊이) 지점의 월드 좌표. 높이는 깊이 비율대로
+  const sp3 = (s: SeatSection, u: number, t: number, y = sectionHeight(s, t)) => v3(sectionPoint(s, u, t), y);
   const bySection = new Map(map.sections.map((s) => [s.no, s]));
 
   const SEAT_FALLBACK = ['#b794f6', '#7c8cf8', '#4fb3d9', '#45c4a0', '#8fa3a0'];
@@ -147,26 +139,35 @@ export function mountSeatView(
   const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
   // 바닥·바깥 벽
-  const floorR = map.radius.floor * M;
-  const outerR = map.radius.tier3[1] * M + 1.5;
-  const roofH = map.height.tier3[1] + 6;
-  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR, 96)), keep(new THREE.MeshLambertMaterial({ color: C.deep })));
+  const outerR = map.outer;
+  const [mcx, mcz] = map.center;
+  const roofH = Math.max(...map.sections.map((x) => x.h[1])) + 6;
+  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR + 30, 96)), keep(new THREE.MeshLambertMaterial({ color: C.deep })));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.02;
+  ground.position.set(mcx, -0.02, mcz);
   scene.add(ground);
-  const arena = new THREE.Mesh(keep(new THREE.CircleGeometry(floorR, 96)), keep(new THREE.MeshLambertMaterial({ color: C.floor })));
+  // 플로어: 원이면 원, 아니면 꼭짓점 모양(rotation.x = −π/2라 모양의 y는 −z)
+  const floorGeo = map.floor.shape === 'circle'
+    ? new THREE.CircleGeometry(map.floor.r, 96)
+    : new THREE.ShapeGeometry(new THREE.Shape(map.floor.pts.map((q) => new THREE.Vector2(q[0], -q[1]))));
+  const arena = new THREE.Mesh(keep(floorGeo), keep(new THREE.MeshLambertMaterial({ color: C.floor })));
   arena.rotation.x = -Math.PI / 2;
+  if (map.floor.shape === 'circle') arena.position.set(map.floor.cx ?? 0, 0, map.floor.cz ?? 0);
   scene.add(arena);
-  const wall = new THREE.Mesh(
-    keep(new THREE.CylinderGeometry(outerR, outerR, roofH, 96, 1, true)),
-    keep(new THREE.MeshLambertMaterial({ color: C.deep, side: THREE.BackSide })),
-  );
-  wall.position.y = roofH / 2;
-  scene.add(wall);
+  if (map.roof !== 'open') {
+    const wall = new THREE.Mesh(
+      keep(new THREE.CylinderGeometry(outerR, outerR, roofH, 96, 1, true)),
+      keep(new THREE.MeshLambertMaterial({ color: C.deep, side: THREE.BackSide })),
+    );
+    wall.position.set(mcx, roofH / 2, mcz);
+    scene.add(wall);
+  }
   // 천장은 자리 보기에서만 보인다(전체 보기에선 위에서 내려다보는 데 방해가 된다)
   const ceiling = new THREE.Group();
+  ceiling.position.set(mcx, 0, mcz);
   scene.add(ceiling);
-  {
+  // 케이블 돔 천장은 KSPO DOME처럼 roof가 dome인 공연장만
+  if (map.roof === 'dome') {
     const rise = 13;
     const R = (outerR * outerR + rise * rise) / (2 * rise);
     const theta = Math.asin(outerR / R);
@@ -198,11 +199,7 @@ export function mountSeatView(
   // 구역 하나 = 열마다 디딤판과 챌판이 있는 계단 + 앞 벽. 정점 색으로 디딤판은 밝게, 챌판·앞 벽은 어둡게.
   const railPts: number[] = [];
   function sectionGeometry(s: SeatSection) {
-    const { r, h } = tierOf(s);
-    const { a0, a1 } = span(s);
-    const gap = 0.35;
-    const A0 = a0 + gap, A1 = a1 - gap;
-    const segs = Math.max(2, Math.ceil((A1 - A0) / 2.5));
+    const segs = Math.max(2, s.front.length - 1);
     const rowsN = rowsOf(map, s);
     const P: number[] = [], Col: number[] = [], I: number[] = [];
     const quad = (q: THREE.Vector3[], c: THREE.Color) => {
@@ -215,24 +212,23 @@ export function mountSeatView(
       const sh = shadeAt(s.no, t);
       return sh == null ? C.box.clone().multiplyScalar(1.4) : seatColors[sh].clone().multiplyScalar(0.62);
     };
-    const angle = (i: number) => A0 + ((A1 - A0) * i) / segs;
     for (let i = 0; i < rowsN; i++) {
-      const r0 = r[0] + ((r[1] - r[0]) * i) / rowsN, r1 = r[0] + ((r[1] - r[0]) * (i + 1)) / rowsN;
-      const y0 = h[0] + ((h[1] - h[0]) * i) / rowsN, y1 = h[0] + ((h[1] - h[0]) * (i + 1)) / rowsN;
+      const t0 = i / rowsN, t1 = (i + 1) / rowsN;
+      const y0 = sectionHeight(s, t0), y1 = sectionHeight(s, t1);
       const rc = rowColor((i + 0.5) / rowsN);
       const tread = rc.clone().multiplyScalar(i % 2 ? 0.92 : 1); // 줄마다 아주 조금 달리해 열이 읽히게
       const riser = rc.clone().multiplyScalar(0.5);
       for (let k = 0; k < segs; k++) {
-        const a = angle(k), b = angle(k + 1);
-        quad([pos(a, r0, y0), pos(b, r0, y0), pos(b, r1, y0), pos(a, r1, y0)], tread);
-        quad([pos(a, r1, y0), pos(b, r1, y0), pos(b, r1, y1), pos(a, r1, y1)], riser);
+        const a = k / segs, b = (k + 1) / segs;
+        quad([sp3(s, a, t0, y0), sp3(s, b, t0, y0), sp3(s, b, t1, y0), sp3(s, a, t1, y0)], tread);
+        quad([sp3(s, a, t1, y0), sp3(s, b, t1, y0), sp3(s, b, t1, y1), sp3(s, a, t1, y1)], riser);
       }
     }
     // 앞 벽: 첫 줄 아래로 1.2m, 위로 0.9m(난간 높이)
     for (let k = 0; k < segs; k++) {
-      const a = angle(k), b = angle(k + 1);
-      quad([pos(a, r[0], h[0] - 1.2), pos(b, r[0], h[0] - 1.2), pos(b, r[0], h[0] + 0.9), pos(a, r[0], h[0] + 0.9)], C.box);
-      const p = pos(a, r[0], h[0] + 0.92), q = pos(b, r[0], h[0] + 0.92);
+      const a = k / segs, b = (k + 1) / segs;
+      quad([sp3(s, a, 0, s.h[0] - 1.2), sp3(s, b, 0, s.h[0] - 1.2), sp3(s, b, 0, s.h[0] + 0.9), sp3(s, a, 0, s.h[0] + 0.9)], C.box);
+      const p = sp3(s, a, 0, s.h[0] + 0.92), q = sp3(s, b, 0, s.h[0] + 0.92);
       railPts.push(p.x, p.y, p.z, q.x, q.y, q.z);
     }
     const g = new THREE.BufferGeometry();
@@ -265,9 +261,8 @@ export function mountSeatView(
     mesh.userData.no = s.no;
     scene.add(mesh);
     meshes.set(s.no, mesh);
-    const { r, h } = tierOf(s);
     const sp = labelSprite(String(s.no));
-    sp.position.copy(pos(span(s).mid, (r[0] + r[1]) / 2, (h[0] + h[1]) / 2 + 2));
+    sp.position.copy(v3(s.mid, (s.h[0] + s.h[1]) / 2 + 2));
     labels.add(sp);
   }
   scene.add(labels);
@@ -288,17 +283,15 @@ export function mountSeatView(
   const seatedShade: (number | null)[] = [];
   let si = 0;
   for (const s of map.sections) {
-    const { r, h } = tierOf(s);
-    const { a0, a1 } = span(s);
     const rows = rowsOf(map, s);
-    const perRow = Math.max(1, Math.round(s.seats / rows));
+    // 한 줄 좌석 수: 좌석 수 ÷ 열 수, 단 구역 폭에 좌석 폭 0.5m로 들어가는 만큼까지
+    const perRow = Math.max(1, Math.min(Math.round(s.seats / rows), Math.floor(sectionWidth(s) / SEAT_W)));
     for (let i = 0; i < rows; i++) {
-      const rr = r[0] + ((r[1] - r[0]) * (i + 0.45)) / rows;
-      const yy = h[0] + ((h[1] - h[0]) * i) / rows;
+      const t = (i + 0.45) / rows;
+      const yy = sectionHeight(s, i / rows);
       for (let k = 0; k < perRow; k++) {
         if (hash01(si++, 1) > 0.9) continue;
-        const a = a0 + 0.6 + ((a1 - a0 - 1.2) * (k + 0.5)) / perRow;
-        seatedSpots.push(pos(a, rr, yy));
+        seatedSpots.push(sp3(s, 0.03 + (0.94 * (k + 0.5)) / perRow, t, yy));
         seatedShade.push(shadeAt(s.no, (i + 0.5) / rows));
       }
     }
@@ -438,13 +431,14 @@ export function mountSeatView(
     const local = new THREE.Vector3();
     const pts: THREE.Vector3[] = [];
     const step = 0.55;
-    const lim = floorR - 1.2;
+    const [bx0, bz0, bx1, bz1] = floorBounds(map);
     let n = 0;
-    for (let x = -lim; x <= lim; x += step) {
-      for (let z = -lim; z <= lim; z += step) {
-        if (x * x + z * z > lim * lim) continue;
+    const cpos = stageFrame(map, currentStage).pos;
+    for (let x = bx0 + 1.2; x <= bx1 - 1.2; x += step) {
+      for (let z = bz0 + 1.2; z <= bz1 - 1.2; z += step) {
+        if (!floorContains(map, [x, z], 1.2)) continue;
         if (currentStage === 'center') {
-          if (Math.hypot(x, z) < CENTER_R + 2.5) continue; // 가운데 무대 + 둘레 펜스
+          if (Math.hypot(x - cpos[0], z - cpos[1]) < CENTER_R + 2.5) continue; // 가운데 무대 + 둘레 펜스
           n++;
           pts.push(new THREE.Vector3(x + (hash01(n, 3) - 0.5) * 0.18, 0, z + (hash01(n, 4) - 0.5) * 0.18));
           continue;
@@ -500,26 +494,24 @@ export function mountSeatView(
   }
 
   let thrustOn = true;
-  let stageCenterR = 0;
-  let currentStage: StageDir = 'A';
+  let currentStage: StageDir = map.stageOrder[0];
   function placeStage(dir: StageDir) {
-    stage.visible = dir !== 'center';
-    centerStage.visible = dir === 'center';
-    if (dir === 'center') {
-      stageCenter.set(0, 0, 0);
+    const fr = stageFrame(map, dir);
+    stage.visible = !fr.center;
+    centerStage.visible = fr.center;
+    if (fr.center) {
+      centerStage.position.set(fr.pos[0], 0, fr.pos[1]);
+      stageCenter.set(fr.pos[0], 0, fr.pos[1]);
       stageForward.set(0, 0, 0);
-      stageFocus.set(0, STAGE_H + 1.5, 0);
+      stageFocus.set(fr.pos[0], STAGE_H + 1.5, fr.pos[1]);
       return;
     }
-    const a = STAGE_ANGLE[dir];
-    // 무대 뒤쪽 모서리가 플로어 원 안에 들어오게(2층 객석을 뚫지 않게)
-    stageCenterR = stageCenterRadius(map);
-    stage.position.copy(pos(a, stageCenterR, 0));
-    // 무대 정면(로컬 -z)이 공연장 가운데를 보게: (0,0,-1)을 θ만큼 돌리면 (-sinθ,0,-cosθ) = 가운데 방향(-sin a,0,cos a)
-    stage.rotation.y = Math.PI - THREE.MathUtils.degToRad(a);
+    // 공연장 데이터의 무대 자리(stages): 가운데 위치와 바라보는 방향. 무대 정면(로컬 −z)이 그 방향을 본다
+    stage.position.set(fr.pos[0], 0, fr.pos[1]);
+    stage.rotation.y = fr.rotY;
     stage.updateMatrixWorld(true);
     stageCenter.copy(stage.position);
-    stageForward.set(-Math.sin(THREE.MathUtils.degToRad(a)), 0, Math.cos(THREE.MathUtils.degToRad(a)));
+    stageForward.set(fr.fwd[0], 0, fr.fwd[1]);
     stageFocus.copy(mainPerformer.getWorldPosition(new THREE.Vector3())).setY(STAGE_H + 1.5);
   }
   const worldOf = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
@@ -550,14 +542,17 @@ export function mountSeatView(
 
   // 전체 보기: 공연장 바깥 반지름이 세로·가로 시야각 중 좁은 쪽에 다 들어가는 거리에서 55도로 내려다본다
   function overviewPose() {
-    const back = (angleOf(currentStage) + 180) % 360;
+    // 무대 반대편 위에서 무대 쪽을 본다(가운데 무대면 배치도 아래쪽에서)
+    const fr = stageFrame(map, currentStage);
+    const fwd: Vec = fr.center ? [0, -1] : fr.fwd;
     const vFov = THREE.MathUtils.degToRad(FOV);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
     const R = outerR + 2;
     const d = R / Math.sin(Math.min(vFov, hFov) / 2);
     const el55 = THREE.MathUtils.degToRad(55);
-    const eye = pos(back, d * Math.cos(el55), d * Math.sin(el55));
-    return { eye, look: new THREE.Vector3(0, 0, 0) };
+    const h = d * Math.cos(el55);
+    const eye = new THREE.Vector3(mcx - fwd[0] * -h, d * Math.sin(el55), mcz - fwd[1] * -h);
+    return { eye, look: new THREE.Vector3(mcx, 0, mcz) };
   }
 
   function spotPose(spot: number | 'floor' | 'floor-seat', row: Row) {
@@ -565,31 +560,16 @@ export function mountSeatView(
       return { eye: new THREE.Vector3(row.x, spot === 'floor' ? STANDING_EYE : SEATED_EYE, row.z), look: stageFocus.clone() };
     }
     if (spot === 'floor' || spot === 'floor-seat') {
-      // 본무대 앞 펜스 뒤에서 반대편 끝까지를 앞·가운데·뒤로 나눈다
-      if (currentStage === 'center') {
-        // 가운데 무대: 무대 펜스 바로 뒤에서 플로어 끝(8구역 쪽)까지를 앞·가운데·뒤로
-        const t = typeof row === 'string' ? FLOOR_T[row] : 0.5;
-        const d = CENTER_R + 3.5 + (floorR - 2 - CENTER_R - 3.5) * t;
-        return { eye: pos(0, d, spot === 'floor' ? STANDING_EYE : SEATED_EYE), look: stageFocus.clone() };
-      }
-      const a = angleOf(currentStage);
-      const front = stageCenterR - STAGE_D / 2 - 3.5;
-      const backEnd = -(floorR - 2);
+      // 본무대 앞 펜스 뒤에서 플로어 끝까지를 앞·가운데·뒤로. 돌출무대가 있으면 그 옆에 선다
       const t = typeof row === 'string' ? FLOOR_T[row] : 0.5;
-      const p = pos(a, front + (backEnd - front) * t, spot === 'floor' ? STANDING_EYE : SEATED_EYE);
-      // 돌출무대가 있으면 가운데 줄은 무대 위라서, 돌출무대 옆 5m에 선다
-      if (thrustOn) {
-        const side = new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(a)), 0, Math.sin(THREE.MathUtils.degToRad(a)));
-        p.addScaledVector(side, TIP_R + 2.2);
-      }
-      return { eye: p, look: stageFocus.clone() };
+      const q = floorSpot(map, currentStage, t, thrustOn && currentStage !== 'center' ? TIP_R + 2.2 : 0);
+      return { eye: v3(q, spot === 'floor' ? STANDING_EYE : SEATED_EYE), look: stageFocus.clone() };
     }
     const s = bySection.get(spot)!;
-    const { r, h } = tierOf(s);
     const n = rowsOf(map, s);
     const k = typeof row === 'number' ? THREE.MathUtils.clamp(row, 1, n) : row === 'front' ? 1 : row === 'back' ? n : Math.ceil(n / 2);
-    const eye = pos(span(s).mid, r[0] + ((r[1] - r[0]) * (k - 0.55)) / n, h[0] + ((h[1] - h[0]) * (k - 1)) / n + SEATED_EYE);
-    return { eye, look: stageFocus.clone() };
+    const e = seatEye(s, k, n);
+    return { eye: new THREE.Vector3(e[0], e[1], e[2]), look: stageFocus.clone() };
   }
 
   function report(eye: THREE.Vector3 | null) {
@@ -867,8 +847,7 @@ export function mountSeatView(
     isBehind(no) {
       const s = bySection.get(no);
       if (!s) return false;
-      const { r, h } = tierOf(s);
-      return behindAt(pos(span(s).mid, (r[0] + r[1]) / 2, h[0]));
+      return isBehindAt(map, currentStage, sectionPoint(s, 0.5, 0));
     },
     resize() {
       const w = host.clientWidth, h = host.clientHeight;

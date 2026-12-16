@@ -1,13 +1,15 @@
-// 3D 시야 옆에 두는 누르는 좌석표(SVG). 3D 모형과 같은 좌석 데이터(src/data/seatmaps/)로 그린다.
-// - 예매처 좌석표처럼 본무대가 위로 오게 돌려 그린다(가운데 무대면 배치도와 같은 방향, C블록이 위).
-// - 구역을 누르면 누른 깊이로 열을 정한다(구역 앞쪽 가장자리 = 1열, 뒤쪽 = 마지막 열).
+// 3D 시야 옆에 두는 누르는 좌석표(SVG). 3D 모형과 같은 좌석 데이터(src/data/seatmaps/, seatGeom 공통 형식)로 그린다.
+// - 예매처 좌석표처럼 본무대가 위로 오게 돌려 그린다(가운데 무대면 배치도 그대로).
+// - 구역을 누르면 누른 깊이로 열을 정한다(구역 앞 가장자리 = 1열, 뒤 = 마지막 열).
 // - 플로어를 누르면 그 지점에 선다(무대·펜스 위는 무시).
-// 단위는 m. 월드 좌표는 seatView3d와 같다: 각도 0 = 배치도 위쪽(C), 시계 방향, x = sin·r, z = −cos·r.
-import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade } from './seatGeom';
-import { rowsOf, angleOf, stageCenterRadius, bandsOf, STAGE_W, STAGE_D, RUNWAY_L, TIP_R, CENTER_R } from './seatGeom';
+// 단위는 m. 월드 좌표: x 오른쪽, z 아래(배치도 위쪽 = −z).
+import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade, Vec } from './seatGeom';
+import {
+  rowsOf, bandsOf, stageFrame, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot,
+  STAGE_W, STAGE_D, RUNWAY_L, TIP_R, CENTER_R,
+} from './seatGeom';
 
 const NS = 'http://www.w3.org/2000/svg';
-const rad = (d: number) => (d * Math.PI) / 180;
 
 export interface SeatMapState {
   stage: StageDir;
@@ -23,34 +25,27 @@ export function mountSeatMap(
   host: HTMLElement,
   map: SeatMap,
   tierName: (f: number) => string,
-  floorSpot: 'floor' | 'floor-seat',
+  floorSpotName: 'floor' | 'floor-seat',
   onPick: (spot: Exclude<Spot, null>, row: Row) => void,
   onHover: (no: number | null) => void = () => {},
-  // 공연별 가격 등급과 등급마다의 밝기 단계(0 = 가장 비싼 등급, 밝다). 없으면 등급 없이 그린다.
+  // 공연별 가격 등급과 등급마다의 색 단계(0 = 가장 비싼 등급). 없으면 층마다 한 색.
   grades: { list: Grade[]; shade: Record<string, number> } | null = null,
 ): SeatMapHandle {
-  const M = map.metersPerUnit;
-  const floorR = map.radius.floor * M;
-  const outerR = map.radius.tier3[1] * M;
-  const R = outerR + 2;
-  const tier = (s: SeatSection) => {
-    const r = s.floor === 2 ? map.radius.tier2 : map.radius.tier3;
-    return [r[0] * M, r[1] * M] as const;
-  };
-  const span = (s: SeatSection) => {
-    const a1 = s.a1 < s.a0 ? s.a1 + 360 : s.a1;
-    return { a0: s.a0, a1, mid: (s.a0 + a1) / 2 };
-  };
-
-  let rot = 180; // 화면 위쪽에 올 월드 각도(본무대 방향)
+  const R = map.outer + 1;
+  const [cx, cz] = map.center;
+  let rot = 0; // 화면 회전(라디안): 본무대가 위로 오게
   let st: SeatMapState | null = null;
-  // 화면 좌표(위 = −y): 월드 각도 a·반지름 r → (X, Y)
-  const P = (a: number, r: number) => {
-    const d = rad(a - rot);
-    return [Math.sin(d) * r, -Math.cos(d) * r] as const;
+  // 월드 → 화면(가운데 기준 회전)
+  const W2S = (p: Vec): Vec => {
+    const x = p[0] - cx, z = p[1] - cz, c = Math.cos(rot), s = Math.sin(rot);
+    return [x * c - z * s, x * s + z * c];
   };
-  const worldToScreen = (x: number, z: number) => P((Math.atan2(x, -z) * 180) / Math.PI, Math.hypot(x, z));
+  const S2W = (p: Vec): Vec => {
+    const c = Math.cos(-rot), s = Math.sin(-rot);
+    return [p[0] * c - p[1] * s + cx, p[0] * s + p[1] * c + cz];
+  };
   const f = (n: number) => n.toFixed(2);
+  const pathOf = (pts: Vec[]) => pts.map((p, i) => { const q = W2S(p); return `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`; }).join('') + 'Z';
 
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `${-R} ${-R} ${2 * R} ${2 * R}`);
@@ -70,9 +65,12 @@ export function mountSeatMap(
   const gSecs = el('g', { class: grades ? 'has-grades' : '' });
   const gMarks = el('g', { 'pointer-events': 'none' });
 
-  const floor = el('circle', { r: floorR, class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' }, gFloor);
+  const floor: SVGElement = map.floor.shape === 'circle'
+    ? el('circle', { r: map.floor.r, class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' }, gFloor)
+    : el('path', { class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' }, gFloor);
   floor.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(floorSpot, 'mid'); }
+    const k = (e as KeyboardEvent).key;
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); onPick(floorSpotName, 'mid'); }
   });
 
   const secEls = new Map<number, { path: SVGPathElement; text: SVGTextElement }>();
@@ -90,97 +88,111 @@ export function mountSeatMap(
     secEls.set(s.no, { path, text });
   }
 
-  function sectorPath(a0: number, a1: number, r0: number, r1: number) {
-    const [x0, y0] = P(a0, r0), [x1, y1] = P(a0, r1), [x2, y2] = P(a1, r1), [x3, y3] = P(a1, r0);
-    const large = a1 - a0 > 180 ? 1 : 0;
-    return `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}A${f(r1)} ${f(r1)} 0 ${large} 1 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${f(r0)} ${f(r0)} 0 ${large} 0 ${f(x0)} ${f(y0)}Z`;
+  // 구역 안 깊이 t0~t1 띠 모양
+  function bandPoly(s: SeatSection, t0: number, t1: number): Vec[] {
+    const n = Math.max(s.front.length, 2) - 1;
+    const fr: Vec[] = [], bk: Vec[] = [];
+    for (let i = 0; i <= n; i++) { const u = i / n; fr.push(sectionPoint(s, u, t0)); bk.push(sectionPoint(s, u, t1)); }
+    return [...fr, ...bk.reverse()];
   }
 
-  // 본무대는 늘 위쪽(화면 각도 0)에 그린다. 무대 앞면이 아래(가운데)를 본다.
+  // 무대 로컬(x 오른쪽, z: 앞이 −) → 월드. seatView3d의 무대 그룹과 같은 회전
+  function stageLocal(x: number, z: number): Vec {
+    const fr = stageFrame(map, st!.stage);
+    const c = Math.cos(fr.rotY), s = Math.sin(fr.rotY);
+    return [fr.pos[0] + x * c + z * s, fr.pos[1] - x * s + z * c];
+  }
   function drawStage() {
     gStage.replaceChildren();
     if (!st) return;
-    if (st.stage === 'center') {
-      el('circle', { r: CENTER_R }, gStage);
+    const fr = stageFrame(map, st.stage);
+    if (fr.center) {
+      const c = W2S(fr.pos);
+      el('circle', { cx: f(c[0]), cy: f(c[1]), r: CENTER_R }, gStage);
       return;
     }
-    const c = stageCenterRadius(map);
-    el('rect', { x: -STAGE_W / 2, y: -c - STAGE_D / 2, width: STAGE_W, height: STAGE_D, rx: 0.6 }, gStage);
+    const rect = (x0: number, z0: number, x1: number, z1: number) =>
+      el('path', { d: pathOf([stageLocal(x0, z0), stageLocal(x1, z0), stageLocal(x1, z1), stageLocal(x0, z1)]) }, gStage);
+    rect(-STAGE_W / 2, -STAGE_D / 2, STAGE_W / 2, STAGE_D / 2);
     if (st.thrust) {
-      el('rect', { x: -1.25, y: -c + STAGE_D / 2, width: 2.5, height: RUNWAY_L }, gStage);
-      el('circle', { cx: 0, cy: -c + STAGE_D / 2 + RUNWAY_L + TIP_R - 0.5, r: TIP_R }, gStage);
+      rect(-1.25, -STAGE_D / 2 - RUNWAY_L, 1.25, -STAGE_D / 2);
+      const t = W2S(stageLocal(0, -STAGE_D / 2 - RUNWAY_L - TIP_R + 0.5));
+      el('circle', { cx: f(t[0]), cy: f(t[1]), r: TIP_R }, gStage);
     }
-    const t = el('text', { x: 0, y: -c, class: 'sm-stage-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gStage);
-    t.textContent = '무대';
+    const c = W2S(fr.pos);
+    const label = el('text', { x: f(c[0]), y: f(c[1]), class: 'sm-stage-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gStage);
+    label.textContent = '무대';
   }
 
-  // 무대·돌출무대와 둘레 펜스 위인지(화면 좌표). 여기는 누를 수 없다.
-  function onStage(X: number, Y: number) {
+  // 무대·돌출무대와 둘레 펜스 위인지(월드 좌표)
+  function onStage(p: Vec) {
     if (!st) return false;
-    if (st.stage === 'center') return Math.hypot(X, Y) < CENTER_R + 2;
-    const c = stageCenterRadius(map);
-    if (Math.abs(X) < STAGE_W / 2 + 1.5 && Y < -c + STAGE_D / 2 + 1.5) return true;
+    const fr = stageFrame(map, st.stage);
+    const dx = p[0] - fr.pos[0], dz = p[1] - fr.pos[1];
+    if (fr.center) return Math.hypot(dx, dz) < CENTER_R + 2;
+    // 월드 → 무대 로컬(stageLocal의 역)
+    const c = Math.cos(fr.rotY), s = Math.sin(fr.rotY);
+    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    if (Math.abs(lx) < STAGE_W / 2 + 1.5 && lz > -STAGE_D / 2 - 1.5 && lz < STAGE_D / 2 + 1) return true;
     if (st.thrust) {
-      if (Math.abs(X) < 1.25 + 1.2 && Y > -c + STAGE_D / 2 && Y < -c + STAGE_D / 2 + RUNWAY_L) return true;
-      if (Math.hypot(X, Y - (-c + STAGE_D / 2 + RUNWAY_L + TIP_R - 0.5)) < TIP_R + 1.2) return true;
+      if (Math.abs(lx) < 1.25 + 1.2 && lz < -STAGE_D / 2 && lz > -STAGE_D / 2 - RUNWAY_L) return true;
+      if (Math.hypot(lx, lz - (-STAGE_D / 2 - RUNWAY_L - TIP_R + 0.5)) < TIP_R + 1.2) return true;
     }
     return false;
   }
 
-  // 지금 자리의 화면 위치
-  function spotXY(sp: Exclude<Spot, null>, r: Row): readonly [number, number] | null {
+  // 지금 자리의 월드 위치
+  function spotXY(sp: Exclude<Spot, null>, r: Row): Vec | null {
     if (sp === 'floor' || sp === 'floor-seat') {
-      if (typeof r === 'object') return worldToScreen(r.x, r.z);
-      // 앞·가운데·뒤: seatView3d의 spotPose와 같은 자리(무대가 위)
+      if (typeof r === 'object') return [r.x, r.z];
       const t = r === 'front' ? 0 : r === 'back' ? 1 : 0.5;
-      if (st?.stage === 'center') { const d = CENTER_R + 3.5 + (floorR - 2 - CENTER_R - 3.5) * t; return [0, d]; }
-      const front = stageCenterRadius(map) - STAGE_D / 2 - 3.5, back = -(floorR - 2);
-      const y = -(front + (back - front) * t);
-      return [st?.thrust ? TIP_R + 2.2 : 0, y];
+      return floorSpot(map, st!.stage, t, st!.thrust ? TIP_R + 2.2 : 0);
     }
     const s = map.sections.find((x) => x.no === sp);
     if (!s) return null;
-    const [r0, r1] = tier(s), n = rowsOf(map, s);
+    const n = rowsOf(map, s);
     const k = typeof r === 'number' ? Math.min(Math.max(r, 1), n) : Math.ceil(n / 2);
-    return P(span(s).mid, r0 + ((r1 - r0) * (k - 0.55)) / n);
+    return sectionPoint(s, 0.5, (k - 0.55) / n);
   }
 
-  function mark(xy: readonly [number, number] | null, label: string, cls: string) {
-    if (!xy) return;
-    el('circle', { cx: f(xy[0]), cy: f(xy[1]), r: 1.6, class: `sm-mark ${cls}` }, gMarks);
+  function mark(p: Vec | null, label: string, cls: string) {
+    if (!p) return;
+    const q = W2S(p);
+    el('circle', { cx: f(q[0]), cy: f(q[1]), r: 1.6, class: `sm-mark ${cls}` }, gMarks);
     if (label) {
-      const t = el('text', { x: f(xy[0]), y: f(xy[1]), class: `sm-mark-label ${cls}`, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gMarks);
+      const t = el('text', { x: f(q[0]), y: f(q[1]), class: `sm-mark-label ${cls}`, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gMarks);
       t.textContent = label;
     }
   }
 
   function draw() {
     if (!st) return;
-    rot = st.stage === 'center' ? 0 : angleOf(st.stage);
+    const fr = stageFrame(map, st.stage);
+    // 무대 앞 방향이 화면 아래(+y)를 보게 돌린다. 가운데 무대면 배치도 그대로
+    rot = fr.center ? 0 : Math.atan2(fr.fwd[0], fr.fwd[1]);
+    if (map.floor.shape === 'circle') {
+      const c = W2S([map.floor.cx ?? 0, map.floor.cz ?? 0]);
+      floor.setAttribute('cx', f(c[0]));
+      floor.setAttribute('cy', f(c[1]));
+    } else floor.setAttribute('d', pathOf(map.floor.pts));
     for (const s of map.sections) {
       const { path, text } = secEls.get(s.no)!;
-      const { a0, a1, mid } = span(s);
-      const [r0, r1] = tier(s);
-      path.setAttribute('d', sectorPath(a0 + 0.35, a1 - 0.35, r0, r1));
+      path.setAttribute('d', pathOf(sectionPolygon(s)));
       const picked = st.spot === s.no;
       const isA = st.cmp?.spot === s.no;
       const unsold = !!grades && bandsOf(grades.list, s.no).length === 0;
-      path.setAttribute('class', `sm-sec${grades ? '' : ` t${s.floor}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
+      path.setAttribute('class', `sm-sec${grades ? '' : ` t${s.floor % 2 === 0 ? 2 : 3}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
       path.setAttribute('aria-pressed', String(picked));
-      const [tx, ty] = P(mid, (r0 + r1) / 2);
+      const [tx, ty] = W2S(s.mid);
       text.setAttribute('x', f(tx));
       text.setAttribute('y', f(ty));
-      const firstShade = grades ? grades.shade[bandsOf(grades.list, s.no)[0]?.name ?? ''] : undefined;
       text.setAttribute('class', `sm-no${picked && !grades ? ' is-picked' : ''}${!unsold ? ' on-color' : ''}${unsold ? ' is-unsold' : ''}`);
     }
-    // 등급 띠: 구역을 깊이 비율대로 나눠 등급 밝기로 칠한다(누르기·올리기는 위의 구역 모양이 받는다)
     gBands.replaceChildren();
     if (grades) {
       for (const s of map.sections) {
-        const { a0, a1 } = span(s);
-        const [r0, r1] = tier(s);
         for (const b of bandsOf(grades.list, s.no)) {
-          el('path', { d: sectorPath(a0 + 0.35, a1 - 0.35, r0 + (r1 - r0) * b.from, r0 + (r1 - r0) * b.to), class: `sm-band g${grades.shade[b.name] ?? 4}` }, gBands);
+          el('path', { d: pathOf(bandPoly(s, b.from, b.to)), class: `sm-band g${grades.shade[b.name] ?? 4}` }, gBands);
         }
       }
     }
@@ -198,25 +210,14 @@ export function mountSeatMap(
     const ctm = svg.getScreenCTM();
     if (!ctm || !st) return;
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-    const X = pt.x, Y = pt.y;
-    const r = Math.hypot(X, Y);
-    const a = ((Math.atan2(X, -Y) * 180) / Math.PI + rot + 360) % 360; // 월드 각도
-    if (r < floorR - 0.5) {
-      if (onStage(X, Y)) return;
-      onPick(floorSpot, { x: +(Math.sin(rad(a)) * r).toFixed(1), z: +(-Math.cos(rad(a)) * r).toFixed(1) });
-      return;
-    }
+    const w = S2W([pt.x, pt.y]);
     for (const s of map.sections) {
-      const [r0, r1] = tier(s);
-      if (r < r0 - 0.6 || r > r1 + 0.6) continue;
-      const { a0, a1 } = span(s);
-      const aa = a < a0 ? a + 360 : a;
-      if (aa < a0 || aa > a1) continue;
+      if (!pointInPoly(w, sectionPolygon(s))) continue;
       const n = rowsOf(map, s);
-      const k = Math.min(n, Math.max(1, Math.ceil(((r - r0) / (r1 - r0)) * n)));
-      onPick(s.no, k);
+      onPick(s.no, Math.min(n, Math.max(1, Math.ceil(depthOf(s, w) * n))));
       return;
     }
+    if (floorContains(map, w, 0.5) && !onStage(w)) onPick(floorSpotName, { x: +w[0].toFixed(1), z: +w[1].toFixed(1) });
   });
 
   return {
