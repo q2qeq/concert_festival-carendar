@@ -97,7 +97,7 @@ export function mountSeatView(
   const sp3 = (s: SeatSection, u: number, t: number, y = sectionHeight(s, t)) => v3(sectionPoint(s, u, t), y);
   const bySection = new Map(map.sections.map((s) => [s.no, s]));
 
-  const SEAT_FALLBACK = ['#b794f6', '#7c8cf8', '#4fb3d9', '#45c4a0', '#8fa3a0'];
+  const SEAT_FALLBACK = ['#cb8cff', '#7a8bff', '#34b6ec', '#2bcc9f', '#86c87a'];
   const seatColors = SEAT_FALLBACK.map((f, i) => cssColor(`--seat-${i + 1}`, f));
   const shadeAt = (no: number, t: number): number | null => {
     if (paint) return paint.section(no, t);
@@ -109,9 +109,9 @@ export function mountSeatView(
     floor: cssColor('--card-2', '#221f1c'),
     seat: cssColor('--line-2', '#403b35'),
     box: cssColor('--line', '#2e2a26'),
-    crowd: cssColor('--faint', '#6e685f'),
-    stage: cssColor('--fg-3', '#aaa397'),
-    stageTop: cssColor('--fg-2', '#cfc8bb'),
+    crowd: cssColor('--line-2', '#403b35'),
+    stage: cssColor('--card-2', '#221f1c'),
+    stageTop: cssColor('--fg-3', '#aaa397'),
     screen: cssColor('--fg-2', '#cfc8bb'),
     light: cssColor('--fg', '#f3eee4'),
     stripeHi: cssColor('--fg', '#f3eee4'),
@@ -122,7 +122,7 @@ export function mountSeatView(
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(C.bg);
+  renderer.setClearColor(C.deep);
   const el = renderer.domElement;
   host.appendChild(el);
   el.style.display = 'block';
@@ -132,11 +132,14 @@ export function mountSeatView(
   el.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onLost(); });
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(C.bg, 90, 220);
+  // 안개는 공연장 크기에 맞춘다(작은 홀이 뿌옇지 않게, 스타디움 끝은 어둠에 잠기게)
+  scene.fog = new THREE.Fog(C.deep, Math.max(60, map.outer * 1.1), Math.max(220, map.outer * 3.6));
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 500);
 
-  scene.add(new THREE.HemisphereLight(C.light, C.deep, 1.25));
-  const sun = new THREE.DirectionalLight(C.light, 0.8);
+  // 공연 중인 객석: 전체는 어둡게, 빛은 무대에서 나온다(무대 그룹에 단 조명). 앞사람은 등이 어두운 실루엣이 된다.
+  const hemi = new THREE.HemisphereLight(C.light, C.deep, 1.15);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(C.light, 0.28);
   sun.position.set(20, 60, 30);
   scene.add(sun);
 
@@ -277,11 +280,16 @@ export function mountSeatView(
   railGeo.setAttribute('position', new THREE.Float32BufferAttribute(railPts, 3));
   scene.add(new THREE.LineSegments(railGeo, keep(new THREE.LineBasicMaterial({ color: C.stripeLo }))));
 
-  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: C.crowd, vertexColors: true }));
-  const toneOf = (i: number, salt: number) => {
-    const k = 0.7 + hash01(i, salt) * 0.55; // 옷 밝기 0.7~1.25배
-    return new THREE.Color(k, k, k);
+  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+  // 관객 색: 어두운 옷 색에 그 자리 등급 색을 조금 섞는다(응원봉 빛을 받은 것처럼). 구역이 색 덩어리로 읽힌다
+  const crowdTint = (i: number, salt: number, sh: number | null) => {
+    const k = 0.7 + hash01(i, salt) * 0.7;
+    const c = C.crowd.clone();
+    if (sh != null) c.lerp(seatColors[sh], 0.22);
+    return c.multiplyScalar(k);
   };
+  // 응원봉은 등급 색을 밝게(빛나는 심지처럼)
+  const stickColor = (sh: number) => seatColors[sh].clone().lerp(new THREE.Color(0xffffff), 0.3);
   const tmp = new THREE.Object3D();
 
   // 앉은 관객: 구역마다 좌석 수만큼 줄을 나눠 앉힌다(90%가 찬 것으로)
@@ -297,6 +305,7 @@ export function mountSeatView(
       const yy = sectionHeight(s, i / rows);
       for (let k = 0; k < perRow; k++) {
         if (hash01(si++, 1) > 0.9) continue;
+        if (paint && shadeAt(s.no, (i + 0.5) / rows) == null) continue; // 안 파는 자리는 비운다
         seatedSpots.push(sp3(s, 0.03 + (0.94 * (k + 0.5)) / perRow, t, yy));
         seatedShade.push(shadeAt(s.no, (i + 0.5) / rows));
       }
@@ -306,13 +315,13 @@ export function mountSeatView(
   seatedGeo.translate(0, -0.42, 0); // 좌석면(경사면)보다 엉덩이가 0.42m 위… 발은 아래로 묻힌다
   const seated = new THREE.InstancedMesh(seatedGeo, crowdMat, seatedSpots.length);
   // 응원봉: 관객 열에 넷 꼴로 머리 위에 든 작은 막대. 그 자리 등급 색(빛 번짐 없이 색만)
-  const stickGeo = keep(new THREE.BoxGeometry(0.05, 0.3, 0.05));
+  const stickGeo = keep(new THREE.BoxGeometry(0.045, 0.22, 0.045));
   const stickMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const seatStickOf: number[] = [];
   if (sticks) seatedSpots.forEach((_, i) => { if (seatedShade[i] != null && hash01(i, 8) < 0.42) seatStickOf.push(i); });
   const seatSticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, seatStickOf.length));
   seatSticks.count = seatStickOf.length;
-  seatStickOf.forEach((i, j) => seatSticks.setColorAt(j, seatColors[seatedShade[i]!]));
+  seatStickOf.forEach((i, j) => seatSticks.setColorAt(j, stickColor(seatedShade[i]!)));
   function writeSeated(hideAt: THREE.Vector3[]) {
     const hiddenAt = (p: THREE.Vector3) => hideAt.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.5 && Math.abs(p.y - (q.y - SEATED_EYE)) < 0.3);
     seatedSpots.forEach((p, i) => {
@@ -338,7 +347,7 @@ export function mountSeatView(
     });
     seatSticks.instanceMatrix.needsUpdate = true;
   }
-  seatedSpots.forEach((_, i) => seated.setColorAt(i, toneOf(i, 6)));
+  seatedSpots.forEach((_, i) => seated.setColorAt(i, crowdTint(i, 6, seatedShade[i])));
   writeSeated([]);
   scene.add(seated, seatSticks);
 
@@ -384,6 +393,29 @@ export function mountSeatView(
     spot.target.position.set(x * 0.6, STAGE_H, -STAGE_D / 2 + 1);
     stage.add(spot, spot.target);
   }
+  // 객석으로 번지는 무대 빛: 무대 앞 위쪽 한 점에서 홀 전체로(거리 감쇠 없이). 무대를 보는 얼굴 쪽이 밝고 등은 어둡다
+  const wash = new THREE.PointLight(C.light, 0.95, 0, 0);
+  wash.position.set(0, STAGE_H + 5, -STAGE_D / 2);
+  stage.add(wash);
+  // 조명기: 큰 무대는 트러스에, 작은 무대는 무대 위 천장에 줄지어 단 등(색 면만, 빛 번짐 없음)과 가는 빛줄기
+  const lampMat = keep(new THREE.MeshBasicMaterial({ color: C.light }));
+  const beamMat = keep(new THREE.MeshBasicMaterial({ color: C.light, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
+  const lampGeo = keep(new THREE.SphereGeometry(Math.min(0.22, Math.max(0.09, STAGE_W / 100)), 8, 6));
+  const lampY = STAGE_W >= 18 && !map.noFloor ? screenY + 3.75 * sk - 0.4 : (map.noFloor ? 9 : 5) + 0.6;
+  const lampN = Math.max(3, Math.round(STAGE_W / 3));
+  for (let i = 0; i < lampN; i++) {
+    const x = (i / (lampN - 1) - 0.5) * (STAGE_W * 0.86);
+    const lamp = new THREE.Mesh(lampGeo, lampMat);
+    lamp.position.set(x, lampY, STAGE_D / 2 - 1.2);
+    stage.add(lamp);
+    // 빛줄기: 등에서 무대 앞쪽 바닥으로 벌어지는 원뿔
+    const to = new THREE.Vector3(x * 0.55, STAGE_H, -STAGE_D / 2 + 1.2);
+    const len = lamp.position.distanceTo(to);
+    const cone = new THREE.Mesh(keep(new THREE.ConeGeometry(len * 0.085, len, 14, 1, true)), beamMat);
+    cone.position.copy(lamp.position).lerp(to, 0.5);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lamp.position.clone().sub(to).normalize());
+    stage.add(cone);
+  }
   const runway = new THREE.Group();
   const walk = new THREE.Mesh(keep(new THREE.BoxGeometry(2.5, 1.2, RUNWAY_L)), stageMat);
   walk.position.set(0, 0.6, -STAGE_D / 2 - RUNWAY_L / 2);
@@ -417,6 +449,9 @@ export function mountSeatView(
     spot.target.position.set(Math.cos(a) * 2.5, STAGE_H, Math.sin(a) * 2.5);
     centerStage.add(spot, spot.target);
   }
+  const cWash = new THREE.PointLight(C.light, 0.95, 0, 0);
+  cWash.position.set(0, STAGE_H + 7, 0);
+  centerStage.add(cWash);
   const centerPerformer = new THREE.Mesh(performerGeo, performerMat);
   centerPerformer.position.set(0, STAGE_H, 0);
   centerStage.add(centerPerformer);
@@ -471,12 +506,12 @@ export function mountSeatView(
     }
     crowdSpots = pts;
     crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
-    pts.forEach((_, i) => crowd!.setColorAt(i, toneOf(i, 7)));
     const fShade = paint ? paint.floor : 2;
+    pts.forEach((_, i) => crowd!.setColorAt(i, crowdTint(i, 7, fShade)));
     crowdStickOf = fShade == null || !sticks ? [] : pts.map((_, i) => i).filter((i) => hash01(i, 12) < 0.42);
     crowdSticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, crowdStickOf.length));
     crowdSticks.count = crowdStickOf.length;
-    if (fShade != null) crowdStickOf.forEach((_, j) => crowdSticks!.setColorAt(j, seatColors[fShade]));
+    if (fShade != null) crowdStickOf.forEach((_, j) => crowdSticks!.setColorAt(j, stickColor(fShade)));
     writeCrowd([]);
     scene.add(crowd, crowdSticks);
   }
@@ -762,6 +797,8 @@ export function mountSeatView(
       controls.enabled = false;
       labels.visible = mode === 'overview';
       ceiling.visible = mode === 'seat';
+      // 전체 보기는 배치를 읽는 화면이라 밝게(객석 조명을 켠 것처럼), 자리 보기는 공연 중처럼 어둡게
+      hemi.intensity = mode === 'seat' ? 0.62 : 1.15;
       if (spot == null) {
         cmp = null;
         writeSeated([]);
