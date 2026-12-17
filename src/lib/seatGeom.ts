@@ -134,14 +134,17 @@ export function stageFocus(map: SeatMap, dir: StageDir): Vec {
   if (f.center) return f.pos;
   return [f.pos[0] + f.fwd[0] * (STAGE_D / 2 - 1.5), f.pos[1] + f.fwd[1] * (STAGE_D / 2 - 1.5)];
 }
-// 무대 정면에서 100도 넘게 돌아간 곳 = 무대 뒤
-export function isBehindAt(map: SeatMap, dir: StageDir, p: Vec) {
+// 무대 정면에서 돌아간 각도(도). 100도를 넘으면 무대 옆(시야제한석으로 파는 자리), 135도를 넘으면 무대 뒤
+export const SIDE_DEG = 100, BEHIND_DEG = 135;
+export function stageAngleAt(map: SeatMap, dir: StageDir, p: Vec) {
   const f = stageFrame(map, dir);
-  if (f.center) return false;
+  if (f.center) return 0;
   const vx = p[0] - f.pos[0], vz = p[1] - f.pos[1];
   const cos = (vx * f.fwd[0] + vz * f.fwd[1]) / (Math.hypot(vx, vz) || 1);
-  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI > 100;
+  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
 }
+export const isBehindAt = (map: SeatMap, dir: StageDir, p: Vec) => stageAngleAt(map, dir, p) > BEHIND_DEG;
+export const isSideAt = (map: SeatMap, dir: StageDir, p: Vec) => { const a = stageAngleAt(map, dir, p); return a > SIDE_DEG && a <= BEHIND_DEG; };
 // 플로어에서 무대 앞 펜스 뒤 ~ 플로어 끝까지를 앞·가운데·뒤로 나눈 지점
 // 본무대 앞 플로어: 무대 가운데에서 앞 방향으로 s0(펜스 뒤) ~ s1(플로어 끝)
 export function floorRun(map: SeatMap, dir: StageDir): { s0: number; s1: number } {

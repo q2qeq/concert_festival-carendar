@@ -20,7 +20,7 @@ import {
 export type { SeatSection, SeatMap, Row, StageDir, Spot, FloorPoint } from './seatGeom';
 export { rowsOf } from './seatGeom';
 
-export interface ViewInfo { main: number; thrust: number | null; behind: boolean }
+export interface ViewInfo { main: number; thrust: number | null; behind: boolean; side: boolean }
 export interface SeatViewHandle {
   select(spot: Spot, row: Row): void;
   setStage(dir: StageDir, thrust: boolean): void;
@@ -42,7 +42,8 @@ const SEATED_EYE = 1.15;
 const STANDING_EYE = 1.6;
 const FOV = 55;
 const ZOOM = 3;
-const BEHIND_DEG = 100;
+const BEHIND_DEG = 135; // seatGeom의 BEHIND_DEG와 같다
+const SIDE_DEG = 100;
 const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 // 인덱스로 정해지는 난수: 같은 자리에는 늘 같은 키의 관객
 const hash01 = (i: number, salt: number) => {
@@ -597,11 +598,12 @@ export function mountSeatView(
     stageFocus.copy(mainPerformer.getWorldPosition(new THREE.Vector3())).setY(STAGE_H + 1.5);
   }
   const worldOf = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
-  const behindAt = (p: THREE.Vector3) => {
-    if (currentStage === 'center') return false;
+  const angleAt = (p: THREE.Vector3) => {
+    if (currentStage === 'center') return 0;
     const v = p.clone().sub(stageCenter).setY(0);
-    return THREE.MathUtils.radToDeg(v.angleTo(stageForward)) > BEHIND_DEG;
+    return THREE.MathUtils.radToDeg(v.angleTo(stageForward));
   };
+  const behindAt = (p: THREE.Vector3) => angleAt(p) > BEHIND_DEG;
 
   // 카메라
   const controls = new OrbitControls(camera, el);
@@ -661,7 +663,8 @@ export function mountSeatView(
     const behind = behindAt(eye);
     const main = eye.distanceTo(worldOf(currentStage === 'center' ? centerPerformer : mainPerformer).setY(STAGE_H + 1.5));
     const thrust = thrustOn && currentStage !== 'center' ? eye.distanceTo(worldOf(tipPerformer).setY(1.2 + 1.5)) : null;
-    return { main, thrust, behind };
+    const ang = angleAt(eye);
+    return { main, thrust, behind, side: ang > SIDE_DEG && ang <= BEHIND_DEG };
   }
 
   const currentLook = new THREE.Vector3();

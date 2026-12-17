@@ -6,7 +6,7 @@
 // 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatGeom';
 import seatViews from '../data/seatviews.json';
-import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt, floorSpot } from '../lib/seatGeom';
+import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt, isSideAt, floorSpot } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Layout {
@@ -111,7 +111,7 @@ const secRows = [...map.sections].sort((a, b) => a.floor - b.floor || a.no - b.n
     no: s.no,
     where: `${tierName(s.floor)} ${s.name ?? s.no}${unitOf(s.name)}`,
     rows: `약 ${n}열`,
-    dist: behind ? '무대 뒤' : `${r1(dist3(first))}~${r1(dist3(last))}m`,
+    dist: behind ? '무대 뒤' : `${r1(dist3(first))}~${r1(dist3(last))}m${isSideAt(map, tableStage, [first[0], first[2]]) ? ' · 무대 옆' : ''}`,
     grade: gradeList.length ? (names.length ? names.join('·') : '미판매') : '',
   };
 });
@@ -479,7 +479,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   import type { Row, StageDir, Spot, FloorPoint } from '../lib/seatGeom';
   import type { SeatViewHandle, ViewInfo } from '../lib/seatView3d';
   import { mountSeatMap, type SeatMapHandle } from '../lib/seatMap2d';
-  import { gradeAt, floorDepthT, floorSpot as floorSpotAt, TIP_R } from '../lib/seatGeom';
+  import { gradeAt, floorDepthT, floorSpot as floorSpotAt, TIP_R, stageAngleAt } from '../lib/seatGeom';
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
@@ -561,7 +561,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         sizeBox.hidden = true;
         return;
       }
-      const d = (v: ViewInfo | null) => (!v ? '' : v.behind ? '무대 뒤 · 공연마다 미판매·시야제한' : `본무대 ${range(v.main)} (추정)`);
+      const d = (v: ViewInfo | null) => (!v ? '' : v.behind ? '무대 뒤 · 공연마다 미판매·시야제한' : `본무대 ${range(v.main)} (추정)${v.side ? ' · 무대 옆' : ''}`);
       const dThrust = (v: ViewInfo | null) => (!v || v.behind || v.thrust == null ? '' : ` · 돌출무대 끝 ${range(v.thrust)}`);
       if (cmp) {
         capWhere.textContent = `A ${spotName(cmp.spot)} ${rowName(cmp.spot, cmp.row)}  ↔  B ${spotName()} ${rowName()}`;
@@ -994,6 +994,31 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     if (h0.vs && h0.spot != null) cmp = { spot: h0.vs.spot as Exclude<Spot, null>, row: h0.vs.row, info: null };
     spot = h0.spot;
     row = h0.row;
+    // 공연 페이지는 전체 보기 대신 대표 자리에서 시작한다: 가장 많이 파는 등급에서 무대 정면에 가장 가까운 구역의 가운데 열.
+    // 누르지 않아도 '이 공연이 이 자리에서 이렇게 보인다'가 먼저 보인다(주소에 자리가 있으면 그 자리).
+    if (spot == null && eventId) {
+      const facing = (s: { mid: [number, number] }) => stageAngleAt(map, dir.value as StageDir, s.mid);
+      const front = map.sections.filter((s: { mid: [number, number] }) => facing(s) <= 100);
+      if (!map.sections.length) { spot = floorSpot; row = 'mid'; }
+      else if (gradeInfo) {
+        const byGrade = gradeInfo.list
+          .map((g: { bands: { sections: number[]; from?: number; to?: number }[] }) => ({ g, secs: front.filter((s: { no: number }) => g.bands.some((b) => b.sections.includes(s.no))) }))
+          .filter((x: { secs: unknown[] }) => x.secs.length)
+          .sort((a: { secs: unknown[] }, b: { secs: unknown[] }) => b.secs.length - a.secs.length)[0];
+        if (byGrade) {
+          const sec = [...byGrade.secs].sort((a, b) => facing(a) - facing(b))[0];
+          const band = byGrade.g.bands.find((b: { sections: number[] }) => b.sections.includes(sec.no))!;
+          const n = rowsBySection[sec.no];
+          spot = sec.no;
+          row = Math.max(1, Math.round(((band.from ?? 0) + (band.to ?? 1)) / 2 * n));
+        }
+      } else if (front.length) {
+        const low = Math.min(...front.map((s: { floor: number }) => s.floor));
+        const sec = front.filter((s: { floor: number }) => s.floor === low).sort((a: { mid: [number, number] }, b: { mid: [number, number] }) => facing(a) - facing(b))[0];
+        spot = sec.no;
+        row = Math.ceil(rowsBySection[sec.no] / 2);
+      }
+    }
     render();
     if (h0.spot != null) {
       root.scrollIntoView({ block: 'start' });
