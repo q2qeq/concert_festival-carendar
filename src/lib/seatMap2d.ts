@@ -2,6 +2,8 @@
 // - 예매처 좌석표처럼 본무대가 위로 오게 돌려 그린다(가운데 무대면 배치도 그대로).
 // - 구역을 누르면 누른 깊이로 열을 정한다(구역 앞 가장자리 = 1열, 뒤 = 마지막 열).
 // - 플로어를 누르면 그 지점에 선다(무대·펜스 위는 무시).
+// - 1층 위로 걸친 발코니(2·3층)는 3D에선 실제 자리(겹침)에 두고, 좌석표에선 구역의 mapShift(m)만큼 비켜 그린다
+//   (예매처 배치도처럼 층을 따로 보이게). 누르기·표시도 비켜 그린 모양 기준.
 // 단위는 m. 월드 좌표: x 오른쪽, z 아래(배치도 위쪽 = −z).
 import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade, Vec } from './seatGeom';
 import {
@@ -33,8 +35,19 @@ export function mountSeatMap(
 ): SeatMapHandle {
   useStageSize(map);
   const tierIdx = new Map([...new Set(map.sections.map((x) => x.floor))].sort((a, b) => a - b).map((f, i) => [f, i]));
-  const R = map.outer + 1;
+  // 좌석표에 그리는 구역 모양: mapShift가 있으면 비켜 놓은 사본
+  const shown = new Map<number, SeatSection>();
+  for (const s of map.sections) {
+    const d = (s as SeatSection & { mapShift?: Vec }).mapShift;
+    if (!d) { shown.set(s.no, s); continue; }
+    const mv = (p: Vec): Vec => [p[0] + d[0], p[1] + d[1]];
+    shown.set(s.no, { ...s, front: s.front.map(mv), back: s.back.map(mv), mid: mv(s.mid) });
+  }
+  const disp = (s: SeatSection) => shown.get(s.no)!;
   const [cx, cz] = map.center;
+  // 비켜 그린 층의 이름이 왼쪽에 붙으므로 그만큼 여유
+  const R = (Math.max(map.outer, ...[...shown.values()].flatMap((s) => [...s.front, ...s.back]).map((p) => Math.hypot(p[0] - cx, p[1] - cz) + 2)) + 1) * (shown.size && [...shown.values()].some((x, i) => x !== map.sections[i]) ? 1.08 : 1);
+  const U = R / 55; // 글자·표시 크기 배율(KSPO DOME 크기 = 1). 작은 홀에서 글자가 구역을 덮지 않게
   let rot = 0; // 화면 회전(라디안): 본무대가 위로 오게
   let st: SeatMapState | null = null;
   const clipSeq = Math.random().toString(36).slice(2, 8);
@@ -54,6 +67,7 @@ export function mountSeatMap(
   svg.setAttribute('viewBox', `${-R} ${-R} ${2 * R} ${2 * R}`);
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', '좌석표');
+  svg.style.setProperty('--u', U.toFixed(3));
   host.append(svg);
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent: Element = svg) => {
     const e = document.createElementNS(NS, tag);
@@ -67,6 +81,9 @@ export function mountSeatMap(
   const gStage = el('g', { class: 'sm-stage' });
   const gSecs = el('g', { class: grades ? 'has-grades' : '' });
   const gMarks = el('g', { 'pointer-events': 'none' });
+  const gTiers = el('g', { 'pointer-events': 'none' });
+  // 비켜 그린 층에는 층 이름을 붙인다(어느 층인지 바로 보이게)
+  const shiftedFloors = [...new Set(map.sections.filter((x) => (x as SeatSection & { mapShift?: Vec }).mapShift).map((x) => x.floor))];
 
   const floorAttrs = map.noFloor ? { class: 'sm-floor', 'pointer-events': 'none' } : { class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' };
   const floor: SVGElement = map.floor.shape === 'circle'
@@ -152,8 +169,9 @@ export function mountSeatMap(
       const t = r === 'front' ? 0 : r === 'back' ? 1 : 0.5;
       return floorSpot(map, st!.stage, t, st!.thrust ? TIP_R + 2.2 : 0);
     }
-    const s = map.sections.find((x) => x.no === sp);
-    if (!s) return null;
+    const s0 = map.sections.find((x) => x.no === sp);
+    if (!s0) return null;
+    const s = disp(s0);
     const n = rowsOf(map, s);
     const k = typeof r === 'number' ? Math.min(Math.max(r, 1), n) : Math.ceil(n / 2);
     return sectionPoint(s, 0.5, (k - 0.55) / n);
@@ -162,7 +180,7 @@ export function mountSeatMap(
   function mark(p: Vec | null, label: string, cls: string) {
     if (!p) return;
     const q = W2S(p);
-    el('circle', { cx: f(q[0]), cy: f(q[1]), r: 1.6, class: `sm-mark ${cls}` }, gMarks);
+    el('circle', { cx: f(q[0]), cy: f(q[1]), r: f(1.6 * U), class: `sm-mark ${cls}` }, gMarks);
     if (label) {
       const t = el('text', { x: f(q[0]), y: f(q[1]), class: `sm-mark-label ${cls}`, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gMarks);
       t.textContent = label;
@@ -181,13 +199,13 @@ export function mountSeatMap(
     } else floor.setAttribute('d', pathOf(map.floor.pts));
     for (const s of map.sections) {
       const { path, text } = secEls.get(s.no)!;
-      path.setAttribute('d', pathOf(sectionPolygon(s)));
+      path.setAttribute('d', pathOf(sectionPolygon(disp(s))));
       const picked = st.spot === s.no;
       const isA = st.cmp?.spot === s.no;
       const unsold = !!grades && bandsOf(grades.list, s.no).length === 0;
       path.setAttribute('class', `sm-sec${grades ? '' : ` t${tierIdx.get(s.floor)! % 2 === 0 ? 2 : 3}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
       path.setAttribute('aria-pressed', String(picked));
-      const [tx, ty] = W2S(s.mid);
+      const [tx, ty] = W2S(disp(s).mid);
       text.setAttribute('x', f(tx));
       text.setAttribute('y', f(ty));
       text.setAttribute('class', `sm-no${picked && !grades ? ' is-picked' : ''}${!unsold ? ' on-color' : ''}${unsold ? ' is-unsold' : ''}`);
@@ -196,7 +214,7 @@ export function mountSeatMap(
     if (grades) {
       for (const s of map.sections) {
         for (const b of bandsOf(grades.list, s.no)) {
-          el('path', { d: pathOf(bandPoly(s, b.from, b.to)), class: `sm-band g${grades.shade[b.name] ?? 4}` }, gBands);
+          el('path', { d: pathOf(bandPoly(disp(s), b.from, b.to)), class: `sm-band g${grades.shade[b.name] ?? 4}` }, gBands);
         }
       }
     }
@@ -226,6 +244,13 @@ export function mountSeatMap(
       }
     }
     drawStage();
+    gTiers.replaceChildren();
+    for (const fl of shiftedFloors) {
+      const pts = map.sections.filter((x) => x.floor === fl && (x as SeatSection & { mapShift?: Vec }).mapShift).flatMap((x) => sectionPolygon(disp(x))).map(W2S);
+      const x0 = Math.min(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1]));
+      const t = el('text', { x: f(x0 - 1 * U), y: f(y0 + 1.6 * U), class: 'sm-tier', 'text-anchor': 'end' }, gTiers);
+      t.textContent = tierName(fl);
+    }
     gMarks.replaceChildren();
     if (st.cmp) mark(spotXY(st.cmp.spot, st.cmp.row), 'A', 'is-a');
     if (st.spot != null) mark(spotXY(st.spot, st.row), st.cmp ? 'B' : '', 'is-b');
@@ -237,7 +262,9 @@ export function mountSeatMap(
     if (!ctm || !st) return;
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     const w = S2W([pt.x, pt.y]);
-    for (const s of map.sections) {
+    // 위층(비켜 그린 구역)부터 본다
+    for (const s0 of [...map.sections].sort((a, b) => b.floor - a.floor)) {
+      const s = disp(s0);
       if (!pointInPoly(w, sectionPolygon(s))) continue;
       const n = rowsOf(map, s);
       onPick(s.no, Math.min(n, Math.max(1, Math.ceil(depthOf(s, w) * n))));

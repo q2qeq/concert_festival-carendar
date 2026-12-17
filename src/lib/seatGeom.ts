@@ -17,6 +17,7 @@ export interface SeatSection {
   front: Vec[];
   back: Vec[];
   h: [number, number]; // 첫 줄·마지막 줄 바닥 높이(m)
+  mapShift?: Vec; // 좌석표(2D)에서만 비켜 그리는 거리(m). 1층 위로 걸친 발코니용
   mid: Vec; // 구역 가운데(좌석표 번호·각도 계산용)
 }
 export interface StageAnchor { x: number; z: number; face: number; label?: string }
@@ -250,7 +251,7 @@ interface PolyRaw {
   sections: (Omit<SeatSection, 'mid'> & { mid?: Vec })[];
 }
 // 간단 표기: 예매처 배치도를 보고 빨리 만드는 모형(2026-12-17). 좌석 수·열 수는 넓이에서 어림한다(seatsEstimated).
-//   px: { scale, origin: [x, y] } → 아래 좌표를 배치도 그림 픽셀로 적는다(m = (픽셀 − origin) × scale).
+//   px: { scale, scaleZ?, origin: [x, y] } → 아래 좌표를 배치도 그림 픽셀로 적는다(m = (픽셀 − origin) × scale).
 //     floor.rect·stages.x/z·sections 좌표 모두. 배치도 캡처에서 바로 읽어 적으면 된다.
 //   floor: { rect: [x0, z0, x1, z1] }  → 네모 플로어
 //   sections[]: { names: ['A', 'B'], rect: [x0, z0, x1, z1], floor: 1, h: [0.3, 3], gap?: 1 }
@@ -258,13 +259,17 @@ interface PolyRaw {
 //     앞 가장자리. 다르면 face: 'top'|'bottom'|'left'|'right'로 앞 변을 정한다.
 //   sections[]: { names: [...], arc: [cx, cz, r0, r1, a0, a1], floor, h }  → 부채꼴(각도 0 = 배치도 위, 시계 방향), r0이 앞.
 //   sections[]: { name, front: [[x, z], …], back: [[x, z], …], floor, h }  → 사다리꼴 등(no·seats 없이 적으면 채운다).
+//   mapShift: [dx, dz] → 좌석표(2D)에서만 비켜 그린다. 1층 위로 걸친 발코니는 3D엔 실제 자리, 좌석표엔 따로.
 //   이름이 숫자면 그 숫자가 구역 번호가 된다.
-type Shorthand = { face?: 'top' | 'bottom' | 'left' | 'right'; names?: (string | number)[]; name?: string | number; rect?: [number, number, number, number]; arc?: [number, number, number, number, number, number]; front?: Vec[]; back?: Vec[]; no?: number; floor: number; h: [number, number]; gap?: number; block?: string; seats?: number; box?: boolean };
+type Shorthand = { mapShift?: Vec; face?: 'top' | 'bottom' | 'left' | 'right'; names?: (string | number)[]; name?: string | number; rect?: [number, number, number, number]; arc?: [number, number, number, number, number, number]; front?: Vec[]; back?: Vec[]; no?: number; floor: number; h: [number, number]; gap?: number; block?: string; seats?: number; box?: boolean };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function expandShorthand(raw: any) {
-  const px = raw.px as { scale: number; origin: [number, number] } | undefined;
-  const P = (p: Vec): Vec => (px ? [+((p[0] - px.origin[0]) * px.scale).toFixed(2), +((p[1] - px.origin[1]) * px.scale).toFixed(2)] : p);
+  // scaleZ: 그림이 앞뒤로 눌려 그려진 경우(극장 배치도에 흔하다) 세로 축척을 따로
+  const px = raw.px as { scale: number; scaleZ?: number; origin: [number, number] } | undefined;
+  const SZ = px ? px.scaleZ ?? px.scale : 1;
+  const P = (p: Vec): Vec => (px ? [+((p[0] - px.origin[0]) * px.scale).toFixed(2), +((p[1] - px.origin[1]) * SZ).toFixed(2)] : p);
   const L = (v: number) => (px ? v * px.scale : v);
+  const L2 = (v: Vec): Vec => (px ? [v[0] * px.scale, v[1] * SZ] : v);
   const R4 = (r: number[]) => { const a = P([r[0], r[1]]), b = P([r[2], r[3]]); return [a[0], a[1], b[0], b[1]] as [number, number, number, number]; };
   let floor = raw.floor;
   if (floor?.rect) { const [x0, z0, x1, z1] = R4(floor.rect); floor = { shape: 'poly', pts: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] }; }
@@ -325,7 +330,7 @@ function expandShorthand(raw: any) {
       }
     }
     pieces.forEach((p, i) => {
-      const sec = { ...takeNo(names[i]), floor: s.floor, block: s.block ?? names[i], h: s.h, box: s.box, front: p.front, back: p.back, seats: 0 } as SeatSection;
+      const sec = { ...takeNo(names[i]), floor: s.floor, block: s.block ?? names[i], h: s.h, box: s.box, front: p.front, back: p.back, seats: 0, ...(s.mapShift ? { mapShift: L2(s.mapShift) } : {}) } as SeatSection;
       const rows = Math.max(1, Math.round(sectionDepth(sec) / ROW_DEPTH));
       sec.seats = s.seats ?? Math.max(10, Math.round((sectionWidth(sec) / SEAT_W) * rows * 0.9 / 10) * 10);
       out.push(sec);

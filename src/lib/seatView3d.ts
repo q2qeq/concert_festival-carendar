@@ -254,7 +254,8 @@ export function mountSeatView(
     g.textBaseline = 'middle';
     g.fillText(text, 32, 34);
     const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: keep(new THREE.CanvasTexture(c)), depthTest: false, transparent: true })));
-    sp.scale.set(3.6, 3.6, 1);
+    const k = Math.min(1, Math.max(0.35, map.outer / 55)); // 작은 홀에선 구역 이름을 작게
+    sp.scale.set(3.6 * k, 3.6 * k, 1);
     return sp;
   }
 
@@ -267,7 +268,7 @@ export function mountSeatView(
     scene.add(mesh);
     meshes.set(s.no, mesh);
     const sp = labelSprite(s.name ?? String(s.no));
-    sp.position.copy(v3(s.mid, (s.h[0] + s.h[1]) / 2 + 2));
+    sp.position.copy(v3(s.mid, (s.h[0] + s.h[1]) / 2 + 2 * Math.min(1, Math.max(0.35, map.outer / 55))));
     labels.add(sp);
   }
   scene.add(labels);
@@ -354,22 +355,32 @@ export function mountSeatView(
   const face = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
   const centerFace = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
   // BoxGeometry 면 순서: +x, -x, +y, -y, +z, -z
-  const screenY = STAGE_H + 6;
-  const screen = new THREE.Mesh(keep(new THREE.BoxGeometry(16, 7, 0.6)), [backMat, backMat, backMat, backMat, backMat, face]);
+  // 전광판 크기는 무대 폭에 맞춘다. 극장형(noFloor)과 작은 무대(폭 18m 미만)는 전광판 없이 조명만
+  const sw = Math.min(16, STAGE_W * 0.72), sk = sw / 16;
+  const screenY = STAGE_H + Math.max(3.2, 6 * sk);
+  const screen = new THREE.Mesh(keep(new THREE.BoxGeometry(sw, 7 * sk, 0.6)), [backMat, backMat, backMat, backMat, backMat, face]);
   screen.position.set(0, screenY, STAGE_D / 2 - 0.4);
-  stage.add(screen);
-  const trussGeo = keep(new THREE.BoxGeometry(0.5, screenY + 3.5, 0.5));
-  for (const x of [-8.6, 8.6]) {
+  const trussGeo = keep(new THREE.BoxGeometry(0.5, screenY + 3.5 * sk, 0.5));
+  const rig = new THREE.Group();
+  for (const x of [-(sw / 2 + 0.6), sw / 2 + 0.6]) {
     const leg = new THREE.Mesh(trussGeo, stageMat);
-    leg.position.set(x, (screenY + 3.5) / 2, STAGE_D / 2 - 0.4);
-    stage.add(leg);
+    leg.position.set(x, (screenY + 3.5 * sk) / 2, STAGE_D / 2 - 0.4);
+    rig.add(leg);
   }
-  const beam = new THREE.Mesh(keep(new THREE.BoxGeometry(17.7, 0.5, 0.5)), stageMat);
-  beam.position.set(0, screenY + 3.75, STAGE_D / 2 - 0.4);
-  stage.add(beam);
-  for (const x of [-7, 0, 7]) {
+  const beam = new THREE.Mesh(keep(new THREE.BoxGeometry(sw + 1.7, 0.5, 0.5)), stageMat);
+  beam.position.set(0, screenY + 3.75 * sk, STAGE_D / 2 - 0.4);
+  rig.add(beam);
+  if (!map.noFloor && STAGE_W >= 18) stage.add(screen, rig); // 클럽·소극장 무대엔 대형 전광판이 없다
+  else {
+    // 전광판 대신 무대 뒷벽(무대가 허공에 뜬 것처럼 보이지 않게)
+    const wallH = map.noFloor ? 9 : 5;
+    const back = new THREE.Mesh(keep(new THREE.BoxGeometry(STAGE_W + 2, wallH, 0.4)), backMat);
+    back.position.set(0, wallH / 2, STAGE_D / 2 + 0.2);
+    stage.add(back);
+  }
+  for (const x of [-sw * 0.44, 0, sw * 0.44]) {
     const spot = new THREE.SpotLight(C.light, 2.2, 40, THREE.MathUtils.degToRad(28), 0.6, 0);
-    spot.position.set(x, screenY + 3.4, -1);
+    spot.position.set(x, screenY + 3.4 * sk, -1);
     spot.target.position.set(x * 0.6, STAGE_H, -STAGE_D / 2 + 1);
     stage.add(spot, spot.target);
   }

@@ -147,7 +147,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         {map.stageOrder.map((k) => <option value={k} selected={tableStage === k}>{stageName(k)}</option>)}
       </select>
     </label>
-    <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout}>돌출무대</button>
+    <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout || !!(map as { noFloor?: boolean }).noFloor || !map.stageOrder.some((k) => k !== 'center')}>돌출무대</button>
   </div>
   <div class="sv3-info" data-sv3-info hidden>
     <table class="sv3-cmp" data-sv3-cmptable hidden>
@@ -189,17 +189,18 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-floor.is-picked) { fill: var(--card); }
   /* 눌러서 생기는 브라우저 기본 초점 테두리(주황)는 숨기고, 키보드 초점만 크림색 선으로 */
   .sv3-map :global(.sm-floor:focus), .sv3-map :global(.sm-sec:focus) { outline: none; }
-  .sv3-map :global(.sm-floor:focus-visible), .sv3-map :global(.sm-sec:focus-visible) { stroke: var(--fg); stroke-width: 0.5; }
+  .sv3-map :global(.sm-floor:focus-visible), .sv3-map :global(.sm-sec:focus-visible) { stroke: var(--fg); stroke-width: calc(0.5px * var(--u, 1)); }
   .sv3-map :global(.sm-sec) { fill: var(--line-2); cursor: pointer; transition: fill 0.12s; }
   .sv3-map :global(.sm-sec.is-box) { fill: var(--line); }
   .sv3-map :global(.sm-sec:hover), .sv3-map :global(.sm-sec:focus-visible) { fill: var(--muted); outline: none; }
   .sv3-map :global(.sm-sec.is-behind) { opacity: 0.38; }
   .sv3-map :global(.sm-sec.is-picked) { fill: var(--fg-2); opacity: 1; }
   .sv3-map :global(.sm-sec.is-a) { fill: var(--fg-3); opacity: 1; }
-  .sv3-map :global(.sm-no) { fill: var(--fg-2); font-size: 2.7px; font-weight: 600; pointer-events: none; }
+  .sv3-map :global(.sm-no) { fill: var(--fg-2); font-size: calc(2.7px * var(--u, 1)); font-weight: 600; pointer-events: none; }
   .sv3-map :global(.sm-no.is-picked) { fill: var(--ink); }
   .sv3-map :global(.sm-stage) { fill: var(--fg-3); pointer-events: none; }
-  .sv3-map :global(.sm-stage-label) { fill: var(--ink); font-size: 3px; font-weight: 700; }
+  .sv3-map :global(.sm-tier) { fill: var(--fg-3); font-size: calc(2.4px * var(--u, 1)); font-weight: 600; }
+  .sv3-map :global(.sm-stage-label) { fill: var(--ink); font-size: calc(3px * var(--u, 1)); font-weight: 700; }
   /* 가격 등급: 띠를 밝기 단계로 칠하고, 구역 모양은 위에서 누르기·올리기·선택만 맡는다 */
   .sv3-map :global(.g0) { fill: var(--seat-1); }
   .sv3-map :global(.g1) { fill: var(--seat-2); }
@@ -219,11 +220,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
   .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--bg-deep); }
-  .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; stroke: var(--fg); stroke-width: 0.7; }
+  .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; stroke: var(--fg); stroke-width: calc(0.7px * var(--u, 1)); }
   .sv3-map :global(.sm-no.on-light) { fill: var(--ink); }
   .sv3-map :global(.sm-no.on-color) { fill: var(--ink); }
   .sv3-map :global(.sm-no.is-unsold) { fill: var(--faint); }
-  .sv3-map :global(.sm-mark) { fill: var(--bg); stroke: var(--fg); stroke-width: 0.5; }
+  .sv3-map :global(.sm-mark) { fill: var(--bg); stroke: var(--fg); stroke-width: calc(0.5px * var(--u, 1)); }
   .sv3-map :global(.sm-mark.is-b) { fill: var(--fg); stroke: var(--bg); }
   .sv3-map :global(.sm-mark-label) { font-size: 2.1px; font-weight: 700; fill: var(--fg); }
   .sv3-map :global(.sm-mark-label.is-b) { fill: var(--ink); }
