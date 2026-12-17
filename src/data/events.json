@@ -10054,7 +10054,7 @@
     "aliases": [
       "히어로 락 페스티벌"
     ],
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "officialSns": [
       {
         "label": "히어로 락 페스티벌 인스타그램",
@@ -10124,7 +10124,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-09",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "facts": {
       "runningTime": "120분",
       "age": "만 8세 이상",
@@ -10629,7 +10629,7 @@
     },
     "saleState": "open",
     "saleCheckedAt": "2026-12-11",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "signatureSong": {
       "title": "…恋に落ちたら",
       "videoId": "4TLlnTKeEqI",
@@ -10714,7 +10714,7 @@
     "seoTitle": "론 브랜튼 재즈 크리스마스 수원 12/19 경기아트센터 소극장",
     "seoDescription": "재즈 보컬리스트 론 브랜튼의 재즈 크리스마스 수원 공연이 12월 19일 경기아트센터 소극장에서 열려요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-14"
+    "merchCheckedAt": "2026-12-17"
   },
   {
     "id": "night-hike-tours-seoul-2026-12",
@@ -10922,7 +10922,7 @@
     "seoTitle": "틱톡 '마법의 융단' 카와사키 타카야 12월 20일 예스24 라이브홀",
     "seoDescription": "2020년 틱톡에서 퍼진 '마법의 융단'의 카와사키 타카야가 12월 20일 예스24 라이브홀에서 단독 내한 공연을 해요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "funFacts": [
       "2023년 넷플릭스 시리즈 '너에게 닿기를(君に届け)' 주제가 '愛の歌'를 불렀어요."
     ],
@@ -10997,7 +10997,7 @@
     "seoTitle": "박진영 크리스마스 콘서트 WET 올림픽홀 12/24~26 사흘",
     "seoDescription": "7월 싱글과 같은 이름의 박진영 크리스마스 콘서트 WET, 12월 24~26일 올림픽홀. 플로어 가·나·다 지정석과 1층 SR석, 2층 R·S석에서 본 무대를 구역별 3D 시야로 담았어요.",
     "seoWrittenAt": "2026-12-17",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "stageLayout": {
       "stage": "main",
       "thrust": false,
@@ -11151,6 +11151,10 @@
       {
         "label": "2026 대구힙합페스티벌 - 멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213665"
+      },
+      {
+        "label": "2026 대구힙합페스티벌 공식 굿즈 공개 - 공식 인스타그램(2026.12.15)",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/"
       }
     ],
     "shuttleBus": [
@@ -11193,11 +11197,68 @@
     "aliases": [
       "대구힙합페스티벌"
     ],
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "officialSns": [
       {
         "label": "대구힙합페스티벌 인스타그램",
         "url": "https://www.instagram.com/daeguhiphop/"
+      }
+    ],
+    "merch": [
+      {
+        "label": "대구티 (BLACK / WHITE)",
+        "price": "29,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "2026 신상"
+      },
+      {
+        "label": "반다나",
+        "price": "13,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "2026 신상"
+      },
+      {
+        "label": "슬로건 (BLACK / WHITE)",
+        "price": "10,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "2026 신상"
+      },
+      {
+        "label": "헤어밴드",
+        "price": "5,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "재발매 · 정가 6,000원"
+      },
+      {
+        "label": "양말",
+        "price": "5,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "재발매 · 정가 6,000원"
+      },
+      {
+        "label": "아이러브 대구 힙합 티",
+        "price": "25,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "재발매 · 정가 29,000원 · 2종 중 택1 · M~3XL"
+      },
+      {
+        "label": "HDEX 대구모자",
+        "price": "25,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "HDEX 콜라보 · 정가 39,000원 · 4종 중 택1"
+      },
+      {
+        "label": "HDEX 대구티",
+        "price": "25,000원",
+        "url": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/",
+        "note": "HDEX 콜라보 · 정가 39,000원 · 2종 중 택1 · M~3XL"
+      }
+    ],
+    "updates": [
+      {
+        "date": "2026-12-17",
+        "text": "공식 굿즈 8종 공개 · 대구티 29,000원 · 반다나 13,000원 · 슬로건 10,000원 · HDEX 콜라보 모자·티 25,000원",
+        "sourceUrl": "https://www.instagram.com/daeguhiphop/p/Dg9rhsyP9Bn/"
       }
     ]
   },
@@ -11438,7 +11499,7 @@
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-17",
     "updates": [
       {
         "date": "2026-12-14",
@@ -11729,7 +11790,15 @@
         }
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
-    }
+    },
+    "merchCheckedAt": "2026-12-17",
+    "updates": [
+      {
+        "date": "2026-12-17",
+        "text": "12/17(목) 오후 8시 추가 티켓 오픈 · 1층 12~13열 일부(12열은 시야제한석)·2층 1열 일부 · 전 회차 · 회차당 1인 4매",
+        "sourceUrl": "https://nol.yanolja.com/ticket/products/26015783"
+      }
+    ]
   },
   {
     "id": "shuttle-hanroro-5th-question-mark-2027-01",
@@ -12071,7 +12140,7 @@
       }
     ],
     "mdUrl": "https://fujiikaze.com/store/",
-    "merchCheckedAt": "2026-09-02",
+    "merchCheckedAt": "2026-12-17",
     "posterUrl": "/posters/fujii-kaze-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/06/20260611144538e817c8c4-b53a-4438-9227-1ab4dcb4ba0a.jpg",
     "shuttleBus": [
