@@ -31,6 +31,8 @@ export interface SeatViewHandle {
   isBehind(no: number): boolean;
   // 좌석표에서 마우스를 올린 구역을 전체 보기에서 밝게(null이면 끔)
   highlight(no: number | null): void;
+  // 지금 화면을 그림으로(저장·공유용). 가로 px
+  snapshot(width?: number): HTMLCanvasElement;
   resize(): void;
   dispose(): void;
 }
@@ -56,19 +58,28 @@ const cssColor = (name: string, fallback: string) => {
 
 // 사람 모양: 몸통 + 머리. 발이 y=0, 키 = h
 function personGeometry(h: number, bodyR: number, headR: number, seg = 6, hairShade = 0.42) {
-  const bodyH = h - headR * 2 - 0.05;
-  const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), 2, seg);
+  // 몸통: 어깨가 넓고 앞뒤로 납작한 캡슐 + 목 + 머리. 덩어리가 아니라 어깨선이 읽히게
+  const bodyH = h - headR * 2 - 0.09;
+  const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), 3, Math.max(seg, 6));
+  body.scale(1.28, 1, 0.78);
   body.translate(0, bodyH / 2, 0);
+  const neck = new THREE.CylinderGeometry(headR * 0.5, headR * 0.6, 0.12, 6);
+  neck.translate(0, bodyH + 0.03, 0);
   const head = new THREE.IcosahedronGeometry(headR, 1);
-  head.translate(0, h - headR, 0);
-  const b = body.toNonIndexed(), hd = head.toNonIndexed();
-  // 정점 색(재질 색에 곱해진다): 옷은 그대로, 머리는 어둡게(머리카락) → 멀리서도 사람으로 읽힌다
-  const shade = (geo: THREE.BufferGeometry, v: number) =>
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(geo.attributes.position.count * 3).fill(v), 3));
-  shade(b, 1);
-  shade(hd, hairShade);
-  const g = mergeGeometries([b, hd])!;
-  [body, head, b, hd].forEach((x) => x.dispose());
+  head.scale(0.92, 1.08, 1);
+  head.translate(0, h - headR * 1.08, 0);
+  const parts = [body, neck, head].map((g) => g.toNonIndexed());
+  // 정점 색(재질 색에 곱해진다): 위를 향한 면(어깨·정수리)은 밝게, 머리는 어둡게(머리카락)
+  const shade = (geo: THREE.BufferGeometry, v: number) => {
+    const n = geo.attributes.normal, col: number[] = [];
+    for (let i = 0; i < n.count; i++) { const k = v * (0.82 + 0.55 * Math.max(0, n.getY(i))); col.push(k, k, k); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  };
+  shade(parts[0], 1);
+  shade(parts[1], 0.8);
+  shade(parts[2], hairShade);
+  const g = mergeGeometries(parts)!;
+  [body, neck, head, ...parts].forEach((x) => x.dispose());
   return g;
 }
 
@@ -235,8 +246,10 @@ export function mountSeatView(
     // 앞 벽: 첫 줄 아래로 1.2m, 위로 0.9m(난간 높이)
     for (let k = 0; k < segs; k++) {
       const a = k / segs, b = (k + 1) / segs;
-      quad([sp3(s, a, 0, s.h[0] - 1.2), sp3(s, b, 0, s.h[0] - 1.2), sp3(s, b, 0, s.h[0] + 0.9), sp3(s, a, 0, s.h[0] + 0.9)], C.box);
-      const p = sp3(s, a, 0, s.h[0] + 0.92), q = sp3(s, b, 0, s.h[0] + 0.92);
+      // 바닥 가까운 구역(1층·가변석)은 높은 난간이 없다: 낮은 턱만. 발코니·스탠드는 난간 높이 0.9m
+      const rail = s.h[0] < 1.5 ? 0.15 : 0.9;
+      quad([sp3(s, a, 0, Math.max(0, s.h[0] - 1.2)), sp3(s, b, 0, Math.max(0, s.h[0] - 1.2)), sp3(s, b, 0, s.h[0] + rail), sp3(s, a, 0, s.h[0] + rail)], C.box);
+      const p = sp3(s, a, 0, s.h[0] + rail + 0.02), q = sp3(s, b, 0, s.h[0] + rail + 0.02);
       railPts.push(p.x, p.y, p.z, q.x, q.y, q.z);
     }
     const g = new THREE.BufferGeometry();
@@ -363,6 +376,10 @@ export function mountSeatView(
   const backMat = keep(new THREE.MeshLambertMaterial({ color: C.box }));
   const face = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
   const centerFace = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
+  const sideFace = keep(new THREE.MeshBasicMaterial({ color: C.box }));
+  // 무대 앞 가장자리 띠 조명: 포스터에서 뽑은 색으로 바뀐다(setPoster)
+  const accentMat = keep(new THREE.MeshBasicMaterial({ color: C.stageTop }));
+  const stageSpots: THREE.SpotLight[] = [];
   // BoxGeometry 면 순서: +x, -x, +y, -y, +z, -z
   // 전광판 크기는 무대 폭에 맞춘다. 극장형(noFloor)과 작은 무대(폭 18m 미만)는 전광판 없이 조명만
   const sw = Math.min(16, STAGE_W * 0.72), sk = sw / 16;
@@ -379,7 +396,16 @@ export function mountSeatView(
   const beam = new THREE.Mesh(keep(new THREE.BoxGeometry(sw + 1.7, 0.5, 0.5)), stageMat);
   beam.position.set(0, screenY + 3.75 * sk, STAGE_D / 2 - 0.4);
   rig.add(beam);
-  if (!map.noFloor && STAGE_W >= 18) stage.add(screen, rig); // 클럽·소극장 무대엔 대형 전광판이 없다
+  if (!map.noFloor && STAGE_W >= 18) {
+    stage.add(screen, rig); // 클럽·소극장 무대엔 대형 전광판이 없다
+    // 양옆 보조 화면(큰 공연장의 중계 화면). 같은 그림을 쓴다
+    for (const sx of [-1, 1]) {
+      const side = new THREE.Mesh(keep(new THREE.BoxGeometry(sw * 0.36, 7 * sk * 0.78, 0.5)), [backMat, backMat, backMat, backMat, backMat, sideFace]);
+      side.position.set(sx * (sw / 2 + 1.6 + sw * 0.18), screenY - 0.4, STAGE_D / 2 - 0.2);
+      side.rotation.y = sx * -0.22;
+      stage.add(side);
+    }
+  }
   else {
     // 전광판 대신 무대 뒷벽(무대가 허공에 뜬 것처럼 보이지 않게)
     const wallH = map.noFloor ? 9 : 5;
@@ -392,7 +418,11 @@ export function mountSeatView(
     spot.position.set(x, screenY + 3.4 * sk, -1);
     spot.target.position.set(x * 0.6, STAGE_H, -STAGE_D / 2 + 1);
     stage.add(spot, spot.target);
+    stageSpots.push(spot);
   }
+  const strip = new THREE.Mesh(keep(new THREE.BoxGeometry(STAGE_W, 0.14, 0.08)), accentMat);
+  strip.position.set(0, STAGE_H - 0.12, -STAGE_D / 2 - 0.05);
+  stage.add(strip);
   // 객석으로 번지는 무대 빛: 무대 앞 위쪽 한 점에서 홀 전체로(거리 감쇠 없이). 무대를 보는 얼굴 쪽이 밝고 등은 어둡다
   const wash = new THREE.PointLight(C.light, 0.95, 0, 0);
   wash.position.set(0, STAGE_H + 5, -STAGE_D / 2);
@@ -586,7 +616,7 @@ export function mountSeatView(
   let picked: Spot = null;
   let yaw = 0, pitch = 0;
   const lookBase = new THREE.Vector3();
-  let anim: { from: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; lookTo: THREE.Vector3; t0: number; dur: number } | null = null;
+  let anim: { from: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; lookTo: THREE.Vector3; t0: number; dur: number; lift: number; hemiFrom: number; hemiTo: number } | null = null;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentRow: Row = 'mid';
   let zoom = false;
@@ -652,7 +682,9 @@ export function mountSeatView(
       draw();
       return;
     }
-    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: 900 };
+    const dist = camera.position.distanceTo(eye);
+    // 멀리 갈수록 조금 더 오래, 가는 길에 살짝 떠오른다(관객 사이를 뚫고 가지 않게)
+    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: Math.min(1300, 650 + dist * 6), lift: Math.min(9, dist * 0.1), hemiFrom: hemi.intensity, hemiTo: mode === 'seat' ? 0.62 : 1.15 };
     loop();
   }
 
@@ -719,6 +751,8 @@ export function mountSeatView(
         const p = Math.min(1, (performance.now() - anim.t0) / anim.dur);
         const e = easeInOut(p);
         camera.position.lerpVectors(anim.from, anim.to, e);
+        camera.position.y += Math.sin(Math.PI * e) * anim.lift;
+        hemi.intensity = anim.hemiFrom + (anim.hemiTo - anim.hemiFrom) * e;
         currentLook.lerpVectors(anim.lookFrom, anim.lookTo, e);
         camera.lookAt(currentLook);
         if (p < 1) again = true;
@@ -798,7 +832,7 @@ export function mountSeatView(
       labels.visible = mode === 'overview';
       ceiling.visible = mode === 'seat';
       // 전체 보기는 배치를 읽는 화면이라 밝게(객석 조명을 켠 것처럼), 자리 보기는 공연 중처럼 어둡게
-      hemi.intensity = mode === 'seat' ? 0.62 : 1.15;
+      if (reduce) hemi.intensity = mode === 'seat' ? 0.62 : 1.15;
       if (spot == null) {
         cmp = null;
         writeSeated([]);
@@ -865,9 +899,47 @@ export function mountSeatView(
         };
         paint(face, 1024, 448);
         paint(centerFace, 1000, 600);
+        paint(sideFace, 512, 512);
+        // 포스터의 주된 색(가장 선명한 쪽)을 무대 띠 조명·빛줄기·양끝 조명에 쓴다 → 공연마다 무대 색이 다르다
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 24;
+          const g = c.getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(img, 0, 0, 24, 24);
+          const d = g.getImageData(0, 0, 24, 24).data;
+          let best = -1; const acc = new THREE.Color(); const hsl = { h: 0, s: 0, l: 0 };
+          const bins = new Map<number, { w: number; r: number; g: number; b: number }>();
+          for (let i = 0; i < d.length; i += 4) {
+            const col = new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace);
+            col.getHSL(hsl);
+            const w = hsl.s * (1 - Math.abs(hsl.l - 0.5) * 1.6);
+            if (w <= 0.12) continue;
+            const k = Math.floor(hsl.h * 12);
+            const bin = bins.get(k) ?? { w: 0, r: 0, g: 0, b: 0 };
+            bin.w += w; bin.r += col.r * w; bin.g += col.g * w; bin.b += col.b * w;
+            bins.set(k, bin);
+          }
+          for (const bin of bins.values()) if (bin.w > best) { best = bin.w; acc.setRGB(bin.r / bin.w, bin.g / bin.w, bin.b / bin.w); }
+          if (best > 6) {
+            acc.getHSL(hsl);
+            acc.setHSL(hsl.h, Math.min(0.85, Math.max(0.55, hsl.s)), 0.62);
+            accentMat.color.copy(acc);
+            beamMat.color.copy(C.light).lerp(acc, 0.65);
+            stageSpots.forEach((sp, i) => { if (i !== 1) sp.color.copy(C.light).lerp(acc, 0.7); });
+          }
+        } catch { /* 다른 출처 그림이라 못 읽으면 기본 색 그대로 */ }
         draw();
       };
       img.src = url;
+    },
+    snapshot(width = 1200) {
+      draw();
+      const src = renderer.domElement;
+      const out = document.createElement('canvas');
+      out.width = width;
+      out.height = Math.round((width * src.height) / src.width);
+      out.getContext('2d')!.drawImage(src, 0, 0, out.width, out.height);
+      return out;
     },
     compare(spot, row) {
       if (spot == null) {

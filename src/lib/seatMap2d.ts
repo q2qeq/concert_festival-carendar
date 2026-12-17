@@ -180,7 +180,7 @@ export function mountSeatMap(
   function mark(p: Vec | null, label: string, cls: string) {
     if (!p) return;
     const q = W2S(p);
-    el('circle', { cx: f(q[0]), cy: f(q[1]), r: f(1.6 * U), class: `sm-mark ${cls}` }, gMarks);
+    el('circle', { cx: f(q[0]), cy: f(q[1]), r: f(2.1 * U), class: `sm-mark ${cls}` }, gMarks);
     if (label) {
       const t = el('text', { x: f(q[0]), y: f(q[1]), class: `sm-mark-label ${cls}`, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gMarks);
       t.textContent = label;

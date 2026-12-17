@@ -124,6 +124,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     </label>
     <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
     <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
+    <button type="button" class="sv3-toggle" data-sv3-save disabled>이미지 저장</button>
     <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
       <span>무대</span>
       <select data-sv3-dir>
@@ -219,14 +220,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-fband) { fill-opacity: 0.72; }
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
-  .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--bg-deep); }
+  .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--card); }
   .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; stroke: var(--fg); stroke-width: calc(0.7px * var(--u, 1)); }
   .sv3-map :global(.sm-no.on-light) { fill: var(--ink); }
   .sv3-map :global(.sm-no.on-color) { fill: var(--ink); }
   .sv3-map :global(.sm-no.is-unsold) { fill: var(--faint); }
-  .sv3-map :global(.sm-mark) { fill: var(--bg); stroke: var(--fg); stroke-width: calc(0.5px * var(--u, 1)); }
-  .sv3-map :global(.sm-mark.is-b) { fill: var(--fg); stroke: var(--bg); }
-  .sv3-map :global(.sm-mark-label) { font-size: 2.1px; font-weight: 700; fill: var(--fg); }
+  .sv3-map :global(.sm-mark) { fill: var(--bg); stroke: var(--fg); stroke-width: calc(0.7px * var(--u, 1)); }
+  .sv3-map :global(.sm-mark.is-b) { fill: var(--fg); stroke: var(--ink); }
+  .sv3-map :global(.sm-mark-label) { font-size: calc(2.3px * var(--u, 1)); font-weight: 700; fill: var(--fg); }
   .sv3-map :global(.sm-mark-label.is-b) { fill: var(--ink); }
 
   .sv3-stage {
@@ -460,6 +461,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       }
     };
     const cmpBtn = root.querySelector<HTMLButtonElement>('[data-sv3-cmp]')!;
+    const saveBtn = root.querySelector<HTMLButtonElement>('[data-sv3-save]')!;
     const tagA = root.querySelector<HTMLElement>('[data-sv3-tag="a"]')!;
     const tagB = root.querySelector<HTMLElement>('[data-sv3-tag="b"]')!;
     const cmpTable = root.querySelector<HTMLTableElement>('[data-sv3-cmptable]')!;
@@ -606,6 +608,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       cmpBtn.setAttribute('aria-pressed', String(!!cmp));
       cmpBtn.textContent = cmp ? '비교 끝내기' : '이 자리와 비교';
       cmpBtn.disabled = spot == null;
+      saveBtn.disabled = spot == null;
       paintCaption();
       if (!on || !cmp) return;
       const fill = (tag: HTMLElement, label: string, sp: Spot, r: Row, v: ViewInfo | null) => {
@@ -753,6 +756,53 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     rowSel.addEventListener('change', () => {
       const v = rowSel.value;
       go(spot, isFloor(spot) ? normRow(spot, v) : Number(v), 'user');
+    });
+    // 지금 시야를 그림으로: 3D 화면 아래에 자리·등급·거리와 사이트 이름을 붙여 공유(안 되면 파일로 저장)
+    saveBtn.addEventListener('click', async () => {
+      if (!view || spot == null) return;
+      const shot = view.snapshot(1200);
+      const css = getComputedStyle(document.documentElement);
+      const v = (n: string) => css.getPropertyValue(n).trim();
+      const font = getComputedStyle(document.body).fontFamily;
+      const pad = 44, foot = 190;
+      const c = document.createElement('canvas');
+      c.width = shot.width;
+      c.height = shot.height + foot;
+      const g = c.getContext('2d')!;
+      g.fillStyle = v('--bg');
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(shot, 0, 0);
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = v('--fg');
+      g.font = `700 44px ${font}`;
+      g.fillText(capWhere.textContent ?? '', pad, shot.height + 70);
+      const sw = capDist.querySelector<HTMLElement>('.sv3-sw');
+      let x = pad;
+      if (sw) { g.fillStyle = getComputedStyle(sw).backgroundColor; g.fillRect(x, shot.height + 98, 26, 26); x += 40; }
+      g.fillStyle = v('--fg-2');
+      g.font = `400 30px ${font}`;
+      g.fillText([...capDist.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''), x, shot.height + 122);
+      g.fillStyle = v('--muted');
+      g.font = `400 24px ${font}`;
+      const title = document.querySelector('h1')?.textContent?.trim() ?? '';
+      g.fillText(title.length > 44 ? `${title.slice(0, 43)}…` : title, pad, shot.height + 164);
+      g.textAlign = 'right';
+      g.fillStyle = v('--fg-3');
+      g.font = `600 26px ${font}`;
+      g.fillText('직관냥 jikgwannyang.com', c.width - pad, shot.height + 164);
+      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+      if (!blob) return;
+      const name = `${slug}-${String(spot)}${typeof row === 'number' ? `-${row}` : ''}.png`;
+      const file = new File([blob], name, { type: 'image/png' });
+      try { navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ kind: 'seat3d:save', event: eventId, host: `${slug}.${spot}` })], { type: 'text/plain' })); } catch { /* 무시 */ }
+      if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ files: [file], url: location.href }); return; } catch { /* 취소하면 저장으로 넘어가지 않는다 */ return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
     cmpBtn.addEventListener('click', () => {
       if (cmp || spot == null) {
