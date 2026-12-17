@@ -1,0 +1,167 @@
+---
+// 시안(2026-12-17): 도구를 공연 한 번의 흐름(티켓팅 → 취켓팅 → 공연 날 → 공연 후)으로 묶는다.
+// 단계마다 지금 그 단계에 있는 공연을 같이 보여 줘서 도구에서 공연 페이지(예매)로 넘어가게 한다.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { upcomingOpenStages, onSaleEvents, upcomingEvents, pastEvents, kstToday } from '../../lib/events';
+
+const today = kstToday();
+const plus = (iso: string, d: number) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + d * 86400_000).toISOString().slice(0, 10);
+const md = (iso: string) => `${Number(iso.slice(5, 7))}.${iso.slice(8, 10)}`;
+const openText = (iso: string) => {
+  const k = new Date(new Date(iso).getTime() + 9 * 3600_000);
+  return `${k.getUTCMonth() + 1}.${String(k.getUTCDate()).padStart(2, '0')} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`;
+};
+
+type Now = { href: string; when: string; name: string; tone: 'eye' | 'cheese' | 'plain'; at?: string };
+const uniq = <T extends { artist: string }>(list: T[], pick: (x: T) => string = (x) => x.artist) => {
+  const seen = new Set<string>();
+  return list.filter((x) => !seen.has(pick(x)) && !!seen.add(pick(x)));
+};
+const opening: Now[] = uniq(upcomingOpenStages(12, Date.now(), true).map((x) => ({ ...x, artist: x.event.artist }))).slice(0, 3).map(({ event, stage }) => ({
+  href: `/events/${event.id}/`, when: openText(stage.at), name: event.artist, tone: 'eye', at: stage.at,
+}));
+// 예매 중: 이번 주 공연은 '공연 날'에 나오니 그 뒤 공연 가운데 관심(demand)이 큰 순
+const onSale: Now[] = uniq(onSaleEvents(400).filter((e) => e.startDate > plus(today, 7)).sort((a, b) => Number(b.demand === 'high') - Number(a.demand === 'high'))).slice(0, 3).map((e) => ({ href: `/events/${e.id}/`, when: md(e.startDate), name: e.artist, tone: 'cheese' }));
+const week: Now[] = uniq(upcomingEvents()
+  .filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.startDate <= plus(today, 7)))
+  .slice(0, 3)
+  .map((e) => ({ href: `/events/${e.id}/`, when: md(e.startDate), name: e.artist, tone: 'cheese' }));
+// 공연 기간 안 날짜가 적힌 셋리스트가 있는 최근 공연
+const after: Now[] = pastEvents()
+  .filter((e) => e.endDate >= plus(today, -30))
+  .filter((e) => (e.setlists ?? []).some((s) => s.date && s.date >= e.startDate && s.date <= e.endDate))
+  .reverse()
+  .slice(0, 3)
+  .map((e) => {
+    const s = (e.setlists ?? []).find((x) => x.date && x.date >= e.startDate && x.date <= e.endDate)!;
+    return { href: `/events/${e.id}/`, when: `셋리스트 ${s.songs.length}곡`, name: e.artist, tone: 'plain' };
+  });
+
+type Tool = { href: string; name: string; what: string };
+const STAGES: { id: string; name: string; nowLabel: string; now: Now[]; lead: Tool; tools: Tool[] }[] = [
+  {
+    id: 'ticketing', name: '티켓팅', nowLabel: '곧 열려요', now: opening,
+    lead: { href: '/ticketing-clock/', name: '티켓팅 시계', what: '표준시 · 오픈 카운트다운' },
+    tools: [
+      { href: '/ticket-open/', name: '티켓오픈 일정', what: '공연별 알림 · 캘린더 저장' },
+      { href: '/practice/', name: '티켓팅 연습', what: '30초 게임' },
+      { href: '/ticketing-check/', name: '준비 점검', what: '시계 오차 · 팝업 차단 · 인앱 브라우저' },
+      { href: '/internet-speed/', name: '인터넷 속도', what: '예매처 4곳 응답 시간' },
+      { href: '/alerts/', name: '오픈 알림 켜기', what: '아이폰 · 안드로이드' },
+    ],
+  },
+  {
+    id: 'cancel', name: '취켓팅', nowLabel: '예매 중', now: onSale,
+    lead: { href: '/cancel-ticket/', name: '취켓팅 시간 알림', what: '무통장 자동 취소 · 수수료 인상 전 · 취소 마감' },
+    tools: [
+      { href: '/practice/#stage=cancel', name: '취켓팅 연습', what: '풀리는 자리 잡기' },
+      { href: '/venues/', name: '구역별 3D 시야', what: '공연장 21곳' },
+    ],
+  },
+  {
+    id: 'day', name: '공연 날', nowLabel: '7일 안', now: week,
+    lead: { href: '/shuttle/', name: '콘서트 셔틀버스', what: '예약 상태 · 요금 · 매진 정류장' },
+    tools: [
+      { href: '/return-trip/', name: '막차 계산', what: '퇴장 · 이동 시간 포함' },
+      { href: '/venues/', name: '공연장 안내', what: '교통 · 주차' },
+      { href: '/schedule/this-week/', name: '이번 주 공연', what: '주말 · 이번 주 티켓오픈' },
+    ],
+  },
+  {
+    id: 'after', name: '공연 후', nowLabel: '최근 공연', now: after,
+    lead: { href: '/trip-cost/', name: '직관 비용 계산기', what: '티켓 · 교통 · 숙박 · 굿즈, 1인 부담액' },
+    tools: [
+      { href: '/blog/', name: '공연 후기', what: '셋리스트 · 현장 반응' },
+      { href: '/my/', name: '내 찜', what: '다음 공연 티켓오픈' },
+    ],
+  },
+];
+const EXTRA: Tool[] = [
+  { href: '/schedule/', name: '월별 일정', what: '' },
+  { href: '/calendar/', name: '캘린더 구독', what: '' },
+];
+---
+<BaseLayout noindex title="도구 (시안)" description="티켓팅, 취켓팅, 공연 날, 공연 후에 쓰는 도구">
+  <h1>도구</h1>
+  <nav class="steps" aria-label="단계">
+    {STAGES.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}
+  </nav>
+
+  <ol class="flow">
+    {STAGES.map((s) => (
+      <li class="stage" id={s.id}>
+        <div class="side">
+          <h2>{s.name}</h2>
+          {s.now.length > 0 && (
+            <div class="now">
+              <span class="now-l">{s.nowLabel}</span>
+              <ul>
+                {s.now.map((n) => (
+                  <li data-at={n.at}><a href={n.href}><span class={`w ${n.tone}`}>{n.when}</span><span class="nm">{n.name}</span></a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <div class="tools">
+          <a class="lead" href={s.lead.href}><b>{s.lead.name}</b><span>{s.lead.what}</span></a>
+          <ul>
+            {s.tools.map((t) => (
+              <li><a href={t.href}><b>{t.name}</b><span>{t.what}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <p class="extra">{EXTRA.map((t) => <a href={t.href}>{t.name}</a>)}</p>
+</BaseLayout>
+<script>
+  // 정적 빌드라 이미 지난 오픈은 브라우저에서 숨긴다
+  document.querySelectorAll<HTMLElement>('.now li[data-at]').forEach((li) => {
+    if (new Date(li.dataset.at as string).getTime() < Date.now() - 3600_000) li.hidden = true;
+  });
+</script>
+<style>
+  h1 { margin: 0 0 1rem; }
+  .steps { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-bottom: 1px solid var(--line); margin-bottom: 0.4rem; }
+  .steps a { padding: 0.8rem 0; text-align: center; color: var(--fg-2); text-decoration: none; font-weight: 600; letter-spacing: -.02em; border-left: 1px solid var(--line); }
+  .steps a:first-child { border-left: 0; }
+  .steps a:hover { color: var(--cheese); }
+
+  .flow { list-style: none; margin: 0; padding: 0; }
+  .stage { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; padding: 2.2rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 3.2rem; }
+  .side h2 { margin: 0 0 1rem; font-size: 2rem; letter-spacing: -.04em; line-height: 1.1; }
+  .now-l { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .now ul { list-style: none; margin: 0; padding: 0; }
+  .now a { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.3rem 0; color: var(--fg-2); text-decoration: none; font-size: 0.92rem; }
+  .now a:hover .nm { color: var(--cheese); }
+  .now .w { flex: none; min-width: 5.6rem; font-variant-numeric: tabular-nums; color: var(--fg-3); }
+  .now .w.eye { color: var(--eye); }
+  .now .w.cheese { color: var(--cheese); }
+  .now .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .tools a { color: inherit; text-decoration: none; }
+  .lead { display: flex; flex-direction: column; gap: 0.3rem; padding: 1.2rem 1.3rem; border: 1px solid var(--line-2); border-radius: 6px; }
+  .lead b { font-size: 1.5rem; letter-spacing: -.04em; }
+  .lead span, .tools li span { color: var(--fg-3); font-size: 0.88rem; }
+  .lead:hover { border-color: var(--cheese); }
+  .tools ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; }
+  .tools li a { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.8rem 0.1rem; border-bottom: 1px solid var(--line); height: 100%; }
+  .tools li b { font-size: 1.05rem; letter-spacing: -.03em; }
+  .tools li a:hover b { color: var(--cheese); }
+
+  .extra { display: flex; gap: 1.2rem; margin: 1.4rem 0 0; font-size: 0.92rem; }
+  .extra a { color: var(--fg-3); }
+
+  @media (max-width: 720px) {
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: 1.6rem 0; }
+    .stage { display: flex; flex-direction: column; }
+    .side { display: contents; }
+    .side h2 { font-size: 1.6rem; margin: 0; }
+    .now { order: 3; }
+    .tools ul { grid-template-columns: minmax(0, 1fr); }
+    .steps a { font-size: 0.92rem; }
+  }
+</style>
