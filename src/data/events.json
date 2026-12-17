@@ -20240,8 +20240,8 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-17 오후 5시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-17T17:00:00+09:00",
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-15",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-17",
     "prices": [
       {
         "label": "VIP석(VIP 패키지 포함)",
@@ -20389,7 +20389,13 @@
         }
       ],
       "gradesNote": "플로어 앞쪽 VIP 1·2, 뒤쪽 P1 1·2(경계는 그림에서 어림). I·F구역은 배치도에서 미판매(2026-12-17)."
-    }
+    },
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214503"
+      }
+    ]
   },
   {
     "id": "ivan-fischer-bfo-seoul-2027-02-24",
@@ -20537,7 +20543,13 @@
         "url": "https://nol.yanolja.com/ticket/products/26017236"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "ticketLinks": [
+      {
+        "vendor": "예술의전당",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80507"
+      }
+    ]
   },
   {
     "id": "ivan-fischer-bfo-seoul-2027-02-27",
@@ -20689,7 +20701,13 @@
         "url": "https://nol.yanolja.com/ticket/products/26017236"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "ticketLinks": [
+      {
+        "vendor": "예술의전당",
+        "url": "https://www.sac.or.kr/site/main/show/show_view?SN=82728"
+      }
+    ]
   },
   {
     "id": "seoul-jazz-festival-2027-05",
@@ -20855,12 +20873,18 @@
       }
     ],
     "addedAt": "2026-12-17",
-    "saleState": "upcoming",
+    "saleState": "open",
     "saleCheckedAt": "2026-12-17",
     "posterUrl": "/posters/waterbomb-seoul-2027-07.webp",
     "seoTitle": "워터밤 서울 2027, 킨텍스 야외에서 7/24·25 1차 티켓 11만 원",
     "seoDescription": "그린팀·옐로우팀을 골라 예매하는 1차 티켓이 12월 17일 오후 5시 멜론티켓에서 열려요. 정가는 176,000원, 전석 스탠딩, 19세 이상, 오후 1시부터 약 9시간이에요.",
     "seoWrittenAt": "2026-12-17",
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121513553814863daa-c330-477b-958d-0e29d2da181a.jpg"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121513553814863daa-c330-477b-958d-0e29d2da181a.jpg",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214537"
+      }
+    ]
   }
 ]
