@@ -515,6 +515,7 @@ const breadcrumbLd = {
           poster={event.posterUrl}
           prices={event.prices}
           artist={event.artist}
+          tickets={isPast ? [] : ticketPopoverLinks}
           sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
       </div>

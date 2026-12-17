@@ -27,11 +27,13 @@ interface Props {
   sticks?: boolean; // 응원봉(클래식·재즈 공연은 false)
   prices?: { label: string; price: number }[];
   artist?: string; // 시야 그림 설명 글자(alt)에 쓰는 아티스트 이름
+  tickets?: { label: string; url: string }[]; // 예매처 상품 링크(판매 종료·취소면 넘기지 않는다). 3D 칸 안 예매 버튼
   map: SeatMap & { source: { label: string; url: string }; checkedAt: string; vr?: { label: string; url: string } };
   views?: { items: ViewItem[] };
 }
 const { slug, map, views, eventId, layout, poster, prices } = Astro.props;
 const shotTitle = Astro.props.artist ?? '';
+const tickets = (Astro.props.tickets ?? []).slice(0, 3);
 // 응원봉: 공연이 정하면 그것, 아니면 공연장 모형의 sticks(클래식 전용 홀은 false)
 const sticks = Astro.props.sticks ?? ((map as { sticks?: boolean }).sticks !== false);
 // 층 이름: 공연이 예매처 이름(tierNames, 층 낮은 순)을 주면 그것, 아니면 공연장 기본 이름(floorNames), 아니면 'N층'
@@ -204,6 +206,15 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       ))}
       {hasUnsold && <li><i class="is-unsold"></i><b>미판매</b></li>}
     </ul>
+  )}
+  {tickets.length > 0 && (
+    <p class="sv3-buy">
+      {tickets.map((t, i) => (
+        <a href={t.url} target="_blank" rel="noopener noreferrer" class={i === 0 ? 'is-main' : ''}>
+          {i === 0 ? <><span data-sv3-buy-grade></span>예매하러 가기</> : t.label.replace(/\s*(티켓\s*)?예매$/, '')}
+        </a>
+      ))}
+    </p>
   )}
   <div class="sv3-info" data-sv3-info hidden>
     <table class="sv3-cmp" data-sv3-cmptable hidden>
@@ -405,6 +416,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-real { margin: 0.75rem 0 0; font-size: 0.86rem; color: var(--fg-3); display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: baseline; }
   .sv3-real b { color: var(--fg); font-weight: 600; margin-right: -0.5rem; }
   .sv3-real a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; }
+  /* 3D 칸 안 예매 버튼: 등급을 견준 바로 아래. 예매 버튼이라 핑크 */
+  .sv3-buy { margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .sv3-buy a { border: 1px solid var(--line-2); border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.88rem; color: var(--fg-2); text-decoration: none; }
+  .sv3-buy a.is-main { background: var(--pink); border-color: var(--pink); color: var(--ink); font-weight: 700; padding: 0.6rem 1rem; }
+  .sv3-buy a.is-main:hover { background: var(--pink-hi); border-color: var(--pink-hi); }
   .sv3-legend { list-style: none; display: grid; gap: 0.1rem; margin: 0.85rem 0 0; padding: 0.5rem 0 0; border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--fg); }
   .sv3-legend li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.32rem 0; }
   .sv3-legend b { font-weight: 600; }
@@ -571,6 +587,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         capWhere.textContent = `${spotName()} ${rowName()}`;
         const gt = gradeText();
         capDist.replaceChildren([gt, d(infoB)].filter(Boolean).join(' · '));
+        const buyGrade = root.querySelector<HTMLElement>('[data-sv3-buy-grade]');
+        if (buyGrade) buyGrade.textContent = gradeShade != null ? `${gt.replace(/\s[\d,]+원$/, '')} ` : '';
         if (gradeShade != null) { const sw = document.createElement('i'); sw.className = `sv3-sw g${gradeShade}`; capDist.prepend(sw); }
         const th = dThrust(infoB);
         if (th) { const e = document.createElement('span'); e.className = 'sv3-cap-thrust'; e.textContent = th; capDist.append(e); }
@@ -994,30 +1012,36 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     if (h0.vs && h0.spot != null) cmp = { spot: h0.vs.spot as Exclude<Spot, null>, row: h0.vs.row, info: null };
     spot = h0.spot;
     row = h0.row;
-    // 공연 페이지는 전체 보기 대신 대표 자리에서 시작한다: 가장 많이 파는 등급에서 무대 정면에 가장 가까운 구역의 가운데 열.
-    // 누르지 않아도 '이 공연이 이 자리에서 이렇게 보인다'가 먼저 보인다(주소에 자리가 있으면 그 자리).
+    // 공연 페이지는 전체 보기 대신 대표 자리에서 시작한다(주소에 자리가 있으면 그 자리).
+    // 예매로 이어지게: 가장 비싼 지정석 등급의 무대 정면 자리를 먼저 보여 준다(좋은 시야가 첫인상, 싼 등급은 아래 등급별 줄에서 견준다).
+    // 지정석 등급이 없으면(전석 스탠딩 등) 플로어 가운데, 등급 데이터가 없으면 아래층 정면 구역.
     if (spot == null && eventId) {
       const facing = (s: { mid: [number, number] }) => stageAngleAt(map, dir.value as StageDir, s.mid);
       const front = map.sections.filter((s: { mid: [number, number] }) => facing(s) <= 100);
-      if (!map.sections.length) { spot = floorSpot; row = 'mid'; }
-      else if (gradeInfo) {
-        const byGrade = gradeInfo.list
-          .map((g: { bands: { sections: number[]; from?: number; to?: number }[] }) => ({ g, secs: front.filter((s: { no: number }) => g.bands.some((b) => b.sections.includes(s.no))) }))
-          .filter((x: { secs: unknown[] }) => x.secs.length)
-          .sort((a: { secs: unknown[] }, b: { secs: unknown[] }) => b.secs.length - a.secs.length)[0];
-        if (byGrade) {
-          const sec = [...byGrade.secs].sort((a, b) => facing(a) - facing(b))[0];
-          const band = byGrade.g.bands.find((b: { sections: number[] }) => b.sections.includes(sec.no))!;
-          const n = rowsBySection[sec.no];
+      const mid = (sec: { no: number }, from = 0, to = 1) => Math.max(1, Math.round(((from + to) / 2) * rowsBySection[sec.no]));
+      const central = <T extends { mid: [number, number] }>(list: T[]) => [...list].sort((a, b) => facing(a) - facing(b))[0];
+      let done = false;
+      if (gradeInfo) {
+        const byPrice = [...gradeInfo.list].sort((a: { name: string }, b: { name: string }) => (gradeInfo.labels[b.name].price ?? 0) - (gradeInfo.labels[a.name].price ?? 0));
+        for (const g of byPrice as { bands: { sections: number[]; from?: number; to?: number }[] }[]) {
+          const secs = front.filter((s: { no: number }) => g.bands.some((b) => b.sections.includes(s.no)));
+          if (!secs.length) continue;
+          const sec = central(secs) as { no: number; mid: [number, number] };
+          const band = g.bands.find((b) => b.sections.includes(sec.no))!;
           spot = sec.no;
-          row = Math.max(1, Math.round(((band.from ?? 0) + (band.to ?? 1)) / 2 * n));
+          row = mid(sec, band.from ?? 0, band.to ?? 1);
+          done = true;
+          break;
         }
-      } else if (front.length) {
-        const low = Math.min(...front.map((s: { floor: number }) => s.floor));
-        const sec = front.filter((s: { floor: number }) => s.floor === low).sort((a: { mid: [number, number] }, b: { mid: [number, number] }) => facing(a) - facing(b))[0];
-        spot = sec.no;
-        row = Math.ceil(rowsBySection[sec.no] / 2);
       }
+      if (!done && front.length && !gradeInfo) {
+        const low = Math.min(...front.map((s: { floor: number }) => s.floor));
+        const sec = central(front.filter((s: { floor: number }) => s.floor === low)) as { no: number; mid: [number, number] };
+        spot = sec.no;
+        row = mid(sec);
+        done = true;
+      }
+      if (!done && !map.noFloor) { spot = floorSpot; row = 'mid'; }
     }
     render();
     if (h0.spot != null) {
