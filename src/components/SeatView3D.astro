@@ -23,11 +23,14 @@ interface Props {
   eventId?: string;
   layout?: Layout;
   poster?: string;
+  sticks?: boolean; // 응원봉(클래식·재즈 공연은 false)
   prices?: { label: string; price: number }[];
   map: SeatMap & { source: { label: string; url: string }; checkedAt: string; vr?: { label: string; url: string } };
   views?: { items: ViewItem[] };
 }
 const { slug, map, views, eventId, layout, poster, prices } = Astro.props;
+// 응원봉: 공연이 정하면 그것, 아니면 공연장 모형의 sticks(클래식 전용 홀은 false)
+const sticks = Astro.props.sticks ?? ((map as { sticks?: boolean }).sticks !== false);
 // 층 이름: 공연이 예매처 이름(tierNames, 층 낮은 순)을 주면 그것, 아니면 공연장 기본 이름(floorNames), 아니면 'N층'
 const floors = [...new Set(map.sections.map((s) => s.floor))].sort((a, b) => a - b);
 const tierName = (f: number) => layout?.tierNames?.[floors.indexOf(f)] ?? (map as { floorNames?: Record<string, string> }).floorNames?.[f] ?? `${f}층`;
@@ -94,7 +97,7 @@ const distRows = blockDistances(map, tableStage).map((b) => ({
   note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${b.named ? b.behindNames!.join('·') : sectionRuns(b.behind)}구역은 무대 뒤` : '',
 }));
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
-const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, tierNames, gradeInfo });
+const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo });
 ---
 <div class="sv3" data-sv3>
   <p class="sv3-cap" data-sv3-cap aria-live="polite">
@@ -367,7 +370,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
-    const { map, reviews, slug, rowsBySection, eventId, layout, poster, tierNames, gradeInfo } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
+    const { map, reviews, slug, rowsBySection, eventId, layout, poster, sticks, tierNames, gradeInfo } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
     const box = root.querySelector<HTMLElement>('[data-sv3-canvas]')!;
     const mapBox = root.querySelector<HTMLElement>('[data-sv3-map]')!;
     const allBtn = root.querySelector<HTMLButtonElement>('[data-sv3-all]')!;
@@ -785,7 +788,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
           section: (no: number, t: number) => { const g = gradeAt(gradeInfo.list, no, t); return g == null ? null : gradeInfo.shade[g] ?? null; },
           floor: (() => { const g = gradeInfo.list.find((x: { floor?: boolean; floorRects?: unknown; floorRange?: unknown; name: string }) => x.floor && !x.floorRects && !x.floorRange)?.name ?? gradeAt(gradeInfo.list, floorSpot); return g == null ? null : gradeInfo.shade[g] ?? null; })(),
         } : null;
-        view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback, paint);
+        view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback, paint, sticks);
       } catch {
         view = null;
       }

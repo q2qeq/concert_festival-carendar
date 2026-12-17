@@ -81,6 +81,8 @@ export function mountSeatView(
   // 좌석 등급 색: 구역·깊이 비율(0 앞, 1 뒤)마다 등급 단계(0~4, --seat-1~5), null이면 미판매. floor는 플로어 등급 단계.
   // 없으면 층마다 한 색(2층 --seat-2, 3층 --seat-4).
   paint: { section: (no: number, t: number) => number | null; floor: number | null } | null = null,
+  // 응원봉: 클래식·재즈 공연과 클래식 전용 홀에서는 끈다(2026-12-17 사용자 결정)
+  sticks = true,
 ): SeatViewHandle | null {
   useStageSize(map);
   // 층 색은 층 순서로 번갈아(첫 층 --seat-2, 다음 층 --seat-4): 1층부터 있는 극장도 KSPO(2·3층)와 같게
@@ -306,7 +308,7 @@ export function mountSeatView(
   const stickGeo = keep(new THREE.BoxGeometry(0.05, 0.3, 0.05));
   const stickMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const seatStickOf: number[] = [];
-  seatedSpots.forEach((_, i) => { if (seatedShade[i] != null && hash01(i, 8) < 0.42) seatStickOf.push(i); });
+  if (sticks) seatedSpots.forEach((_, i) => { if (seatedShade[i] != null && hash01(i, 8) < 0.42) seatStickOf.push(i); });
   const seatSticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, seatStickOf.length));
   seatSticks.count = seatStickOf.length;
   seatStickOf.forEach((i, j) => seatSticks.setColorAt(j, seatColors[seatedShade[i]!]));
@@ -460,7 +462,7 @@ export function mountSeatView(
     crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
     pts.forEach((_, i) => crowd!.setColorAt(i, toneOf(i, 7)));
     const fShade = paint ? paint.floor : 2;
-    crowdStickOf = fShade == null ? [] : pts.map((_, i) => i).filter((i) => hash01(i, 12) < 0.42);
+    crowdStickOf = fShade == null || !sticks ? [] : pts.map((_, i) => i).filter((i) => hash01(i, 12) < 0.42);
     crowdSticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, crowdStickOf.length));
     crowdSticks.count = crowdStickOf.length;
     if (fShade != null) crowdStickOf.forEach((_, j) => crowdSticks!.setColorAt(j, seatColors[fShade]));

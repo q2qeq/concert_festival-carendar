@@ -514,6 +514,7 @@ const breadcrumbLd = {
           layout={event.stageLayout}
           poster={event.posterUrl}
           prices={event.prices}
+          sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
       </div>
     )}
