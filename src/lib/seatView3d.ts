@@ -58,15 +58,16 @@ const cssColor = (name: string, fallback: string) => {
 };
 
 // 사람 모양: 몸통 + 머리. 발이 y=0, 키 = h
-function personGeometry(h: number, bodyR: number, headR: number, seg = 6, hairShade = 0.42) {
+function personGeometry(h: number, bodyR: number, headR: number, seg = 6, hairShade = 0.42, lite = false) {
   // 몸통: 어깨가 넓고 앞뒤로 납작한 캡슐 + 목 + 머리. 덩어리가 아니라 어깨선이 읽히게
   const bodyH = h - headR * 2 - 0.09;
-  const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), 3, Math.max(seg, 6));
+  // lite(휴대폰): 관객 수만 명이라 면 수를 3분의 1로 줄인다. 모양(어깨·목·머리)은 그대로
+  const body = new THREE.CapsuleGeometry(bodyR, Math.max(0.1, bodyH - bodyR * 2), lite ? 1 : 3, lite ? 4 : Math.max(seg, 6));
   body.scale(1.28, 1, 0.78);
   body.translate(0, bodyH / 2, 0);
-  const neck = new THREE.CylinderGeometry(headR * 0.5, headR * 0.6, 0.12, 6);
+  const neck = new THREE.CylinderGeometry(headR * 0.5, headR * 0.6, 0.12, lite ? 3 : 6, 1, lite);
   neck.translate(0, bodyH + 0.03, 0);
-  const head = new THREE.IcosahedronGeometry(headR, 1);
+  const head = new THREE.IcosahedronGeometry(headR, lite ? 0 : 1);
   head.scale(0.92, 1.08, 1);
   head.translate(0, h - headR * 1.08, 0);
   const parts = [body, neck, head].map((g) => g.toNonIndexed());
@@ -132,8 +133,11 @@ export function mountSeatView(
     label: getComputedStyle(document.documentElement).getPropertyValue('--fg').trim() || '#f3eee4',
   };
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // 휴대폰·태블릿은 가볍게 그린다(2026-12-17, 휴대폰에서 3D가 안 나온다는 제보): 관객 면 수·조명 수·해상도를 줄인다.
+  // 큰 공연장은 관객이 만 명을 넘어 휴대폰 그래픽 메모리를 넘기기 쉽다.
+  const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 720;
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'default' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
   renderer.setClearColor(C.deep);
   const el = renderer.domElement;
   host.appendChild(el);
@@ -325,7 +329,7 @@ export function mountSeatView(
       }
     }
   }
-  const seatedGeo = keep(personGeometry(1.2, 0.19, 0.1, 4, 0.55)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
+  const seatedGeo = keep(personGeometry(1.2, 0.19, 0.1, 4, 0.55, lite)); // 앉은 사람: 좌석면에서 머리끝까지 약 1.25m
   seatedGeo.translate(0, -0.42, 0); // 좌석면(경사면)보다 엉덩이가 0.42m 위… 발은 아래로 묻힌다
   const seated = new THREE.InstancedMesh(seatedGeo, crowdMat, seatedSpots.length);
   // 응원봉: 관객 열에 넷 꼴로 머리 위에 든 작은 막대. 그 자리 등급 색(빛 번짐 없이 색만)
@@ -415,7 +419,7 @@ export function mountSeatView(
     back.position.set(0, wallH / 2, STAGE_D / 2 + 0.2);
     stage.add(back);
   }
-  for (const x of [-sw * 0.44, 0, sw * 0.44]) {
+  for (const x of lite ? [0] : [-sw * 0.44, 0, sw * 0.44]) {
     const spot = new THREE.SpotLight(C.light, 2.2, 40, THREE.MathUtils.degToRad(28), 0.6, 0);
     spot.position.set(x, screenY + 3.4 * sk, -1);
     spot.target.position.set(x * 0.6, STAGE_H, -STAGE_D / 2 + 1);
@@ -474,7 +478,7 @@ export function mountSeatView(
   const cube = new THREE.Mesh(keep(new THREE.BoxGeometry(8, 4.8, 8)), [centerFace, centerFace, backMat, backMat, centerFace, centerFace]);
   cube.position.y = 11.5;
   centerStage.add(cube);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (lite ? 1 : 4); i++) {
     const a = (i / 4) * Math.PI * 2;
     const spot = new THREE.SpotLight(C.light, 2.2, 40, THREE.MathUtils.degToRad(26), 0.6, 0);
     spot.position.set(Math.cos(a) * 4.5, 13.5, Math.sin(a) * 4.5);
@@ -495,7 +499,7 @@ export function mountSeatView(
   const stageForward = new THREE.Vector3();
 
   // 플로어 관객: 무대·돌출무대와 둘레 펜스 자리를 빼고 0.55m 간격(스탠딩 3명/㎡ 남짓)
-  const standingGeo = keep(personGeometry(1.72, 0.19, 0.105, 5, 0.55));
+  const standingGeo = keep(personGeometry(1.72, 0.19, 0.105, 5, 0.55, lite));
   let crowd: THREE.InstancedMesh | null = null;
   let crowdSticks: THREE.InstancedMesh | null = null;
   let crowdStickOf: number[] = [];
@@ -721,7 +725,13 @@ export function mountSeatView(
 
   let raf = 0;
   const size = new THREE.Vector2();
+  // 그리다가 그래픽 문맥을 잃었거나 셰이더가 안 만들어지면(휴대폰 메모리·기기 한계) 빈 화면으로 두지 않고 알린다
+  let failed = false;
+  const failOnce = () => { if (!failed) { failed = true; onLost(); } };
+  renderer.debug.onShaderError = () => failOnce();
   function draw() {
+    if (failed) return;
+    if (renderer.getContext().isContextLost()) { failOnce(); return; }
     renderer.getSize(size);
     if (cmp && mode === 'seat') {
       const W = size.x, H = size.y, wide = splitWide();
@@ -929,7 +939,7 @@ export function mountSeatView(
             acc.setHSL(hsl.h, Math.min(0.85, Math.max(0.55, hsl.s)), 0.62);
             accentMat.color.copy(acc);
             beamMat.color.copy(C.light).lerp(acc, 0.65);
-            stageSpots.forEach((sp, i) => { if (i !== 1) sp.color.copy(C.light).lerp(acc, 0.7); });
+            stageSpots.forEach((sp, i) => { if (stageSpots.length > 1 && i !== 1) sp.color.copy(C.light).lerp(acc, 0.7); });
           }
         } catch { /* 다른 출처 그림이라 못 읽으면 기본 색 그대로 */ }
         draw();
