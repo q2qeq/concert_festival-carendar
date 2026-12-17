@@ -1,14 +1,20 @@
-// 3D 시야 모형이 있는 공연장. 키는 공연장 이름과 공연 데이터에 쓰이는 다른 이름(aliases) 모두.
+// 3D 시야 모형. src/data/seatmaps/*.json은 공연장 모형(키: 공연장 이름과 aliases),
+// src/data/seatmaps/events/<공연 id>.json은 공연마다 배치가 바뀌는 공연장(인스파이어 아레나·킨텍스 등)의 그 공연 모형.
+// 파일만 넣으면 붙는다(등록 목록 없음).
 import { normalizeSeatMap } from './seatGeom';
-import kspoDome from '../data/seatmaps/kspo-dome.json';
-import olympicHall from '../data/seatmaps/olympic-hall.json';
-import hwajeongGym from '../data/seatmaps/hwajeong-gym.json';
-import gocheok from '../data/seatmaps/gocheok-sky-dome.json';
-import goyang from '../data/seatmaps/goyang-stadium.json';
 
 type Map3D = ReturnType<typeof normalizeSeatMap>;
+type Raw = { venue: string; aliases?: string[]; event?: string };
+const venueFiles = import.meta.glob<Raw>('../data/seatmaps/*.json', { eager: true, import: 'default' });
+const eventFiles = import.meta.glob<Raw>('../data/seatmaps/events/*.json', { eager: true, import: 'default' });
+
 export const SEATMAPS: Record<string, Map3D> = {};
-for (const raw of [kspoDome, olympicHall, hwajeongGym, gocheok, goyang] as { venue: string; aliases?: string[] }[]) {
+for (const raw of Object.values(venueFiles)) {
   const m = normalizeSeatMap(raw);
   for (const name of [raw.venue, ...(raw.aliases ?? [])]) SEATMAPS[name] = m;
 }
+export const EVENT_SEATMAPS: Record<string, Map3D> = {};
+for (const [path, raw] of Object.entries(eventFiles)) {
+  EVENT_SEATMAPS[raw.event ?? path.split('/').pop()!.replace(/\.json$/, '')] = normalizeSeatMap(raw);
+}
+export const seatMapFor = (e: { id: string; venue: string }) => EVENT_SEATMAPS[e.id] ?? SEATMAPS[e.venue];

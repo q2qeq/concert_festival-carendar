@@ -5,7 +5,7 @@
 // 단위는 m. 월드 좌표: x 오른쪽, z 아래(배치도 위쪽 = −z).
 import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade, Vec } from './seatGeom';
 import {
-  rowsOf, bandsOf, stageFrame, floorRun, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot,
+  rowsOf, bandsOf, stageFrame, floorRun, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot, useStageSize,
   STAGE_W, STAGE_D, RUNWAY_L, TIP_R, CENTER_R,
 } from './seatGeom';
 
@@ -31,6 +31,8 @@ export function mountSeatMap(
   // 공연별 가격 등급과 등급마다의 색 단계(0 = 가장 비싼 등급). 없으면 층마다 한 색.
   grades: { list: Grade[]; shade: Record<string, number> } | null = null,
 ): SeatMapHandle {
+  useStageSize(map);
+  const tierIdx = new Map([...new Set(map.sections.map((x) => x.floor))].sort((a, b) => a - b).map((f, i) => [f, i]));
   const R = map.outer + 1;
   const [cx, cz] = map.center;
   let rot = 0; // 화면 회전(라디안): 본무대가 위로 오게
@@ -66,9 +68,10 @@ export function mountSeatMap(
   const gSecs = el('g', { class: grades ? 'has-grades' : '' });
   const gMarks = el('g', { 'pointer-events': 'none' });
 
+  const floorAttrs = map.noFloor ? { class: 'sm-floor', 'pointer-events': 'none' } : { class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' };
   const floor: SVGElement = map.floor.shape === 'circle'
-    ? el('circle', { r: map.floor.r, class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' }, gFloor)
-    : el('path', { class: 'sm-floor', tabindex: 0, role: 'button', 'aria-label': '플로어' }, gFloor);
+    ? el('circle', { r: map.floor.r, ...floorAttrs }, gFloor)
+    : el('path', floorAttrs, gFloor);
   floor.addEventListener('keydown', (e) => {
     const k = (e as KeyboardEvent).key;
     if (k === 'Enter' || k === ' ') { e.preventDefault(); onPick(floorSpotName, 'mid'); }
@@ -182,7 +185,7 @@ export function mountSeatMap(
       const picked = st.spot === s.no;
       const isA = st.cmp?.spot === s.no;
       const unsold = !!grades && bandsOf(grades.list, s.no).length === 0;
-      path.setAttribute('class', `sm-sec${grades ? '' : ` t${s.floor % 2 === 0 ? 2 : 3}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
+      path.setAttribute('class', `sm-sec${grades ? '' : ` t${tierIdx.get(s.floor)! % 2 === 0 ? 2 : 3}`}${s.box ? ' is-box' : ''}${st.behind.has(s.no) && !grades ? ' is-behind' : ''}${unsold ? ' is-unsold' : ''}${picked ? ' is-picked' : ''}${isA ? ' is-a' : ''}`);
       path.setAttribute('aria-pressed', String(picked));
       const [tx, ty] = W2S(s.mid);
       text.setAttribute('x', f(tx));
@@ -240,7 +243,7 @@ export function mountSeatMap(
       onPick(s.no, Math.min(n, Math.max(1, Math.ceil(depthOf(s, w) * n))));
       return;
     }
-    if (floorContains(map, w, 0.5) && !onStage(w)) onPick(floorSpotName, { x: +w[0].toFixed(1), z: +w[1].toFixed(1) });
+    if (!map.noFloor && floorContains(map, w, 0.5) && !onStage(w)) onPick(floorSpotName, { x: +w[0].toFixed(1), z: +w[1].toFixed(1) });
   });
 
   return {

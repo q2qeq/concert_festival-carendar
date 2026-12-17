@@ -14,8 +14,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { SeatSection, SeatMap, Row, StageDir, Spot, Vec } from './seatGeom';
 import {
-  rowsOf, CENTER_R, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, SEAT_W,
-  sectionPoint, sectionHeight, seatEye, stageFrame, floorSpot, floorContains, floorBounds, isBehindAt, sectionWidth,
+  rowsOf, CENTER_R, FENCE, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, SEAT_W,
+  sectionPoint, sectionHeight, seatEye, stageFrame, useStageSize, floorSpot, floorContains, floorBounds, isBehindAt, sectionWidth,
 } from './seatGeom';
 export type { SeatSection, SeatMap, Row, StageDir, Spot, FloorPoint } from './seatGeom';
 export { rowsOf } from './seatGeom';
@@ -82,6 +82,9 @@ export function mountSeatView(
   // 없으면 층마다 한 색(2층 --seat-2, 3층 --seat-4).
   paint: { section: (no: number, t: number) => number | null; floor: number | null } | null = null,
 ): SeatViewHandle | null {
+  useStageSize(map);
+  // 층 색은 층 순서로 번갈아(첫 층 --seat-2, 다음 층 --seat-4): 1층부터 있는 극장도 KSPO(2·3층)와 같게
+  const tierIdx = new Map([...new Set(map.sections.map((x) => x.floor))].sort((a, b) => a - b).map((f, i) => [f, i]));
   const probe = document.createElement('canvas');
   const probeCtx = (probe.getContext('webgl2') || probe.getContext('webgl')) as WebGLRenderingContext | null;
   if (!probeCtx) return null;
@@ -96,7 +99,7 @@ export function mountSeatView(
   const seatColors = SEAT_FALLBACK.map((f, i) => cssColor(`--seat-${i + 1}`, f));
   const shadeAt = (no: number, t: number): number | null => {
     if (paint) return paint.section(no, t);
-    return bySection.get(no)!.floor === 2 ? 1 : 3;
+    return tierIdx.get(bySection.get(no)!.floor)! % 2 === 0 ? 1 : 3;
   };
   const C = {
     bg: cssColor('--bg', '#11100e'),
@@ -141,7 +144,7 @@ export function mountSeatView(
   // 바닥·바깥 벽
   const outerR = map.outer;
   const [mcx, mcz] = map.center;
-  const roofH = Math.max(...map.sections.map((x) => x.h[1])) + 6;
+  const roofH = Math.max(4, ...map.sections.map((x) => x.h[1])) + 6;
   const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR + 30, 96)), keep(new THREE.MeshLambertMaterial({ color: C.deep })));
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(mcx, -0.02, mcz);
@@ -444,7 +447,7 @@ export function mountSeatView(
           continue;
         }
         local.set(x, 0, z).applyMatrix4(inv);
-        if (Math.abs(local.x) < STAGE_W / 2 + 2 && local.z > -STAGE_D / 2 - 2.5) continue; // 본무대 + 앞 펜스
+        if (Math.abs(local.x) < STAGE_W / 2 + 2 && local.z > -STAGE_D / 2 - FENCE + 1) continue; // 본무대 + 앞 펜스
         if (withThrust) {
           if (Math.abs(local.x) < 1.25 + 1.5 && local.z < -STAGE_D / 2 && local.z > -STAGE_D / 2 - RUNWAY_L - 1) continue;
           if (Math.hypot(local.x, local.z - tip.position.z) < TIP_R + 1.5) continue;
@@ -724,7 +727,7 @@ export function mountSeatView(
     if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || mode !== 'overview') return;
     const rect = el.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects([...meshes.values(), arena])[0];
+    const hit = ray.intersectObjects(map.noFloor ? [...meshes.values()] : [...meshes.values(), arena])[0];
     if (!hit) return;
     onPick(hit.object === arena ? 'floor' : (hit.object.userData.no as number));
   };

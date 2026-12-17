@@ -14,12 +14,15 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// 3D 시야 모형이 있는 공연장(src/lib/seatmaps.ts와 맞춘다)
-// 3D 시야 모형이 있는 공연장: src/data/seatmaps/*.json의 venue
+// 3D 시야 모형이 있는 공연장: src/data/seatmaps/*.json의 venue·aliases, 공연별 모형은 events/<공연 id>.json
 const SEATMAP_VENUES = new Set(
   readdirSync(join(root, 'src/data/seatmaps')).filter((f) => f.endsWith('.json'))
     .flatMap((f) => { const j = JSON.parse(readFileSync(join(root, 'src/data/seatmaps', f), 'utf8')); return [j.venue, ...(j.aliases ?? [])]; }),
 );
+const SEATMAP_EVENTS = new Set(
+  readdirSync(join(root, 'src/data/seatmaps/events')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')),
+);
+const hasSeatMap = (e) => SEATMAP_VENUES.has(e.venue) || SEATMAP_EVENTS.has(e.id);
 const events = JSON.parse(readFileSync(join(root, 'src/data/events.json'), 'utf8'));
 const args = process.argv.slice(2);
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
@@ -78,7 +81,8 @@ function gapsOf(e) {
   else if (e.seoWrittenAt && openPassed && e.seoWrittenAt < e.ticketOpenAt.slice(0, 10)) g.push({ key: 'old-seo', level: 'mid', msg: `티켓 오픈(${e.ticketOpenAt.slice(0, 10)}) 전에 쓴 검색 제목 - 지금 단계(예매 중·취소표)에 맞게 다시 쓰기` });
   else if (e.seoWrittenAt && days <= 14 && e.seoWrittenAt < new Date(Date.parse(e.startDate) - 14 * 86400000).toISOString().slice(0, 10)) g.push({ key: 'old-seo', level: 'low', msg: '공연 2주 전 - 검색 제목을 셋리스트·셔틀·MD 쪽으로 다시 쓸 때' });
   // 3D 시야 모형이 있는 공연장(src/data/seatmaps)은 공연마다 무대 배치를 적는다(2026-12-16). 없으면 기본 배치로 보여서 틀린 시야가 된다.
-  if (SEATMAP_VENUES.has(e.venue) && !e.stageLayout) g.push({ key: 'no-stage', level: 'mid', msg: '3D 시야 무대 배치(stageLayout) 없음 - 예매처 좌석 배치도에서 무대 방향·돌출무대·플로어(스탠딩/좌석)·층 이름 확인' });
+  if (!hasSeatMap(e) && e.genre !== '페스티벌' && (e.ticketUrl || e.ticketLinks?.length)) g.push({ key: 'no-seatmap', level: 'mid', msg: '3D 시야 모형 없음 - 예매처 좌석 배치도를 보고 간단 표기로 모형 만들기(docs/seatmap-quick.md)' });
+  if (hasSeatMap(e) && !e.stageLayout) g.push({ key: 'no-stage', level: 'mid', msg: '3D 시야 무대 배치(stageLayout) 없음 - 예매처 좌석 배치도에서 무대 방향·돌출무대·플로어(스탠딩/좌석)·층 이름 확인' });
   if (e.stageLayout && e.seoDescription && !/시야|거리/.test(e.seoDescription)) g.push({ key: 'seo-no-view', level: 'mid', msg: '검색 설명에 시야 없음 - 3D 시야가 있는 공연은 seoDescription에 구역별 시야·거리를 공연에 맞게 넣기' });
   // J-POP은 애니·드라마·게임 주제가로 검색되는 일이 많다(2026-12-16 사용자 지시). 확인했으면 tieUpCheckedAt에 날짜를 적는다.
   if (e.genre === 'J-POP' && !e.tieUpCheckedAt) g.push({ key: 'no-tieup', level: 'mid', msg: '애니·드라마 타이업 확인 안 함(tieUpCheckedAt 없음) - 있으면 funFacts·검색 제목에 작품명' });

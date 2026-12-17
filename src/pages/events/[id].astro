@@ -26,7 +26,7 @@ import { postsMentioningEvent, postsMentioningVenue, postDateLabel } from '../..
 import EventCard from '../../components/EventCard.astro';
 import SignatureSong from '../../components/SignatureSong.astro';
 import SeatView3D from '../../components/SeatView3D.astro';
-import { SEATMAPS } from '../../lib/seatmaps';
+import { seatMapFor } from '../../lib/seatmaps';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
 import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
 
@@ -182,7 +182,7 @@ const mentionedEvent = await postsMentioningEvent(event.id);
 const mentionedVenue = (await postsMentioningVenue(venueSlug(event.venue))).filter((p) => !mentionedEvent.some((m) => m.id === p.id));
 const mentionedIn = [...mentionedEvent, ...mentionedVenue].slice(0, 4);
 // 3D 시야 모형이 있는 공연장의 앞으로 열릴 공연에만 붙인다(2026-12-16). 무대 배치는 공연마다 stageLayout으로.
-const seatmap = (event.status ?? 'scheduled') === 'scheduled' && event.endDate >= kstToday() ? SEATMAPS[event.venue] : undefined;
+const seatmap = (event.status ?? 'scheduled') === 'scheduled' && event.endDate >= kstToday() ? seatMapFor(event) : undefined;
 
 // 이 공연 페이지에 실제로 존재하는 섹션만 골라 오른쪽 목차(TOC)를 만든다 -
 // 이벤트마다 보유 정보가 달라서 하드코딩된 고정 목록을 쓰면 빈 링크가 생긴다.

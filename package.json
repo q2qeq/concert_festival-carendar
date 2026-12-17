@@ -34,7 +34,8 @@
     "push:report": "node scripts/push-report.mjs",
     "visits:report": "node scripts/visit-report.mjs",
     "index:due": "node scripts/index-due.mjs",
-    "gsc:record": "node scripts/record-gsc-daily.mjs"
+    "gsc:record": "node scripts/record-gsc-daily.mjs",
+    "seatmap:preview": "npx -y tsx scripts/seatmap-preview.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {

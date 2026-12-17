@@ -29,6 +29,8 @@ export interface SeatMap {
   sections: SeatSection[];
   roof: 'dome' | 'flat' | 'open';
   outer: number; // 모형 바깥 반지름(m, 전체 보기 거리 계산용)
+  stageSize?: { w?: number; d?: number; h?: number; fence?: number };
+  noFloor?: boolean; // 플로어가 없는 극장형(1층도 구역으로 적음): 좌석표에서 플로어를 누를 수 없다
   center: Vec; // 모형 가운데
 }
 // 구역은 1부터 세는 열 번호, 플로어는 앞·가운데·뒤 또는 좌석표에서 누른 지점(월드 좌표 m)
@@ -40,8 +42,16 @@ export type Spot = number | 'floor' | 'floor-seat' | null;
 export const ROW_DEPTH = 0.85;
 export const SEAT_W = 0.5;
 export const CENTER_R = 6.5; // 가운데 원형 무대 반지름(m)
-// 무대 크기(m): 공연마다 다르다. 보통 크기로 둔다.
-export const STAGE_W = 22, STAGE_D = 8, STAGE_H = 1.6, RUNWAY_L = 7, TIP_R = 2.8;
+// 무대 크기(m): 공연장 데이터 stageSize({w, d, h}), 없으면 아레나 보통 크기. 소극장·클럽은 작게 적는다.
+// 한 화면엔 모형이 하나라 모형을 쓰는 함수(stageFrame·mount)가 부를 때마다 그 모형 크기로 맞춘다.
+// FENCE: 무대 앞 가장자리에서 플로어 첫 줄까지(m). 아레나는 펜스·통로로 넓고 클럽은 무대 바로 앞이다.
+export let STAGE_W = 22, STAGE_D = 8, STAGE_H = 1.6, RUNWAY_L = 7, TIP_R = 2.8, FENCE = 3.5;
+export function useStageSize(map: { stageSize?: { w?: number; d?: number; h?: number; fence?: number } }) {
+  const z = map.stageSize ?? {};
+  STAGE_W = z.w ?? 22; STAGE_D = z.d ?? 8; STAGE_H = z.h ?? 1.6;
+  FENCE = z.fence ?? (STAGE_W < 16 ? 1.2 : 3.5);
+  RUNWAY_L = Math.min(7, STAGE_D); TIP_R = Math.min(2.8, STAGE_W / 8);
+}
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const lerp = (a: Vec, b: Vec, t: number): Vec => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -111,6 +121,7 @@ export function floorBounds(map: SeatMap): [number, number, number, number] {
 
 // 무대 틀: 가운데·앞 방향(무대가 바라보는 쪽, 단위 벡터)·three.js y축 회전값
 export function stageFrame(map: SeatMap, dir: StageDir) {
+  useStageSize(map as { stageSize?: { w?: number } });
   const a = map.stages[dir] ?? map.stages[map.stageOrder[0]];
   const fwd: Vec = [Math.sin(rad(a.face)), -Math.cos(rad(a.face))];
   return { pos: [a.x, a.z] as Vec, fwd, rotY: -rad(a.face), center: dir === 'center' };
@@ -133,7 +144,7 @@ export function isBehindAt(map: SeatMap, dir: StageDir, p: Vec) {
 // 본무대 앞 플로어: 무대 가운데에서 앞 방향으로 s0(펜스 뒤) ~ s1(플로어 끝)
 export function floorRun(map: SeatMap, dir: StageDir): { s0: number; s1: number } {
   const f = stageFrame(map, dir);
-  const s0 = STAGE_D / 2 + 3.5;
+  const s0 = STAGE_D / 2 + FENCE;
   let s1 = s0;
   while (floorContains(map, [f.pos[0] + f.fwd[0] * (s1 + 0.5), f.pos[1] + f.fwd[1] * (s1 + 0.5)], 1.5) && s1 < 300) s1 += 0.5;
   return { s0, s1 };
@@ -237,16 +248,101 @@ interface PolyRaw {
   roof?: 'dome' | 'flat' | 'open';
   sections: (Omit<SeatSection, 'mid'> & { mid?: Vec })[];
 }
+// 간단 표기: 예매처 배치도를 보고 빨리 만드는 모형(2026-12-17). 좌석 수·열 수는 넓이에서 어림한다(seatsEstimated).
+//   px: { scale, origin: [x, y] } → 아래 좌표를 배치도 그림 픽셀로 적는다(m = (픽셀 − origin) × scale).
+//     floor.rect·stages.x/z·sections 좌표 모두. 배치도 캡처에서 바로 읽어 적으면 된다.
+//   floor: { rect: [x0, z0, x1, z1] }  → 네모 플로어
+//   sections[]: { names: ['A', 'B'], rect: [x0, z0, x1, z1], floor: 1, h: [0.3, 3], gap?: 1 }
+//     네모를 배치도 순서(왼→오, 위→아래)로 names 수만큼 나눈다. 플로어 가운데(플로어가 없으면 무대)를 향한 변이
+//     앞 가장자리. 다르면 face: 'top'|'bottom'|'left'|'right'로 앞 변을 정한다.
+//   sections[]: { names: [...], arc: [cx, cz, r0, r1, a0, a1], floor, h }  → 부채꼴(각도 0 = 배치도 위, 시계 방향), r0이 앞.
+//   sections[]: { name, front: [[x, z], …], back: [[x, z], …], floor, h }  → 사다리꼴 등(no·seats 없이 적으면 채운다).
+//   이름이 숫자면 그 숫자가 구역 번호가 된다.
+type Shorthand = { face?: 'top' | 'bottom' | 'left' | 'right'; names?: (string | number)[]; name?: string | number; rect?: [number, number, number, number]; arc?: [number, number, number, number, number, number]; front?: Vec[]; back?: Vec[]; no?: number; floor: number; h: [number, number]; gap?: number; block?: string; seats?: number; box?: boolean };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function expandShorthand(raw: any) {
+  const px = raw.px as { scale: number; origin: [number, number] } | undefined;
+  const P = (p: Vec): Vec => (px ? [+((p[0] - px.origin[0]) * px.scale).toFixed(2), +((p[1] - px.origin[1]) * px.scale).toFixed(2)] : p);
+  const L = (v: number) => (px ? v * px.scale : v);
+  const R4 = (r: number[]) => { const a = P([r[0], r[1]]), b = P([r[2], r[3]]); return [a[0], a[1], b[0], b[1]] as [number, number, number, number]; };
+  let floor = raw.floor;
+  if (floor?.rect) { const [x0, z0, x1, z1] = R4(floor.rect); floor = { shape: 'poly', pts: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] }; }
+  else if (px && floor?.pts) floor = { ...floor, pts: floor.pts.map(P) };
+  const stages = px
+    ? Object.fromEntries(Object.entries(raw.stages as Record<string, StageAnchor>).map(([k, a]) => { const q = P([a.x, a.z]); return [k, { ...a, x: q[0], z: q[1] }]; }))
+    : raw.stages;
+  const list = (raw.sections ?? []) as Shorthand[];
+  if (!px && !list.some((s) => s.rect || s.arc || (s.front && s.no == null))) return { ...raw, floor, sections: list };
+  const st = stages[raw.stageOrder?.[0] ?? Object.keys(stages)[0]];
+  const sp: Vec = raw.noFloor || !floor?.pts ? [st.x, st.z] : [floor.pts.reduce((a: number, q: Vec) => a + q[0], 0) / floor.pts.length, floor.pts.reduce((a: number, q: Vec) => a + q[1], 0) / floor.pts.length];
+  const used = new Set<number>(list.filter((s) => s.front && s.no != null).map((s) => s.no as number));
+  let next = 1;
+  const takeNo = (name: string) => {
+    const n = Number(name);
+    if (/^\d+$/.test(name) && !used.has(n)) { used.add(n); return { no: n }; }
+    while (used.has(next)) next++;
+    used.add(next);
+    return { no: next, name };
+  };
+  const out: unknown[] = [];
+  for (const s of list) {
+    if (s.front && s.no != null) { out.push(px ? { ...s, front: s.front.map(P), back: s.back!.map(P) } : s); continue; }
+    const names = (s.names ?? [s.name ?? '']).map(String);
+    const k = names.length, gap = s.gap ?? 1;
+    const pieces: { front: Vec[]; back: Vec[] }[] = [];
+    if (s.front) pieces.push({ front: s.front.map(P), back: s.back!.map(P) });
+    else if (s.rect) {
+      const q = R4(s.rect);
+      const [x0, z0, x1, z1] = [Math.min(q[0], q[2]), Math.min(q[1], q[3]), Math.max(q[0], q[2]), Math.max(q[1], q[3])];
+      const all = {
+        top: { horiz: true, frontZ: z0, backZ: z1, rev: false },
+        bottom: { horiz: true, frontZ: z1, backZ: z0, rev: true },
+        left: { horiz: false, frontZ: x0, backZ: x1, rev: true },
+        right: { horiz: false, frontZ: x1, backZ: x0, rev: false },
+      };
+      const dx = sp[0] - (x0 + x1) / 2, dz = sp[1] - (z0 + z1) / 2;
+      const sides = all[s.face ?? (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'bottom' : 'top')];
+      const [a0, a1] = sides.horiz ? [x0, x1] : [z0, z1];
+      const w = (a1 - a0 - gap * (k - 1)) / k;
+      for (let i = 0; i < k; i++) {
+        const lo = a0 + i * (w + gap), hi = lo + w;
+        const mk = (c: number): Vec[] => { const e: Vec[] = sides.horiz ? [[lo, c], [hi, c]] : [[c, lo], [c, hi]]; return sides.rev ? e.reverse() : e; };
+        pieces.push({ front: mk(sides.frontZ), back: mk(sides.backZ) });
+      }
+    } else if (s.arc) {
+      const c = P([s.arc[0], s.arc[1]]);
+      const [r0, r1, A0, A1] = [L(s.arc[2]), L(s.arc[3]), s.arc[4], s.arc[5]];
+      const gapDeg = (gap / Math.max(1, r0)) * (180 / Math.PI);
+      const w = (A1 - A0 - gapDeg * (k - 1)) / k;
+      const at = (a: number, r: number): Vec => [+(c[0] + Math.sin(rad(a)) * r).toFixed(2), +(c[1] - Math.cos(rad(a)) * r).toFixed(2)];
+      for (let i = 0; i < k; i++) {
+        const lo = A0 + i * (w + gapDeg), hi = lo + w;
+        const segs = Math.max(1, Math.ceil(Math.abs(hi - lo) / 6));
+        const f: Vec[] = [], b: Vec[] = [];
+        for (let j = 0; j <= segs; j++) { const a = lo + ((hi - lo) * j) / segs; f.push(at(a, r0)); b.push(at(a, r1)); }
+        pieces.push({ front: f, back: b });
+      }
+    }
+    pieces.forEach((p, i) => {
+      const sec = { ...takeNo(names[i]), floor: s.floor, block: s.block ?? names[i], h: s.h, box: s.box, front: p.front, back: p.back, seats: 0 } as SeatSection;
+      const rows = Math.max(1, Math.round(sectionDepth(sec) / ROW_DEPTH));
+      sec.seats = s.seats ?? Math.max(10, Math.round((sectionWidth(sec) / SEAT_W) * rows * 0.9 / 10) * 10);
+      out.push(sec);
+    });
+  }
+  return { ...raw, floor, stages, sections: out, seatsEstimated: raw.seatsEstimated ?? true };
+}
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function normalizeSeatMap(raw: any): SeatMap & Record<string, unknown> {
-  if (raw.sections?.[0]?.front) {
-    const r = raw as PolyRaw;
+  if (!raw.metersPerUnit) {
+    const r = expandShorthand(raw) as PolyRaw;
     const sections = r.sections.map((s) => ({ ...s, mid: s.mid ?? sectionPoint(s as SeatSection, 0.5, 0.5) })) as SeatSection[];
-    const all = sections.flatMap((s) => [...s.front, ...s.back]);
+    const fl = r.floor.shape === 'circle' ? [[-(r.floor.r), -(r.floor.r)], [r.floor.r, r.floor.r]] as Vec[] : r.floor.pts;
+    const all = [...sections.flatMap((s) => [...s.front, ...s.back]), ...fl, ...Object.values(r.stages).map((a) => [a.x, a.z] as Vec)];
     const xs = all.map((p) => p[0]), zs = all.map((p) => p[1]);
     const center: Vec = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
     const outer = Math.max(...all.map((p) => dist(p, center))) + 2;
-    return { ...raw, floor: r.floor, stages: r.stages, stageOrder: r.stageOrder ?? Object.keys(r.stages), roof: r.roof ?? 'flat', sections, outer, center };
+    return { ...r, floor: r.floor, stages: r.stages, stageOrder: r.stageOrder ?? Object.keys(r.stages), roof: r.roof ?? 'flat', sections, outer, center };
   }
   const r = raw as PolarRaw;
   const M = r.metersPerUnit;

@@ -132,7 +132,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   )}
   <div class="sv3-bar">
     <button type="button" class="sv3-toggle" data-sv3-all disabled>전체 보기</button>
-    <label class="sv3-field">
+    <label class="sv3-field" hidden={!map.sections.length}>
       <span>열</span>
       <select data-sv3-row disabled></select>
     </label>
@@ -155,7 +155,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     <ul class="sv3-reviews" data-sv3-reviews></ul>
     <a class="sv3-photo" data-sv3-photo target="_blank" rel="noopener noreferrer" hidden></a>
   </div>
-  <details class="sv3-dt">
+  <details class="sv3-dt" hidden={!distRows.length}>
     <summary>블록별 본무대 거리 <span>{stageLabel} · 추정</span></summary>
     <table>
       <thead><tr><th scope="col">자리</th><th scope="col">앞열</th><th scope="col">뒷열</th><th scope="col"></th></tr></thead>
