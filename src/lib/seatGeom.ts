@@ -29,7 +29,7 @@ export interface SeatMap {
   sections: SeatSection[];
   roof: 'dome' | 'flat' | 'open';
   outer: number; // 모형 바깥 반지름(m, 전체 보기 거리 계산용)
-  stageSize?: { w?: number; d?: number; h?: number; fence?: number };
+  stageSize?: { w?: number; d?: number; h?: number; fence?: number; r?: number };
   noFloor?: boolean; // 플로어가 없는 극장형(1층도 구역으로 적음): 좌석표에서 플로어를 누를 수 없다
   center: Vec; // 모형 가운데
 }
@@ -41,13 +41,14 @@ export type Spot = number | 'floor' | 'floor-seat' | null;
 
 export const ROW_DEPTH = 0.85;
 export const SEAT_W = 0.5;
-export const CENTER_R = 6.5; // 가운데 원형 무대 반지름(m)
+export let CENTER_R = 6.5; // 가운데 원형 무대 반지름(m). stageSize.r로 바꾼다
 // 무대 크기(m): 공연장 데이터 stageSize({w, d, h}), 없으면 아레나 보통 크기. 소극장·클럽은 작게 적는다.
 // 한 화면엔 모형이 하나라 모형을 쓰는 함수(stageFrame·mount)가 부를 때마다 그 모형 크기로 맞춘다.
 // FENCE: 무대 앞 가장자리에서 플로어 첫 줄까지(m). 아레나는 펜스·통로로 넓고 클럽은 무대 바로 앞이다.
 export let STAGE_W = 22, STAGE_D = 8, STAGE_H = 1.6, RUNWAY_L = 7, TIP_R = 2.8, FENCE = 3.5;
-export function useStageSize(map: { stageSize?: { w?: number; d?: number; h?: number; fence?: number } }) {
+export function useStageSize(map: { stageSize?: { w?: number; d?: number; h?: number; fence?: number; r?: number } }) {
   const z = map.stageSize ?? {};
+  CENTER_R = z.r ?? 6.5;
   STAGE_W = z.w ?? 22; STAGE_D = z.d ?? 8; STAGE_H = z.h ?? 1.6;
   FENCE = z.fence ?? (STAGE_W < 16 ? 1.2 : 3.5);
   RUNWAY_L = Math.min(7, STAGE_D); TIP_R = Math.min(2.8, STAGE_W / 8);

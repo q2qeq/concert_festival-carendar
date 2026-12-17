@@ -9856,7 +9856,7 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "유키구니 claras 투어 서울 12/17 얼라이브홀 유령서점과 함께",
-    "seoDescription": "일본 밴드 유키구니의 claras 투어 서울 공연이 12월 17일 오후 8시 얼라이브홀에서 유령서점과 함께 열려요. 200명 스탠딩 안에서 입장 순서별로 무대가 어떻게 보이는지 3D로 볼 수 있어요.",
+    "seoDescription": "일본 밴드 유키구니의 claras 투어 서울 공연이 12월 17일 오후 8시 얼라이브홀에서 유령서점과 함께 열려요. 200명 스탠딩이라 입장 순서마다 달라지는 시야를 3D로 볼 수 있어요.",
     "seoWrittenAt": "2026-12-17",
     "stageLayout": {
       "stage": "main",
@@ -10705,8 +10705,8 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "디지몬 고스트 게임 엔딩의 펜트하우스, Neon Garden 서울 12/19 예스24",
-    "seoDescription": "애니 '디지몬 고스트 게임' 엔딩 Take Me Maybe를 부른 일본 시티팝·소울 밴드 Penthouse의 단독 내한 Neon Garden in Seoul이 12월 19일 예스24 라이브홀에서 열려요.",
-    "seoWrittenAt": "2026-12-16",
+    "seoDescription": "애니 '디지몬 고스트 게임' 엔딩 Take Me Maybe의 시티팝 밴드 Penthouse가 12월 19일 예스24 라이브홀에서 단독 내한해요. 1층 스탠딩 A·B와 2층 X·Y·Z 시야 비교.",
+    "seoWrittenAt": "2026-12-17",
     "officialSns": [
       {
         "label": "Penthouse 인스타그램",
@@ -10716,7 +10716,38 @@
     "funFacts": [
       "2023년 TV 애니메이션 '디지몬 고스트 게임' 엔딩 'Take Me Maybe'를 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF299887"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "ron-braunton-jazz-christmas-suwon-2026-12",
@@ -10774,9 +10805,18 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "론 브랜튼 재즈 크리스마스 수원 12/19 경기아트센터 소극장",
-    "seoDescription": "재즈 보컬리스트 론 브랜튼의 재즈 크리스마스 수원 공연이 12월 19일 경기아트센터 소극장에서 열려요.",
-    "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-17"
+    "seoDescription": "재즈 보컬리스트 론 브랜튼의 재즈 크리스마스 수원 공연, 12월 19일 경기아트센터 소극장이에요. 소극장 1·2층 A·B·C 블록에서 무대까지 거리를 3D로 봐요.",
+    "seoWrittenAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "경기아트센터 소극장",
+        "url": "https://www.ggac.or.kr/eng/M2000386/content/view.do"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "night-hike-tours-seoul-2026-12",
@@ -10920,9 +10960,19 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "AKB48 아키모토 야스시가 만든 레인 트리 서울 콘서트 12/20",
-    "seoDescription": "아키모토 야스시가 기획한 일본 걸그룹 Rain Tree의 서울 콘서트가 12월 20일 오후 5시 예스24 원더로크홀에서 열려요.",
-    "seoWrittenAt": "2026-12-03",
-    "tieUpCheckedAt": "2026-12-16"
+    "seoDescription": "아키모토 야스시가 기획한 걸그룹 Rain Tree의 서울 콘서트가 12월 20일 오후 5시 예스24 원더로크홀에서 열려요. 1층 스탠딩·2층 좌석 시야를 미리 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-17",
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF300124"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "kawasaki-takaya-seoul-2026-12",
@@ -10982,13 +11032,44 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "틱톡 '마법의 융단' 카와사키 타카야 12월 20일 예스24 라이브홀",
-    "seoDescription": "2020년 틱톡에서 퍼진 '마법의 융단'의 카와사키 타카야가 12월 20일 예스24 라이브홀에서 단독 내한 공연을 해요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "틱톡에서 퍼진 '마법의 융단'의 카와사키 타카야, 12월 20일 예스24 라이브홀 단독 내한이에요. 스탠딩 앞뒤와 2층 지정석에서 보이는 무대가 어떻게 다른지 3D로 확인해요.",
+    "seoWrittenAt": "2026-12-17",
     "merchCheckedAt": "2026-12-17",
     "funFacts": [
       "2023년 넷플릭스 시리즈 '너에게 닿기를(君に届け)' 주제가 '愛の歌'를 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF298903"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "jyp-wet-seoul-2026-12",
@@ -11179,13 +11260,54 @@
     "posterSourceUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF307421_261125_131356.jpg",
     "signatureSong": null,
     "seoTitle": "크리스마스이브 콘서트 김천 12/24 김천시문화예술회관",
-    "seoDescription": "김천시문화예술회관이 기획한 크리스마스이브 콘서트가 12월 24일 저녁 7시 대공연장에서 열려요. 예매는 티켓링크에서 해요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "김천시문화예술회관이 기획한 크리스마스이브 콘서트, 12월 24일 저녁 7시 대공연장이에요. 1층 R석 가~바구역과 2층 S석에서 무대까지 시야를 3D로 비교해요.",
+    "seoWrittenAt": "2026-12-17",
     "aliases": [
       "크리스마스이브 콘서트"
     ],
     "merchCheckedAt": "2026-12-14",
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF307421"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "R석",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "name": "S석",
+          "price": "S석",
+          "bands": [
+            {
+              "sections": [
+                7,
+                8,
+                9
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "1층 전체 R석, 2층 전체 S석. 구역 번호: 1층 가~바 1~6, 2층 가~다 7~9."
+    }
   },
   {
     "id": "shuttle-daegu-hiphop-festival-2026-12",
@@ -11487,9 +11609,18 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "인천에서 보는 론 브랜튼 재즈 크리스마스 12월 26일 아트센터인천",
-    "seoDescription": "론 브랜튼 재즈 크리스마스 인천 공연이 12월 26일 오후 5시 아트센터인천 콘서트홀에서 열려요. A석 4만 9천 원부터예요.",
-    "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-14"
+    "seoDescription": "론 브랜튼 재즈 크리스마스 인천 공연은 12월 26일 오후 5시 아트센터인천 콘서트홀이에요. A석 4만 9천 원부터, 1~3층 블록별 무대 거리는 3D 시야로 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-14",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "아트센터인천",
+        "url": "https://www.aci.or.kr/"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "shuttle-countdown-fantasy-2026-2027",
@@ -12146,12 +12277,92 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "악뮤 소문의 낙원 앙코르 1월 2·3일 킨텍스에서 150분",
-    "seoDescription": "악뮤 '소문의 낙원' 앙코르 공연이 1월 2·3일 킨텍스 제1전시장에서 150분 동안 열려요. 셔틀 정보를 모았어요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "악뮤 '소문의 낙원' 앙코르, 1월 2·3일 킨텍스 3·4홀 150분. 가운데 원형 무대를 둘러싼 플로어 101~109와 지정석 200번대 구역별 시야, 셔틀을 모았어요.",
+    "seoWrittenAt": "2026-12-17",
     "aliases": [
       "악뮤",
       "AKMU"
-    ]
+    ],
+    "stageLayout": {
+      "stage": "center",
+      "thrust": false,
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF306004"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "VIP석",
+          "price": "지정석 VIP석",
+          "bands": [
+            {
+              "sections": [
+                205,
+                206,
+                207,
+                208,
+                209
+              ]
+            },
+            {
+              "sections": [
+                202,
+                203,
+                204,
+                210,
+                211,
+                212
+              ],
+              "to": 0.5
+            }
+          ]
+        },
+        {
+          "name": "R석",
+          "price": "지정석 R석",
+          "bands": [
+            {
+              "sections": [
+                201,
+                213
+              ]
+            },
+            {
+              "sections": [
+                202,
+                203,
+                204,
+                210,
+                211,
+                212
+              ],
+              "from": 0.5
+            }
+          ]
+        },
+        {
+          "name": "플로어 R석",
+          "price": "플로어 R석",
+          "bands": [
+            {
+              "sections": [
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "가운데 원형 무대 안 스탠딩 구역은 모형에 없음. 101·109·201·213 일부의 S석 줄은 구역 등급으로 어림."
+    }
   },
   {
     "id": "fujii-kaze-2027-01",
@@ -12585,8 +12796,26 @@
     },
     "signatureSong": null,
     "seoTitle": "쿠라야미사카와 파란노을이 한 무대에 Aosaka 1/9 상상마당",
-    "seoDescription": "도쿄의 kurayamisaka와 서울의 파란노을이 함께하는 Aosaka가 1월 9일 상상마당 홍대 라이브홀에서 약 150분 동안 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "도쿄 kurayamisaka와 서울 파란노을의 Aosaka, 1월 9일 상상마당 홍대 라이브홀 약 150분이에요. 단차 없는 전석 스탠딩, 뒤쪽 시야는 3D로 미리 확인해요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF301280"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        }
+      ]
+    }
   },
   {
     "id": "son-tae-jin-bon-voyage-seoul-2027-01",
@@ -12837,8 +13066,17 @@
       "checkedAt": "2026-12-03"
     },
     "seoTitle": "이 무지치 신년음악회 익산 1/9 R석 5만 원 사계",
-    "seoDescription": "이탈리아 실내악단 이 무지치의 신년음악회 익산 공연이 1월 9일 오후 4시 익산예술의전당에서 열려요. R석 5만 원, S석 3만 원이에요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "이 무지치 신년음악회 익산 공연, 1월 9일 오후 4시 익산예술의전당 대공연장. R석 5만·S석 3만 원이고, A·B·C 블록 앞뒤 자리 시야를 3D로 비교할 수 있어요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "익산예술의전당",
+        "url": "https://arts.iksan.go.kr/"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "i-musici-seoul-2027-01",
@@ -12934,8 +13172,17 @@
       "checkedAt": "2026-12-03"
     },
     "seoTitle": "창단 75주년 이 무지치 신년음악회 1/12 예술의전당 비발디 사계",
-    "seoDescription": "이 무지치 창단 75주년 신년음악회가 1월 12일 예술의전당 콘서트홀에서 열려요. 비발디 '사계'를 연주하고 바이올리니스트 김연아가 함께해요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "이 무지치 창단 75주년 신년음악회, 1월 12일 예술의전당 콘서트홀. 비발디 '사계'와 바이올리니스트 김연아. 합창석부터 3층까지 블록별 무대 거리도 봐요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "NOL 예술의전당 콘서트홀 공연 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26017236"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "kenshi-yonezu-ghost-incheon-2027-01",
@@ -14097,9 +14344,40 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "험프백 1/23 예스24 라이브홀 스탠딩도 지정석도 13만 2천 원",
-    "seoDescription": "일본 3인조 록밴드 Hump Back의 단독 내한 HELLO ANEW TOUR SEOUL 2027이 1월 23일 오후 6시 예스24 라이브홀에서 열려요.",
-    "seoWrittenAt": "2026-12-03",
-    "tieUpCheckedAt": "2026-12-16"
+    "seoDescription": "3인조 록밴드 Hump Back의 HELLO ANEW TOUR SEOUL, 1월 23일 오후 6시 예스24 라이브홀. 스탠딩에서 보이는 무대와 2층 X·Y·Z 지정석 시야를 3D로 비교해요.",
+    "seoWrittenAt": "2026-12-17",
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF302796"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "cho-q-may-seoul-2027-01",
@@ -14347,8 +14625,39 @@
     "saleState": "open",
     "saleCheckedAt": "2026-12-16",
     "seoTitle": "김치쿠라 x 애니사마 서울 1/23·24 사사키 리코·치하라 미노리",
-    "seoDescription": "애니송 페스티벌 김치쿠라 x 애니사마가 1월 23·24일 블루스퀘어에서 열려요. 사사키 리코는 1일차, 치하라 미노리는 2일차에 나와요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "애니송 페스티벌 김치쿠라 x 애니사마, 1월 23·24일 블루스퀘어. 사사키 리코는 1일차, 치하라 미노리는 2일차예요. 1층 스탠딩·2층 지정석 시야도 3D로 봐요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "NOL 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016535"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩",
+          "price": "스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "왼쪽",
+                "가운데",
+                "오른쪽"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "shuttle-maroon5-seoul-2027-01",
@@ -14724,12 +15033,21 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "폴 사이먼·에릭 클랩튼의 드러머 스티브 갯 1/29 연세대 백주년기념관",
-    "seoDescription": "수많은 명반의 드러머 스티브 갯이 Blicher Hemmer Gadd로 1월 29일 연세대 백주년기념관 콘서트홀에서 공연해요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "명반의 드러머 스티브 갯이 Blicher Hemmer Gadd로 1월 29일 연세대 백주년기념관 콘서트홀에 와요. 1·2층 왼쪽·가운데·오른쪽 블록에서 드럼 세트까지 거리를 3D로 봐요.",
+    "seoWrittenAt": "2026-12-17",
     "aliases": [
       "스티브 갯",
       "Steve Gadd"
-    ]
+    ],
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "멜론티켓 백주년기념관 콘서트홀 공연 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=211903"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "all-eyes-seoul-2027-01",
@@ -14830,12 +15148,43 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "해피 슈가 라이프 오프닝 나나오 아카리 ALL EYES 1/30",
-    "seoDescription": "애니메이션 '해피 슈가 라이프' 오프닝을 부른 나나오 아카리가 1월 30일 예스24 라이브홀에서 90분 동안 공연해요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "'해피 슈가 라이프' 오프닝의 나나오 아카리가 1월 30일 예스24 라이브홀에서 90분 공연해요. 1층 스탠딩 A·B와 2층 지정석 X·Y·Z 시야 차이를 3D로 확인하세요.",
+    "seoWrittenAt": "2026-12-17",
     "funFacts": [
       "'해피 슈가 라이프' 오프닝 말고도 드라마 '死亡フラグが立ちました!' 주제가 'イエスマンイズデッド'(2019), 애니 '理系が恋に落ちたので証明してみた。' 엔딩 'チューリングラブ'를 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF302829"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "tiffany-day-seoul-2027-02",
@@ -14922,8 +15271,26 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "티파니 데이 첫 내한 2월 3일 무신사 개러지, 이틀 뒤엔 도쿄",
-    "seoDescription": "LA 싱어송라이터 티파니 데이의 첫 내한공연이 2월 3일 오후 8시 무신사 개러지에서 열리고, 이틀 뒤 도쿄로 이어져요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "LA 싱어송라이터 티파니 데이의 첫 내한, 2월 3일 오후 8시 무신사 개러지. 전석 스탠딩 99,000원이라 앞뒤 위치별 시야를 3D로 미리 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "NOL 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016602"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        }
+      ]
+    }
   },
   {
     "id": "katseye-seoul-2027-02",
@@ -15307,8 +15674,8 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "indigo la End 서울 이틀로, 2월 14일 추가 회차도 예스24에서 판매",
-    "seoDescription": "Blue Laundry 서울 공연이 2월 13·14일 이틀로 늘었어요. 예스24 원더로크홀 오후 6시, 약 90분, 전석 99,000원. 14일 표는 12월 14일 오후 8시에 열렸어요.",
-    "seoWrittenAt": "2026-12-15",
+    "seoDescription": "인디고 라 엔드 Blue Laundry 서울이 2월 13·14일 이틀로 늘었어요. 예스24 원더로크홀 오후 6시, 약 90분. 1층 스탠딩과 2층 좌석 시야를 3D로 비교해요.",
+    "seoWrittenAt": "2026-12-17",
     "ticketOpens": [
       {
         "label": "2/13 공연",
@@ -15326,7 +15693,36 @@
         "sourceUrl": "https://ticket.yes24.com/Notice#id=18952"
       }
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF308113"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "지정"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "idolish7-seoul-2027-02",
@@ -15603,8 +15999,37 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "운명처럼 널 사랑해 OST 제프 버넷 3년 만 내한 2/18",
-    "seoDescription": "드라마 '운명처럼 널 사랑해'의 'Call You Mine' 제프 버넷이 약 3년 만에 내한해요. 2월 18일 오후 8시 예스24 원더로크홀, 전석 11만 원이에요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "'Call You Mine'의 제프 버넷이 약 3년 만에 내한해요. 2월 18일 예스24 원더로크홀, 전석 11만 원. 스탠딩과 2층 지정석에서 무대까지 시야를 3D로 봐요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF306030"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "지정"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "damien-rice-seoul-2027-02",
@@ -15882,12 +16307,22 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "일본 레코드대상 작사상 코레사와 I AM KORESAWA 서울 2/27",
-    "seoDescription": "2024년 일본 레코드대상 작사상을 받고 애니 '할아버지와 할머니가 젊어졌다' 주제가를 부른 싱어송라이터 코레사와가 2월 27일 예스24 원더로크홀에서 약 90분 공연해요.",
-    "seoWrittenAt": "2026-12-16",
+    "seoDescription": "레코드대상 작사상과 애니 '할아버지와 할머니가 젊어졌다' 주제가의 코레사와, 2월 27일 예스24 원더로크홀 약 90분. 1층과 2층 자리별 시야를 3D로 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-17",
     "funFacts": [
       "2024년 애니 '할아버지와 할머니가 젊어졌다(じいさんばあさん若返る)' 주제가 '君がおじいちゃんあたしがおばあちゃん', 2026년 '클래스에서 두 번째로 귀여운 여자애와 친구가 되었다' 엔딩 'ずっと1番にしてね'를 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF304273"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "hayley-williams-seoul-2027-03",
@@ -15978,8 +16413,39 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "파라모어로도 안 왔던 헤일리 윌리엄스 3/1 첫 한국 무대",
-    "seoDescription": "파라모어 보컬 헤일리 윌리엄스가 한국에서 처음 공연해요. 3월 1일 오후 6시 예스24 라이브홀 The Hayley Williams Show예요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "파라모어 보컬 헤일리 윌리엄스의 첫 한국 공연, 3월 1일 오후 6시 예스24 라이브홀. 1층 스탠딩석과 2층 지정석(X·Y·Z)에서 보이는 무대를 3D로 비교해요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF307003"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석(1층)",
+          "price": "스탠딩석(1층)",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석(2층)",
+          "price": "지정석(2층)",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "beabadoobee-seoul-2027-03",
@@ -16220,8 +16686,8 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "노라가미 오프닝 오럴 시가렛츠 첫 내한, 4/3 예스24 라이브홀 스탠딩·지정석",
-    "seoDescription": "'노라가미 ARAGOTO' 오프닝을 부른 THE ORAL CIGARETTES의 서울 단독 공연이에요. 예스24 티켓 단독 예매, 스탠딩·지정석 모두 11만 원, 1인 2매.",
-    "seoWrittenAt": "2026-12-12",
+    "seoDescription": "'노라가미 ARAGOTO' 오프닝의 THE ORAL CIGARETTES 서울 단독, 예스24 티켓 단독 예매예요. 1층 스탠딩·2층 지정석 모두 11만 원이라 시야로 고르면 돼요.",
+    "seoWrittenAt": "2026-12-17",
     "ticketLinks": [
       {
         "vendor": "예스24 티켓",
@@ -16231,7 +16697,38 @@
     "funFacts": [
       "'노라가미 ARAGOTO' 오프닝 '狂乱 Hey Kids!!' 말고도 영화 '아인(亜人)' 주제가 'BLACK MEMORY'(2017)를 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF308876"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "1층 스탠딩",
+          "price": "1층 스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "2층 지정석",
+          "price": "2층 지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "yoasobi-korea-2027-04",
@@ -17313,7 +17810,7 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "토리 켈리 God Must Really Love Me 투어 서울 5/31 블루스퀘어",
-    "seoDescription": "토리 켈리 월드투어 God Must Really Love Me 서울 공연이 5월 31일 블루스퀘어 우리WON뱅킹홀에서 열려요. 1층 스탠딩과 2층 지정석에서 보이는 무대를 3D로 미리 봐요.",
+    "seoDescription": "토리 켈리 월드투어 God Must Really Love Me 서울, 5월 31일 블루스퀘어 우리WON뱅킹홀. 1층 스탠딩과 2층 지정석 시야를 3D로 미리 봐요.",
     "seoWrittenAt": "2026-12-17",
     "stageLayout": {
       "stage": "main",
@@ -17434,8 +17931,38 @@
       "checkedAt": "2026-12-03"
     },
     "seoTitle": "오스트리아 일렉트로닉 듀오 HVOB 첫 내한 1월 21일",
-    "seoDescription": "빈에서 결성된 일렉트로닉 듀오 HVOB의 첫 내한공연이 1월 21일 오후 7시 예스24 원더로크홀에서 100분 동안 열려요.",
-    "seoWrittenAt": "2026-12-03"
+    "seoDescription": "빈의 일렉트로닉 듀오 HVOB 첫 내한, 1월 21일 오후 7시 예스24 원더로크홀 100분. 1층 스탠딩과 2층 지정석에서 보이는 무대를 3D 시야로 비교해요.",
+    "seoWrittenAt": "2026-12-17",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF308093"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "일반(1층 스탠딩)",
+          "price": "일반(1층 스탠딩)",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석(2층)",
+          "price": "지정석(2층)",
+          "bands": [
+            {
+              "sections": [
+                "지정"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "VIP(1층 스탠딩)는 100명 한정 패키지로 같은 1층 스탠딩 구역."
+    }
   },
   {
     "id": "shinsei-kamattechan-seoul-2027-02",
@@ -17902,7 +18429,7 @@
       "checkedAt": "2026-12-05"
     },
     "seoTitle": "봇치 더 록 결속밴드 두 번째 내한 킨텍스 5/8, S석 특전은 기타 스트랩",
-    "seoDescription": "봇치 더 록 결속밴드가 5월 8일 킨텍스에 서요. S석 165,000원은 스탠딩 앞쪽과 지정석 1·2구역, A석은 스탠딩 뒤쪽. 등급별로 무대가 어떻게 보이는지 3D로 비교해요.",
+    "seoDescription": "봇치 더 록 결속밴드가 5월 8일 킨텍스에 서요. S석 165,000원은 스탠딩 앞쪽과 지정석 1·2구역, A석은 스탠딩 뒤쪽이에요. 등급별 시야를 3D로 비교해요.",
     "seoWrittenAt": "2026-12-17",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612041502265a8d0a7b-d8bc-445d-b190-36446b39bd84.png",
     "updates": [
@@ -19223,7 +19750,16 @@
         "url": "https://ticket.yes24.com/Perf/61358"
       }
     ],
-    "signatureSong": null
+    "signatureSong": null,
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "NOL 롯데콘서트홀 공연 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26012030"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "bleech-9-3-babo-seoul-2027-02",
@@ -19268,8 +19804,8 @@
     "addedAt": "2026-12-12",
     "signatureSong": null,
     "seoTitle": "Bleech 9:3 첫 내한에 가면 3인조 BABO까지, 2/24 원더로크홀 예스24 단독",
-    "seoDescription": "더블린 밴드 Bleech 9:3과 BABO가 2월 24일 수요일 오후 8시 예스24 원더로크홀에서 차례로 두 시간을 채워요. 12월 14일 낮 12시부터 예스24에서만 판매해요.",
-    "seoWrittenAt": "2026-12-15",
+    "seoDescription": "더블린 밴드 Bleech 9:3과 BABO가 2월 24일 오후 8시 예스24 원더로크홀에서 두 시간을 채워요. 예스24 단독 판매, 1층 스탠딩·2층 지정석 시야는 3D로 확인해요.",
+    "seoWrittenAt": "2026-12-17",
     "posterUrl": "/posters/bleech-9-3-babo-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261210/20261210-61559.jpg",
     "ticketLinks": [
@@ -19292,6 +19828,35 @@
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/61559"
+    },
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "KOPIS 소개 이미지(예매처 상세)",
+        "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=PF309015"
+      },
+      "checkedAt": "2026-12-17",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "지정"
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -19379,11 +19944,20 @@
     "addedAt": "2026-12-12",
     "signatureSong": null,
     "seoTitle": "홀로라이브 노래를 오케스트라로, Our New Symphony 서울 1/23·24 KBS홀",
-    "seoDescription": "진솔 지휘, FLASIC Symphony Orchestra & Band 연주로 이틀 동안 열려요. VIP 148,000원부터 S석 90,000원까지, 멜론티켓 단독 예매는 12월 18일 오후 6시.",
-    "seoWrittenAt": "2026-12-12",
+    "seoDescription": "홀로라이브 오케스트라 콘서트, 진솔 지휘로 1월 23·24일 KBS홀. VIP 148,000원부터 S석 90,000원까지, 피트·1층·2층 블록별 무대 거리를 3D로 봐요.",
+    "seoWrittenAt": "2026-12-17",
     "posterUrl": "/posters/hololive-our-new-symphony-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/20261211170217ca6134f2-0195-46c5-8c7e-9925b3f10081.png",
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "KBS홀 공식 홈페이지(2023년)",
+        "url": "https://hall.kbs.co.kr/"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "thomanerchor-gewandhaus-seoul-2027-03",
@@ -19952,9 +20526,18 @@
     "signatureSong": null,
     "posterUrl": "/posters/ivan-fischer-bfo-seoul-2027-02-24.webp",
     "seoTitle": "선우예권과 말러 '거인', 이반 피셔·부다페스트 페스티벌 오케스트라 2/24",
-    "seoDescription": "예술의전당 콘서트홀 수요일 오후 7시 30분. 1부는 베토벤 피아노 협주곡 3번이에요. R석 30만 원, C석 7만 원이고 일반 예매는 12월 18일 오후 2시에 열려요.",
+    "seoDescription": "이반 피셔와 부다페스트 페스티벌 오케스트라, 2월 24일 예술의전당 콘서트홀. 1부는 베토벤 피아노 협주곡 3번. R석 30만~C석 7만 원 자리별 시야를 3D로 비교해요.",
     "seoWrittenAt": "2026-12-17",
-    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/36be5dac5818417b93e264503ab8b77b"
+    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/36be5dac5818417b93e264503ab8b77b",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "NOL 예술의전당 콘서트홀 공연 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26017236"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "ivan-fischer-bfo-seoul-2027-02-27",
@@ -20095,9 +20678,18 @@
     "signatureSong": null,
     "posterUrl": "/posters/ivan-fischer-bfo-seoul-2027-02-27.webp",
     "seoTitle": "토요일 오후 5시 베토벤 '전원', 이반 피셔와 선우예권의 차이콥스키 2/27",
-    "seoDescription": "부다페스트 페스티벌 오케스트라가 예술의전당 콘서트홀에서 차이콥스키 피아노 협주곡 1번과 전원 교향곡을 연주해요. 예스24는 12월 18일 오후 2시, 예술의전당은 오후 3시 오픈. C석 7만 원부터.",
+    "seoDescription": "부다페스트 페스티벌 오케스트라가 차이콥스키 피아노 협주곡 1번과 전원 교향곡을 연주해요. 2월 27일 예술의전당 콘서트홀, C석 7만 원부터. 블록별 무대 거리도 봐요.",
     "seoWrittenAt": "2026-12-17",
-    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/46b16c51f9b64c73885a6444798b5fc4"
+    "posterSourceUrl": "https://www.sac.or.kr//site/main/file/thumbnail/uu/46b16c51f9b64c73885a6444798b5fc4",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "source": {
+        "label": "NOL 예술의전당 콘서트홀 공연 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26017236"
+      },
+      "checkedAt": "2026-12-17"
+    }
   },
   {
     "id": "seoul-jazz-festival-2027-05",
