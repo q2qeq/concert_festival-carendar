@@ -346,7 +346,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-stage.is-live .sv3-fallback { display: none; }
   @media (max-width: 720px) {
     .sv3-main { grid-template-columns: minmax(0, 1fr); }
-    .sv3-stage { order: -1; aspect-ratio: 4 / 3; }
+    /* 높이는 aspect-ratio 대신 안쪽 받침(::before)으로 잡는다: 아이폰 사파리는 안에 흐르는 내용이 없는 격자 칸의 aspect-ratio 높이를 0으로 만들어 3D 칸이 통째로 사라졌다(2026-12-17) */
+    .sv3-stage { order: -1; }
+    .sv3-stage::before { content: ''; display: block; padding-top: 75%; }
     .sv3-map { width: min(100%, 22rem); justify-self: center; }
   }
   /* 처음(자리 고르기 전)에만 3D 위에 띄우는 안내. 자리를 고르면 사라진다 */
