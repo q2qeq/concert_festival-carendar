@@ -158,6 +158,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     </label>
     <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout || !!(map as { noFloor?: boolean }).noFloor || !map.stageOrder.some((k) => k !== 'center')}>돌출무대</button>
   </div>
+  {eventId && (
+    <p class="sv3-real" data-track-kind="sightline">
+      <b data-sv3-real-where>{map.venue}</b> 실제 후기
+      <a data-sv3-real="x" target="_blank" rel="noopener noreferrer">X</a>
+      <a data-sv3-real="naver" target="_blank" rel="noopener noreferrer">네이버 블로그</a>
+      <a data-sv3-real="yt" target="_blank" rel="noopener noreferrer">유튜브</a>
+    </p>
+  )}
   {legend.length > 0 && (
     <ul class="sv3-legend" aria-label="가격 등급">
       {legend.map((g) => (
@@ -362,6 +370,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-cmp tbody th { color: var(--fg); width: 2rem; }
   .sv3-cmp td { color: var(--fg-2); }
 
+  .sv3-real { margin: 0.75rem 0 0; font-size: 0.86rem; color: var(--fg-3); display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: baseline; }
+  .sv3-real b { color: var(--fg); font-weight: 600; margin-right: -0.5rem; }
+  .sv3-real a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; }
   .sv3-legend { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr)); gap: 0.3rem 1.4rem; margin: 0.85rem 0 0; padding: 0.7rem 0 0; border-top: 1px solid var(--line); font-size: 0.84rem; color: var(--fg); }
   .sv3-legend li { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
   .sv3-legend span { color: var(--fg-3); font-variant-numeric: tabular-nums; margin-left: auto; }
@@ -494,8 +505,21 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const l = gradeInfo.labels[g];
       return l.price != null ? `${l.label} ${l.price.toLocaleString()}원` : l.label;
     };
+    // 실제 후기 링크: 3D는 추정이라, 고른 구역 이름으로 실제 관람객 사진·후기 검색을 바로 연다(구역을 바꾸면 검색어도 바뀐다)
+    const realWhere = root.querySelector<HTMLElement>('[data-sv3-real-where]');
+    const paintReal = () => {
+      if (!realWhere) return;
+      const zone = spot == null ? '' : isFloor(spot) ? '플로어' : `${secOf(spot as number).name ?? spot}${unitOf(secOf(spot as number).name)}`;
+      realWhere.textContent = zone ? `${map.venue} ${zone}` : map.venue;
+      const q = encodeURIComponent(`${map.venue}${zone ? ` ${zone}` : ''} 시야`);
+      const set = (k: string, href: string) => root.querySelector<HTMLAnchorElement>(`[data-sv3-real="${k}"]`)?.setAttribute('href', href);
+      set('x', `https://x.com/search?q=${q}&f=live`);
+      set('naver', `https://search.naver.com/search.naver?where=blog&query=${q}`);
+      set('yt', `https://www.youtube.com/results?search_query=${q}`);
+    };
     // 좌석표·3D 위 공통 줄: 지금 자리와 거리(비교 중이면 A·B 둘 다)
     const paintCaption = () => {
+      paintReal();
       if (spot == null) {
         capWhere.textContent = `${map.venue} 전체 보기`;
         capDist.textContent = '';

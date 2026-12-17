@@ -4,7 +4,6 @@ import AdSlot from '../../components/AdSlot.astro';
 import CharacterNote from '../../components/CharacterNote.astro';
 import UpdateLog from '../../components/UpdateLog.astro';
 import VenueInfoBox from '../../components/VenueInfoBox.astro';
-import SightlineSearch from '../../components/SightlineSearch.astro';
 import ShuttleInfo from '../../components/ShuttleInfo.astro';
 import SourceList from '../../components/SourceList.astro';
 import MerchGrid from '../../components/MerchGrid.astro';
@@ -477,7 +476,7 @@ const breadcrumbLd = {
       )}
       <a class="ab-btn" href={xShareHref} target="_blank" rel="noopener noreferrer" data-track-kind="share">X에 공유</a>
       <button class="ab-btn" type="button" id="copy-link" data-url={shareUrl}>링크 복사</button>
-      <a class="ab-btn" href="#sightline">구역별 시야</a>
+      <a class="ab-btn" href={seatmap ? '#seatview' : '#sightline'}>{seatmap ? '3D 시야' : '구역별 시야'}</a>
       {showShuttleSection && (
         <a class="ab-btn" href="#shuttle">셔틀버스</a>
       )}
@@ -518,10 +517,6 @@ const breadcrumbLd = {
           artist={event.artist}
           sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
-        <div class="seat-reviews" id="sightline">
-          <h3>실제 관람 후기 검색</h3>
-          <SightlineSearch venue={event.venue} />
-        </div>
       </div>
     )}
 
@@ -795,13 +790,15 @@ const breadcrumbLd = {
     const sheet = document.getElementById('m-sheet');
     const toggle = document.getElementById('m-toggle');
     const close = () => { if (sheet) sheet.hidden = true; toggle?.setAttribute('aria-expanded', 'false'); };
+    // 예매 버튼이 온전히 보일 때만 숨긴다. 버튼이 화면 아래에 반쯤 걸린 첫 화면(작은 아이폰 + '신규' 띠)에서는 고정 버튼이 떠 있어야 누를 수 있다
+    const primary = bar.querySelector<HTMLElement>('.ab-main a, .ab-main button') ?? bar;
     const io = new IntersectionObserver(([entry]) => {
-      const show = !entry.isIntersecting;
+      const show = entry.intersectionRatio < 0.98;
       cta.hidden = !show;
       document.body.classList.toggle('has-mcta', show);
       if (!show) close();
-    }, { threshold: 0 });
-    io.observe(bar);
+    }, { threshold: [0, 0.5, 0.98, 1] });
+    io.observe(primary);
     toggle?.addEventListener('click', () => {
       if (!sheet) return;
       sheet.hidden = !sheet.hidden;
