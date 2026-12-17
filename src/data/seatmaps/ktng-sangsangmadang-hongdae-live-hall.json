@@ -1,0 +1,47 @@
+{
+ "venue": "KT&G 상상마당 홍대 라이브홀",
+ "aliases": [
+  "KT&G 상상마당 라이브홀",
+  "상상마당 라이브홀"
+ ],
+ "note": "멜론티켓 nee 내한 상품 상세 좌석 배치도(전석 스탠딩)에서 무대·스탠딩 구역 비율을 잡은 간단 모형. 축척은 플로어 폭 약 14m로 어림.",
+ "px": {
+  "scale": 0.023,
+  "origin": [
+   376,
+   232
+  ]
+ },
+ "floor": {
+  "rect": [
+   70,
+   287,
+   682,
+   615
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 376,
+   "z": 232,
+   "face": 180,
+   "label": "무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 10,
+  "d": 3,
+  "h": 0.9
+ },
+ "roof": "flat",
+ "thrustDefault": false,
+ "source": {
+  "label": "멜론티켓 nee 내한 상품 상세 좌석 배치도",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=213863"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": []
+}

@@ -1,0 +1,65 @@
+{
+ "venue": "킨텍스 제2전시장 9A홀",
+ "event": "cutie-street-goyang-2027-01",
+ "note": "멜론티켓 상품 상세 좌석 안내 그림에서 플로어 구역(A~D·X~Z) 모양을 잡은 간단 모형. 축척은 플로어 폭 약 45m로 어림.",
+ "px": {
+  "scale": 0.075,
+  "origin": [
+   474,
+   176
+  ]
+ },
+ "floor": {
+  "shape": "poly",
+  "pts": [
+   [
+    178,
+    297
+   ],
+   [
+    362,
+    227
+   ],
+   [
+    588,
+    227
+   ],
+   [
+    771,
+    297
+   ],
+   [
+    771,
+    508
+   ],
+   [
+    178,
+    508
+   ]
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 474,
+   "z": 176,
+   "face": 180,
+   "label": "본무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 24,
+  "d": 4,
+  "h": 1.5
+ },
+ "roof": "flat",
+ "thrustDefault": true,
+ "source": {
+  "label": "멜론티켓 CUTIE STREET 내한 상품 상세 좌석 안내",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": []
+}

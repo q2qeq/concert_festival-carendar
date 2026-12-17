@@ -1,0 +1,65 @@
+{
+ "venue": "예스24 원더로크홀",
+ "aliases": [
+  "YES24 원더로크홀",
+  "YES24 WONDERROCK HALL"
+ ],
+ "note": "멜론티켓 쵸큐메이 내한 상품 상세 좌석 배치도에서 1층 스탠딩·2층 지정좌석 모양을 잡은 간단 모형. 2층은 실제로는 플로어 뒤쪽 위에 걸쳐 있다. 축척은 플로어 폭 약 18m로 어림.",
+ "px": {
+  "scale": 0.055,
+  "origin": [
+   268,
+   180
+  ]
+ },
+ "floor": {
+  "rect": [
+   106,
+   232,
+   431,
+   476
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 268,
+   "z": 180,
+   "face": 180,
+   "label": "무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 12,
+  "d": 5,
+  "h": 1.2
+ },
+ "roof": "flat",
+ "thrustDefault": false,
+ "source": {
+  "label": "멜론티켓 쵸큐메이 내한 상품 상세 좌석 배치도",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=214199"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": [
+  {
+   "names": [
+    "지정"
+   ],
+   "floor": 2,
+   "h": [
+    4,
+    6.5
+   ],
+   "rect": [
+    106,
+    496,
+    431,
+    593
+   ],
+   "face": "top"
+  }
+ ]
+}

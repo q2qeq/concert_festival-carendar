@@ -1,0 +1,47 @@
+{
+ "venue": "얼라이브홀",
+ "aliases": [
+  "ALIVE HALL"
+ ],
+ "note": "멜론티켓 유키구니 내한 상품 상세 좌석 배치도(스탠딩 총 200석)에서 무대·스탠딩 구역 비율을 잡은 간단 모형. 축척은 플로어 폭 약 10m로 어림.",
+ "px": {
+  "scale": 0.019,
+  "origin": [
+   518,
+   124
+  ]
+ },
+ "floor": {
+  "rect": [
+   253,
+   160,
+   783,
+   617
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 518,
+   "z": 124,
+   "face": 180,
+   "label": "무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 9,
+  "d": 2.5,
+  "h": 0.6,
+  "fence": 0.6
+ },
+ "roof": "flat",
+ "thrustDefault": false,
+ "source": {
+  "label": "멜론티켓 유키구니 내한 상품 상세 좌석 배치도",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=214216"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": []
+}

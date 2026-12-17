@@ -1,0 +1,46 @@
+{
+ "venue": "무신사 개러지",
+ "aliases": [
+  "MUSINSA GARAGE"
+ ],
+ "note": "멜론티켓 LUCK LIFE 내한 상품 상세 좌석배치도(전석 스탠딩)에서 무대·스탠딩 구역 비율을 잡은 간단 모형. 축척은 플로어 폭 약 15m로 어림.",
+ "px": {
+  "scale": 0.028,
+  "origin": [
+   450,
+   202
+  ]
+ },
+ "floor": {
+  "rect": [
+   183,
+   258,
+   713,
+   603
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 450,
+   "z": 202,
+   "face": 180,
+   "label": "무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 12,
+  "d": 3,
+  "h": 0.9
+ },
+ "roof": "flat",
+ "thrustDefault": false,
+ "source": {
+  "label": "멜론티켓 LUCK LIFE 내한 상품 상세 좌석배치도",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=213903"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": []
+}

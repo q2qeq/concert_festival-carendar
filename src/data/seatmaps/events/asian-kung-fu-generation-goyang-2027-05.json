@@ -1,0 +1,65 @@
+{
+ "venue": "킨텍스 제2전시장 10홀",
+ "event": "asian-kung-fu-generation-goyang-2027-05",
+ "note": "멜론티켓 상품 상세 좌석 안내 그림에서 스탠딩 구역 모양을 잡은 간단 모형(전석 스탠딩). 축척은 스탠딩 구역 뒤쪽 폭 약 45m로 어림.",
+ "px": {
+  "scale": 0.075,
+  "origin": [
+   475,
+   229
+  ]
+ },
+ "floor": {
+  "shape": "poly",
+  "pts": [
+   [
+    330,
+    328
+   ],
+   [
+    625,
+    328
+   ],
+   [
+    777,
+    473
+   ],
+   [
+    777,
+    612
+   ],
+   [
+    178,
+    612
+   ],
+   [
+    178,
+    473
+   ]
+  ]
+ },
+ "stages": {
+  "main": {
+   "x": 475,
+   "z": 229,
+   "face": 180,
+   "label": "본무대"
+  }
+ },
+ "stageOrder": [
+  "main"
+ ],
+ "stageSize": {
+  "w": 18,
+  "d": 6,
+  "h": 1.5
+ },
+ "roof": "flat",
+ "thrustDefault": false,
+ "source": {
+  "label": "멜론티켓 ASIAN KUNG-FU GENERATION 내한 상품 상세 좌석 안내",
+  "url": "https://ticket.melon.com/performance/index.htm?prodId=214339"
+ },
+ "checkedAt": "2026-12-17",
+ "sections": []
+}
