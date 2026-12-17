@@ -38,7 +38,7 @@
     "no": 1,
     "row": 3,
     "file": "1-3.jpg",
-    "where": "2층 지정구역 3열",
+    "where": "2층 지정석 3열",
     "dist": "본무대 10~15m"
    }
   ]
@@ -791,6 +791,201 @@
     "file": "9-5.jpg",
     "where": "2층 다구역 5열",
     "dist": "본무대 15~20m"
+   }
+  ]
+ },
+ "events/kenshi-yonezu-ghost-incheon-2027-01": {
+  "venue": "인스파이어 아레나",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": "floor-seat",
+    "row": "mid",
+    "file": "floor-seat-mid.jpg",
+    "where": "플로어 좌석 가운데",
+    "dist": "플로어석 172,000원 · 본무대 20~30m"
+   },
+   {
+    "no": 101,
+    "row": 7,
+    "file": "101-7.jpg",
+    "where": "1층 101구역 7열",
+    "dist": "지정석 S 143,000원 · 본무대 20~30m"
+   },
+   {
+    "no": 113,
+    "row": 8,
+    "file": "113-8.jpg",
+    "where": "1층 113구역 8열",
+    "dist": "지정석 P 165,000원 · 본무대 30~40m"
+   },
+   {
+    "no": 211,
+    "row": 5,
+    "file": "211-5.jpg",
+    "where": "2층 211구역 5열",
+    "dist": "지정석 P 165,000원 · 본무대 55~75m"
+   }
+  ]
+ },
+ "events/shuttle-maroon5-seoul-2027-01": {
+  "venue": "킨텍스 제1전시장 4,5홀",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": "floor",
+    "row": "mid",
+    "file": "floor-mid.jpg",
+    "where": "플로어 스탠딩 가운데",
+    "dist": "스탠딩 R 143,000원 · 본무대 5~10m"
+   },
+   {
+    "no": 1,
+    "row": 5,
+    "file": "1-5.jpg",
+    "where": "지정석 A1구역 5열",
+    "dist": "지정석 P 242,000원 · 본무대 35~45m"
+   },
+   {
+    "no": 7,
+    "row": 5,
+    "file": "7-5.jpg",
+    "where": "지정석 C2구역 5열",
+    "dist": "지정석 P 242,000원 · 본무대 35~50m"
+   },
+   {
+    "no": 12,
+    "row": 7,
+    "file": "12-7.jpg",
+    "where": "지정석 B2구역 7열",
+    "dist": "지정석 R 220,000원 · 본무대 50~65m"
+   }
+  ]
+ },
+ "events/idolish7-seoul-2027-02": {
+  "venue": "고려대학교 화정체육관",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": "floor-seat",
+    "row": "mid",
+    "file": "floor-seat-mid.jpg",
+    "where": "플로어 좌석 가운데",
+    "dist": "R석 154,000원 · 본무대 15~20m"
+   },
+   {
+    "no": 2,
+    "row": 7,
+    "file": "2-7.jpg",
+    "where": "2층 J구역 7열",
+    "dist": "S석 143,000원 · 본무대 25~30m"
+   },
+   {
+    "no": 6,
+    "row": 7,
+    "file": "6-7.jpg",
+    "where": "2층 E구역 7열",
+    "dist": "S석 143,000원 · 본무대 25~30m"
+   },
+   {
+    "no": 9,
+    "row": 6,
+    "file": "9-6.jpg",
+    "where": "2층 M구역 6열",
+    "dist": "S석 143,000원 · 본무대 40~55m"
+   }
+  ]
+ },
+ "events/kessoku-band-goyang-2027-05": {
+  "venue": "킨텍스 제1전시장",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": "floor",
+    "row": "mid",
+    "file": "floor-mid.jpg",
+    "where": "플로어 스탠딩 가운데",
+    "dist": "A석 138,000원 · 본무대 약 5m"
+   },
+   {
+    "no": 1,
+    "row": 6,
+    "file": "1-6.jpg",
+    "where": "지정석 1구역 6열",
+    "dist": "S석 165,000원 · 본무대 30~40m"
+   },
+   {
+    "no": 2,
+    "row": 6,
+    "file": "2-6.jpg",
+    "where": "지정석 2구역 6열",
+    "dist": "S석 165,000원 · 본무대 30~40m"
+   }
+  ]
+ },
+ "events/minami-seoul-2027-03": {
+  "venue": "예스24 라이브홀",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": 1,
+    "row": 3,
+    "file": "1-3.jpg",
+    "where": "2층 X구역 3열",
+    "dist": "본무대 10~15m"
+   },
+   {
+    "no": 2,
+    "row": 3,
+    "file": "2-3.jpg",
+    "where": "2층 Y구역 3열",
+    "dist": "본무대 약 10m"
+   },
+   {
+    "no": 3,
+    "row": 3,
+    "file": "3-3.jpg",
+    "where": "2층 Z구역 3열",
+    "dist": "본무대 10~15m"
+   }
+  ]
+ },
+ "events/chevon-seoul-2027-02": {
+  "venue": "예스24 라이브홀",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-17",
+  "shots": [
+   {
+    "no": 1,
+    "row": 3,
+    "file": "1-3.jpg",
+    "where": "2층 X구역 3열",
+    "dist": "본무대 10~15m"
+   },
+   {
+    "no": 2,
+    "row": 3,
+    "file": "2-3.jpg",
+    "where": "2층 Y구역 3열",
+    "dist": "본무대 약 10m"
+   },
+   {
+    "no": 3,
+    "row": 3,
+    "file": "3-3.jpg",
+    "where": "2층 Z구역 3열",
+    "dist": "본무대 10~15m"
    }
   ]
  }

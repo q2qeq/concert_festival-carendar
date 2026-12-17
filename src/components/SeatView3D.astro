@@ -26,10 +26,12 @@ interface Props {
   poster?: string;
   sticks?: boolean; // 응원봉(클래식·재즈 공연은 false)
   prices?: { label: string; price: number }[];
+  artist?: string; // 시야 그림 설명 글자(alt)에 쓰는 아티스트 이름
   map: SeatMap & { source: { label: string; url: string }; checkedAt: string; vr?: { label: string; url: string } };
   views?: { items: ViewItem[] };
 }
 const { slug, map, views, eventId, layout, poster, prices } = Astro.props;
+const shotTitle = Astro.props.artist ?? '';
 // 응원봉: 공연이 정하면 그것, 아니면 공연장 모형의 sticks(클래식 전용 홀은 false)
 const sticks = Astro.props.sticks ?? ((map as { sticks?: boolean }).sticks !== false);
 // 층 이름: 공연이 예매처 이름(tierNames, 층 낮은 순)을 주면 그것, 아니면 공연장 기본 이름(floorNames), 아니면 'N층'
@@ -61,6 +63,8 @@ for (const v of views?.items ?? []) {
   for (const n of spotsOf(v.zone)) (reviews[String(n)] ??= []).push({ zone: v.zone, text: v.text, rows: rowRulesOf(v.zone) });
 }
 
+// 구역 이름 뒤에 붙이는 말: 이름이 이미 '지정석'처럼 끝나면 붙이지 않는다
+const unitOf = (name?: string) => (name && /(석|구역)$/.test(name) ? '' : '구역');
 const rowsBySection = Object.fromEntries(map.sections.map((s) => [s.no, rowsOf(map, s)]));
 const blockRange = (b: string) => {
   const ns = map.sections.filter((s) => s.floor === floors[0] && s.block === b).map((s) => s.no);
@@ -108,14 +112,15 @@ const secRows = [...map.sections].sort((a, b) => a.floor - b.floor || a.no - b.n
   const names = [...new Set(gradeList.filter((g) => g.bands.some((b) => b.sections.includes(s.no))).map((g) => gradeLabel(g)))];
   return {
     no: s.no,
-    where: `${tierName(s.floor)} ${s.name ?? s.no}구역`,
+    where: `${tierName(s.floor)} ${s.name ?? s.no}${unitOf(s.name)}`,
     rows: `약 ${n}열`,
     dist: behind ? '무대 뒤' : `${r1(dist3(first))}~${r1(dist3(last))}m`,
     grade: gradeList.length ? (names.length ? names.join('·') : '미판매') : '',
   };
 });
-// 미리 만든 시야 그림(npm run seatviews): 공연장 페이지에만. 공연 페이지는 무대 배치가 공연마다 달라 쓰지 않는다
-const shotSet = !eventId ? (seatViews as Record<string, { w: number; h: number; shots: { no: number; row: number; file: string; where: string; dist: string }[] }>)[slug] : undefined;
+// 미리 만든 시야 그림(npm run seatviews): 공연장 페이지는 공연장 그림, 공연 페이지는 그 공연으로 만든 그림이 있을 때만('노을이 추천' 공연)
+const shotKey = eventId ? `events/${eventId}` : slug;
+const shotSet = (seatViews as Record<string, { w: number; h: number; shots: { no: number | string; row: number | string; file: string; where: string; dist: string }[] }>)[shotKey];
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo });
 ---
@@ -195,7 +200,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       {shotSet.shots.map((v) => (
         <li>
           <a href={`#seat=${v.no}&row=${v.row}`}>
-            <img src={`/seatviews/${slug}/${v.file}`} width={shotSet.w} height={shotSet.h} loading="lazy" decoding="async" alt={`${map.venue} ${v.where} 시야 (3D 추정)`} />
+            <img src={`/seatviews/${shotKey}/${v.file}`} width={shotSet.w} height={shotSet.h} loading="lazy" decoding="async" alt={`${shotTitle ? `${shotTitle} ` : ''}${map.venue} ${v.where} 시야 (3D 추정)`} />
             <span><b>{v.where}</b>{v.dist}</span>
           </a>
         </li>
@@ -528,6 +533,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     let zoom = false;
     const thrustDefault: boolean = map.thrustDefault ?? true;
     let thrust = layout ? layout.thrust : thrustDefault;
+    const unitOf = (name?: string) => (name && /(석|구역)$/.test(name) ? '' : '구역');
     let view: SeatViewHandle | null = null;
     const floorSpot: 'floor' | 'floor-seat' = layout?.floor === 'seated' ? 'floor-seat' : 'floor';
 
@@ -639,7 +645,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (sp === 'floor') return '플로어 스탠딩';
       if (sp === 'floor-seat') return '플로어 좌석';
       const s = secOf(sp as number);
-      return `${tierNames[s.floor]} ${s.block && !s.name && /[A-Z]$/.test(s.block) ? `${s.block}블록 ` : ''}${s.name ?? s.no}구역`;
+      return `${tierNames[s.floor]} ${s.block && !s.name && /[A-Z]$/.test(s.block) ? `${s.block}블록 ` : ''}${s.name ?? s.no}${unitOf(s.name)}`;
     };
     const rowName = (sp: Spot = spot, r: Row = row) => {
       if (typeof r === 'object') return '누른 곳';
@@ -671,7 +677,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         // 칸 위 표시는 짧게(블록·돌출무대 거리는 아래 표에)
         const sub = document.createElement('span');
         sub.textContent = !v ? '' : v.behind ? '무대 뒤' : `본무대 ${range(v.main)}`;
-        const short = isFloor(sp) ? spotName(sp) : `${tierNames[secOf(sp as number).floor]} ${secOf(sp as number).name ?? sp}구역`;
+        const short = isFloor(sp) ? spotName(sp) : `${tierNames[secOf(sp as number).floor]} ${secOf(sp as number).name ?? sp}${unitOf(secOf(sp as number).name)}`;
         tag.replaceChildren(b, `${short} ${rowName(sp, r)}`, sub);
       };
       fill(tagA, 'A', cmp.spot, cmp.row, cmp.info);
@@ -761,7 +767,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (sc.spot === 'floor') where.textContent = '플로어 가운데에서 찍은 사진';
         else {
           const o = secOf(sc.spot);
-          where.textContent = `${tierNames[o.floor]} ${o.name ?? o.no}구역${sc.row === 'front' ? ' 앞줄' : sc.row === 'back' ? ' 뒤쪽' : ''} 근처에서 찍은 사진`;
+          where.textContent = `${tierNames[o.floor]} ${o.name ?? o.no}${unitOf(o.name)}${sc.row === 'front' ? ' 앞줄' : sc.row === 'back' ? ' 뒤쪽' : ''} 근처에서 찍은 사진`;
         }
         photo.append(where);
         photo.hidden = false;

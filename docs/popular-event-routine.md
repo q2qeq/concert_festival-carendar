@@ -48,6 +48,7 @@ npm run popular:events -- "<CSV 경로>" 12 --must=<꼭 포함할 공연 id>
 - 예매처 배치도와 나란히 놓고 무대 위치·돌출무대·등급 구역이 맞는지 본다. 다르면 `stageLayout`(공연별 모형이면 `src/data/seatmaps/events/<공연 id>.json`)을 고친다.
 - 3D 시야가 없는 공연은 `docs/seatmap-quick.md`대로 만든다(배치도가 없으면 넘어간다).
 - 고친 공연은 `seoDescription`의 시야 문장이 아직 맞는지 본다.
+- 마지막에 `npm run build` 뒤 미리보기 서버(4321)를 띄우고 `npm run seatviews -- --promo`로 추천 공연의 시야 그림을 다시 만들어 같이 커밋한다(`public/seatviews/events/`, `src/data/seatviews.json`). 공연 페이지 3D 시야 칸 아래에 그림이 붙는다.
 
 ## 4. 블로그 글 (`src/content/posts/YYYY-MM-DD-<영문-슬러그>.mdx`)
 

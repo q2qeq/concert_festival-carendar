@@ -96,7 +96,7 @@ export function mountSeatMap(
 
   const secEls = new Map<number, { path: SVGPathElement; text: SVGTextElement }>();
   for (const s of map.sections) {
-    const path = el('path', { class: 'sm-sec', tabindex: 0, role: 'button', 'aria-label': `${tierName(s.floor)} ${s.name ?? s.no}구역` }, gSecs);
+    const path = el('path', { class: 'sm-sec', tabindex: 0, role: 'button', 'aria-label': `${tierName(s.floor)} ${s.name ?? s.no}${s.name && /(석|구역)$/.test(s.name) ? '' : '구역'}` }, gSecs);
     const text = el('text', { class: 'sm-no', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gSecs);
     text.textContent = s.name ?? String(s.no);
     path.addEventListener('keydown', (e) => {
