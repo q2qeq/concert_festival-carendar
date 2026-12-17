@@ -13,19 +13,6 @@
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
-    "id": "kopis-PF307949",
-    "artist": "BOUND RUSH vol.7",
-    "genre": "콘서트",
-    "venue": "프리즘홀 (프리즘플러스)",
-    "city": "서울",
-    "startDate": "2026-12-16",
-    "endDate": "2026-12-16",
-    "ticketUrl": "",
-    "officialUrl": "",
-    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF307949_261202_101923.jpg",
-    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
-  },
-  {
     "id": "kopis-PF307760",
     "artist": "부산히든트랙 [서울]",
     "genre": "콘서트",
@@ -1079,6 +1066,32 @@
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
+    "id": "kopis-PF308959",
+    "artist": "다브다 X 단편선 순간들 신년맞이 콘서트: 온 (百) 몸을 던져 새해",
+    "genre": "콘서트",
+    "venue": "Vel.R 벨르 (구. 벨로주 [홍대])",
+    "city": "서울",
+    "startDate": "2027-01-03",
+    "endDate": "2027-01-03",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF308959_261215_110704.jpg",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
+    "id": "kopis-PF308943",
+    "artist": "임지우 단독 콘서트: You're Invited",
+    "genre": "콘서트",
+    "venue": "KT&G 상상마당 라이브홀 [마포]",
+    "city": "서울",
+    "startDate": "2027-01-03",
+    "endDate": "2027-01-03",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF308943_261215_102041.gif",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
     "id": "kopis-PF308568",
     "artist": "롤링 32주년 기념공연, 나타샤 단독 콘서트: 신년회",
     "genre": "콘서트",
@@ -1271,6 +1284,19 @@
     "ticketUrl": "",
     "officialUrl": "",
     "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF303578_261016_131204.gif",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
+    "id": "kopis-PF309033",
+    "artist": "롤링 32주년 기념공연, Whiteusedsocks 단독 콘서트: as we are",
+    "genre": "콘서트",
+    "venue": "롤링홀",
+    "city": "서울",
+    "startDate": "2027-01-15",
+    "endDate": "2027-01-15",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF309033_261216_105537.jpg",
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
@@ -1469,6 +1495,19 @@
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
+    "id": "kopis-PF308986",
+    "artist": "이창섭 단독 콘서트: Onknown [서울]",
+    "genre": "콘서트",
+    "venue": "장충체육관",
+    "city": "서울",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-31",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF308986_261215_134936.gif",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
     "id": "kopis-PF302829",
     "artist": "NANAOAKARI, ALL EYES in Seoul",
     "genre": "콘서트",
@@ -1492,6 +1531,19 @@
     "ticketUrl": "",
     "officialUrl": "",
     "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF306047_261111_111415.gif",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
+    "id": "kopis-PF309070",
+    "artist": "김용빈 전국투어 콘서트: 동행 [전주]",
+    "genre": "콘서트",
+    "venue": "한국소리문화의전당",
+    "city": "전주",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-14",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF309070_261216_134415.jpg",
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
@@ -1596,6 +1648,19 @@
     "ticketUrl": "",
     "officialUrl": "",
     "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF304541_261027_101242.gif",
+    "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
+  },
+  {
+    "id": "kopis-PF308980",
+    "artist": "우리들의 발라드2 전국투어 콘서트 [전주]",
+    "genre": "콘서트",
+    "venue": "한국소리문화의전당",
+    "city": "전주",
+    "startDate": "2027-04-10",
+    "endDate": "2027-04-10",
+    "ticketUrl": "",
+    "officialUrl": "",
+    "posterUrl": "http://www.kopis.or.kr/upload/pfmPoster/PF_PF308980_261215_133435.jpg",
     "note": "KOPIS 자동 수집 후보 - 실제 게시 전 events.json에 직접 옮기고 링크를 보강하세요."
   },
   {
