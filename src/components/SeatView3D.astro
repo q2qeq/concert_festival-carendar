@@ -5,6 +5,7 @@
 // 그 구역 번호가 들어간 시야 후기(venues.json views) 가운데 고른 열에 맞는 것만 아래에 보여 준다.
 // 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatGeom';
+import seatViews from '../data/seatviews.json';
 import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
@@ -113,6 +114,8 @@ const secRows = [...map.sections].sort((a, b) => a.floor - b.floor || a.no - b.n
     grade: gradeList.length ? (names.length ? names.join('·') : '미판매') : '',
   };
 });
+// 미리 만든 시야 그림(npm run seatviews): 공연장 페이지에만. 공연 페이지는 무대 배치가 공연마다 달라 쓰지 않는다
+const shotSet = !eventId ? (seatViews as Record<string, { w: number; h: number; shots: { no: number; row: number; file: string; where: string; dist: string }[] }>)[slug] : undefined;
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo });
 ---
@@ -186,6 +189,18 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     <p class="sv3-est">이 공연 무대 배치는 아직 확인 전이에요. 열 수·높이·거리는 {estBasis}로 추정한 값이에요.</p>
   ) : (
     <p class="sv3-est">{seatsEstimated ? <>구역 위치는 <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>, 크기·열 수·높이·거리는 그림에서 어림한 값이에요.</> : '구역 위치·좌석 수는 공식 배치도, 열 수·높이·거리는 좌석 수로 추정한 값이에요.'} 무대 크기와 위치는 공연마다 달라요.</p>
+  )}
+  {shotSet && shotSet.shots.length > 0 && (
+    <ul class="sv3-shots">
+      {shotSet.shots.map((v) => (
+        <li>
+          <a href={`#seat=${v.no}&row=${v.row}`}>
+            <img src={`/seatviews/${slug}/${v.file}`} width={shotSet.w} height={shotSet.h} loading="lazy" decoding="async" alt={`${map.venue} ${v.where} 시야 (3D 추정)`} />
+            <span><b>{v.where}</b>{v.dist}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   )}
   <details class="sv3-dt sv3-secs" hidden={!secRows.length}>
     <summary>{map.venue} 구역별 열 수·무대 거리 <span>{secRows.length}개 구역 · 추정</span></summary>
@@ -398,6 +413,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-dt tbody th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
   .sv3-dt tbody th a:hover { color: var(--cheese); }
   .sv3-secs { margin-top: 0.4rem; border-top: 0; padding-top: 0; }
+  .sv3-shots { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .sv3-shots a { display: block; color: inherit; text-decoration: none; }
+  .sv3-shots img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-deep); }
+  .sv3-shots a:hover img { border-color: var(--line-2); }
+  .sv3-shots span { display: block; margin-top: 0.3rem; font-size: 0.8rem; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+  .sv3-shots b { display: block; color: var(--fg); font-weight: 600; font-size: 0.84rem; }
+  @media (max-width: 720px) { .sv3-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sv3-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
   .sv3-note a { color: var(--fg-3); }
 </style>
@@ -918,8 +940,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       io.observe(box);
     }
     // 구역표에서 구역을 누르면 3D가 보이게 위로 올린다
-    root.querySelector('.sv3-secs')?.addEventListener('click', (e) => {
-      if (!(e.target as Element).closest('a')) return;
+    root.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('.sv3-secs a, .sv3-shots a')) return;
       document.documentElement.dataset.sv3Used = '1';
       root.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });

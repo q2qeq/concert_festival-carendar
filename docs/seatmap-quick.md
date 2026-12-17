@@ -77,6 +77,12 @@ npm run seatmap:preview -- src/data/seatmaps/<파일>.json > /tmp/seatmap.html
 브라우저로 열어 배치도 그림과 나란히 본다(노란 선 = 앞 가장자리, 빨간 선 = 무대가 보는 쪽).
 그 뒤 `npm run build`, 공연 페이지 '구역별 3D 시야'에서 구역 하나를 눌러 본다.
 
+공연장 모형이면 시야 그림도 만든다(미리보기 서버 4321이 떠 있어야 한다). 공연장 페이지에 블록별 대표 자리 그림이 붙는다.
+
+```bash
+npm run seatviews -- <공연장 주소 이름(예: kspo-dome)>
+```
+
 ## 5. 공연마다 stageLayout
 
 그 공연 배치도를 연 것만 적는다(CLAUDE.md '공연 정보 보강'). 등급이 구역 안에서 앞뒤로 갈리면 `from`·`to`, 플로어가 앞뒤로 갈리면 `floorRange`.

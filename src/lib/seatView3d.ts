@@ -374,8 +374,9 @@ export function mountSeatView(
   stage.add(deck);
   // 전광판: 앞면(로컬 -z, 객석 쪽)만 밝다. 뒤에는 기둥 두 개와 가로 트러스를 둬서 무대 뒤 자리에서 '뒷면'으로 읽히게 한다.
   const backMat = keep(new THREE.MeshLambertMaterial({ color: C.box }));
-  const face = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
-  const centerFace = keep(new THREE.MeshBasicMaterial({ color: C.screen }));
+  // 포스터가 없을 때(공연장 페이지)는 꺼진 화면처럼 어둡게. 포스터가 오면 setPoster가 밝힌다
+  const face = keep(new THREE.MeshBasicMaterial({ color: C.seat }));
+  const centerFace = keep(new THREE.MeshBasicMaterial({ color: C.seat }));
   const sideFace = keep(new THREE.MeshBasicMaterial({ color: C.box }));
   // 무대 앞 가장자리 띠 조명: 포스터에서 뽑은 색으로 바뀐다(setPoster)
   const accentMat = keep(new THREE.MeshBasicMaterial({ color: C.stageTop }));
