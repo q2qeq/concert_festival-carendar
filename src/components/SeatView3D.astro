@@ -175,7 +175,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
     <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
     <button type="button" class="sv3-toggle" data-sv3-save disabled>이미지 저장</button>
-    <button type="button" class="sv3-wrong" data-sv3-wrong>실제와 달라요</button>
     <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
       <span>무대</span>
       <select data-sv3-dir>
@@ -363,9 +362,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-cap .sv3-size span { color: var(--fg-2); }
   .sv3-cap span { color: var(--fg-3); font-size: 0.9rem; }
   .sv3-cap .sv3-basis { margin-left: auto; font-size: 0.76rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
-  .sv3-wrong { margin-left: auto; background: none; border: 0; padding: 0.42rem 0.2rem; font: inherit; font-size: 0.82rem; color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-  .sv3-wrong:hover { color: var(--fg-2); }
-  .sv3-wrong:disabled { text-decoration: none; cursor: default; color: var(--fg-3); }
   @media (max-width: 720px) {
     /* 휴대폰은 두 줄: 자리 / 등급·본무대·공연자 크기. 돌출무대 거리는 아래 표에 */
     .sv3-cap { gap: 0.15rem 0.5rem; }
@@ -732,7 +728,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       cmpBtn.textContent = cmp ? '비교 끝내기' : '이 자리와 비교';
       cmpBtn.disabled = spot == null;
       saveBtn.disabled = spot == null;
-      if (wrongSent !== `${slug}.${spot ?? 'all'}`) { wrongBtn.disabled = false; wrongBtn.textContent = '실제와 달라요'; }
       paintCaption();
       if (!on || !cmp) return;
       const fill = (tag: HTMLElement, label: string, sp: Spot, r: Row, v: ViewInfo | null) => {
@@ -927,17 +922,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    });
-    // '실제와 달라요': 모형이 틀린 곳을 방문자가 한 번 눌러 알린다(공연장.자리별로 센다, 글은 받지 않는다). 자리를 바꾸면 다시 누를 수 있다
-    const wrongBtn = root.querySelector<HTMLButtonElement>('[data-sv3-wrong]')!;
-    let wrongSent = '';
-    wrongBtn.addEventListener('click', () => {
-      const key = `${slug}.${spot ?? 'all'}`;
-      if (wrongSent === key) return;
-      wrongSent = key;
-      try { navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ kind: 'seat3d:wrong', event: eventId, host: key })], { type: 'text/plain' })); } catch { /* 무시 */ }
-      wrongBtn.textContent = '알려 주셔서 고마워요';
-      wrongBtn.disabled = true;
     });
     cmpBtn.addEventListener('click', () => {
       if (cmp || spot == null) {
