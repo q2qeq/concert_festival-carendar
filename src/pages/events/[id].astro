@@ -4,6 +4,7 @@ import AdSlot from '../../components/AdSlot.astro';
 import CharacterNote from '../../components/CharacterNote.astro';
 import UpdateLog from '../../components/UpdateLog.astro';
 import VenueInfoBox from '../../components/VenueInfoBox.astro';
+import SightlineSearch from '../../components/SightlineSearch.astro';
 import ShuttleInfo from '../../components/ShuttleInfo.astro';
 import SourceList from '../../components/SourceList.astro';
 import MerchGrid from '../../components/MerchGrid.astro';
@@ -505,7 +506,7 @@ const breadcrumbLd = {
 
     {seatmap && (
       <div class="info-block" id="seatview">
-        <h2>구역별 3D 시야</h2>
+        <h2>{event.venue} 구역별 3D 시야</h2>
         <SeatView3D
           slug={venueSlug(event.venue)}
           eventId={event.id}
@@ -516,6 +517,10 @@ const breadcrumbLd = {
           prices={event.prices}
           sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
+        <div class="seat-reviews" id="sightline">
+          <h3>실제 관람 후기 검색</h3>
+          <SightlineSearch venue={event.venue} />
+        </div>
       </div>
     )}
 
@@ -638,7 +643,7 @@ const breadcrumbLd = {
     )}
 
     <div class="info-block" id="venue">
-      <VenueInfoBox venue={event.venue} />
+      <VenueInfoBox venue={event.venue} sightline={!seatmap} />
     </div>
 
     <p class="disclaimer">

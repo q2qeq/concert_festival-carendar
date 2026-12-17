@@ -5,7 +5,7 @@
 // 그 구역 번호가 들어간 시야 후기(venues.json views) 가운데 고른 열에 맞는 것만 아래에 보여 준다.
 // 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatGeom';
-import { rowsOf, blockDistances, sectionRuns } from '../lib/seatGeom';
+import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Layout {
@@ -96,6 +96,23 @@ const distRows = blockDistances(map, tableStage).map((b) => ({
   back: b.front === Infinity ? '' : `약 ${r5(b.back)}m`,
   note: b.behind.length === b.nos.length ? '무대 뒤' : b.behind.length ? `${b.named ? b.behindNames!.join('·') : sectionRuns(b.behind)}구역은 무대 뒤` : '',
 }));
+// 구역마다 한 줄: 층·구역·열 수·본무대 거리(앞줄~뒷줄)·등급. "○○ 28구역 시야"처럼 구역으로 찾는 검색에 글자로 남긴다. 구역 이름을 누르면 그 자리로 간다.
+const focusXZ = stageFocus(map, tableStage);
+const dist3 = (p: [number, number, number]) => Math.hypot(p[0] - focusXZ[0], p[1] - (((map as { stageSize?: { h?: number } }).stageSize?.h ?? 1.6) + 1.5), p[2] - focusXZ[1]);
+const r1 = (m: number) => Math.max(1, Math.round(m));
+const secRows = [...map.sections].sort((a, b) => a.floor - b.floor || a.no - b.no).map((s) => {
+  const n = rowsBySection[s.no];
+  const first = seatEye(s, 1, n), last = seatEye(s, n, n);
+  const behind = isBehindAt(map, tableStage, [first[0], first[2]]);
+  const names = [...new Set(gradeList.filter((g) => g.bands.some((b) => b.sections.includes(s.no))).map((g) => gradeLabel(g)))];
+  return {
+    no: s.no,
+    where: `${tierName(s.floor)} ${s.name ?? s.no}구역`,
+    rows: `약 ${n}열`,
+    dist: behind ? '무대 뒤' : `${r1(dist3(first))}~${r1(dist3(last))}m`,
+    grade: gradeList.length ? (names.length ? names.join('·') : '미판매') : '',
+  };
+});
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
 const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo });
 ---
@@ -170,6 +187,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   ) : (
     <p class="sv3-est">{seatsEstimated ? <>구역 위치는 <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>, 크기·열 수·높이·거리는 그림에서 어림한 값이에요.</> : '구역 위치·좌석 수는 공식 배치도, 열 수·높이·거리는 좌석 수로 추정한 값이에요.'} 무대 크기와 위치는 공연마다 달라요.</p>
   )}
+  <details class="sv3-dt sv3-secs" hidden={!secRows.length}>
+    <summary>{map.venue} 구역별 열 수·무대 거리 <span>{secRows.length}개 구역 · 추정</span></summary>
+    <table>
+      <thead><tr><th scope="col">구역</th><th scope="col">열 수</th><th scope="col">본무대까지</th>{gradeList.length > 0 && <th scope="col">등급</th>}</tr></thead>
+      <tbody>
+        {secRows.map((d) => (
+          <tr><th scope="row"><a href={`#seat=${d.no}`}>{d.where}</a></th><td>{d.rows}</td><td>{d.dist}</td>{gradeList.length > 0 && <td>{d.grade}</td>}</tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
   <p class="sv3-note">
     {map.vr && <><a href={map.vr.url} target="_blank" rel="noopener noreferrer">실제 사진 360° (공식 VR)</a> · </>}
     {map.checkedAt} 확인 · 출처: <a href={map.source.url} target="_blank" rel="noopener noreferrer">{map.source.label}</a>
@@ -367,6 +395,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-dt th, .sv3-dt td { text-align: left; padding: 0.35rem 0.45rem; border-bottom: 1px solid var(--line); color: var(--fg-2); }
   .sv3-dt thead th { color: var(--muted); font-weight: 500; }
   .sv3-dt tbody th { color: var(--fg); font-weight: 500; }
+  .sv3-dt tbody th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
+  .sv3-dt tbody th a:hover { color: var(--cheese); }
+  .sv3-secs { margin-top: 0.4rem; border-top: 0; padding-top: 0; }
   .sv3-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
   .sv3-note a { color: var(--fg-3); }
 </style>
@@ -569,6 +600,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const key = cmp ? `${slug}.${where(cmp.spot, cmp.row)}.${where(spot, row)}` : `${slug}.${where(spot, row)}`;
       if (key === lastCounted) return;
       lastCounted = key;
+      document.documentElement.dataset.sv3Used = '1'; // 이 페이지에서 3D 시야를 썼다(outboundTrack이 예매 클릭에 같이 센다)
       const body = JSON.stringify({ kind: cmp ? 'seat3d:cmp' : 'seat3d', event: eventId, host: key });
       try {
         if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' })))
@@ -885,6 +917,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       }, { rootMargin: '300px' });
       io.observe(box);
     }
+    // 구역표에서 구역을 누르면 3D가 보이게 위로 올린다
+    root.querySelector('.sv3-secs')?.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('a')) return;
+      document.documentElement.dataset.sv3Used = '1';
+      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
     window.addEventListener('hashchange', () => {
       const h = readHash();
       if (!layout && h.stage && h.stage !== dir.value) { dir.value = h.stage; restage(false); }

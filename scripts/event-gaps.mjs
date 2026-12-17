@@ -160,5 +160,7 @@ if (args.includes('--json')) {
   }
   const count = (lv) => rows.filter((r) => r.gaps.some((g) => g.level === lv)).length;
   const upcoming = events.filter((e) => e.endDate >= today && e.status !== 'cancelled').length;
-  console.log(`\n예정 공연 ${upcoming}건 중 빈틈 있는 공연 ${rows.length}건 · 급함(!!) ${count('high')}건 · 보통(!) ${count('mid')}건`);
+  console.log(`\n예정 공연 ${upcoming}건 중 빈틈 있는 공연 ${rows.length}건 · 급함(!!) ${count('high')}건 · 보통(!) ${count('mid')}건`);  // 끝난(또는 없어진) 공연의 공연별 3D 모형: 더는 화면에 나오지 않으니 지운다
+  const stale = [...SEATMAP_EVENTS].filter((id) => { const e = events.find((x) => x.id === id); return !e || e.endDate < today || e.status === 'cancelled'; });
+  if (stale.length) console.log(`\n끝난 공연의 3D 모형 ${stale.length}건(지워도 됨): ${stale.map((id) => `src/data/seatmaps/events/${id}.json`).join(', ')}`);
 }

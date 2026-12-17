@@ -3,8 +3,9 @@ import { getVenueInfo, venueSlug, mapLinks } from '../lib/venues';
 import RouteFinder from './RouteFinder.astro';
 import InfoRows from './InfoRows.astro';
 import SightlineSearch from './SightlineSearch.astro';
-interface Props { venue: string }
-const { venue } = Astro.props;
+// sightline=false: 공연 페이지에 3D 시야 칸이 있을 때는 후기 검색을 그 칸 아래로 옮기므로 여기선 뺀다
+interface Props { venue: string; sightline?: boolean }
+const { venue, sightline = true } = Astro.props;
 const info = getVenueInfo(venue);
 ---
 <section class="venue-box">
@@ -18,10 +19,12 @@ const info = getVenueInfo(venue);
     <a href={info ? `/return-trip/#venue=${encodeURIComponent(venue)}` : '/return-trip/'}>막차 계산 →</a>
   </p>
 
-  <div class="venue-block venue-sightline" id="sightline">
-    <h3>구역별 시야 (View Guide)</h3>
-    <SightlineSearch venue={venue} />
-  </div>
+  {sightline && (
+    <div class="venue-block venue-sightline" id="sightline">
+      <h3>구역별 시야 후기 검색</h3>
+      <SightlineSearch venue={venue} />
+    </div>
+  )}
 
   {info?.transit && info.transit.length > 0 && (
     <div class="venue-block">

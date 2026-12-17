@@ -39,7 +39,10 @@ function onClick(ev: MouseEvent) {
   }
   if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname) return;
   const eventId = location.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? '';
-  send({ kind: kindOf(a, url), event: eventId, host: url.hostname });
+  const kind = kindOf(a, url);
+  send({ kind, event: eventId, host: url.hostname });
+  // 3D 시야에서 자리를 골라 본 뒤의 예매 클릭은 따로 한 번 더 센다(3D가 예매로 이어지는지 보려는 것)
+  if (kind.startsWith('ticket:') && document.documentElement.dataset.sv3Used === '1') send({ kind: 'seat3d:ticket', event: eventId, host: url.hostname });
 }
 
 document.addEventListener('click', onClick, true);

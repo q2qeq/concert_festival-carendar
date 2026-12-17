@@ -35,6 +35,7 @@ const promoRows = fetched.filter((r) => r.kind.startsWith('promo:'));
 const tryRows = fetched.filter((r) => r.kind === 'push:try');
 // seat3d는 공연장 3D 시야에서 자리를 고른 것(host 칸 = '공연장.자리.열', 2026-12-16부터).
 const seatRows = fetched.filter((r) => r.kind === 'seat3d' || r.kind === 'seat3d:vr' || r.kind === 'seat3d:save');
+const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
 const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:'));
 const kstDay = (offset) => new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
 const rows = allRows.filter((r) => r.day > kstDay(days));
@@ -100,6 +101,11 @@ console.log();
   for (const r of recent) { const k = (r.kind === 'seat3d:vr' ? '실사 ' : r.kind === 'seat3d:cmp' ? '비교 ' : r.kind === 'seat3d:save' ? '이미지 저장 ' : '') + r.host; by.set(k, (by.get(k) ?? 0) + r.n); }
   console.log(`[3D 시야: 공연장.자리.열] 최근 ${days}일 ${total}회 (2026-12-16부터 셈)`);
   [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
+  // 3D에서 자리를 골라 본 뒤 같은 페이지에서 예매 버튼을 누른 횟수(2026-12-17부터 셈)
+  const st = seatTicketRows.filter((r) => r.day > kstDay(days));
+  const byEv = new Map();
+  for (const r of st) byEv.set(r.event, (byEv.get(r.event) ?? 0) + r.n);
+  console.log(`  3D 시야 뒤 예매 클릭 ${st.reduce((a, r) => a + r.n, 0)}회${byEv.size ? ': ' + [...byEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''}`);
   console.log();
 }
 
