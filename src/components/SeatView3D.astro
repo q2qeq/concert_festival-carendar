@@ -978,7 +978,18 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     dir.addEventListener('change', () => restage(true));
     thrustBtn.addEventListener('click', () => { thrust = !thrust; restage(true); });
 
-    const fallback = () => {
+    // 3D가 어떤 기기에서 왜 안 그려지는지 센다(기기 종류와 이유만, npm run clicks:report의 '3D 시야 상태').
+    const device = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent)) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'pc';
+    const told = new Set<string>();
+    const tell = (state: string) => {
+      const host = `${device}.${state}`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-').slice(0, 100);
+      if (told.has(host)) return;
+      told.add(host);
+      try { navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ kind: 'seat3d:state', event: eventId ?? '', host })], { type: 'text/plain' })); } catch { /* 무시 */ }
+    };
+    box.addEventListener('sv3:first', (e) => { const d = (e as CustomEvent).detail; tell(`${d.blank ? 'blank' : 'ok'}.${d.lite ? 'lite' : 'full'}`); });
+    const fallback = (why = 'lost') => {
+      tell(`fail.${why}`);
       box.classList.remove('is-live');
       box.classList.add('is-fail');
       view?.dispose();
@@ -1000,8 +1011,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
           floor: (() => { const g = gradeInfo.list.find((x: { floor?: boolean; floorRects?: unknown; floorRange?: unknown; name: string }) => x.floor && !x.floorRects && !x.floorRange)?.name ?? gradeAt(gradeInfo.list, floorSpot); return g == null ? null : gradeInfo.shade[g] ?? null; })(),
         } : null;
         view = mountSeatView(box, map, (s) => go(s === 'floor' ? floorSpot : s, s != null && !isFloor(s) ? midRow(s as number) : 'mid', 'user'), showDist, fallback, paint, sticks);
-      } catch {
+      } catch (err) {
         view = null;
+        tell(`fail.throw.${(err as Error)?.name ?? ''}.${(err as Error)?.message ?? ''}`);
       }
       if (!view) { box.classList.add('is-fail'); started = false; fails += 1; return; }
       box.classList.remove('is-fail'); // WebGL이 안 되거나 불러오기에 실패하면 공식 배치도 링크를 보인다

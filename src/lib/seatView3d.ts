@@ -90,7 +90,7 @@ export function mountSeatView(
   map: SeatMap,
   onPick: (spot: Spot) => void,
   onView: (info: ViewInfo | null) => void,
-  onLost: () => void,
+  onLost: (why?: string) => void,
   // 좌석 등급 색: 구역·깊이 비율(0 앞, 1 뒤)마다 등급 단계(0~4, --seat-1~5), null이면 미판매. floor는 플로어 등급 단계.
   // 없으면 층마다 한 색(2층 --seat-2, 3층 --seat-4).
   paint: { section: (no: number, t: number) => number | null; floor: number | null } | null = null,
@@ -100,10 +100,6 @@ export function mountSeatView(
   useStageSize(map);
   // 층 색은 층 순서로 번갈아(첫 층 --seat-2, 다음 층 --seat-4): 1층부터 있는 극장도 KSPO(2·3층)와 같게
   const tierIdx = new Map([...new Set(map.sections.map((x) => x.floor))].sort((a, b) => a - b).map((f, i) => [f, i]));
-  const probe = document.createElement('canvas');
-  const probeCtx = (probe.getContext('webgl2') || probe.getContext('webgl')) as WebGLRenderingContext | null;
-  if (!probeCtx) return null;
-  probeCtx.getExtension('WEBGL_lose_context')?.loseContext();
 
   const v3 = (p: Vec, y: number) => new THREE.Vector3(p[0], y, p[1]);
   // 구역 안 (u 가로, t 깊이) 지점의 월드 좌표. 높이는 깊이 비율대로
@@ -136,6 +132,8 @@ export function mountSeatView(
   // 휴대폰·태블릿은 가볍게 그린다(2026-12-17, 휴대폰에서 3D가 안 나온다는 제보): 관객 면 수·조명 수·해상도를 줄인다.
   // 큰 공연장은 관객이 만 명을 넘어 휴대폰 그래픽 메모리를 넘기기 쉽다.
   const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 720;
+  // WebGL을 못 쓰면 여기서 예외가 난다(부르는 쪽이 잡아 배치도 링크를 보인다).
+  // 예전에는 시험용 문맥을 하나 만들어 보고 바로 버렸는데, 사파리에서 뒤따르는 문맥까지 끊길 수 있어 없앴다(2026-12-17).
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
   renderer.setClearColor(C.deep);
@@ -145,7 +143,7 @@ export function mountSeatView(
   // 세로로 끌면 페이지가 내려가게 둔다(휴대폰에서 공연장 위에 손가락이 갇히지 않게). 돌리기·고개 돌리기는 가로로.
   el.style.touchAction = 'pan-y';
   el.setAttribute('role', 'img');
-  el.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onLost(); });
+  el.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onLost('lost'); });
 
   const scene = new THREE.Scene();
   // 안개는 공연장 크기에 맞춘다(작은 홀이 뿌옇지 않게, 스타디움 끝은 어둠에 잠기게)
@@ -727,11 +725,29 @@ export function mountSeatView(
   const size = new THREE.Vector2();
   // 그리다가 그래픽 문맥을 잃었거나 셰이더가 안 만들어지면(휴대폰 메모리·기기 한계) 빈 화면으로 두지 않고 알린다
   let failed = false;
-  const failOnce = () => { if (!failed) { failed = true; onLost(); } };
-  renderer.debug.onShaderError = () => failOnce();
+  const failOnce = (why: string) => { if (!failed) { failed = true; onLost(why); } };
+  renderer.debug.onShaderError = (gl, program) => failOnce(`shader ${gl.getProgramInfoLog(program) ?? ''}`);
+  // 첫 장면이 실제로 그려졌는지 몇 점을 읽어 본다(전부 바탕색이면 빈 화면). 원인 추적용으로 한 번만 알린다.
+  let firstChecked = false;
+  const checkFirst = () => {
+    if (firstChecked) return;
+    firstChecked = true;
+    let blank = false;
+    try {
+      const gl = renderer.getContext();
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(4);
+      const seen = new Set<string>();
+      for (let i = 1; i <= 4; i++) for (let j = 1; j <= 4; j++) {
+        gl.readPixels(Math.floor((w * i) / 5), Math.floor((h * j) / 5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        seen.add(`${px[0]},${px[1]},${px[2]}`);
+      }
+      blank = seen.size <= 1;
+    } catch { /* 읽지 못하면 판단하지 않는다 */ }
+    host.dispatchEvent(new CustomEvent('sv3:first', { detail: { blank, lite } }));
+  };
   function draw() {
     if (failed) return;
-    if (renderer.getContext().isContextLost()) { failOnce(); return; }
+    if (renderer.getContext().isContextLost()) { failOnce('lost-draw'); return; }
     renderer.getSize(size);
     if (cmp && mode === 'seat') {
       const W = size.x, H = size.y, wide = splitWide();
@@ -749,6 +765,7 @@ export function mountSeatView(
       });
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, W, H);
+      checkFirst();
       return;
     }
     if (camera.aspect !== fullAspect) {
@@ -756,6 +773,7 @@ export function mountSeatView(
       camera.updateProjectionMatrix();
     }
     renderer.render(scene, camera);
+    checkFirst();
   }
   function loop() {
     cancelAnimationFrame(raf);

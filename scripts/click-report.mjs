@@ -36,6 +36,8 @@ const tryRows = fetched.filter((r) => r.kind === 'push:try');
 // seat3d는 공연장 3D 시야에서 자리를 고른 것(host 칸 = '공연장.자리.열', 2026-12-16부터).
 const seatRows = fetched.filter((r) => r.kind === 'seat3d' || r.kind === 'seat3d:vr' || r.kind === 'seat3d:save');
 const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
+// 3D가 그려졌는지(기기.ok/blank/fail.이유, 2026-12-17부터): 휴대폰에서 안 나온다는 제보의 원인 추적용
+const seatStateRows = fetched.filter((r) => r.kind === 'seat3d:state');
 const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:'));
 const kstDay = (offset) => new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
 const rows = allRows.filter((r) => r.day > kstDay(days));
@@ -106,6 +108,9 @@ console.log();
   const byEv = new Map();
   for (const r of st) byEv.set(r.event, (byEv.get(r.event) ?? 0) + r.n);
   console.log(`  3D 시야 뒤 예매 클릭 ${st.reduce((a, r) => a + r.n, 0)}회${byEv.size ? ': ' + [...byEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''}`);
+  const ss = new Map();
+  for (const r of seatStateRows.filter((x) => x.day > kstDay(days))) ss.set(r.host, (ss.get(r.host) ?? 0) + r.n);
+  if (ss.size) console.log(`  3D 시야 상태(기기.결과): ${[...ss.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   console.log();
 }
 
