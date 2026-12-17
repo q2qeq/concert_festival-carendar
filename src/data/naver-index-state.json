@@ -256,5 +256,15 @@
     "https://jikgwannyang.com/venues/yonsei-grand-auditorium/"
   ],
   "requested": {},
-  "pending": []
+  "pending": [
+    "https://jikgwannyang.com/events/waterbomb-seoul-2027-07/",
+    "https://jikgwannyang.com/events/seoul-jazz-festival-2027-05/",
+    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-27/",
+    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-24/",
+    "https://jikgwannyang.com/venues/myunghwa-live-hall/",
+    "https://jikgwannyang.com/venues/korea-univ-hwajeong-gym/",
+    "https://jikgwannyang.com/venues/kbs-hall/",
+    "https://jikgwannyang.com/venues/gimcheon-arts-center/",
+    "https://jikgwannyang.com/venues/artcenter-lim/"
+  ]
 }
