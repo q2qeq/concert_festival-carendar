@@ -15696,7 +15696,7 @@
     ],
     "addedAt": "2026-11-22",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-16",
+    "saleCheckedAt": "2026-12-19",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261120/20261120-60869.jpg",
     "signatureSong": {
       "title": "夏夜のマジック",
@@ -16661,6 +16661,8 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-11 오후 6시 - 예스24 티켓 단독판매",
     "ticketOpenAt": "2026-12-11T18:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "prices": [
       {
         "label": "1층 스탠딩",
@@ -18546,7 +18548,7 @@
     "endDate": "2027-03-28",
     "description": "일본 싱어송라이터 미나미(Minami, 美波)의 아시아 투어 'Timesick Traveler 2027' 서울 공연이에요. 2027년 3월 27일(토)·28일(일) 오후 6시 예스24 라이브홀에서 이틀 동안 90분씩 열려요. 투어는 1월 일본에서 시작해 싱가포르·방콕·마닐라·타이베이를 거치고 서울에서 끝나요. 티켓은 예스24 티켓에서 단독으로 판매하고 1층 스탠딩과 2층 지정석 모두 110,000원이에요.",
     "schedule": "3/27(토)·28(일) 오후 6시, 초등학생 이상",
-    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18942(12/4 등록). 상품 페이지 https://ticket.yes24.com/Perf/61530 확인(12/14). 12/16 오후 6시 오픈이 지나 12/17에 ticketLinks에 넣음(공지 18942 상세보기가 61530). 12/17 상품 페이지는 접속 차단(Code 72)이라 판매 상태를 못 봐 12/14의 saleState(upcoming)는 지움.",
+    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18942(12/4 등록). 상품 페이지 https://ticket.yes24.com/Perf/61530 확인(12/14). 12/16 오후 6시 오픈이 지나 12/17에 ticketLinks에 넣음(공지 18942 상세보기가 61530). 12/17 상품 페이지는 접속 차단(Code 72)이라 판매 상태를 못 봐 12/14의 saleState(upcoming)는 지움. 12/19 상품 페이지가 열려 예매하기 버튼 확인(saleState open), 상세 이미지의 좌석 안내 그림(무대 앞 1층 스탠딩 ZONE A·B, FOH, 2층 지정석 X·Y·Z)으로 stageLayout 넣음.",
     "funFacts": [
       "투어는 2027년 1월 23일 나고야에서 시작해 오사카(1/24)·도쿄(2/11), 싱가포르(3/5)·방콕(3/7)·마닐라(3/13)·타이베이(3/20)를 돌아요. 서울 이틀이 마지막 일정이에요.",
       "2025년 9월 12일에도 같은 예스24 라이브홀에서 공연했어요.",
@@ -18557,6 +18559,39 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-16 오후 6시 - 예스24 티켓",
     "ticketOpenAt": "2026-12-16T18:00:00+09:00",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "예스24 티켓 예매 페이지 좌석 안내 그림",
+        "url": "https://ticket.yes24.com/Perf/61530"
+      },
+      "checkedAt": "2026-12-19",
+      "grades": [
+        {
+          "name": "1층 스탠딩",
+          "price": "1층 스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "2층 지정석",
+          "price": "2층 지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "prices": [
       {
         "label": "1층 스탠딩",
@@ -18652,8 +18687,8 @@
       "checkedAt": "2026-12-05"
     },
     "seoTitle": "도메스틱한 그녀 오프닝 미나미, Timesick Traveler 서울 3/27·28",
-    "seoDescription": "애니 '도메스틱한 그녀' 오프닝 カワキヲアメク의 미나미가 아시아 투어 마지막 일정으로 예스24 라이브홀에 와요. 스탠딩·지정석 모두 110,000원, 회차마다 한 사람 2매까지예요.",
-    "seoWrittenAt": "2026-12-16",
+    "seoDescription": "애니 '도메스틱한 그녀' 오프닝 カワキヲアメク의 미나미, 3월 27·28일 예스24 라이브홀. 1층 스탠딩과 2층 지정석 X·Y·Z 구역별 시야를 3D로 봐요. 모두 110,000원.",
+    "seoWrittenAt": "2026-12-19",
     "posterUrl": "/posters/minami-seoul-2027-03.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261209/20261209-61530.jpg",
     "promo": {
@@ -19698,6 +19733,8 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-17 오후 2시 - 예스24 티켓",
     "ticketOpenAt": "2026-12-17T14:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "prices": [
       {
         "label": "R석",
@@ -19824,6 +19861,8 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-14 낮 12시 - 예스24 티켓 단독판매",
     "ticketOpenAt": "2026-12-14T12:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "facts": {
       "startTime": "오후 8시",
       "checkedAt": "2026-12-12",
@@ -19912,19 +19951,31 @@
       "AZKi",
       "Tsunomaki Watame",
       "Ninomae Ina'nis",
-      "Kazama Iroha"
+      "Kazama Iroha",
+      "Tokoyami Towa",
+      "Hakui Koyori",
+      "Kobo Kanaeru",
+      "Nerissa Ravencroft"
     ],
     "genre": "J-POP",
     "venue": "KBS홀",
     "city": "서울",
     "startDate": "2027-01-23",
     "endDate": "2027-01-24",
-    "description": "홀로라이브의 노래를 오케스트라 연주로 듣는 공연이에요. 2027년 1월 23일(토) 오후 5시와 24일(일) 오후 2시 여의도 KBS홀에서 열리고, 진솔이 지휘하는 FLASIC Symphony Orchestra & Band가 연주해요. 티켓은 12월 18일(금) 오후 6시 멜론티켓 단독으로 열려요.",
+    "description": "홀로라이브의 노래를 오케스트라 연주로 듣는 공연이에요. 2027년 1월 23일(토) 오후 5시와 24일(일) 오후 2시 여의도 KBS홀에서 열리고, 진솔이 지휘하는 FLASIC Symphony Orchestra & Band가 연주해요. 티켓은 멜론티켓 단독으로 예매 중이에요.",
     "schedule": "1/23(토) 오후 5시, 1/24(일) 오후 2시",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 공동 주최·주관 에스엠지홀딩스·플래직, 원작·협력 COVER Corp. 멜론 csoon 13492(12/10 등록). 상품 페이지 아직 없음 - 12/18 오픈 뒤 상품 링크 채울 것. 출연진 9명 중 공지에 보인 이름은 진솔·AZKi·Tsunomaki Watame·Ninomae Ina'nis·Kazama Iroha 5명(나머지는 펼쳐지지 않음). 홀로라이브 탤런트가 무대에 어떤 식으로 나오는지는 공지에 없어 소개문에 쓰지 않음. 오케스트라 공연이라 대표곡 안 넣음.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 공동 주최·주관 에스엠지홀딩스·플래직, 원작·협력 COVER Corp. 멜론 csoon 13492(12/10 등록). 12/19 공지의 상세보기 → 상품 214524에서 공연명·1/23~24·여의도 KBS홀·가격 4등급 대조, 예매하기 버튼 확인. 상품 페이지 관람등급은 8세 이상(공지는 미취학 아동 입장 불가), 출연진에 Tokoyami Towa·Hakui Koyori·Kobo Kanaeru·Nerissa Ravencroft 추가로 보임. 출연진 9명 중 공지에 보인 이름은 진솔·AZKi·Tsunomaki Watame·Ninomae Ina'nis·Kazama Iroha 5명(나머지는 펼쳐지지 않음). 홀로라이브 탤런트가 무대에 어떤 식으로 나오는지는 공지에 없어 소개문에 쓰지 않음. 오케스트라 공연이라 대표곡 안 넣음.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-18 오후 6시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-18T18:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214524"
+      }
+    ],
     "prices": [
       {
         "label": "VIP석",
@@ -19943,14 +19994,14 @@
         "price": 90000
       }
     ],
-    "pricesCheckedAt": "2026-12-12",
+    "pricesCheckedAt": "2026-12-19",
     "pricesSource": {
-      "label": "멜론티켓 티켓 오픈 안내",
-      "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214524"
     },
     "facts": {
-      "runningTime": "약 150분 (인터미션 포함)",
-      "age": "미취학 아동 입장 불가",
+      "runningTime": "150분 (인터미션 20분 포함)",
+      "age": "8세 이상",
       "items": [
         {
           "label": "시작 시각",
@@ -19964,25 +20015,33 @@
               "value": "오후 2시"
             }
           ]
+        },
+        {
+          "label": "휠체어석",
+          "value": "멜론티켓 고객센터(1899-0042) 전화 예매"
         }
       ],
-      "checkedAt": "2026-12-12",
+      "checkedAt": "2026-12-19",
       "source": {
-        "label": "멜론티켓 티켓 오픈 안내",
-        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214524"
       }
     },
     "sources": [
       {
         "label": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul 티켓 오픈 안내 - 멜론티켓 (2026-12-10)",
         "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13492"
+      },
+      {
+        "label": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214524"
       }
     ],
     "addedAt": "2026-12-12",
     "signatureSong": null,
-    "seoTitle": "홀로라이브 노래를 오케스트라로, Our New Symphony 서울 1/23·24 KBS홀",
-    "seoDescription": "홀로라이브 오케스트라 콘서트, 진솔 지휘로 1월 23·24일 KBS홀. VIP 148,000원부터 S석 90,000원까지, 피트·1층·2층 블록별 무대 거리를 3D로 봐요.",
-    "seoWrittenAt": "2026-12-17",
+    "seoTitle": "홀로라이브 Our New Symphony 서울 예매 중, KBS홀 피트석 129,000원",
+    "seoDescription": "진솔이 지휘하는 FLASIC Symphony Orchestra & Band가 홀로라이브 노래를 연주해요. 1월 23일 오후 5시·24일 오후 2시 KBS홀, 8세 이상. 피트·1층·2층 블록별 무대 거리는 3D로 비교해요.",
+    "seoWrittenAt": "2026-12-19",
     "posterUrl": "/posters/hololive-our-new-symphony-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/ticketopen/2026/12/20261211170217ca6134f2-0195-46c5-8c7e-9925b3f10081.png",
     "tieUpCheckedAt": "2026-12-16",
@@ -20455,10 +20514,12 @@
     "endDate": "2027-02-24",
     "description": "지휘자 이반 피셔와 부다페스트 페스티벌 오케스트라가 2027년 2월 24일(수) 오후 7시 30분 예술의전당 콘서트홀에서 연주해요. 1부는 피아니스트 선우예권이 협연하는 베토벤 피아노 협주곡 3번, 2부는 말러 교향곡 1번 '거인'이에요. 일반 예매는 12월 18일(금) 오후 2시에 예술의전당과 예스24 티켓에서 열리고 R석 30만 원부터 C석 7만 원까지예요.",
     "schedule": "2/24(수) 오후 7시 30분, 120분, 초등학생 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜마스트미디어, 후원 제네시스. 예스24 공지 18995(12/16 등록)와 예술의전당 SN=80507에서 일시·장소·프로그램 일치 확인. 가격·선예매 일정·1인 4매는 예술의전당 페이지 기준(예스24 공지에는 가격 없음). 예스24 공지에 상세보기 버튼 없음. 오픈 전이라 ticketLinks는 비움 - 12/18 오픈 뒤 예술의전당 SN=80507·예스24 상품 링크를 넣을 것. 2/26 롯데콘서트홀 공연(ivan-fischer-bfo-seoul-2027-02, 주최 롯데문화재단)과 다른 공연.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜마스트미디어, 후원 제네시스. 예스24 공지 18995(12/16 등록)와 예술의전당 SN=80507에서 일시·장소·프로그램 일치 확인. 가격·선예매 일정·1인 4매는 예술의전당 페이지 기준(예스24 공지에는 가격 없음). 예스24 공지에 상세보기 버튼 없음. 오픈 전이라 ticketLinks는 비움 - 12/18 오픈 뒤 예술의전당 SN=80507·예스24 상품 링크를 넣을 것. 2/26 롯데콘서트홀 공연(ivan-fischer-bfo-seoul-2027-02, 주최 롯데문화재단)과 다른 공연. 12/19 예스24 공지 상세보기 → 상품 61637에서 공연명·일시·예술의전당 콘서트홀·가격 5등급 대조, 예매하기 버튼 확인 → 예스24 링크 추가·saleState open.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-17 오후 2시 (예술의전당 유료회원 선예매), 2026-12-18 오후 2시 (일반 예매 - 예술의전당·예스24 티켓)",
     "ticketOpenAt": "2026-12-17T14:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "ticketOpens": [
       {
         "label": "예술의전당 유료회원 선예매",
@@ -20563,6 +20624,10 @@
       {
         "label": "제네시스와 함께하는 이반 피셔 & 부다페스트 페스티벌 오케스트라 (2/24) - 예술의전당 공연 정보",
         "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80507"
+      },
+      {
+        "label": "이반 피셔 ＆ 부다페스트 페스티벌 오케스트라 (2/24) - 예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61637"
       }
     ],
     "addedAt": "2026-12-17",
@@ -20585,6 +20650,10 @@
       {
         "vendor": "예술의전당",
         "url": "https://www.sac.or.kr/site/main/show/show_view?SN=80507"
+      },
+      {
+        "vendor": "예스24 티켓",
+        "url": "https://ticket.yes24.com/Perf/61637"
       }
     ]
   },
@@ -20609,10 +20678,12 @@
     "endDate": "2027-02-27",
     "description": "이반 피셔가 이끄는 부다페스트 페스티벌 오케스트라의 2027년 내한 마지막 날 공연이에요. 2월 27일(토) 오후 5시 예술의전당 콘서트홀에서 선우예권이 차이콥스키 피아노 협주곡 1번을 협연하고, 2부에 베토벤 교향곡 6번 '전원'을 연주해요. 일반 예매는 12월 18일(금)에 예스24 티켓 오후 2시, 예술의전당 오후 3시에 열려요. R석 30만 원부터 C석 7만 원까지예요.",
     "schedule": "2/27(토) 오후 5시, 120분, 초등학생 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜마스트미디어, 후원 신한 Premier(예스24 공지 하단에는 후원 제네시스로 적혀 있음). 예스24 공지 18996(12/16 등록)과 예술의전당 SN=82728에서 일시·장소·프로그램 일치 확인. 일반 예매 시각이 예스24 공지는 12/18 14시, 예술의전당 페이지는 12/18 15시(유료회원 12/17 15시)로 달라 단계를 따로 적음. 가격·1인 4매는 예술의전당 페이지 기준. 오픈 전이라 ticketLinks는 비움 - 12/18 오픈 뒤 예술의전당 SN=82728·예스24 상품 링크를 넣을 것. \"내한 마지막 날\"은 2/24 예술의전당·2/26 롯데콘서트홀·2/27 예술의전당 세 공연 기준.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜마스트미디어, 후원 신한 Premier(예스24 공지 하단에는 후원 제네시스로 적혀 있음). 예스24 공지 18996(12/16 등록)과 예술의전당 SN=82728에서 일시·장소·프로그램 일치 확인. 일반 예매 시각이 예스24 공지는 12/18 14시, 예술의전당 페이지는 12/18 15시(유료회원 12/17 15시)로 달라 단계를 따로 적음. 가격·1인 4매는 예술의전당 페이지 기준. 오픈 전이라 ticketLinks는 비움 - 12/18 오픈 뒤 예술의전당 SN=82728·예스24 상품 링크를 넣을 것. \"내한 마지막 날\"은 2/24 예술의전당·2/26 롯데콘서트홀·2/27 예술의전당 세 공연 기준. 12/19 예스24 공지 상세보기 → 상품 61639에서 공연명·일시·예술의전당 콘서트홀·가격 5등급 대조, 예매하기 버튼 확인 → 예스24 링크 추가·saleState open.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-17 오후 3시 (예술의전당 유료회원 선예매), 2026-12-18 오후 2시 (예스24 티켓), 오후 3시 (예술의전당 일반 예매)",
     "ticketOpenAt": "2026-12-17T15:00:00+09:00",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "ticketOpens": [
       {
         "label": "예술의전당 유료회원 선예매",
@@ -20721,6 +20792,10 @@
       {
         "label": "신한 Premier와 함께하는 이반 피셔 & 부다페스트 페스티벌 오케스트라 (2/27) - 예술의전당 공연 정보",
         "url": "https://www.sac.or.kr/site/main/show/show_view?SN=82728"
+      },
+      {
+        "label": "이반 피셔 ＆ 부다페스트 페스티벌 오케스트라 (2/27) - 예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61639"
       }
     ],
     "addedAt": "2026-12-17",
@@ -20743,6 +20818,10 @@
       {
         "vendor": "예술의전당",
         "url": "https://www.sac.or.kr/site/main/show/show_view?SN=82728"
+      },
+      {
+        "vendor": "예스24 티켓",
+        "url": "https://ticket.yes24.com/Perf/61639"
       }
     ]
   },
@@ -21236,14 +21315,20 @@
     "city": "서울",
     "startDate": "2027-01-10",
     "endDate": "2027-01-10",
-    "description": "일본 밴드 WONK의 키보디스트 에자키 아야타케(江﨑文武)와 전진희가 함께하는 'strangers club' 여덟 번째 공연이에요. 2027년 1월 10일(일) 오후 6시 서보아트스페이스 보이드홀에서 110분 동안 열려요. 전석 66,000원이고, 티켓은 12월 18일(금) 오후 7시 멜론티켓 단독으로 열려요.",
+    "description": "일본 밴드 WONK의 키보디스트 에자키 아야타케(江﨑文武)와 전진희가 함께하는 'strangers club' 여덟 번째 공연이에요. 2027년 1월 10일(일) 오후 6시 서보아트스페이스 보이드홀에서 110분 동안 열려요. 전석 66,000원이고, 티켓은 멜론티켓 단독으로 예매 중이에요.",
     "schedule": "1/10(일) 오후 6시, 110분, 전체관람가",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 멜론 csoon 13516(12/16 등록), 공지의 상세보기 → 상품 214550. 상품 페이지에서 공연명·2027.01.10 오후 6시·서보아트스페이스 보이드홀·전석 66,000원·110분·전체관람가 대조, '2026.12.18(금) 오후 19:00 티켓오픈' 표시(2026-12-18 오전). 주최·주관 래프터스. 좌석 구분(스탠딩/좌석)·매수 제한은 공지·상품 페이지에 없음. 래프터스 쪽 공지는 못 찾음. 두 사람 공연이라 대표곡 안 넣음.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 멜론 csoon 13516(12/16 등록), 공지의 상세보기 → 상품 214550. 상품 페이지에서 공연명·2027.01.10 오후 6시·서보아트스페이스 보이드홀·전석 66,000원·110분·전체관람가 대조, '2026.12.18(금) 오후 19:00 티켓오픈' 표시(2026-12-18 오전). 주최·주관 래프터스. 좌석 구분(스탠딩/좌석)·매수 제한은 공지·상품 페이지에 없음. 래프터스 쪽 공지는 못 찾음. 두 사람 공연이라 대표곡 안 넣음. 12/19 상품 페이지에 예매하기 버튼 확인(전석 66,000원) → ticketLinks·saleState open.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-18 오후 7시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-18T19:00:00+09:00",
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-18",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214550"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-19",
     "prices": [
       {
         "label": "전석",
@@ -21287,8 +21372,8 @@
     "addedAt": "2026-12-18",
     "posterUrl": "/posters/strangers-club-vol8-ezaki-ayatake-seoul-2027-01.webp",
     "seoTitle": "WONK 키보디스트 에자키 아야타케와 전진희, strangers club 여덟 번째",
-    "seoDescription": "에자키 아야타케 & 전진희, 1월 10일 일요일 오후 6시 서보아트스페이스 보이드홀. 전석 66,000원, 110분, 전체관람가예요. 12월 18일 오후 7시 멜론티켓 단독 오픈.",
-    "seoWrittenAt": "2026-12-18",
+    "seoDescription": "에자키 아야타케 & 전진희, 1월 10일 일요일 오후 6시 서보아트스페이스 보이드홀. 전석 66,000원, 110분, 전체관람가예요. 멜론티켓 단독으로 예매 중.",
+    "seoWrittenAt": "2026-12-19",
     "funFacts": [
       "에자키 아야타케는 2013년에 결성한 밴드 WONK에서 키보드와 피아노를 맡고 있고, millennium parade에도 참여해요.",
       "영화 『ホムンクルス』(2021)와 『＃真相をお話しします』(2025)의 음악을 맡았어요."
