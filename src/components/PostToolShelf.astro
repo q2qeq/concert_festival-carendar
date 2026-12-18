@@ -51,11 +51,11 @@ if (primary) {
       title: '오픈 카운트다운',
       sub: `${nextStage.label} ${fmtStage(nextStage.at)}까지`,
     });
-    cards.push({ href: '/practice/', title: '티켓팅 연습', sub: '오픈 전 30초 손풀기 게임' });
+    cards.push({ href: '/practice/', title: '티켓팅 연습', sub: '날짜·회차부터 결제까지 예매 순서대로' });
   } else if (hasTicketsOnSale(primary) && primary.saleState !== 'closed') {
     // 판매 종료를 확인한 공연에는 취켓팅을 권하지 않는다
     cards.push({ href: '/ticketing-clock/', title: '티켓팅 시계', sub: '취소표 잡을 때 서버 시간 확인' });
-    cards.push({ href: '/practice/#stage=cancel', title: '취켓팅 연습', sub: '취소표가 뜨는 순간 잡는 손 풀기' });
+    cards.push({ href: '/practice/#stage=cancel', title: '취켓팅 연습', sub: '새로고침하며 취소표 먼저 잡기' });
   }
 
   if (venueKnown) {
@@ -72,7 +72,7 @@ if (primary) {
   cards.push(
     { href: '/ticket-open/', title: '티켓오픈 일정', sub: '곧 열리는 예매를 날짜순으로' },
     { href: '/ticketing-clock/', title: '티켓팅 시계', sub: '오픈 순간을 밀리초까지' },
-    { href: '/practice/', title: '티켓팅 연습', sub: '30초 손풀기 게임' },
+    { href: '/practice/', title: '티켓팅 연습', sub: '예매 순서대로 연습' },
     { href: '/ticketing-check/', title: '티켓팅 준비 점검', sub: '시계·네트워크·브라우저 1분 점검' },
   );
 }

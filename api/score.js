@@ -13,9 +13,12 @@ const REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_A
 const REDIS_URL = process.env.REDIS_URL;
 
 const BUCKET = 200; // 점수 200점 단위로 묶어서 센다
-const MAX_SCORE = 20000;
-const TOTAL_SEATS = 15; // 좌석 3라운드 합계 최대 (대기 순번이 앞이면 4+5+6)
-const BTN_MAX = 4000; // 예매 버튼 3회 합계 최대 점수
+// 2026-12-18 개편: 한 번의 예매를 처음부터 끝까지(날짜·회차 → 대기열 → 보안문자 → 구역·좌석 → 결제) 하는 방식으로 바뀌어
+// 점수 체계가 달라졌다. 예전 기록과 섞이지 않게 키를 practice3:·chal3:로 새로 쓴다.
+//   전체 도전 점수 = 잡은 등급 점수(VIP 6000, R 4800, S 3600) + 오픈부터 좌석까지 걸린 시간 보너스(최대 4000). 못 잡으면 최대 1000.
+const MAX_SCORE = 10000;
+const GRADE_PTS = { VIP: 6000, R: 4800, S: 3600 };
+const KP = 'practice3';
 const HOURLY_LIMIT = 60; // 단계 연습은 한 판이 짧아 더 자주 제출된다
 
 // commands: [['INCR','k'], ['HGETALL','h'], ...] -> 각 명령의 결과 배열
@@ -47,7 +50,7 @@ async function redis(commands) {
 // 정규분포(평균 6200점, 표준편차 3000점)를 가상의 150명 분량으로 함께 반영해서 추정한다.
 // 이건 실제 참가자가 아니라 "샘플 분포"이고, 실제 참가자가 PRIOR_UNTIL명 이상이 되면 쓰지 않는다.
 // 응답의 estimated=true일 때 화면은 반드시 "추정치"라고 표시한다 (참가자 수로 보여주지 않음).
-const PRIOR_MEAN = 6200, PRIOR_SD = 3000, PRIOR_WEIGHT = 150, PRIOR_UNTIL = 300;
+const PRIOR_MEAN = 6000, PRIOR_SD = 2200, PRIOR_WEIGHT = 150, PRIOR_UNTIL = 300;
 function erf(x) {
   const t = 1 / (1 + 0.3275911 * Math.abs(x));
   const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
@@ -77,19 +80,19 @@ function topPercent(hist, bucket, lowerIsBetter = false) {
   return { total, top };
 }
 
-// ── 단계별 연습 순위 (2026-11-14) ─────────────────────────────────────────
+// ── 단계별 연습 순위 (2026-11-14, 2026-12-18 개편) ─────────────────────────
 // 전체 도전과 섞이지 않도록 단계마다 따로 센다. 기록 하나(value)만 받는다.
-//   btn : 예매 버튼 3회 평균 반응(ms). 놓친 시도는 1500ms, 일찍 누른 횟수마다 +150ms. 작을수록 좋다.
-//   zone: 구역 2라운드 평균 반응(ms) + 오클릭 1회당 500ms. 작을수록 좋다.
-//   seat: 빈 좌석 3라운드 점수(중간 순번 기준, 최대 12석). 클수록 좋다.
-//   cancel: 취켓팅(취소표 잡기) 점수. 한 자리씩 8번 뜬다(최대 8석). 클수록 좋다.
+//   btn : 오픈부터 날짜·회차를 고르고 예매하기를 누를 때까지 3번 평균(ms). 놓침 8000ms, 일찍 누름마다 +300ms. 작을수록 좋다.
+//   captcha: 보안문자 3번 평균(ms) + 틀림마다 3000ms. 작을수록 좋다.
+//   seat: 좌석 잡기 3라운드 점수(라운드당 최대 1000). 클수록 좋다.
+//   cancel: 취켓팅 점수. 취소표 5장(장당 최대 1000). 클수록 좋다.
 const STAGES = {
-  btn: { bucket: 20, max: 6000, min: 40, lower: true, mean: 380, sd: 180 },
-  zone: { bucket: 50, max: 20000, min: 200, lower: true, mean: 1400, sd: 500 },
-  seat: { bucket: 200, max: 12000, min: 0, lower: false, mean: 6000, sd: 2500 },
-  cancel: { bucket: 200, max: 8000, min: 0, lower: false, mean: 3200, sd: 1800 },
+  btn: { bucket: 50, max: 20000, min: 100, lower: true, mean: 1700, sd: 700 },
+  captcha: { bucket: 100, max: 60000, min: 800, lower: true, mean: 5500, sd: 2000 },
+  seat: { bucket: 100, max: 3000, min: 0, lower: false, mean: 1500, sd: 700 },
+  cancel: { bucket: 100, max: 5000, min: 0, lower: false, mean: 1800, sd: 1100 },
 };
-const STAGE_SEATS = { seat: 12, cancel: 8 };
+const STAGE_SEATS = { seat: 3, cancel: 5 };
 
 async function stageRank(res, stage, b) {
   const cfg = STAGES[stage];
@@ -98,13 +101,13 @@ async function stageRank(res, stage, b) {
   if (stage === 'seat' || stage === 'cancel') {
     const got = Number(b.got), avg = Number(b.avg);
     valid = valid && Number.isInteger(got) && got >= 0 && got <= STAGE_SEATS[stage] && value <= got * 1000 &&
-      (got === 0 || (Number.isFinite(avg) && avg >= 60 && avg <= 3000));
+      (got === 0 || (Number.isFinite(avg) && avg >= 150 && avg <= 60000));
   }
   if (!valid) return res.status(400).json({ error: 'invalid_score' });
   const bucket = Math.floor(value / cfg.bucket);
   const [, flat] = await redis([
-    ['HINCRBY', `practice2:stage:${stage}:hist`, String(bucket), 1],
-    ['HGETALL', `practice2:stage:${stage}:hist`],
+    ['HINCRBY', `${KP}:stage:${stage}:hist`, String(bucket), 1],
+    ['HGETALL', `${KP}:stage:${stage}:hist`],
   ]);
   const real = toHist(flat);
   const realTotal = Object.values(real).reduce((a, v) => a + Number(v), 0);
@@ -129,22 +132,22 @@ function toHist(flat) {
 async function overLimit(req) {
   const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   const hour = Math.floor(Date.now() / 3600000);
-  const rlKey = `practice2:rl:${ip}:${hour}`;
+  const rlKey = `${KP}:rl:${ip}:${hour}`;
   const [count] = await redis([['INCR', rlKey], ['EXPIRE', rlKey, 3600]]);
   return count > HOURLY_LIMIT;
 }
 
 // ── 오픈 대비 챌린지 (2026-11-28) ─────────────────────────────────────────
 // 곧 티켓이 열리는 공연마다 전체 도전 점수로 순위를 매긴다. 연습 화면이 공연(challenge)을 고른다.
-// 저장: 정렬 집합 chal:<공연id> 에 기기별 최고 점수. 기기 id는 연습 화면이 만든 무작위 문자열이고
-// 사람·IP와 연결되지 않는다. 공연 수는 chal:index로 묶고, 오픈이 지나면 볼 일이 없어 45일 뒤 지운다.
+// 저장: 정렬 집합 chal3:<공연id>(2026-12-18 전 기록은 chal:) 에 기기별 최고 점수. 기기 id는 연습 화면이 만든 무작위 문자열이고
+// 사람·IP와 연결되지 않는다. 공연 수는 chal3:index로 묶고, 오픈이 지나면 볼 일이 없어 45일 뒤 지운다.
 const CH_EVENT = /^[a-z0-9][a-z0-9_-]{0,99}$/i;
 const CH_DEVICE = /^[a-z0-9]{16,32}$/;
 const CH_MAX = 500;
 const CH_KEEP = 45 * 24 * 3600;
 
 async function challengeState(id, device) {
-  const key = `chal:${id}`;
+  const key = `chal3:${id}`;
   const [n, topRow, rank, mine] = await redis([
     ['ZCARD', key],
     ['ZREVRANGE', key, 0, 0, 'WITHSCORES'],
@@ -157,11 +160,11 @@ async function challengeState(id, device) {
 }
 
 async function challengeSubmit(id, device, score) {
-  const key = `chal:${id}`;
-  const [known, count] = await redis([['SISMEMBER', 'chal:index', key], ['SCARD', 'chal:index']]);
+  const key = `chal3:${id}`;
+  const [known, count] = await redis([['SISMEMBER', 'chal3:index', key], ['SCARD', 'chal3:index']]);
   if (!Number(known)) {
     if (Number(count) >= CH_MAX) return null;
-    await redis([['SADD', 'chal:index', key]]);
+    await redis([['SADD', 'chal3:index', key]]);
   }
   // GT: 이 기기의 예전 기록보다 높을 때만 바꾼다(처음이면 넣는다)
   await redis([['ZADD', key, 'GT', score, device], ['EXPIRE', key, CH_KEEP]]);
@@ -190,15 +193,17 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'ranking_error' });
     }
   }
-  const score = Number(b.score), got = Number(b.got), avg = Number(b.avg);
+  const score = Number(b.score), secure = Number(b.secure), btn = Number(b.btn);
+  const grade = typeof b.grade === 'string' ? b.grade : '';
+  const gp = GRADE_PTS[grade];
   const valid =
     Number.isInteger(score) && score >= 0 && score <= MAX_SCORE &&
-    Number.isInteger(got) && got >= 0 && got <= TOTAL_SEATS &&
-    // 점수는 잡은 개수에 비례(1개당 최대 1000점)하고, 사람 반응속도(평균 60ms 미만)는 비현실적이다.
-    score <= got * 1000 + BTN_MAX &&
-    (got === 0 || (Number.isFinite(avg) && avg >= 60 && avg <= 3000)) &&
-    // 예매 버튼 평균 반응시간(ms): 전부 놓침은 -1, 그 외에는 사람이 가능한 범위(40ms 이상)만 받는다.
-    (b.btn === undefined || b.btn === -1 || (Number.isFinite(Number(b.btn)) && Number(b.btn) >= 40 && Number(b.btn) <= 5000));
+    // 잡은 등급 점수 + 시간 보너스(최대 4000). 못 잡았으면 예매하기 점수(최대 1000)뿐이다.
+    (grade === '' ? score <= 1000 : gp !== undefined && score >= gp && score <= gp + 4000 &&
+      // 오픈부터 좌석까지: 날짜·회차·대기열·좌석을 사람이 거치는 데 1.5초는 걸린다
+      Number.isFinite(secure) && secure >= 1500 && secure <= 180000) &&
+    // 예매하기 반응(ms): 놓침은 -1
+    (b.btn === undefined || btn === -1 || (Number.isFinite(btn) && btn >= 100 && btn <= 60000));
   if (!valid) return res.status(400).json({ error: 'invalid_score' });
 
   try {
@@ -206,9 +211,9 @@ export default async function handler(req, res) {
 
     const bucket = Math.floor(score / BUCKET);
     const [, , flat] = await redis([
-      ['HINCRBY', 'practice2:hist', String(bucket), 1],
-      ['INCR', 'practice2:total'],
-      ['HGETALL', 'practice2:hist'],
+      ['HINCRBY', `${KP}:hist`, String(bucket), 1],
+      ['INCR', `${KP}:total`],
+      ['HGETALL', `${KP}:hist`],
     ]);
     const real = toHist(flat);
     const realTotal = Object.values(real).reduce((a, v) => a + Number(v), 0);

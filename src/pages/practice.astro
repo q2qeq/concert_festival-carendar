@@ -13,7 +13,7 @@ import { vendorOfUrl, VENDORS } from '../lib/vendors';
 // 연습을 마친 사람이 바로 이어서 갈 곳: 곧 열리는 티켓 오픈 3건 (2026-11-07 이탈률 개선).
 const nextOpens = upcomingTicketOpens(3);
 
-// 공연 모드 (2026-12-18): 연습을 실제 공연으로 한다. 모의 예매 화면에 그 공연의 포스터·공연장·날짜가 나오고,
+// 공연 모드 (2026-12-18): 연습을 실제 공연으로 한다(고르는 칸 없이 주소 #event= 또는 노을이 추천 1순위). 모의 예매 화면에 그 공연의 포스터·공연장·날짜가 나오고,
 // 끝나면 그 공연의 예매 버튼(예매 중) 또는 오픈 알림(오픈 전)으로 바로 잇는다. 연습 방문을 예매 클릭으로 바꾸려는 것.
 // 대상: 30일 안에 오픈 단계가 있거나 예매처 상품 링크가 걸린 예정 공연(판매 종료 확인된 것 제외).
 const today = kstToday();
@@ -22,6 +22,12 @@ for (const { event, stage } of upcomingOpenStages(300)) {
   if (new Date(stage.at).getTime() - Date.now() > 30 * 86400_000) continue;
   if (!openSoon.has(event.id)) openSoon.set(event.id, stage.at);
 }
+// 모의 상품 페이지 달력에 쓸 공연 날짜(앞에서 4일까지)
+const daysOf = (from: string, to: string) => {
+  const out: string[] = [];
+  for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`) && out.length < 4; t += 86400_000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
 const md = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
 const targets = events
   .filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.endDate >= today && e.saleState !== 'closed')
@@ -34,6 +40,8 @@ const targets = events
       name: (e.titleName ?? e.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
       venue: e.venue,
       date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
+      days: daysOf(e.startDate, e.endDate),
+      time: e.facts?.startTime ?? '',
       poster: e.posterUrl?.startsWith('/') ? e.posterUrl : '',
       openAt: openSoon.get(e.id) ?? '',
       url: link?.url ?? '',
@@ -52,15 +60,6 @@ const fmtOpenKst = (iso: string) => {
   const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
-// 고르기 목록: 이번 주 노을이 추천(예매 클릭이 많은 공연) → 곧 오픈 → 예매 중
-const picked = targets.filter((t) => t.rank < 99).sort((a, b) => a.rank - b.rank);
-const pickGroups: [string, Target[]][] = [
-  ['이번 주 추천', picked],
-  ['곧 티켓 오픈', targets.filter((t) => t.rank === 99 && t.openAt)],
-  ['예매 중', targets.filter((t) => t.rank === 99 && !t.openAt)],
-];
-const optLabel = (t: Target) => `${t.name} · ${t.openAt ? `${fmtOpenKst(t.openAt)} 오픈` : '예매 중'}`;
-
 // 오픈 대비 챌린지 후보 (2026-11-28): 14일 안에 열리는 단계, 공연마다 가장 가까운 단계 하나.
 // 화면은 #event=<id>로 들어오면 그 공연을, 아니면 7일 안에 가장 먼저 열리는 공연을 고른다(지난 오픈은 버린다).
 const chSeen = new Set<string>();
@@ -80,35 +79,31 @@ const challenges = upcomingOpenStages(80)
 const faq = [
   {
     q: 'NOL(인터파크)·예스24·멜론티켓·티켓링크 티켓팅 연습에 쓸 수 있나요?',
-    a: '네. 특정 예매처 화면을 그대로 복제한 건 아니지만, 어느 예매처든 공통인 핵심 흐름 - 서버 시간을 보고 예매하기 버튼 누르기, 대기열, 구역 고르기, 빈 좌석 잡기 - 를 그대로 연습할 수 있어요. 연습할 예매처를 골라두면 연습 화면에 그 이름이 표시돼요.',
+    a: '네. 예매처 화면을 복제하지는 않았지만, 예매처마다 단계 이름과 순서를 따라가요. NOL은 보안문자를 잠깐 접어둘 수 있고 좌석을 누르는 순간 선점돼요. 예스24·멜론티켓은 오픈 전에 날짜와 회차를 미리 고를 수 있고, 멜론티켓은 보안문자를 나중에 입력할 수 있어요. 티켓링크는 예매 창 안에서 날짜를 골라요.',
   },
   {
     q: '티켓팅 연습은 어떻게 하나요?',
-    a: '시작을 누르면 모의 예매 사이트가 열려요. 서버 시간이 오픈 시각이 되는 순간 예매하기 버튼을 3번 연습하고, 버튼 반응속도로 대기 순번이 정해지고, 목표 구역을 빠르게 골라 좌석 선택 3라운드를 진행해요. 구역을 빠르고 정확하게 고를수록 좌석이 더 많이 남아 있어요. 누를 때마다 빠름·느림·일찍 누름·더블클릭을 바로 알려줘요.',
+    a: '오픈 시각에 날짜와 회차를 고르고 예매하기를 누르면 대기열을 지나 예매 창이 열려요. 보안문자를 입력하고, 전체 배치도에서 구역을 누른 뒤 구역 좌석도에서 빈 좌석을 골라요. 그다음 가격·매수, 수령 방법, 결제 단계를 거쳐요. 오픈부터 좌석을 잡을 때까지 걸린 시간과 잡은 등급으로 점수를 매겨요.',
+  },
+  {
+    q: '이미 선택된 좌석은 왜 떠요?',
+    a: '좌석도는 연 순간의 모습이라, 보고 고르는 사이에 다른 사람이 먼저 가져간 자리를 누를 수 있어요. 그러면 이미 선택된 좌석이라는 알림이 뜨고 좌석도를 다시 불러와요. 앞줄 가운데일수록 먼저 팔려요.',
   },
   {
     q: '피켓팅이 뭐예요?',
-    a: '피 튀기는 티켓팅의 줄임말로, 예매 오픈 직후 몇 초 만에 좌석이 모두 사라지는 치열한 티켓팅을 말해요. 이 연습은 그 몇 초에 필요한 손과 눈의 반응속도를 미리 익히는 용도예요.',
-  },
-  {
-    q: '반응속도 테스트로만 써도 되나요?',
-    a: '네. 단계 고르기에서 예매 버튼만 고르면 버튼이 열리는 순간부터 누를 때까지 걸린 시간을 ms로 재요. 콘서트가 아니라 수강신청이나 명절 기차표 예매를 앞두고 손을 풀 때도 같아요.',
+    a: '피 튀기는 티켓팅의 줄임말로, 예매 오픈 직후 몇 초 만에 좌석이 모두 사라지는 치열한 티켓팅을 말해요.',
   },
   {
     q: '취켓팅 연습도 할 수 있나요?',
-    a: '네. 한 단계만 연습하기에서 취켓팅을 고르면 매진된 좌석표에 취소표가 한 자리씩 잠깐 떴다가 사라져요. 여덟 번 뜨는 동안 몇 번 잡는지와 반응속도를 재요. 실제 취소표가 풀리는 시각과 규칙은 예매처와 공연마다 달라서, 여기서는 기다리다가 뜨는 순간 누르는 손만 연습해요.',
+    a: '네. 한 단계만 연습하기에서 취켓팅을 고르면 다 팔린 좌석도에서 시작해요. 새로고침하거나 구역을 다시 열어 취소표를 찾고, 다른 사람보다 먼저 잡아야 해요. 실제 취소표가 풀리는 시각은 예매처와 공연마다 달라요.',
   },
   {
     q: '서버 시간은 어디서 확인하나요?',
     a: '예매처 화면이나 별도 서버 시간 확인 사이트로 볼 수 있어요. 직관냥 티켓팅 시계는 표준시에 동기화해서 오픈 직전까지 켜두기 좋아요.',
   },
   {
-    q: '더블클릭하면 왜 안 좋은가요?',
-    a: '실제 예매 사이트에서는 같은 요청이 중복으로 전달돼 대기열이 꼬이거나 오류가 날 수 있어요. 연습에서는 감점 없이 경고만 해드려요.',
-  },
-  {
     q: '자동 예매(매크로)인가요?',
-    a: '아니에요. 자동으로 클릭하는 기능은 없고, 순수한 반응속도 연습 게임이에요. 대기 순번도 연습을 위한 시뮬레이션이고 실제 예매처와는 관련이 없어요.',
+    a: '아니에요. 자동으로 클릭하는 기능은 없는 연습 게임이에요. 대기 순서와 다른 사람이 좌석을 가져가는 속도는 연습을 위한 시뮬레이션이고 실제 예매처와는 관련이 없어요.',
   },
 ];
 const jsonLd = [
@@ -125,13 +120,13 @@ const jsonLd = [
     operatingSystem: 'Web',
     inLanguage: 'ko',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-    description: 'NOL·예스24·멜론티켓·티켓링크 티켓팅 연습 게임. 서버 시간 보고 예매하기 버튼 누르기, 대기열, 구역 고르기, 좌석 잡기를 연습하고 상위 몇 %인지 확인해요.',
+    description: 'NOL·예스24·멜론티켓·티켓링크 티켓팅 연습 게임. 날짜·회차 고르고 예매하기, 대기열, 보안문자, 구역·좌석 고르기, 가격·결제까지 예매처 순서대로 연습해요.',
   },
 ];
 ---
 <BaseLayout
   title="티켓팅 연습 게임 - NOL·예스24·멜론티켓 피켓팅 연습·반응속도 테스트"
-  description="NOL(인터파크)·예스24·멜론티켓·티켓링크 티켓팅 연습 게임. 서버 시간 보고 예매하기 버튼 누르기 → 대기열 → 구역 고르기 → 좌석 잡기까지 피켓팅 연습하고, 내 반응속도가 상위 몇 %인지 확인해보세요.">
+  description="NOL(인터파크)·예스24·멜론티켓·티켓링크 티켓팅 연습 게임. 날짜·회차 → 예매하기 → 대기열 → 보안문자 → 구역·좌석 → 결제까지 예매처 순서대로 연습하고 상위 몇 %인지 확인해 보세요.">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <h1>티켓팅 연습 게임</h1>
   <p class="kicker">NOL(인터파크) · 예스24 · 멜론티켓 · 티켓링크 티켓팅 연습 · 피켓팅 손풀기</p>
@@ -139,22 +134,7 @@ const jsonLd = [
   <!-- 시작 화면: 플래시 게임처럼 바로 START -->
   <section id="start-screen" class="arcade" aria-label="티켓팅 연습 시작 화면">
     <div class="arcade-title">티켓팅 연습</div>
-    <div class="arcade-sub">서버 시간 보고 예매하기 → 대기열 → 구역 고르기 → 빈 좌석 잡기</div>
-    {targets.length > 0 && (
-      <div class="pick" id="pick">
-        <img id="pick-poster" class="pick-poster" alt="" width="56" height="78" hidden />
-        <label class="pick-body">
-          <span class="pick-k">연습할 공연</span>
-          <select id="pick-sel" aria-label="연습할 공연">
-            <option value="">연습 콘서트 (공연 없이)</option>
-            {pickGroups.map(([label, list]) => list.length > 0 && (
-              <optgroup label={label}>{list.map((t) => <option value={t.id}>{optLabel(t)}</option>)}</optgroup>
-            ))}
-          </select>
-          <span class="pick-s" id="pick-sub"></span>
-        </label>
-      </div>
-    )}
+    <div class="arcade-sub" data-flow-steps>관람일/회차 → 좌석 선택 → 가격/할인 → 수령 방법 → 결제</div>
     <script type="application/json" id="target-data" set:html={JSON.stringify(targets)} />
     <div class="plat" role="group" aria-label="연습할 예매처">
       <button type="button" class="chip" data-plat="nol" aria-pressed="false">NOL 티켓</button>
@@ -173,10 +153,10 @@ const jsonLd = [
     <div class="modes" role="group" aria-label="한 단계만 연습">
       <p class="modes-label">한 단계만 연습하기</p>
       <div class="modes-row">
-        <button type="button" class="mode" data-mode="btn"><b>예매 버튼</b><span>서버 시간 보고 3번</span><em data-mode-best="btn">-</em></button>
-        <button type="button" class="mode" data-mode="zone"><b>구역 고르기</b><span>목표 구역 2라운드</span><em data-mode-best="zone">-</em></button>
-        <button type="button" class="mode" data-mode="seat"><b>빈 좌석 잡기</b><span>좌석 3라운드</span><em data-mode-best="seat">-</em></button>
-        <button type="button" class="mode" data-mode="cancel"><b>취켓팅</b><span>취소표 8번</span><em data-mode-best="cancel">-</em></button>
+        <button type="button" class="mode" data-mode="btn"><b>예매하기</b><span>날짜 → 회차 → 예매하기 3번</span><em data-mode-best="btn">-</em></button>
+        <button type="button" class="mode" data-mode="captcha"><b>보안문자</b><span>3번</span><em data-mode-best="captcha">-</em></button>
+        <button type="button" class="mode" data-mode="seat"><b>좌석 잡기</b><span>구역 → 좌석 3라운드</span><em data-mode-best="seat">-</em></button>
+        <button type="button" class="mode" data-mode="cancel"><b>취켓팅</b><span>취소표 5장</span><em data-mode-best="cancel">-</em></button>
       </div>
       <p class="modes-note">단계 기록은 단계끼리만 순위를 매겨요. 전체 도전 순위에는 들어가지 않아요.</p>
     </div>
@@ -256,33 +236,77 @@ const jsonLd = [
     </p>
   </div>
 
-  <!-- 1단계: 모의 예매 사이트 -->
+  <!-- 모의 예매 사이트: 상품 페이지 → 대기열 → (보안문자) → 좌석 → 가격·결제 -->
   <section id="stage-site" class="site" hidden aria-label="모의 예매 사이트">
     <div class="site-bar">
       <span class="site-logo" id="site-logo">연습티켓</span>
       <span class="srv">서버 시간 <b id="srv-time">--:--:--.---</b></span>
     </div>
-    <div class="site-body">
-      <img id="site-poster" class="site-poster" alt="" width="84" height="118" hidden />
-      <h2 id="site-title">직관냥 연습 콘서트 LIVE</h2>
-      <p class="site-sub" id="site-sub">2026 연습 투어 · 연습 아레나 · 전석 지정석</p>
-      <p class="site-open">예매 오픈 <b id="open-at">--:--:--</b> <span id="attempt-no" class="attempt-no"></span></p>
+    <ol id="sim-steps" class="sim-steps" hidden></ol>
+    <div id="v-product" class="site-body">
+      <div class="pd-head">
+        <img id="site-poster" class="site-poster" alt="" width="84" height="118" hidden />
+        <div class="pd-info">
+          <h2 id="site-title">직관냥 연습 콘서트 LIVE</h2>
+          <p class="site-sub" id="site-sub">연습 아레나 · 전석 지정석</p>
+          <p class="site-open">예매 오픈 <b id="open-at">--:--:--</b> <span id="attempt-no" class="attempt-no"></span></p>
+        </div>
+      </div>
+      <div class="pd-pick" id="pd-pick">
+        <div class="cal"><p class="pd-k" id="cal-m"></p><div class="cal-g" id="cal-g"></div></div>
+        <div class="rounds"><p class="pd-k">회차</p><div id="round-list" class="round-list"></div></div>
+      </div>
       <button id="book-btn" type="button" class="book is-wait">오픈 대기중</button>
-      <p id="site-note" class="site-note">서버 시간이 오픈 시각이 되는 순간 버튼을 누르세요</p>
-      <div id="queue-box" class="queue-box" hidden></div>
+      <p id="site-note" class="site-note"></p>
     </div>
-  </section>
-
-  <!-- 2단계: 구역 선택 -->
-  <section id="stage-zones" class="zones" hidden aria-label="구역 선택">
-    <p id="zone-target" class="zone-target"></p>
-    <div id="zone-map" class="zone-map" role="group" aria-label="좌석 구역도"></div>
-    <p class="zone-legend">회색 구역은 매진이에요 · 목표 구역만 누르세요</p>
-  </section>
-
-  <!-- 3단계: 좌석 선택 -->
-  <section id="stage-seats" hidden aria-label="좌석 선택">
-    <div id="g-grid" class="grid" role="grid" aria-label="좌석표"></div>
+    <div id="v-queue" class="site-body q" hidden>
+      <p class="q-t">접속 대기 중</p>
+      <p class="q-n">내 앞 <b id="q-n">0</b>명</p>
+      <div class="q-bar"><i id="q-fill"></i></div>
+    </div>
+    <div id="v-seat" class="seat-v" hidden>
+      <div class="seat-l">
+        <div class="seat-top">
+          <b id="seat-where">전체 배치도</b>
+          <span class="seat-tools">
+            <button id="cap-reopen" type="button" class="mini" hidden>보안문자 입력</button>
+            <button id="seat-back" type="button" class="mini" hidden>전체 보기</button>
+            <button id="seat-refresh" type="button" class="mini">새로고침</button>
+          </span>
+        </div>
+        <div id="seat-map" class="seat-map"></div>
+      </div>
+      <aside class="seat-r">
+        <p class="pd-k">등급별 잔여석</p>
+        <ul id="grade-left" class="grade-left"></ul>
+        <p class="pd-k">선택한 좌석</p>
+        <p id="seat-picked" class="seat-picked">-</p>
+        <button id="seat-done" type="button" class="book is-open">좌석선택완료</button>
+      </aside>
+      <div id="captcha" class="captcha" hidden>
+        <div class="cap-box">
+          <p class="cap-t">보안문자</p>
+          <canvas id="cap-cv" width="260" height="80" aria-label="보안문자 그림"></canvas>
+          <div class="cap-row">
+            <input id="cap-in" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="보안문자 입력" />
+            <button id="cap-new" type="button" class="mini">새 문자</button>
+          </div>
+          <button id="cap-ok" type="button" class="book is-open">입력완료</button>
+          <button id="cap-later" type="button" class="cap-later" hidden></button>
+        </div>
+      </div>
+    </div>
+    <div id="v-step" class="site-body ck" hidden></div>
+    <div id="v-done" class="site-body" hidden>
+      <p class="done-t">예매 완료 (연습)</p>
+      <p id="done-seat" class="done-seat"></p>
+    </div>
+    <div id="sim-alert" class="sim-alert" hidden role="alertdialog" aria-modal="true" aria-labelledby="sim-alert-t">
+      <div class="sim-alert-box">
+        <p id="sim-alert-t"></p>
+        <button id="sim-alert-ok" type="button">확인</button>
+      </div>
+    </div>
   </section>
 
   <section id="log-box" class="log" hidden aria-label="시도 기록">
@@ -313,8 +337,8 @@ const jsonLd = [
     <h2>티켓팅 연습, 이렇게 해보세요</h2>
     <p>
       티켓팅은 예매 오픈 직후 몇 초에서 승패가 갈려요. <strong>NOL(인터파크), 예스24, 멜론티켓, 티켓링크</strong> 어느 예매처든
-      서버 시간을 보고 예매하기 버튼을 누르고, 대기열을 지나 빈 좌석을 잡는 흐름은 같아요.
-      피켓팅 전에 이 연습 게임으로 손을 풀어보세요. 진짜 티켓팅 전에는 <a href="/ticketing-clock/">티켓팅 시계</a>로 오픈 시각을 맞추고,
+      날짜·회차를 고르고 예매하기를 누른 뒤 대기열, 보안문자, 구역, 좌석, 가격·결제 순서로 가요. 예매처마다 다른 점(보안문자를 미루는 버튼,
+      좌석을 누르는 순간 선점되는지, 결제까지 남은 시간)도 연습 화면에 반영했어요. 진짜 티켓팅 전에는 <a href="/ticketing-clock/">티켓팅 시계</a>로 오픈 시각을 맞추고,
       <a href="/events/">공연 일정</a>에서 예매 오픈일을 확인하세요.
     </p>
     <h2>자주 묻는 질문</h2>
@@ -329,7 +353,7 @@ const jsonLd = [
   </section>
 
   <p class="disclaimer">
-    연습용 게임이에요. NOL·예스24·멜론티켓·티켓링크는 각 사의 상표이며, 이 게임은 해당 예매처와 관련이 없고 예매처의 화면을 복제하지 않았어요. 대기 순번은 연습을 위한 시뮬레이션이에요.
+    연습용 게임이에요. NOL·예스24·멜론티켓·티켓링크는 각 사의 상표이며, 이 게임은 해당 예매처와 관련이 없고 예매처의 화면을 복제하지 않았어요. 단계 순서는 예매처 이용 안내와 이용 후기를 바탕으로 했고(2026년 12월 확인), 대기 순서와 좌석이 팔리는 속도는 연습을 위한 시뮬레이션이에요.
     자동 클릭·매크로를 제공하지 않아요. 순위를 위해 점수만 익명으로 전송하고, 닉네임·개인정보는 저장하지 않아요.
   </p>
 </BaseLayout>
@@ -438,14 +462,6 @@ const jsonLd = [
   .queue-box b { color: #ffd166; font-size: 1.3rem; }
   .queue-box small { color: var(--fg-2); display: block; margin-top: 0.3rem; }
 
-  .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px; user-select: none; touch-action: manipulation; margin-bottom: 1rem; }
-  /* 좌석은 스크립트가 만들기 때문에 Astro 스코프 스타일이 안 붙는다 - :global로 지정 */
-  .grid :global(.seat) { aspect-ratio: 1; border-radius: 3px; border: none; padding: 0; margin: 0; min-width: 0; background: #6a4fd6; cursor: default; appearance: none; -webkit-appearance: none; }
-  .grid :global(.seat.open) { background: #7ed957;cursor: pointer; animation: pulse 0.4s infinite alternate; }
-  .grid :global(.seat.got) { background: var(--pink); }
-  .grid :global(.seat.lost) { background: #3b2f7a; }
-  @keyframes pulse { to { transform: scale(1.15); } }
-
   .log { margin: 1rem 0; padding: 0.9rem 1.1rem; border-radius: 8px; background: rgba(255,255,255,0.05); }
   .log h2 { margin: 0 0 0.5rem; font-size: 1rem; color: var(--fg); }
   .log ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; color: var(--fg-2); font-size: 0.9rem; line-height: 1.5; }
@@ -463,29 +479,6 @@ const jsonLd = [
   .after a { color: var(--cheese); }
   .disclaimer { margin-top: 1.5rem; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
 
-  /* 구역 선택 단계 */
-  .zones { margin-bottom: 1rem; }
-  .zone-target { margin: 0 0 0.7rem; padding: 0.8rem 1rem; border-radius: 6px; background: var(--card-2); color: var(--fg-2); font-size: 0.95rem; text-align: center; }
-  .zone-target b { color: var(--cheese); font-size: 1.35rem; margin: 0 0.2rem; }
-  .zone-map { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 8px; user-select: none; touch-action: manipulation; }
-  .zone-map :global(.stage-bar) { grid-column: 3 / 11; padding: 0.5rem; text-align: center; font-size: 0.75rem; letter-spacing: .2em; color: var(--muted); border: 1px dashed #4a4a52; border-radius: 4px; margin-bottom: 0.3rem; }
-  .zone-map :global(.zone) { padding: 0.9rem 0.2rem; border: 0; border-radius: 4px; background: #3b3f6e; color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; line-height: 1.3; cursor: pointer; appearance: none; -webkit-appearance: none; }
-  .zone-map :global(.zone small) { display: block; font-weight: 500; opacity: .75; font-size: 0.7rem; }
-  .zone-map :global(.zone.floor) { background: #5a3d6e; }
-  .zone-map :global(.zone.soldout) { background: var(--card-2); color: #55555d; cursor: default; }
-  .zone-map :global(.zone.right) { background: #2e7d4f; }
-  .zone-map :global(.zone.wrong) { background: #8a3a3a; }
-  .zone-legend { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--faint); text-align: center; }
-  .zone-load { padding: 2.2rem 1rem; text-align: center; color: var(--muted); }
-
-  /* 공연 모드: 시작 화면의 공연 고르기 */
-  .pick { display: flex; align-items: center; gap: 0.75rem; max-width: 30rem; margin: 0 auto 1.1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line-2); border-radius: 6px; text-align: left; }
-  .pick-poster { flex: none; width: 56px; height: 78px; object-fit: cover; border-radius: 4px; background: var(--card-2); }
-  .pick-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
-  .pick-k { font-size: 0.78rem; color: var(--muted); }
-  .pick select { width: 100%; padding: 0.45rem 0.5rem; border-radius: 4px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); font: inherit; font-size: 0.92rem; font-weight: 700; }
-  .pick-s { font-size: 0.8rem; color: var(--eye); font-variant-numeric: tabular-nums; min-height: 1em; }
-  .site-poster { display: block; width: 84px; height: 118px; object-fit: cover; margin: 0 auto 0.8rem; border-radius: 4px; }
   /* 결과 화면: 연습한 공연으로 */
   .go { display: flex; gap: 0.9rem; margin: 0.9rem 0 0.4rem; padding: 0.85rem; border: 1px solid var(--line-2); border-radius: 6px; }
   .go[hidden] { display: none; }
@@ -502,6 +495,110 @@ const jsonLd = [
   .go-book { padding: 0.6rem 1.1rem; border-radius: 6px; background: var(--pink); color: var(--ink); font-weight: 800; text-decoration: none; }
   .go-book[hidden] { display: none; }
   .go-link { color: var(--cheese); font-size: 0.88rem; }
+  /* ── 모의 예매 사이트(2026-12-18 개편) ──
+     예매처 쪽 화면이라 밝은 바탕. 좌석 등급 색은 이 화면 안에서만 쓰는 값(사이트 포인트 색·3D 시야 색과 섞지 않는다). */
+  .site { position: relative; --g1: #7b4fd6; --g2: #2f8fd8; --g3: #2fae7a; --sold: #d7d3cb; }
+  .sim-steps { display: flex; margin: 0; padding: 0; list-style: none; background: var(--card); overflow-x: auto; }
+  .sim-steps[hidden] { display: none; }
+  .attempt-no:empty { display: none; }
+  .sim-steps li { flex: 1 0 auto; padding: 0.5rem 0.7rem; font-size: 0.78rem; color: var(--muted); white-space: nowrap; border-right: 1px solid var(--line); }
+  .sim-steps li span { margin-right: 0.3rem; font-variant-numeric: tabular-nums; }
+  .sim-steps li.on { color: var(--ink); background: var(--fg); font-weight: 800; }
+  .sim-steps li.past { color: var(--fg-2); }
+  .pd-head { display: flex; gap: 1rem; align-items: center; text-align: left; margin-bottom: 1rem; }
+  .pd-info { min-width: 0; }
+  .pd-head .site-sub { margin-bottom: 0.5rem; }
+  .pd-head .site-open { margin: 0; }
+  .site-poster { flex: none; width: 84px; height: 118px; object-fit: cover; border-radius: 4px; }
+  .in-window .pd-head, .in-window .site-note { display: none; }
+  .pd-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0 0 1rem; text-align: left; }
+  .pd-pick[hidden] { display: none; }
+  @media (max-width: 560px) { .pd-pick { grid-template-columns: 1fr; } }
+  .pd-k { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 800; color: var(--card-2); }
+  .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .cal-g :global(.cal-h) { color: var(--muted); font-size: 0.72rem; padding: 0.15rem 0; }
+  .cal-g :global(.cal-x) { padding: 0.35rem 0; color: var(--muted); }
+  .cal-g :global(.cal-d) { padding: 0.35rem 0; border: 1px solid var(--card-2); border-radius: 4px; background: transparent; color: var(--card); font: inherit; font-weight: 800; cursor: pointer; }
+  .cal-g :global(.cal-d.on) { background: var(--card); color: var(--fg); }
+  .round-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .round-list :global(.round-empty) { margin: 0; color: var(--muted); font-size: 0.85rem; }
+  .round-list :global(.round) { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.6rem 0.7rem; border: 1px solid var(--card-2); border-radius: 4px; background: transparent; color: var(--card); font: inherit; cursor: pointer; text-align: left; }
+  .round-list :global(.round small) { color: var(--muted); }
+  .round-list :global(.round.on) { background: var(--card); color: var(--fg); }
+  .q { padding: 2.4rem 1.2rem; }
+  .q-t { margin: 0 0 0.4rem; font-weight: 800; }
+  .q-n { margin: 0 0 1rem; font-size: 1rem; }
+  .q-n b { font-size: 2rem; font-variant-numeric: tabular-nums; }
+  .q-bar { max-width: 360px; height: 8px; margin: 0 auto; background: var(--sold); border-radius: 4px; overflow: hidden; }
+  .q-bar i { display: block; height: 100%; width: 0; background: var(--card); }
+  .seat-v { position: relative; display: grid; grid-template-columns: 1fr 210px; gap: 0.8rem; padding: 0.8rem; }
+  .seat-v[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .seat-v { grid-template-columns: 1fr; padding: 0.6rem; }
+    .seat-map { padding: 0.4rem; }
+    .grade-left { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+    .grade-left :global(li) { flex-wrap: wrap; border: 0; }
+    .seat-picked { min-height: 0; }
+  }
+  .seat-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  .seat-tools { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+  .mini { padding: 0.35rem 0.6rem; border: 1px solid var(--card-2); border-radius: 4px; background: transparent; color: var(--card); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .mini[hidden] { display: none; }
+  .seat-map { min-height: 0; padding: 0.6rem; border: 1px solid var(--sold); border-radius: 6px; user-select: none; touch-action: manipulation; }
+  .seat-map :global(.stage-bar) { margin: 0 auto 0.7rem; max-width: 60%; padding: 0.35rem; text-align: center; font-size: 0.75rem; color: var(--fg); background: var(--card-2); border-radius: 4px; }
+  .seat-map :global(.map-load) { padding: 5rem 0; text-align: center; color: var(--muted); margin: 0; }
+  .seat-map :global(.blk-row) { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .seat-map :global(.blk-k) { flex: none; width: 2.6rem; font-size: 0.72rem; color: var(--muted); }
+  .seat-map :global(.blk-g) { flex: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; }
+  .seat-map :global(.blk) { padding: 0.75rem 0; border: 0; border-radius: 4px; color: var(--fg); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+  .seat-map :global(.g1) { background: var(--g1); }
+  .seat-map :global(.g2) { background: var(--g2); }
+  .seat-map :global(.g3) { background: var(--g3); }
+  .seat-map :global(.blk.sold) { background: var(--sold); color: var(--muted); }
+  .seat-map :global(.dots) { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1.4rem repeat(var(--c), 1fr); gap: 4px; align-items: center; }
+  .seat-map :global(.row-k) { font-size: 0.66rem; color: var(--muted); text-align: right; padding-right: 2px; font-variant-numeric: tabular-nums; }
+  .seat-map :global(.dot) { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 4px; cursor: pointer; }
+  .seat-map :global(.dot.sold) { background: var(--sold); cursor: default; }
+  .seat-map :global(.dot.pick) { outline: 3px solid var(--card); outline-offset: 1px; }
+  @media (min-width: 641px) { .seat-map { min-height: 330px; } }
+  .seat-r { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; }
+  .grade-left { list-style: none; margin: 0 0 0.7rem; padding: 0; font-size: 0.85rem; }
+  .grade-left :global(li) { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0; border-bottom: 1px solid var(--sold); }
+  .grade-left :global(li b) { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .grade-left :global(i) { width: 0.8rem; height: 0.8rem; border-radius: 3px; }
+  .grade-left :global(i.g1) { background: var(--g1); }
+  .grade-left :global(i.g2) { background: var(--g2); }
+  .grade-left :global(i.g3) { background: var(--g3); }
+  .seat-picked { margin: 0 0 0.7rem; font-size: 0.88rem; font-weight: 700; min-height: 2.6em; }
+  .seat-r .book { max-width: none; }
+  .captcha { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 1rem; background: color-mix(in srgb, var(--card) 70%, transparent); z-index: 2; }
+  .captcha[hidden] { display: none; }
+  .cap-box { width: min(320px, 92%); padding: 1rem; border-radius: 6px; background: var(--fg); color: var(--card); text-align: center; }
+  .cap-t { margin: 0 0 0.6rem; font-weight: 800; }
+  .cap-box canvas { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto 0.6rem; color: var(--card); background: var(--sold); border-radius: 4px; }
+  .cap-row { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; }
+  .cap-row input { flex: 1; min-width: 0; padding: 0.55rem; border: 1px solid var(--card-2); border-radius: 4px; font: inherit; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; text-align: center; background: #fff; color: var(--card); }
+  .cap-later { margin-top: 0.6rem; padding: 0.3rem; border: 0; background: transparent; color: var(--card-2); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+  .cap-later[hidden] { display: none; }
+  .ck { text-align: left; }
+  .ck :global(.ck-seat) { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; font-weight: 800; }
+  .ck :global(.hold) { font-weight: 400; font-size: 0.85rem; color: var(--card-2); }
+  .ck :global(.hold b) { font-variant-numeric: tabular-nums; }
+  .ck :global(.ck-t) { width: 100%; border-collapse: collapse; margin-bottom: 0.8rem; font-size: 0.9rem; }
+  .ck :global(.ck-t th), .ck :global(.ck-t td) { padding: 0.45rem; border-bottom: 1px solid var(--sold); text-align: left; }
+  .ck :global(.ck-t select) { padding: 0.3rem; font: inherit; }
+  .ck :global(.ck-k) { margin: 0.4rem 0; font-weight: 800; font-size: 0.88rem; }
+  .ck :global(.ck-r) { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.8rem; }
+  .ck :global(.ck-r label), .ck :global(.ck-agree) { display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; cursor: pointer; }
+  .ck :global(.ck-agree) { margin-bottom: 0.9rem; }
+  .ck :global(.ck-next) { display: block; width: 100%; max-width: 360px; margin: 0 auto; padding: 0.9rem; border: none; border-radius: 8px; font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; background: var(--pink); color: var(--ink); }
+  .done-t { margin: 1.4rem 0 0.4rem; font-size: 1.2rem; font-weight: 900; }
+  .done-seat { margin: 0 0 1.4rem; color: var(--card-2); }
+  .sim-alert { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--card) 45%, transparent); z-index: 3; }
+  .sim-alert[hidden] { display: none; }
+  .sim-alert-box { width: min(300px, 90%); padding: 1rem; border-radius: 6px; background: #fff; color: var(--card); text-align: center; border: 1px solid var(--sold); }
+  .sim-alert-box p { margin: 0 0 0.9rem; line-height: 1.5; font-size: 0.92rem; }
+  .sim-alert-box button { padding: 0.45rem 1.6rem; border: 0; border-radius: 4px; background: var(--card); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; }
 </style>
 
 <script>
@@ -511,32 +608,71 @@ const jsonLd = [
 </script>
 
 <script>
-  const COLS = 16, ROWS = 10;
-  const BTN_ATTEMPTS = 3;
-  const BTN_MAX_PER = 1333;        // 시도 1회 최대 점수 (3회 합계 약 4000)
-  const BTN_ZERO_MS = 500;         // 이 시간 이상 늦으면 0점
-  const BTN_GIVEUP_MS = 4000;      // 오픈 후 이 시간 안에 못 누르면 놓친 것
-  const DBL_WINDOW_MS = 600;       // 이 시간 안의 추가 클릭은 더블클릭으로 본다
-  const EARLY_PENALTY = 300;       // 오픈 전 클릭 감점
-  const SEAT_EARLY_PENALTY = 100;  // 신호 전 좌석 클릭 감점
-  // 좌석 라운드 기본값: 빈 좌석 개수, 빈 좌석이 남아있는 시간(ms). 대기 순번(q)에 따라 보정된다.
-  const BASE_ROUNDS = [
-    { n: 3, life: 1500 },
-    { n: 4, life: 1150 },
-    { n: 5, life: 900 },
+  // ── 티켓팅 연습 (2026-12-18 개편) ─────────────────────────────────────────
+  // 예매처에서 실제로 거치는 순서를 한 번에 따라간다:
+  //   상품 페이지(날짜 → 회차 → 예매하기) → 대기열 → 보안문자 → 전체 배치도(구역) → 구역 좌석도(포도알) → 좌석선택완료
+  //   → 가격·매수 → 수령 방법 → 결제
+  // 좌석은 깜빡이며 사라지지 않는다. 좌석도는 연 순간의 모습이고, 그사이 다른 사람이 가져간 자리를 고르면
+  // '좌석선택완료'를 누를 때 "이미 선택된 좌석" 알림이 뜬다(실제 예매처처럼). 자동 클릭·매크로 기능은 없다.
+
+  // ── 예매처별 순서 ──
+  // 화면을 복제하지 않고 단계 이름·순서·보안문자 유무·알림 문구만 따른다.
+  // 근거(2026-12-18 조사, 예매처 이용안내·FAQ와 이용 후기): 확인 못 한 것(대기열 문구, 보안문자 글자 수 등)은 공통값으로 둔다.
+  type Ck = 'price' | 'get' | 'buyer' | 'getbuyer' | 'pay';
+  type Flow = {
+    steps: string[];          // 예매 창 위 단계 표시(0: 날짜/회차, 1: 좌석, 2~: ck)
+    ck: Ck[];                 // 좌석 다음 단계들
+    agreeIn: 'get' | 'pay';   // 취소 수수료 동의 칸이 있는 단계
+    preselect: boolean;       // 오픈 전에 상품 페이지에서 날짜·회차를 미리 고를 수 있는지
+    dateInWindow: boolean;    // 날짜·회차를 예매 창 안(대기열 뒤)에서 고르는지
+    captcha: boolean;         // 예매 창에 들어가면 보안문자
+    captchaLater: string;     // 보안문자를 미루는 버튼 이름(없으면 '')
+    laterBlocks: 'seat' | 'done'; // 미뤘을 때 막히는 곳: 좌석 누르기 / 완료 누르기
+    holdOnClick: boolean;     // 좌석을 누르는 순간 선점(그때 이미 팔렸으면 바로 알림)
+    live: boolean;            // 좌석도가 저절로 갱신되는지(아니면 새로고침·구역 다시 열기)
+    doneLabel: string;        // 좌석 고른 뒤 누르는 버튼
+    takenMsg: string;         // 다른 사람이 먼저 잡은 좌석일 때(NOL FAQ 문구, 나머지는 문구 확인 못 해 같은 문구)
+    securedMsg: string;       // 좌석을 확보했을 때 뜨는 알림(확인한 곳만)
+    holdMin: number;          // 좌석을 잡은 뒤 결제까지 시간(분)
+  };
+  const GENERIC: Flow = {
+    steps: ['관람일/회차', '좌석 선택', '가격/할인', '수령 방법', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'pay',
+    preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
+    doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
+  };
+  const FLOWS: Record<string, Flow> = {
+    // NOL: 보안문자 '잠깐 접어두기'(좌석은 보이지만 누를 수 없음), 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
+    nol: { ...GENERIC, steps: ['관람일/회차', '좌석 선택', '가격/할인선택', '배송선택/주문자확인', '결제하기'], ck: ['price', 'getbuyer', 'pay'],
+      captchaLater: '잠깐 접어두기', laterBlocks: 'seat', holdOnClick: true, live: true, holdMin: 7 },
+    // 예스24: 상품 페이지에서 회차를 미리 고를 수 있음, 보안문자 확인 못 함(넣지 않음), 결제를 먼저 끝낸 사람이 좌석을 가짐, 5분
+    yes24: { ...GENERIC, steps: ['날짜/시간 선택', '좌석 선택', '할인/쿠폰 선택', '수령 방법 선택', '주문자 확인', '결제방법 선택'], ck: ['price', 'get', 'buyer', 'pay'],
+      preselect: true, captcha: false, doneLabel: '좌석선택 완료', holdMin: 5 },
+    // 멜론티켓: 날짜·회차 먼저, 보안문자 '나중에 입력하고 좌석 먼저 확인하기'(완료 누를 때 다시 입력), 5분 선점
+    melon: { ...GENERIC, steps: ['날짜/회차 선택', '좌석 선택', '가격/할인 선택', '배송 방법 선택', '결제수단 선택'], ck: ['price', 'get', 'pay'],
+      preselect: true, captchaLater: '나중에 입력하고 좌석 먼저 확인하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5 },
+    // 티켓링크: 예매 창 안에서 날짜·회차, 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
+    ticketlink: { ...GENERIC, steps: ['날짜/회차', '등급/좌석', '권종/할인/매수', '배송', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
+      dateInWindow: true, doneLabel: '다음단계', securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
+  };
+
+  // ── 연습용 공연장: 플로어 VIP · 1층 R · 2층 S ──
+  type Grade = { id: 'VIP' | 'R' | 'S'; name: string; price: number; mean: number; keep: number; cls: string; pts: number };
+  const GRADES: Grade[] = [
+    // mean: 오픈 뒤 평균 몇 ms 만에 팔리는지(앞줄·가운데일수록 빠르다), keep: 연습 내내 안 팔리는 자리 비율
+    { id: 'VIP', name: 'VIP석', price: 165000, mean: 6500, keep: 0.02, cls: 'g1', pts: 6000 },
+    { id: 'R', name: 'R석', price: 143000, mean: 12000, keep: 0.05, cls: 'g2', pts: 4800 },
+    { id: 'S', name: 'S석', price: 121000, mean: 22000, keep: 0.12, cls: 'g3', pts: 3600 },
   ];
-  const BEST_KEY = 'krconcerts:practice-best';
-  // 구역 선택: 목표 구역을 빨리·정확하게 고를수록 좌석 단계의 빈 좌석이 늘어난다(점수에는 직접 더하지 않는다 - 순위 집계 유지).
-  const ZONE_ROUNDS = 2;
-  const ZONE_WRONG_DELAY = 500;    // 오클릭하면 이만큼 화면이 먹통(재로딩 시뮬레이션)
-  const ZONES = [
-    ...['A', 'B', 'C'].map((n) => ({ id: `F${n}`, name: `스탠딩 ${n}`, tier: 'VIP', floor: true, span: 4 })),
-    ...['A', 'B', 'C', 'D'].map((n) => ({ id: `1${n}`, name: `1층 ${n}구역`, tier: 'R석', floor: false, span: 3 })),
-    ...['A', 'B', 'C', 'D', 'E', 'F'].map((n) => ({ id: `2${n}`, name: `2층 ${n}구역`, tier: 'S석', floor: false, span: 2 })),
+  const G = (id: string) => GRADES.find((g) => g.id === id)!;
+  type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string };
+  const ZONES: Zone[] = [
+    ...['A', 'B', 'C', 'D'].map((n) => ({ id: `F${n}`, name: `${n}구역`, grade: G('VIP'), rows: 10, cols: 12, tier: '플로어' })),
+    ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `1${String(n).padStart(2, '0')}`, name: `${100 + n}구역`, grade: G('R'), rows: 8, cols: 12, tier: '1층' })),
+    ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `2${String(n).padStart(2, '0')}`, name: `${200 + n}구역`, grade: G('S'), rows: 8, cols: 12, tier: '2층' })),
   ];
+  type Seat = { zone: Zone; r: number; c: number; freeFrom: number; takeAt: number };
 
   const $ = (id: string) => document.getElementById(id)!;
-  const grid = $('g-grid');
   const msg = $('g-msg');
   const feedbackEl = $('g-feedback');
   const startBtn = $('g-start') as HTMLButtonElement;
@@ -545,27 +681,17 @@ const jsonLd = [
   const scoreEl = $('g-score');
   const bestEl = $('g-best');
   const siteEl = $('stage-site');
-  const seatsEl = $('stage-seats');
   const bookBtn = $('book-btn') as HTMLButtonElement;
   const srvTime = $('srv-time');
   const openAtEl = $('open-at');
   const attemptNo = $('attempt-no');
   const siteNote = $('site-note');
-  const queueBox = $('queue-box');
   const logBox = $('log-box');
   const logList = $('g-log');
+  const views = ['v-product', 'v-queue', 'v-seat', 'v-step', 'v-done'];
+  function showView(id: string) { views.forEach((v) => { $(v).hidden = v !== id; }); }
 
-  const seats: HTMLButtonElement[] = [];
-  for (let i = 0; i < COLS * ROWS; i++) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'seat';
-    b.setAttribute('aria-label', '좌석');
-    b.tabIndex = -1;
-    grid.appendChild(b);
-    seats.push(b);
-  }
-
+  const BEST_KEY = 'krconcerts:practice3-best';
   function getBest(): number {
     try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; }
   }
@@ -579,19 +705,22 @@ const jsonLd = [
   }
   renderBest();
 
-  const STAGE_BEST_KEY = (m: string) => `krconcerts:practice-best:${m}`;
-  const lowerBetter = (m: Mode) => m === 'btn' || m === 'zone';
+  // ── 게임 상태 ──
+  // full: 전체 도전(순위·최고 기록) / btn·captcha·seat·cancel: 한 단계만 연습(단계별 순위·기록)
+  type Mode = 'full' | 'btn' | 'captcha' | 'seat' | 'cancel';
+  const MODE_NAMES: Record<Mode, string> = { full: '전체 도전', btn: '예매하기', captcha: '보안문자', seat: '좌석 잡기', cancel: '취켓팅' };
+  const STAGE_BEST_KEY = (m: string) => `krconcerts:practice3-best:${m}`;
+  const lowerBetter = (m: Mode) => m === 'btn' || m === 'captcha';
   function getStageBest(m: Mode): number | null {
     try { const v = localStorage.getItem(STAGE_BEST_KEY(m)); return v === null ? null : Number(v); } catch { return null; }
   }
-  // 새 기록이 더 좋으면 저장하고 true
   function setStageBest(m: Mode, v: number): boolean {
     const old = getStageBest(m);
     const better = old === null || (lowerBetter(m) ? v < old : v > old);
     if (better) { try { localStorage.setItem(STAGE_BEST_KEY(m), String(v)); } catch { /* 저장 불가 */ } }
     return better;
   }
-  const fmtStage = (m: Mode, v: number) => (m === 'seat' || m === 'cancel' ? `${v}점` : `${v}ms`);
+  const fmtStage = (m: Mode, v: number) => (lowerBetter(m) ? `${(v / 1000).toFixed(2)}초` : `${v}점`);
   function renderStageBest() {
     document.querySelectorAll<HTMLElement>('[data-mode-best]').forEach((el) => {
       const m = el.dataset.modeBest as Mode;
@@ -607,31 +736,30 @@ const jsonLd = [
     const base = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     return withMs ? `${base}.${pad(d.getMilliseconds(), 3)}` : base;
   };
+  const sec = (ms: number) => `${(ms / 1000).toFixed(1)}초`;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const avgOf = (a: number[]) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+  const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+  const won = (n: number) => `${n.toLocaleString()}원`;
 
-  // ── 연습할 예매처 선택 (이름 표시용) ───────────────────────────────────
-  // 특정 예매처 화면을 복제하지 않는다. 고른 이름이 모의 사이트 상단과 공유 문구에만 쓰인다.
+  // ── 예매처 ──
   // 티켓팅 시계 페이지와 같은 저장 키를 써서 한쪽에서 고르면 다른 쪽에도 기억된다.
   const PLATFORM_KEY = 'krconcerts:ticketing-clock-platform';
   const PLATFORM_NAMES: Record<string, string> = { nol: 'NOL 티켓', yes24: '예스24', melon: '멜론티켓', ticketlink: '티켓링크' };
   let platform: string | null = null;
-  try { platform = localStorage.getItem(PLATFORM_KEY); } catch { /* 저장 불가 환경이면 기억만 안 된다 */ }
-  // 예매처별 안내 페이지에서 ?platform=yes24 로 들어오면 그 예매처를 고른 상태로 시작
-  const qp = new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.slice(1)}`).get('platform');
-  if (qp && PLATFORM_NAMES[qp]) {
-    platform = qp;
-    try { localStorage.setItem(PLATFORM_KEY, qp); } catch { /* 저장 불가 환경이면 이번 방문에만 적용 */ }
-  }
-  if (platform && !PLATFORM_NAMES[platform]) platform = null;
   const platformLabel = () => (platform ? PLATFORM_NAMES[platform] : '');
+  const flow = (): Flow => (platform && FLOWS[platform]) || GENERIC;
   function applyPlatform() {
     document.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => {
       c.setAttribute('aria-pressed', String(c.dataset.plat === platform));
     });
     $('site-logo').textContent = platform ? `${PLATFORM_NAMES[platform]} 연습` : '연습티켓';
+    $('seat-done').textContent = flow().doneLabel;
+    document.querySelectorAll<HTMLElement>('[data-flow-steps]').forEach((el) => { el.textContent = flow().steps.join(' → '); });
   }
   document.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => {
     c.addEventListener('click', () => {
+      if (running) return;
       const id = c.dataset.plat ?? null;
       platform = platform === id ? null : id; // 다시 누르면 해제
       try {
@@ -641,32 +769,31 @@ const jsonLd = [
       applyPlatform();
     });
   });
-  applyPlatform();
 
-  // ── 즉시 피드백 ─────────────────────────────────────────────────────────
+  // ── 즉시 피드백 ──
   type Tone = 'good' | 'ok' | 'slow' | 'warn';
   function feedback(tone: Tone | '', text: string) {
     feedbackEl.className = 'g-feedback' + (tone ? ' ' + tone : '');
     feedbackEl.textContent = text;
   }
-  // 반응속도(ms) 판정. 버튼과 좌석은 허용 시간이 달라서 기준을 따로 둔다.
+  // 예매하기: 오픈 순간부터 날짜·회차를 고르고 예매하기를 누를 때까지(미리 고를 수 있는 예매처는 버튼만)
   function judgeBtn(ms: number): { tone: Tone; label: string } {
-    if (ms < 150) return { tone: 'good', label: '번개같아요' };
-    if (ms < 300) return { tone: 'good', label: '빨라요' };
-    if (ms < 600) return { tone: 'ok', label: '보통이에요' };
+    const base = flow().preselect ? 0 : 700;
+    if (ms < base + 250) return { tone: 'good', label: '번개같아요' };
+    if (ms < base + 600) return { tone: 'good', label: '빨라요' };
+    if (ms < base + 1300) return { tone: 'ok', label: '보통이에요' };
     return { tone: 'slow', label: '늦었어요' };
   }
-  function judgeSeat(ms: number): { tone: Tone; label: string } {
-    if (ms < 350) return { tone: 'good', label: '번개같아요' };
-    if (ms < 600) return { tone: 'good', label: '빨라요' };
-    if (ms < 900) return { tone: 'ok', label: '보통이에요' };
+  function judgeCaptcha(ms: number): { tone: Tone; label: string } {
+    if (ms < 3000) return { tone: 'good', label: '번개같아요' };
+    if (ms < 4500) return { tone: 'good', label: '빨라요' };
+    if (ms < 7000) return { tone: 'ok', label: '보통이에요' };
     return { tone: 'slow', label: '늦었어요' };
   }
-  // 구역 선택은 목표를 읽고 구역도를 훑는 시간이 있어 좌석보다 기준이 느슨하다.
-  function judgeZone(ms: number): { tone: Tone; label: string } {
-    if (ms < 700) return { tone: 'good', label: '번개같아요' };
-    if (ms < 1100) return { tone: 'good', label: '빨라요' };
-    if (ms < 1700) return { tone: 'ok', label: '보통이에요' };
+  function judgeSecure(ms: number): { tone: Tone; label: string } {
+    if (ms < 2500) return { tone: 'good', label: '번개같아요' };
+    if (ms < 4500) return { tone: 'good', label: '빨라요' };
+    if (ms < 8000) return { tone: 'ok', label: '보통이에요' };
     return { tone: 'slow', label: '늦었어요' };
   }
   function addLog(html: string) {
@@ -676,410 +803,764 @@ const jsonLd = [
   }
   const tag = (tone: Tone, text: string) => `<span class="t-${tone}">${text}</span>`;
 
-  // ── 게임 상태 ───────────────────────────────────────────────────────────
-  // full: 전체 도전(순위·최고 기록 집계) / btn·zone·seat: 한 단계만 연습(단계별 순위·기록)
-  // cancel: 취켓팅 - 매진된 좌석표에서 취소표가 한 자리씩 잠깐 뜨는 걸 잡는다(전체 도전에는 없음)
-  type Mode = 'full' | 'btn' | 'zone' | 'seat' | 'cancel';
-  const MODE_NAMES: Record<Mode, string> = { full: '전체 도전', btn: '예매 버튼', zone: '구역 고르기', seat: '빈 좌석 잡기', cancel: '취켓팅' };
   let mode: Mode = 'full';
-  const pre = (n: number) => (mode === 'full' ? `${n}/3 ` : '');
   let running = false;
   let score = 0;
   let resultText = '';
   const stats = {
-    btnMs: [] as number[],     // 정상 클릭한 버튼 시도의 반응시간
-    btnMissed: 0,
-    btnEarly: 0,
-    btnDouble: 0,
-    seatRt: [] as number[],    // 잡은 좌석 반응시간
+    btnMs: [] as number[], btnMissed: 0, btnEarly: 0, btnDouble: 0,
+    queuePos: 0,
+    capMs: [] as number[], capWrong: 0,
+    taken: 0,                   // "이미 선택된 좌석" 알림 횟수
+    secureMs: [] as number[],   // 좌석 화면(또는 취소표가 풀린 순간)부터 좌석을 잡을 때까지
+    secureGrade: [] as string[],
+    seatFail: 0,
     seatTotal: 0,
-    seatEarly: 0,
-    seatMiss: 0,
-    seatDouble: 0,
-    zoneRt: [] as number[],    // 목표 구역을 제대로 고른 반응시간
-    zoneMiss: 0,               // 오클릭(다른 구역/매진 구역)
-    zoneRounds: 0,
+    fromOpenMs: 0,              // 전체 도전: 오픈부터 좌석을 잡을 때까지
+    checkoutMs: 0,
+    checkoutSlip: 0,            // 가격·결제 단계에서 빠뜨린 칸 때문에 뜬 알림
   };
-
   function addScore(d: number) {
     score = Math.max(0, score + d);
     scoreEl.textContent = String(score);
   }
 
-  // ── 1단계: 모의 예매 사이트 (3회 시도) ───────────────────────────────────
-  // 반환: 이 시도의 유효 반응시간(ms), 놓쳤으면 -1
-  async function playButtonAttempt(i: number): Promise<number> {
-    stageEl.textContent = `${pre(1)}예매 버튼 ${i + 1}/${BTN_ATTEMPTS}`;
-    attemptNo.textContent = `${i + 1}/${BTN_ATTEMPTS}회`;
+  // ── 공연 (2026-12-18) ──
+  // 고르는 칸은 없다(2026-12-18 사용자 결정: 번거롭다). 공연 페이지에서 #event=로 오면 그 공연,
+  // 아니면 이번 주 노을이 추천 1순위(예매 클릭이 가장 많이 나는 공연) → 7일 안에 열리는 공연 → 목록 첫 공연.
+  type Target = { id: string; name: string; venue: string; date: string; days: string[]; time: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
+  const targets: Target[] = (() => { try { return JSON.parse($('target-data').textContent || '[]'); } catch { return []; } })();
+  let target: Target | null = null;
+  const isOpened = (t: Target) => !t.openAt || Date.parse(t.openAt) <= Date.now();
+  function pickTarget(): Target | null {
+    const want = new URLSearchParams(location.hash.slice(1)).get('event');
+    const byId = want ? targets.find((t) => t.id === want) : null;
+    if (byId) return byId;
+    const now = Date.now();
+    const ranked = targets.filter((t) => t.rank < 99).sort((a, b) => a.rank - b.rank);
+    const soon = targets.filter((t) => t.openAt && Date.parse(t.openAt) > now && Date.parse(t.openAt) - now < 7 * 86400_000);
+    return ranked[0] ?? soon.find((t) => t.hot) ?? soon[0] ?? targets[0] ?? null;
+  }
+  function setImg(el: HTMLImageElement, src: string) {
+    el.hidden = !src;
+    if (src) el.src = src; else el.removeAttribute('src');
+  }
+  function applyTarget() {
+    const t = target;
+    setImg($('site-poster') as HTMLImageElement, t?.poster ?? '');
+    $('site-title').textContent = t ? t.name : '직관냥 연습 콘서트 LIVE';
+    $('site-sub').textContent = t ? `${t.venue} · ${t.date}` : '연습 아레나 · 전석 지정석';
+    // 예매처: 주소의 platform → 이 공연의 예매처 → 이 기기에서 고른 예매처
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(PLATFORM_KEY); } catch { /* 저장 불가 */ }
+    const qp = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`).get('platform');
+    platform = qp && PLATFORM_NAMES[qp] ? qp : t?.vendor && PLATFORM_NAMES[t.vendor] ? t.vendor : saved && PLATFORM_NAMES[saved] ? saved : null;
+    applyPlatform();
+    document.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => {
+      el.hidden = true;
+      if (!t || el.dataset.go !== t.id) return;
+      const opened = isOpened(t);
+      el.querySelectorAll<HTMLElement>('[data-go-soon]').forEach((x) => { x.hidden = opened; });
+      el.querySelectorAll<HTMLElement>('[data-go-sale]').forEach((x) => { x.hidden = !opened; });
+    });
+    renderChallenge();
+  }
+  const showGo = () => { if (target) document.querySelector<HTMLElement>(`[data-go="${CSS.escape(target.id)}"]`)?.removeAttribute('hidden'); };
+  // 공연별로 몇 판 했는지 센다(연습 → 예매 클릭 전환을 보려는 것). 예매 클릭 자체는 outboundTrack이 practice:ticket으로 센다.
+  function countPlay(m: string) {
+    try {
+      const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: m });
+      if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true });
+    } catch { /* 집계 실패는 무시 */ }
+  }
+
+  // ── 모의 예매 창의 알림(브라우저 alert처럼 확인을 눌러야 넘어간다) ──
+  const alertEl = $('sim-alert');
+  function simAlert(text: string): Promise<void> {
+    $('sim-alert-t').textContent = text;
+    alertEl.hidden = false;
+    const ok = $('sim-alert-ok') as HTMLButtonElement;
+    ok.focus({ preventScroll: true });
+    return new Promise((resolve) => {
+      const close = () => { alertEl.hidden = true; ok.onclick = null; document.removeEventListener('keydown', onKey, true); resolve(); };
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+      ok.onclick = close;
+      document.addEventListener('keydown', onKey, true);
+    });
+  }
+
+  // ── 단계 표시 ──
+  function renderSteps(active: number) {
+    const ol = $('sim-steps');
+    ol.hidden = active < 0;
+    ol.innerHTML = flow().steps.map((s, i) => `<li class="${i === active ? 'on' : i < active ? 'past' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${s}</li>`).join('');
+  }
+
+  // ── 상품 페이지: 날짜 → 회차 → 예매하기 ──
+  const DOW = '일월화수목금토';
+  function playDays(): string[] {
+    if (target?.days?.length) return target.days;
+    const d = new Date(Date.now() + 9 * 3600_000 + 30 * 86400_000);
+    const iso = (x: Date) => x.toISOString().slice(0, 10);
+    return [iso(d), iso(new Date(d.getTime() + 86400_000))];
+  }
+  function roundLabel() {
+    return `1회 ${target?.time || '오후 6시'}`;
+  }
+  // 달력과 회차 목록을 그리고, 고른 값을 돌려주는 상태를 만든다. canPick()이 false면 누를 때 tooEarly()
+  function buildDatePicker(canPick: () => boolean, tooEarly: () => void) {
+    const days = playDays();
+    const first = new Date(`${days[0]}T00:00:00Z`);
+    const y = first.getUTCFullYear(), mo = first.getUTCMonth();
+    $('cal-m').textContent = `${y}. ${mo + 1}`;
+    const cal = $('cal-g');
+    const lead = new Date(Date.UTC(y, mo, 1)).getUTCDay();
+    const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    let html = [...DOW].map((d) => `<span class="cal-h">${d}</span>`).join('') + '<span></span>'.repeat(lead);
+    for (let d = 1; d <= last; d++) {
+      const iso = `${y}-${pad(mo + 1)}-${pad(d)}`;
+      html += days.includes(iso) ? `<button type="button" class="cal-d" data-day="${iso}">${d}</button>` : `<span class="cal-x">${d}</span>`;
+    }
+    cal.innerHTML = html;
+    const roundList = $('round-list');
+    roundList.innerHTML = '<p class="round-empty">-</p>';
+    const st = { day: '', round: '', locked: false };
+    cal.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cal-d');
+      if (!b || st.locked) return;
+      if (!canPick()) { tooEarly(); return; }
+      st.day = b.dataset.day!;
+      st.round = '';
+      cal.querySelectorAll('.cal-d').forEach((x) => x.classList.toggle('on', x === b));
+      const dd = new Date(`${st.day}T00:00:00Z`);
+      roundList.innerHTML = `<button type="button" class="round" data-round="1"><b>${roundLabel()}</b><small>${dd.getUTCMonth() + 1}월 ${dd.getUTCDate()}일(${DOW[dd.getUTCDay()]})</small></button>`;
+    };
+    roundList.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.round');
+      if (!b || st.locked) return;
+      if (!canPick()) { tooEarly(); return; }
+      st.round = b.dataset.round!;
+      b.classList.add('on');
+    };
+    const off = () => { cal.onclick = null; roundList.onclick = null; };
+    return { st, off };
+  }
+
+  // 상품 페이지. 반환: 오픈부터 예매하기까지 ms(놓치면 -1)와 오픈 순간(performance.now 기준)
+  async function playProduct(i: number, total: number): Promise<{ ms: number; openPerf: number }> {
+    const f = flow();
+    showView('v-product');
+    $('v-product').classList.remove('in-window');
+    $('pd-pick').hidden = f.dateInWindow;
+    renderSteps(-1);
+    attemptNo.textContent = total > 1 ? `${i + 1}/${total}회` : '';
     bookBtn.className = 'book is-wait';
     bookBtn.textContent = '오픈 대기중';
-    siteNote.textContent = '서버 시간이 오픈 시각이 되는 순간 버튼을 누르세요';
-    msg.textContent = i === 0
-      ? '서버 시간을 잘 보세요! 오픈 전에 누르면 감점이에요'
-      : `${i + 1}번째 시도 - 이번에는 더 빠르게!`;
-
-    // 오픈 시각은 몇 초 뒤의 "정각 초"로 잡아서, 화면의 오픈 시각 숫자와 서버 시간이 정확히 맞아떨어지게 한다.
-    const wait = i === 0 ? 7000 + Math.random() * 2000 : 5000 + Math.random() * 2000;
+    siteNote.textContent = '';
+    msg.textContent = total > 1 ? `예매하기 ${i + 1}/${total}` : '';
+    feedback('', '');
+    const wait = i === 0 ? 6500 + Math.random() * 2000 : 4500 + Math.random() * 2000;
     const openAt = Math.ceil((Date.now() + wait) / 1000) * 1000;
+    const openPerf = performance.now() + (openAt - Date.now());
     openAtEl.textContent = fmtClock(openAt, false);
 
+    let ms = -1, early = 0, dbl = 0, doneAt = 0;
+    const opened = () => Date.now() >= openAt;
+    const tooEarly = () => {
+      early++;
+      bookBtn.classList.remove('shake'); void bookBtn.offsetWidth; bookBtn.classList.add('shake');
+      feedback('warn', `${((openAt - Date.now()) / 1000).toFixed(2)}초 일찍 눌렀어요 · 서버 시간 ${fmtClock(openAt, false)}`);
+    };
+    const picker = f.dateInWindow ? null : buildDatePicker(() => f.preselect || opened(), tooEarly);
     let raf = 0;
     const tick = () => {
       srvTime.textContent = fmtClock(Date.now());
-      if (Date.now() >= openAt && bookBtn.classList.contains('is-wait')) {
+      if (opened() && bookBtn.classList.contains('is-wait')) {
         bookBtn.className = 'book is-open';
         bookBtn.textContent = '예매하기';
-        siteNote.textContent = '지금이에요!';
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-
-    let ms = -1;
-    let early = 0;
-    let dbl = 0;
     await new Promise<void>((resolve) => {
-      let clicked = false;
       let finished = false;
-      const finish = () => { if (finished) return; finished = true; bookBtn.onpointerdown = null; resolve(); };
+      const finish = () => { if (finished) return; finished = true; picker?.off(); bookBtn.onpointerdown = null; clearInterval(giveUp); resolve(); };
       bookBtn.onpointerdown = () => {
         const now = Date.now();
-        if (!clicked) {
-          if (now < openAt) {
-            early++;
-            addScore(-EARLY_PENALTY);
-            bookBtn.classList.remove('shake'); void bookBtn.offsetWidth; bookBtn.classList.add('shake');
-            const sec = ((openAt - now) / 1000).toFixed(2);
-            siteNote.textContent = '아직 예매 시간이 아닙니다!';
-            feedback('warn', `${sec}초 일찍 눌렀어요 (-${EARLY_PENALTY}) · 서버 시간이 ${fmtClock(openAt, false)}가 되면 누르세요`);
-            return;
-          }
-          clicked = true;
-          ms = now - openAt;
-          const pts = Math.max(0, Math.round(BTN_MAX_PER * (1 - ms / BTN_ZERO_MS)));
-          addScore(pts);
-          bookBtn.className = 'book is-done';
-          bookBtn.textContent = '대기열 진입!';
-          const j = judgeBtn(ms);
-          feedback(j.tone, `${j.label} · 오픈 후 ${ms}ms (+${pts}점)`);
-          // 더블클릭 감지 창: 잠깐 더 기다리며 추가 클릭을 센다
-          setTimeout(finish, DBL_WINDOW_MS);
-        } else if (now - (openAt + ms) <= DBL_WINDOW_MS) {
-          dbl++;
-          feedback('warn', '더블클릭 감지! 실제 사이트에서는 중복 요청으로 대기열이 꼬일 수 있어요. 한 번만 누르세요 (감점은 없어요)');
+        if (doneAt) {
+          if (now - doneAt <= 600) { dbl++; feedback('warn', '더블클릭 감지! 한 번만 누르세요 (감점은 없어요)'); }
+          return;
         }
+        if (!opened()) { tooEarly(); return; }
+        if (picker && !picker.st.day) { feedback('warn', '관람일을 먼저 고르세요'); return; }
+        if (picker && !picker.st.round) { feedback('warn', '회차를 먼저 고르세요'); return; }
+        if (picker) picker.st.locked = true;
+        doneAt = now;
+        ms = now - openAt;
+        bookBtn.className = 'book is-done';
+        bookBtn.textContent = '예매 창 여는 중';
+        const j = judgeBtn(ms);
+        feedback(j.tone, `${j.label} · 오픈 후 ${(ms / 1000).toFixed(2)}초`);
+        setTimeout(finish, 600);
       };
       const giveUp = setInterval(() => {
-        if (finished || clicked) { if (finished) clearInterval(giveUp); return; }
-        if (Date.now() >= openAt + BTN_GIVEUP_MS) {
-          clearInterval(giveUp);
-          siteNote.textContent = '너무 늦었어요 ';
-          feedback('slow', '놓쳤어요! 오픈 4초가 지나도록 누르지 못했어요');
+        if (!doneAt && Date.now() >= openAt + 20000) {
+          feedback('slow', '놓쳤어요! 오픈 20초가 지나도록 예매하기를 못 눌렀어요');
           finish();
         }
-      }, 100);
+      }, 200);
     });
     cancelAnimationFrame(raf);
-
     stats.btnEarly += early; stats.btnDouble += dbl;
     if (ms >= 0) stats.btnMs.push(ms); else stats.btnMissed++;
     const j = ms >= 0 ? judgeBtn(ms) : null;
-    addLog(
-      `예매 버튼 ${i + 1}/${BTN_ATTEMPTS} · ` +
-      (j ? `${ms}ms ${tag(j.tone, j.label)}` : tag('slow', '놓침')) +
-      (early ? ` · ${tag('warn', `일찍 누름 ${early}회`)}` : '') +
-      (dbl ? ` · ${tag('warn', '더블클릭')}` : '')
-    );
-    await sleep(900);
+    addLog(`예매하기${total > 1 ? ` ${i + 1}/${total}` : ''} · ` + (j ? `오픈 후 ${(ms / 1000).toFixed(2)}초 ${tag(j.tone, j.label)}` : tag('slow', '놓침')) +
+      (early ? ` · ${tag('warn', `일찍 누름 ${early}번`)}` : '') + (dbl ? ` · ${tag('warn', '더블클릭')}` : ''));
+    return { ms, openPerf };
+  }
+
+  // 예매 창 안에서 날짜·회차 고르기(티켓링크). 반환: 걸린 ms
+  async function playWindowDate(): Promise<number> {
+    showView('v-product');
+    $('v-product').classList.add('in-window');
+    $('pd-pick').hidden = false;
+    renderSteps(0);
+    bookBtn.className = 'book is-open';
+    bookBtn.textContent = '다음단계';
+    msg.textContent = '';
+    const t0 = performance.now();
+    const picker = buildDatePicker(() => true, () => {});
+    await new Promise<void>((resolve) => {
+      bookBtn.onpointerdown = async () => {
+        if (!picker.st.day || !picker.st.round) { await simAlert(!picker.st.day ? '관람일을 선택해 주세요.' : '회차를 선택해 주세요.'); return; }
+        picker.st.locked = true;
+        bookBtn.onpointerdown = null;
+        resolve();
+      };
+    });
+    picker.off();
+    const ms = Math.round(performance.now() - t0);
+    addLog(`예매 창 날짜·회차 · ${sec(ms)}`);
     return ms;
   }
 
-  // 대기 순번 시뮬레이션: 버튼 반응이 느릴수록(놓침/일찍 누름 포함) 순번이 뒤로 간다.
-  // q는 0(최악)~1(최고) - 좌석 단계의 빈 좌석 수/지속시간을 조절한다.
-  function computeQueue(attemptMs: number[]) {
-    const eff = attemptMs.map((m) => (m < 0 ? 1500 : m));
-    const avg = eff.reduce((a, b) => a + b, 0) / eff.length + stats.btnEarly * 150;
-    const q = Math.max(0, Math.min(1, 1 - avg / 700));
-    const pos = Math.max(1, Math.round((60 + avg * 7) * (0.85 + Math.random() * 0.3)));
-    return { avg, q, pos };
-  }
-
-  async function playSite(): Promise<{ q: number; pos: number; avg: number }> {
-    seatsEl.hidden = true;
-    siteEl.hidden = false;
-    queueBox.hidden = true;
-    const attempts: number[] = [];
-    for (let i = 0; i < BTN_ATTEMPTS; i++) attempts.push(await playButtonAttempt(i));
-    const { q, pos, avg } = computeQueue(attempts);
-    stageEl.textContent = '대기열';
-    msg.textContent = '예매 버튼 반응으로 대기 순번이 정해졌어요';
-    queueBox.hidden = false;
-    const hint = q >= 0.66 ? '앞 순번이라 빈 좌석이 넉넉해요 '
-      : q >= 0.33 ? '중간 순번이라 빈 좌석이 보통이에요 '
-      : '뒤쪽 순번이라 빈 좌석이 적고 금방 사라져요 ';
-    queueBox.innerHTML = `내 앞에 <b>${pos.toLocaleString()}명</b><small>${hint}</small><small>(연습용 시뮬레이션이에요)</small>`;
-    addLog(`대기 순번 <b>${pos.toLocaleString()}번째</b> · ${hint}`);
-    await sleep(2200);
-    siteEl.hidden = true;
-    return { q, pos, avg };
-  }
-
-  // ── 2단계: 구역 선택 ────────────────────────────────────────────────
-  // 목표 구역이 제시되고, 구역도가 뜨면 그 구역을 누른다. 매진 구역·다른 구역을 누르면 오클릭(잠깐 먹통).
-  const zonesEl = $('stage-zones');
-  const zoneMap = $('zone-map');
-  const zoneTarget = $('zone-target');
-  async function playZoneRound(idx: number): Promise<void> {
-    stageEl.textContent = `${pre(2)}구역 선택 ${idx + 1}/${ZONE_ROUNDS}`;
-    feedback('', '');
-    const pool = ZONES.filter((z) => !z.floor);
-    const target = pool[Math.floor(Math.random() * pool.length)];
-    // 목표를 뺀 나머지 중 일부는 매진 처리
-    const soldout = new Set(ZONES.filter((z) => z.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 5).map((z) => z.id));
-    msg.textContent = `구역 ${idx + 1}라운드 - 구역도가 뜨면 목표 구역을 누르세요`;
-    zoneTarget.innerHTML = `목표 <b>${target.name}</b> (${target.tier})`;
-    zoneMap.innerHTML = '<div class="zone-load" style="grid-column:1/-1">구역도를 불러오는 중…</div>';
-    await sleep(500 + Math.random() * 900); // 페이지 로딩 느낌
-    zoneMap.innerHTML = '<div class="stage-bar">STAGE</div>';
-    const buttons: HTMLButtonElement[] = [];
-    ZONES.slice().sort((a, b) => (a.floor === b.floor ? 0 : a.floor ? -1 : 1)).forEach((z) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'zone' + (z.floor ? ' floor' : '') + (soldout.has(z.id) ? ' soldout' : '');
-      b.dataset.id = z.id;
-      b.style.gridColumn = `span ${z.span}`;
-      b.innerHTML = `${z.name}<small>${soldout.has(z.id) ? '매진' : z.tier}</small>`;
-      zoneMap.appendChild(b);
-      buttons.push(b);
-    });
+  // ── 대기열 ──
+  async function playQueue(btnMs: number): Promise<number> {
+    showView('v-queue');
+    const eff = btnMs < 0 ? 8000 : btnMs;
+    const pos = Math.max(1, Math.round((40 + eff * 3.2) * (0.85 + Math.random() * 0.3)));
+    stats.queuePos = pos;
+    msg.textContent = '대기열';
+    const dur = 1400 + Math.min(2600, pos * 0.6);
     const t0 = performance.now();
-    let misses = 0;
-    let locked = false;
-    await new Promise<void>((resolve) => {
-      zoneMap.onpointerdown = (e) => {
-        const b = (e.target as HTMLElement).closest?.('.zone') as HTMLButtonElement | null;
-        if (!b || locked) return;
-        if (b.dataset.id === target.id) {
-          locked = true;
-          const rt = Math.round(performance.now() - t0);
-          b.classList.add('right');
-          stats.zoneRt.push(rt);
-          const j = judgeZone(rt);
-          feedback(j.tone, `${j.label} · ${rt}ms`);
-          setTimeout(resolve, 500);
-        } else {
-          misses++;
-          stats.zoneMiss++;
-          locked = true;
-          b.classList.add('wrong');
-          feedback('warn', b.classList.contains('soldout')
-            ? '매진 구역이에요! 다시 불러오는 중… (오클릭)'
-            : '목표와 다른 구역이에요! 다시 불러오는 중… (오클릭)');
-          setTimeout(() => { b.classList.remove('wrong'); locked = false; }, ZONE_WRONG_DELAY);
+    const n = $('q-n'), fill = $('q-fill');
+    while (performance.now() - t0 < dur) {
+      const p = clamp01((performance.now() - t0) / dur);
+      n.textContent = Math.round(pos * (1 - p)).toLocaleString();
+      fill.style.width = `${Math.round(p * 100)}%`;
+      srvTime.textContent = fmtClock(Date.now());
+      await sleep(60);
+    }
+    addLog(`대기 순서 <b>${pos.toLocaleString()}번째</b>`);
+    return pos;
+  }
+
+  // ── 보안문자 ──
+  const CAP_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ'; // 헷갈리는 I·O·Q는 뺐다
+  let capText = '';
+  function drawCaptcha() {
+    capText = Array.from({ length: 6 }, () => CAP_CHARS[Math.floor(Math.random() * CAP_CHARS.length)]).join('');
+    const cv = $('cap-cv') as HTMLCanvasElement;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const css = getComputedStyle(cv);
+    const ink = css.color || '#222';
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath(); ctx.moveTo(0, 15 + Math.random() * 50);
+      ctx.bezierCurveTo(80, Math.random() * 80, 160, Math.random() * 80, 260, 15 + Math.random() * 50); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.textBaseline = 'middle';
+    [...capText].forEach((ch, k) => {
+      ctx.save();
+      ctx.translate(26 + k * 38, 40 + (Math.random() - 0.5) * 14);
+      ctx.rotate((Math.random() - 0.5) * 0.55);
+      ctx.font = `700 ${34 + Math.round(Math.random() * 8)}px ui-serif, Georgia, serif`;
+      ctx.fillText(ch, -11, 0);
+      ctx.restore();
+    });
+  }
+  // 반환: 맞게 입력할 때까지 걸린 ms. 미루기 버튼(예매처에 있을 때)을 누르면 later=true
+  let capPending = false;
+  async function playCaptcha(allowLater = false): Promise<{ ms: number; later: boolean }> {
+    const box = $('captcha');
+    const input = $('cap-in') as HTMLInputElement;
+    const laterBtn = $('cap-later') as HTMLButtonElement;
+    laterBtn.hidden = !(allowLater && flow().captchaLater);
+    laterBtn.textContent = flow().captchaLater;
+    box.hidden = false;
+    input.value = '';
+    drawCaptcha();
+    input.focus({ preventScroll: true });
+    const t0 = performance.now();
+    let wrong = 0;
+    const later = await new Promise<boolean>((resolve) => {
+      const submit = async () => {
+        const v = input.value.trim().toUpperCase();
+        if (!v) return;
+        if (v === capText) { cleanup(); resolve(false); return; }
+        wrong++;
+        stats.capWrong++;
+        feedback('warn', '보안문자가 틀렸어요');
+        await simAlert('입력하신 문자가 일치하지 않습니다. 다시 입력해 주세요.');
+        input.value = '';
+        drawCaptcha();
+        input.focus({ preventScroll: true });
+      };
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' && alertEl.hidden) { e.preventDefault(); void submit(); } };
+      const cleanup = () => { $('cap-ok').onclick = null; $('cap-new').onclick = null; laterBtn.onclick = null; input.removeEventListener('keydown', onKey); };
+      $('cap-ok').onclick = () => { void submit(); };
+      $('cap-new').onclick = () => { drawCaptcha(); input.value = ''; input.focus({ preventScroll: true }); };
+      laterBtn.onclick = () => { cleanup(); resolve(true); };
+      input.addEventListener('keydown', onKey);
+    });
+    box.hidden = true;
+    input.blur();
+    const ms = Math.round(performance.now() - t0);
+    capPending = later;
+    $('cap-reopen').hidden = !later;
+    if (later) { addLog(`보안문자 · ${tag('ok', '미뤘어요')}`); return { ms, later }; }
+    stats.capMs.push(ms);
+    const j = judgeCaptcha(ms);
+    feedback(j.tone, `보안문자 ${j.label} · ${sec(ms)}`);
+    addLog(`보안문자 · ${sec(ms)} ${tag(j.tone, j.label)}` + (wrong ? ` · ${tag('warn', `틀림 ${wrong}번`)}` : ''));
+    return { ms, later };
+  }
+
+  // ── 좌석 선택: 전체 배치도 → 구역 좌석도 → 좌석선택완료 ──
+  // 좌석도는 연 순간의 모습이다. 자동 갱신(live)이 아닌 예매처는 새로고침이나 구역을 다시 열어야 지금 모습으로 바뀐다.
+  let seatsAll: Seat[] = [];
+  let simT0 = 0;       // 시뮬레이션 시계의 0(오픈 순간, performance.now 기준)
+  let simLag = 0;      // 대기 순서가 늦은 만큼 다른 사람이 먼저 들어간 시간
+  const simNow = () => performance.now() - simT0 + simLag;
+  const isFree = (s: Seat, t = simNow()) => s.freeFrom <= t && t < s.takeAt;
+  function buildSeats(kind: 'open' | 'cancel') {
+    seatsAll = [];
+    for (const z of ZONES) {
+      for (let r = 0; r < z.rows; r++) {
+        for (let c = 0; c < z.cols; c++) {
+          let takeAt = 0;
+          if (kind === 'open') {
+            const rowF = 0.55 + 0.9 * (r / (z.rows - 1));
+            const mid = (z.cols - 1) / 2;
+            const colF = 0.85 + 0.35 * Math.abs(c - mid) / mid;
+            takeAt = Math.random() < z.grade.keep ? Infinity : -Math.log(1 - Math.random()) * z.grade.mean * rowF * colF;
+          }
+          seatsAll.push({ zone: z, r, c, freeFrom: kind === 'open' ? -Infinity : Infinity, takeAt });
         }
+      }
+    }
+  }
+  const seatMap = $('seat-map');
+  let curZone: Zone | null = null;
+  let picked: Seat | null = null;
+  let held: Seat | null = null;    // 누르는 순간 선점하는 예매처에서 내가 잡고 있는 자리
+  let snapshot = new Set<Seat>();
+  const seatName = (s: Seat) => `${s.zone.grade.name} ${s.zone.tier} ${s.zone.name} ${s.r + 1}열 ${s.c + 1}번`;
+  function renderGradeLeft(t = simNow()) {
+    $('grade-left').innerHTML = GRADES.map((g) => {
+      const n = seatsAll.filter((s) => s.zone.grade === g && isFree(s, t)).length;
+      return `<li><i class="${g.cls}"></i>${g.name}<b>${n ? `${n}석` : '매진'}</b></li>`;
+    }).join('');
+  }
+  function renderPicked() {
+    $('seat-picked').textContent = picked ? seatName(picked) : '-';
+  }
+  function renderOverview() {
+    curZone = null;
+    const t = simNow();
+    $('seat-where').textContent = '전체 배치도';
+    ($('seat-back') as HTMLButtonElement).hidden = true;
+    const rows = ['플로어', '1층', '2층'].map((tier) => {
+      const zs = ZONES.filter((z) => z.tier === tier).map((z) => {
+        const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
+        return `<button type="button" class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}">${z.id.startsWith('F') ? z.id.slice(1) : z.id}</button>`;
+      }).join('');
+      return `<div class="blk-row"><span class="blk-k">${tier}</span><div class="blk-g" style="--n:${tier === '플로어' ? 4 : 6}">${zs}</div></div>`;
+    }).join('');
+    seatMap.innerHTML = `<div class="stage-bar">무대</div>${rows}`;
+    renderGradeLeft(t);
+  }
+  // 구역 좌석도를 지금 모습으로 그린다(불러오는 시간 없이). 자동 갱신과 선점 뒤에 쓴다.
+  function drawZone(z: Zone) {
+    curZone = z;
+    const t = simNow();
+    snapshot = new Set(seatsAll.filter((s) => s.zone === z && isFree(s, t)));
+    $('seat-where').textContent = `${z.tier} ${z.name} · ${z.grade.name}`;
+    ($('seat-back') as HTMLButtonElement).hidden = false;
+    let html = `<div class="stage-bar">무대 방향</div><div class="dots" style="--c:${z.cols}">`;
+    for (let r = 0; r < z.rows; r++) {
+      html += `<span class="row-k">${r + 1}</span>`;
+      for (let c = 0; c < z.cols; c++) {
+        const s = seatsAll.find((x) => x.zone === z && x.r === r && x.c === c)!;
+        const mine = s === picked;
+        const free = mine || snapshot.has(s);
+        html += `<button type="button" class="dot ${free ? z.grade.cls : 'sold'}${mine ? ' pick' : ''}" data-r="${r}" data-c="${c}"${free ? '' : ' disabled'} aria-label="${r + 1}열 ${c + 1}번${free ? '' : ' 판매됨'}"></button>`;
+      }
+    }
+    seatMap.innerHTML = html + '</div>';
+    renderGradeLeft(t);
+  }
+  async function openZone(z: Zone, quick = false) {
+    seatMap.innerHTML = '<p class="map-load">좌석 정보를 불러오는 중</p>';
+    await sleep(quick ? 150 : 250 + Math.random() * 350);
+    drawZone(z);
+  }
+  async function refreshView() {
+    if (curZone) await openZone(curZone); else { seatMap.innerHTML = '<p class="map-load">좌석 정보를 불러오는 중</p>'; await sleep(250 + Math.random() * 300); renderOverview(); }
+  }
+
+  // 좌석 한 장을 잡을 때까지(또는 시간이 다 될 때까지). 반환: 잡은 좌석과 잡은 순간, 못 잡으면 null
+  //  - 좌석을 누르는 순간 선점하는 예매처(holdOnClick): 누를 때 이미 팔렸으면 바로 알림, 아니면 그 자리가 내 것
+  //  - 아닌 예매처: '완료'를 누를 때 확인하고, 그사이 팔렸으면 알림
+  //  - 자동 갱신(live): 좌석도가 1.5초마다 지금 모습으로 바뀐다
+  async function playSeatPick(limitMs: number, opts: { stopWhen?: () => boolean } = {}): Promise<{ seat: Seat; at: number } | null> {
+    const f = flow();
+    showView('v-seat');
+    picked = null; held = null;
+    renderPicked();
+    renderOverview();
+    const t0 = performance.now();
+    let busy = false;
+    let lastLoad = performance.now();
+    let heldAt = 0;
+    let out: { seat: Seat; at: number } | null = null;
+    const ensureCaptcha = async () => {
+      if (!capPending) return;
+      await playCaptcha(false);
+    };
+    const release = () => { if (held) { held.takeAt = simNow(); held = null; } };
+    await new Promise<void>((resolve) => {
+      const done = () => { clearInterval(timer); seatMap.onclick = null; $('seat-done').onclick = null; $('seat-back').onclick = null; $('seat-refresh').onclick = null; $('cap-reopen').onclick = null; resolve(); };
+      const timer = setInterval(() => {
+        srvTime.textContent = fmtClock(Date.now());
+        if (busy || !alertEl.hidden || !$('captcha').hidden) return;
+        if (performance.now() - t0 > limitMs || opts.stopWhen?.()) { release(); done(); return; }
+        if (f.live && performance.now() - lastLoad > 1500) {
+          lastLoad = performance.now();
+          if (curZone) drawZone(curZone); else renderOverview();
+        }
+      }, 100);
+      seatMap.onclick = async (e) => {
+        if (busy) return;
+        const el = e.target as HTMLElement;
+        const blk = el.closest<HTMLButtonElement>('.blk');
+        if (blk) {
+          busy = true;
+          if (!held) { picked = null; renderPicked(); }
+          await openZone(ZONES.find((z) => z.id === blk.dataset.zone)!);
+          lastLoad = performance.now();
+          busy = false;
+          return;
+        }
+        const dot = el.closest<HTMLButtonElement>('.dot');
+        if (!dot || dot.disabled || !curZone) return;
+        const s = seatsAll.find((x) => x.zone === curZone && x.r === Number(dot.dataset.r) && x.c === Number(dot.dataset.c))!;
+        if (capPending && f.laterBlocks === 'seat') { busy = true; await ensureCaptcha(); busy = false; return; }
+        if (f.holdOnClick) {
+          if (held === s) return;
+          busy = true;
+          await sleep(120 + Math.random() * 180); // 서버 확인
+          if (!isFree(s)) {
+            stats.taken++;
+            feedback('warn', '다른 사람이 먼저 잡은 자리예요');
+            await simAlert(f.takenMsg);
+            await openZone(curZone, true);
+            lastLoad = performance.now();
+            busy = false;
+            return;
+          }
+          release();
+          held = s; picked = s; heldAt = performance.now();
+          s.freeFrom = Infinity; // 남에게는 팔린 자리
+          drawZone(curZone);
+          renderPicked();
+          busy = false;
+          return;
+        }
+        seatMap.querySelectorAll('.dot.pick').forEach((x) => x.classList.remove('pick'));
+        if (picked === s) { picked = null; } else { picked = s; dot.classList.add('pick'); }
+        renderPicked();
+      };
+      $('cap-reopen').onclick = async () => { if (busy) return; busy = true; await ensureCaptcha(); busy = false; };
+      $('seat-back').onclick = () => { if (busy) return; if (!held) { picked = null; renderPicked(); } renderOverview(); lastLoad = performance.now(); };
+      $('seat-refresh').onclick = async () => { if (busy) return; busy = true; if (!held) { picked = null; renderPicked(); } await refreshView(); lastLoad = performance.now(); busy = false; };
+      $('seat-done').onclick = async () => {
+        if (busy) return;
+        busy = true;
+        if (!picked) { await simAlert('좌석을 선택해 주세요.'); busy = false; return; }
+        if (capPending) await ensureCaptcha();
+        if (held) { out = { seat: held, at: heldAt }; done(); return; }
+        const s = picked;
+        await sleep(150 + Math.random() * 200); // 서버 확인
+        if (isFree(s)) {
+          s.takeAt = Infinity; s.freeFrom = Infinity; // 내 자리
+          out = { seat: s, at: performance.now() };
+          if (f.securedMsg) await simAlert(f.securedMsg);
+          done();
+          return;
+        }
+        stats.taken++;
+        feedback('warn', '다른 사람이 먼저 잡은 자리예요');
+        await simAlert(f.takenMsg);
+        picked = null;
+        renderPicked();
+        await refreshView();
+        lastLoad = performance.now();
+        busy = false;
       };
     });
-    zoneMap.onpointerdown = null;
-    stats.zoneRounds++;
-    const rt = stats.zoneRt[stats.zoneRt.length - 1];
-    const j = judgeZone(rt);
-    addLog(`구역 ${idx + 1}/${ZONE_ROUNDS} · ${target.name} · ${rt}ms ${tag(j.tone, j.label)}` + (misses ? ` · ${tag('warn', `오클릭 ${misses}회`)}` : ''));
-    await sleep(500);
+    return out;
   }
 
-  // 구역을 빨리·정확하게 골랐는지가 좌석 단계의 q(빈 좌석 수/지속시간)에 반영된다.
-  async function playZones(): Promise<number> {
-    zonesEl.hidden = false;
-    for (let i = 0; i < ZONE_ROUNDS; i++) await playZoneRound(i);
-    zonesEl.hidden = true;
-    const avg = stats.zoneRt.length ? stats.zoneRt.reduce((a, b) => a + b, 0) / stats.zoneRt.length : 1500;
-    const dq = Math.max(-0.2, Math.min(0.15, (1200 - avg) / 1200 * 0.2 - stats.zoneMiss * 0.06));
-    const hint = dq > 0.05 ? '구역을 빨리 골라서 좌석이 더 많이 남았어요' : dq < -0.05 ? '구역을 고르는 사이 좌석이 줄었어요' : '구역 선택 영향은 보통이에요';
-    addLog(`구역 선택 결과 · ${hint}`);
-    return dq;
-  }
-
-  // ── 2단계: 좌석 선택 ────────────────────────────────────────────────────
-  function resetSeats() { seats.forEach((s) => { s.className = 'seat'; }); }
-
-  async function playSeatRound(idx: number, cfg: { n: number; life: number }) {
-    stageEl.textContent = `${pre(3)}좌석 ${idx + 1}라운드`;
-    resetSeats();
-    msg.textContent = `좌석 ${idx + 1}라운드 - 곧 열려요. 신호 전에 누르면 감점!`;
-    feedback('', '');
-
-    let signaled = false;
-    let early = 0, miss = 0, dbl = 0;
-    const gotAt = new Map<HTMLElement, number>();
-    const rts: number[] = [];
-    let t0 = 0;
-    let remaining = cfg.n;
-    let resolveRound: () => void = () => {};
-    const roundDone = new Promise<void>((r) => { resolveRound = r; });
-    const timers: ReturnType<typeof setTimeout>[] = [];
-
-    grid.onpointerdown = (e) => {
-      const seat = (e.target as HTMLElement).closest?.('.seat') as HTMLButtonElement | null;
-      if (!seat) return;
-      const now = performance.now();
-      if (!signaled) {
-        early++;
-        addScore(-SEAT_EARLY_PENALTY);
-        feedback('warn', `신호 전에 눌렀어요! (-${SEAT_EARLY_PENALTY}) · 초록색이 뜰 때까지 기다리세요`);
-        return;
-      }
-      if (seat.classList.contains('open')) {
-        const rt = now - t0;
-        rts.push(rt);
-        const pts = Math.max(50, Math.round(1000 - rt * 0.5));
-        addScore(pts);
-        seat.classList.remove('open');
-        seat.classList.add('got');
-        gotAt.set(seat, now);
-        const j = judgeSeat(rt);
-        feedback(j.tone, `${j.label} · ${Math.round(rt)}ms (+${pts}점)`);
-        if (--remaining === 0) resolveRound();
-      } else if (seat.classList.contains('got')) {
-        if (now - (gotAt.get(seat) ?? 0) <= DBL_WINDOW_MS) {
-          dbl++;
-          feedback('warn', '더블클릭 감지! 이미 잡은 좌석이에요. 한 번이면 충분해요 (감점은 없어요)');
-        }
-      } else {
-        miss++;
-        feedback('warn', seat.classList.contains('lost')
-          ? '이미 다른 사람이 채간 좌석이에요 (오클릭)'
-          : '매진된 좌석이에요 - 초록색만 누르세요 (오클릭)');
-      }
-    };
-
-    await sleep(1200 + Math.random() * 1800);
-
-    const pool = seats.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, cfg.n);
-    signaled = true;
-    msg.textContent = '오픈! 초록 좌석을 눌러요!';
-    t0 = performance.now();
-    pool.forEach((i) => {
-      const seat = seats[i];
-      seat.classList.add('open');
-      // 다른 사람이 채가는 시점은 좌석마다 조금씩 다르다
-      timers.push(setTimeout(() => {
-        if (!seat.classList.contains('open')) return;
-        seat.classList.remove('open');
-        seat.classList.add('lost');
-        if (--remaining === 0) resolveRound();
-      }, cfg.life * (0.7 + Math.random() * 0.6)));
+  // ── 좌석 다음: 가격 → 수령 → (주문자) → 결제 ──
+  // 좌석을 잡은 뒤에는 경쟁이 없고 선점 시간만 흐른다. 빠뜨린 칸이 있으면 알림이 뜨고 다시 해야 한다.
+  async function playCheckout(seat: Seat): Promise<number> {
+    const f = flow();
+    const t0 = performance.now();
+    const box = $('v-step');
+    const g = seat.zone.grade;
+    const end = Date.now() + f.holdMin * 60_000;
+    const holdTimer = window.setInterval(() => {
+      const left = Math.max(0, end - Date.now());
+      const el = document.getElementById('hold-left');
+      if (el) el.textContent = `${Math.floor(left / 60000)}:${pad(Math.floor((left % 60000) / 1000))}`;
+    }, 250);
+    const head = () => `<p class="ck-seat">${seatName(seat)}<span class="hold">남은 시간 <b id="hold-left">${f.holdMin}:00</b></span></p>`;
+    const step = (stepIdx: number, html: string, check: () => string | null, nextLabel: string) => new Promise<void>((resolve) => {
+      renderSteps(stepIdx);
+      showView('v-step');
+      box.innerHTML = `${head()}${html}<button type="button" class="book is-open ck-next" id="ck-next">${nextLabel}</button>`;
+      ($('ck-next') as HTMLButtonElement).onclick = async () => {
+        const miss = check();
+        if (miss) { stats.checkoutSlip++; await simAlert(miss); return; }
+        resolve();
+      };
     });
-
-    await roundDone;
-    timers.forEach(clearTimeout);
-    grid.onpointerdown = null;
-
-    const avg = rts.length ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : 0;
-    stats.seatRt.push(...rts);
-    stats.seatTotal += cfg.n;
-    stats.seatEarly += early; stats.seatMiss += miss; stats.seatDouble += dbl;
-    const j = rts.length ? judgeSeat(avg) : null;
-    addLog(
-      `좌석 ${idx + 1}라운드 · ${cfg.n}개 중 ${rts.length}개 ` +
-      (j ? `(평균 ${avg}ms ${tag(j.tone, j.label)})` : tag('slow', '(전부 놓침)')) +
-      (early ? ` · ${tag('warn', `신호 전 클릭 ${early}회`)}` : '') +
-      (miss ? ` · ${tag('warn', `오클릭 ${miss}회`)}` : '') +
-      (dbl ? ` · ${tag('warn', '더블클릭')}` : '')
-    );
-    await sleep(900);
-  }
-
-  // ── 취켓팅: 매진된 좌석표에서 취소표 잡기 ───────────────────────────────
-  // 언제 어디에 뜰지 모르는 한 자리를 기다렸다가 잡는다. 실제 취소표가 풀리는 시각·규칙은
-  // 예매처마다 달라서 흉내 내지 않고, "기다리다 뜨는 순간 누르기"만 연습한다.
-  const CANCEL_SEATS = 8;
-  async function playCancel() {
-    seatsEl.hidden = false;
-    resetSeats();
-    stageEl.textContent = '취켓팅';
-    feedback('', '');
-    let current: HTMLButtonElement | null = null;
-    let t0 = 0;
-    let miss = 0;
-    let settle: () => void = () => {};
-    grid.onpointerdown = (e) => {
-      const seat = (e.target as HTMLElement).closest?.('.seat') as HTMLButtonElement | null;
-      if (!seat) return;
-      if (seat === current && seat.classList.contains('open')) {
-        const rt = performance.now() - t0;
-        stats.seatRt.push(rt);
-        const pts = Math.max(50, Math.round(1000 - rt * 0.5));
-        addScore(pts);
-        seat.classList.remove('open');
-        seat.classList.add('got');
-        const j = judgeSeat(rt);
-        feedback(j.tone, `${j.label} · ${Math.round(rt)}ms (+${pts}점)`);
-        settle();
-      } else if (!seat.classList.contains('got')) {
-        miss++;
-        feedback('warn', seat.classList.contains('lost') ? '방금 다른 사람이 가져간 자리예요' : '매진된 좌석이에요 - 초록색이 뜰 때만 누르세요');
+    const radios = (name: string, items: string[]) => `<div class="ck-r">${items.map((x) => `<label><input type="radio" name="${name}" value="${x}" /> ${x}</label>`).join('')}</div>`;
+    const chosen = (name: string) => !!document.querySelector(`input[name="${name}"]:checked`);
+    const agree = '<label class="ck-agree"><input type="checkbox" id="ck-agree" /> 취소 수수료·취소 기한을 확인했어요</label>';
+    const agreed = () => ($('ck-agree') as HTMLInputElement | null)?.checked ? null : '취소 수수료·취소 기한 확인에 동의해 주세요.';
+    const buyer = '<table class="ck-t"><tr><th>예매자</th><td>연습 고객</td></tr><tr><th>연락처</th><td>010-0000-0000</td></tr></table><label class="ck-agree"><input type="checkbox" id="ck-buyer" /> 예매자 정보를 확인했어요</label>';
+    const buyerOk = () => ($('ck-buyer') as HTMLInputElement).checked ? null : '예매자 정보를 확인해 주세요.';
+    msg.textContent = '';
+    for (let k = 0; k < f.ck.length; k++) {
+      const idx = 2 + k;
+      const last = k === f.ck.length - 1;
+      const next = last ? '결제하기' : '다음단계';
+      const kind = f.ck[k];
+      if (kind === 'price') {
+        await step(idx, `<table class="ck-t"><tr><th>등급</th><th>가격</th><th>매수</th></tr><tr><td>${g.name}</td><td>${won(g.price)}</td><td><select id="ck-qty" aria-label="매수"><option value="0">0매</option><option value="1">1매</option></select></td></tr></table>`,
+          () => (($('ck-qty') as HTMLSelectElement).value === '1' ? null : '매수를 선택해 주세요.'), next);
+      } else if (kind === 'get') {
+        const withAgree = f.agreeIn === 'get';
+        await step(idx, `<p class="ck-k">수령 방법</p>${radios('ck-get', ['현장수령', '배송'])}${withAgree ? agree : ''}`,
+          () => (!chosen('ck-get') ? '수령 방법을 선택해 주세요.' : withAgree ? agreed() : null), next);
+      } else if (kind === 'getbuyer') {
+        await step(idx, `<p class="ck-k">수령 방법</p>${radios('ck-get', ['현장수령', '배송'])}<p class="ck-k">주문자 확인</p>${buyer}`,
+          () => (!chosen('ck-get') ? '수령 방법을 선택해 주세요.' : buyerOk()), next);
+      } else if (kind === 'buyer') {
+        await step(idx, `<p class="ck-k">주문자 확인</p>${buyer}`, buyerOk, next);
+      } else {
+        const withAgree = f.agreeIn === 'pay';
+        await step(idx, `<p class="ck-k">결제 수단</p>${radios('ck-pay', ['신용카드', '무통장입금', '간편결제'])}${withAgree ? agree : ''}`,
+          () => (!chosen('ck-pay') ? '결제 수단을 선택해 주세요.' : withAgree ? agreed() : null), next);
       }
-    };
-    for (let i = 0; i < CANCEL_SEATS; i++) {
-      msg.textContent = `취소표 기다리는 중… (${i + 1}/${CANCEL_SEATS}) 초록색이 뜨면 바로 눌러요`;
-      await sleep(1200 + Math.random() * 3300);
-      const free = seats.filter((s) => s.className === 'seat');
-      const seat = free[Math.floor(Math.random() * free.length)];
-      current = seat;
-      seat.classList.add('open');
-      t0 = performance.now();
-      const life = 650 + Math.random() * 400;
-      await new Promise<void>((r) => {
-        const timer = setTimeout(() => {
-          if (seat.classList.contains('open')) {
-            seat.classList.remove('open');
-            seat.classList.add('lost');
-            feedback('slow', '놓쳤어요 - 다른 사람이 먼저 잡았어요');
-          }
-          r();
-        }, life);
-        settle = () => { clearTimeout(timer); r(); };
-      });
-      stats.seatTotal++;
     }
-    grid.onpointerdown = null;
-    stats.seatMiss += miss;
-    const got = stats.seatRt.length;
-    addLog(`취켓팅 · 취소표 ${CANCEL_SEATS}번 중 ${got}번 잡음` + (got ? ` (평균 ${avgOf(stats.seatRt)}ms)` : '') + (miss ? ` · ${tag('warn', `헛클릭 ${miss}회`)}` : ''));
-    await sleep(600);
-    seatsEl.hidden = true;
+    clearInterval(holdTimer);
+    const ms = Math.round(performance.now() - t0);
+    stats.checkoutMs = ms;
+    renderSteps(-1);
+    showView('v-done');
+    $('done-seat').textContent = seatName(seat);
+    addLog(`가격·결제 · ${sec(ms)}` + (stats.checkoutSlip ? ` · ${tag('warn', `빠뜨린 칸 ${stats.checkoutSlip}번`)}` : ''));
+    return ms;
   }
 
+  function logSecure(label: string, ms: number, s: Seat, takenBefore: number) {
+    const j = judgeSecure(ms);
+    addLog(`${label} · ${seatName(s)} · ${sec(ms)} ${tag(j.tone, j.label)}` + (stats.taken - takenBefore ? ` · ${tag('warn', `이미 선택된 좌석 ${stats.taken - takenBefore}번`)}` : ''));
+    feedback(j.tone, `좌석 확보 · ${s.zone.grade.name} · ${sec(ms)}`);
+  }
+
+  // ── 판 단위 ──
+  const SEAT_LIMIT = 60_000;
+  // 전체 도전: 한 번의 예매를 처음부터 끝까지
+  async function runFull() {
+    siteEl.hidden = false;
+    const { ms: btnMs, openPerf } = await playProduct(0, 1);
+    stageEl.textContent = '대기열';
+    await playQueue(btnMs);
+    if (flow().dateInWindow) await playWindowDate();
+    // 좌석은 오픈 순간부터 팔리기 시작한다. 예매하기가 늦을수록 앞 사람이 더 많다.
+    buildSeats('open');
+    simT0 = openPerf;
+    simLag = Math.max(0, (btnMs < 0 ? 8000 : btnMs) - 700) * 1.5;
+    renderSteps(1);
+    showView('v-seat');
+    renderOverview();
+    stageEl.textContent = '좌석 선택';
+    if (flow().captcha) await playCaptcha(true);
+    msg.textContent = '';
+    const t0 = performance.now();
+    const takenBefore = stats.taken;
+    const got = await playSeatPick(SEAT_LIMIT);
+    if (got) {
+      const ms = Math.round(got.at - t0);
+      stats.secureMs.push(ms);
+      stats.secureGrade.push(got.seat.zone.grade.id);
+      stats.fromOpenMs = Math.round(got.at - openPerf);
+      logSecure('좌석', ms, got.seat, takenBefore);
+      stageEl.textContent = '가격·결제';
+      await playCheckout(got.seat);
+      const g = got.seat.zone.grade;
+      score = g.pts + Math.round(4000 * clamp01(1 - stats.fromOpenMs / 45000));
+    } else {
+      stats.seatFail++;
+      addLog(`좌석 · ${tag('slow', '시간 안에 못 잡았어요')}` + (stats.taken - takenBefore ? ` · ${tag('warn', `이미 선택된 좌석 ${stats.taken - takenBefore}번`)}` : ''));
+      score = btnMs < 0 ? 0 : Math.round(1000 * clamp01(1 - btnMs / 6000));
+    }
+    scoreEl.textContent = String(score);
+  }
+
+  // 예매하기만 3번
+  async function runBtn() {
+    siteEl.hidden = false;
+    for (let i = 0; i < 3; i++) { stageEl.textContent = `예매하기 ${i + 1}/3`; await playProduct(i, 3); await sleep(700); }
+  }
+  // 보안문자만 3번
+  async function runCaptcha() {
+    siteEl.hidden = false;
+    buildSeats('open');
+    simT0 = performance.now(); simLag = 0;
+    renderSteps(1);
+    showView('v-seat');
+    renderOverview();
+    for (let i = 0; i < 3; i++) { stageEl.textContent = `보안문자 ${i + 1}/3`; await sleep(600); await playCaptcha(false); }
+  }
+  // 좌석 잡기 3라운드: 오픈 6초 뒤 좌석 화면에 들어온 상황
+  async function runSeat() {
+    siteEl.hidden = false;
+    for (let i = 0; i < 3; i++) {
+      stageEl.textContent = `좌석 잡기 ${i + 1}/3`;
+      buildSeats('open');
+      simT0 = performance.now(); simLag = 6000;
+      renderSteps(1);
+      const t0 = performance.now();
+      const takenBefore = stats.taken;
+      stats.seatTotal++;
+      const got = await playSeatPick(30_000);
+      if (got) {
+        const ms = Math.round(got.at - t0);
+        stats.secureMs.push(ms);
+        stats.secureGrade.push(got.seat.zone.grade.id);
+        logSecure(`${i + 1}라운드`, ms, got.seat, takenBefore);
+        addScore(Math.round(got.seat.zone.grade.pts / 10 + 400 * clamp01(1 - ms / 15000)));
+      } else {
+        stats.seatFail++;
+        addLog(`${i + 1}라운드 · ${tag('slow', '못 잡았어요')}`);
+      }
+      await sleep(900);
+    }
+  }
+  // 취켓팅: 다 팔린 좌석도에서 새로고침하며 취소표를 찾는다. 취소표는 잠깐 풀렸다가 다른 사람이 가져간다.
+  const CANCEL_SEATS = 5;
+  async function runCancel() {
+    siteEl.hidden = false;
+    buildSeats('cancel');
+    simT0 = performance.now(); simLag = 0;
+    renderSteps(1);
+    // 풀리는 시각과 자리를 미리 정한다
+    const releases: { seat: Seat; at: number }[] = [];
+    let t = 2500 + Math.random() * 2500;
+    const pool = seatsAll.slice().sort(() => Math.random() - 0.5);
+    for (let i = 0; i < CANCEL_SEATS; i++) {
+      const s = pool[i];
+      s.freeFrom = t;
+      s.takeAt = t + 2500 + Math.random() * 2000;
+      releases.push({ seat: s, at: t });
+      t = s.takeAt + 1500 + Math.random() * 3500;
+    }
+    const endAt = releases[releases.length - 1].seat.takeAt + 800;
+    msg.textContent = '취켓팅 · 새로고침하며 빈자리를 찾으세요';
+    stats.seatTotal = CANCEL_SEATS;
+    while (simNow() < endAt) {
+      const takenBefore = stats.taken;
+      const got = await playSeatPick(endAt - simNow(), { stopWhen: () => simNow() >= endAt });
+      if (!got) break;
+      const rel = releases.find((r) => r.seat === got.seat)!;
+      const ms = Math.round(got.at - simT0 - rel.at);
+      stats.secureMs.push(ms);
+      stats.secureGrade.push(got.seat.zone.grade.id);
+      logSecure('취소표', ms, got.seat, takenBefore);
+      addScore(Math.max(100, Math.round(1000 * (1 - ms / 6000))));
+      await sleep(500);
+    }
+    const missed = CANCEL_SEATS - stats.secureMs.length;
+    if (missed > 0) addLog(`놓친 취소표 ${missed}장`);
+  }
+
+  // ── 결과 ──
   function gradeFor(total: number) {
-    if (total >= 13000) return '피켓팅 신';
-    if (total >= 10000) return '티켓팅 고수';
-    if (total >= 6500) return '티켓팅 중수';
-    if (total >= 3500) return '티켓팅 초보';
+    if (total >= 9000) return '피켓팅 신';
+    if (total >= 7500) return '티켓팅 고수';
+    if (total >= 5500) return '티켓팅 중수';
+    if (total >= 3000) return '티켓팅 초보';
     return '오늘은 손이 느렸어요';
   }
-
-  // 결과 기반 맞춤 팁 (최대 2개)
-  function buildTips(btnAvg: number, seatAvg: number): string[] {
+  function buildTips(): string[] {
     const tips: string[] = [];
-    if (stats.btnEarly > 0) tips.push('오픈 전에 누르는 경향이 있어요. 숫자가 바뀌는 순간을 보고 누르세요. 실제 사이트도 일찍 누르면 그냥 새로고침만 돼요.');
-    if (stats.btnMissed > 0 || btnAvg > 600) tips.push('예매 버튼이 늦은 편이에요. 오픈 0.5초 전부터 마우스를 버튼 위에 올리고 서버 시계를 보세요. 여기서 대기 순번이 갈려요.');
-    if (stats.btnDouble + stats.seatDouble > 0) tips.push('더블클릭이 있었어요. 실제 사이트에서는 중복 요청으로 대기열이 꼬이거나 오류가 날 수 있으니 한 번만 누르세요.');
-    if (stats.seatMiss > 1) tips.push('오클릭이 많았어요. 좌석표 전체를 훑다 보면 이미 팔린 좌석을 누르게 돼요. 초록색이 뜨는 곳만 보고 누르세요.');
-    if (stats.seatEarly > 0) tips.push('좌석 신호 전에 눌렀어요. 좌석 선택 화면이 열려도 바로 누르지 말고 빈 좌석이 보일 때까지 기다리세요.');
-    if (stats.zoneMiss > 0) tips.push('구역을 잘못 눌렀어요. 예매 전에 좌석 배치도를 보고 원하는 구역 후보를 2~3개 정해 두면 헤매지 않아요. 준비 점검의 체크리스트에도 있어요.');
-    if (seatAvg > 800) tips.push('좌석 선택이 느린 편이에요. 구역을 한 번에 훑으려 하지 말고 한 곳을 정해서 보세요.');
-    if (tips.length === 0) tips.push('손이 정말 빨라요! 기록을 공유하고 친구와 비교해보세요.');
+    const btnAvg = avgOf(stats.btnMs);
+    if (stats.btnEarly > 0) tips.push('오픈 전에 눌렀어요. 서버 시간 초가 바뀌는 순간을 보고 누르세요.');
+    if (!flow().preselect && (stats.btnMissed > 0 || btnAvg > 2200)) tips.push('날짜·회차를 고르는 데 시간이 걸렸어요. 갈 날짜와 회차를 미리 정해 두고, 오픈 직전 마우스를 그 날짜 위에 올려 두세요.');
+    if (stats.capWrong > 0) tips.push('보안문자를 틀리면 새 문자를 다시 쳐야 해요. 대문자로 천천히 한 번에 맞히는 게 더 빨라요.');
+    else if (stats.capMs.length && avgOf(stats.capMs) > 6000) tips.push('보안문자 입력이 느린 편이에요. 한 글자씩 보지 말고 여섯 글자를 한 번에 읽고 치세요.');
+    if (stats.taken >= 2) tips.push('이미 선택된 좌석이 여러 번 떴어요. 좌석도는 연 순간의 모습이라 앞줄 가운데는 이미 팔렸을 때가 많아요. 실패하면 몇 줄 뒤나 옆 구역 빈자리를 바로 누르세요.');
+    if (stats.seatFail > 0) tips.push('좌석을 못 잡았어요. 한 등급만 고집하지 말고 잔여석이 남은 등급으로 바로 넘어가세요.');
+    if (stats.checkoutSlip > 0) tips.push('가격·결제 단계에서 빠뜨린 칸이 있었어요. 매수 → 수령 방법 → 결제 수단 → 동의 순서로 위에서부터 누르세요.');
+    if (stats.btnDouble > 0) tips.push('더블클릭이 있었어요. 실제 사이트에서는 중복 요청으로 오류가 날 수 있으니 한 번만 누르세요.');
+    if (tips.length === 0) tips.push('막힌 곳 없이 끝까지 갔어요. 기록을 공유하고 친구와 비교해 보세요.');
     return tips.slice(0, 2);
   }
+  function renderTips() {
+    const tipsEl = $('g-tips');
+    tipsEl.innerHTML = '';
+    buildTips().forEach((t) => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      tipsEl.appendChild(li);
+    });
+  }
+  const REACT_LINES: Record<'good' | 'ok' | 'slow', string> = {
+    good: '노을이가 신났어요',
+    ok: '새벽이가 지켜보는 중이에요',
+    slow: '새벽이가 졸고 있어요. 한 번 더 해 볼까요?',
+  };
+  function setReact(tone: 'good' | 'ok' | 'slow') {
+    document.querySelectorAll<HTMLElement>('[data-react]').forEach((el) => { el.hidden = el.dataset.react !== tone; });
+    $('g-react-line').textContent = REACT_LINES[tone];
+  }
+  const toneOf = (t: Tone): 'good' | 'ok' | 'slow' => (t === 'good' ? 'good' : t === 'ok' ? 'ok' : 'slow');
 
   // ── 내 기록 추이: 전체 도전 점수를 이 기기에 최근 50판까지 남긴다 ──
-  const LOG_KEY = 'krconcerts:practice-log';
+  const LOG_KEY = 'krconcerts:practice3-log';
   type Run = { t: number; s: number };
   function getRuns(): Run[] {
     try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
   }
-  function addRun(score: number): Run[] {
-    const runs = [...getRuns(), { t: Date.now(), s: score }].slice(-50);
+  function addRun(s: number): Run[] {
+    const runs = [...getRuns(), { t: Date.now(), s }].slice(-50);
     try { localStorage.setItem(LOG_KEY, JSON.stringify(runs)); } catch { /* 저장 불가 */ }
     return runs;
   }
@@ -1111,7 +1592,7 @@ const jsonLd = [
     } catch { return ''; }
   }
   const challengeList: Challenge[] = (() => { try { return JSON.parse($('challenge-data').textContent || '[]'); } catch { return []; } })();
-  // 고른 공연이 있으면 그 공연의 챌린지만(없으면 숨김), 공연 없이 하면 7일 안에 열리는 공연 하나
+  // 연습하는 공연의 챌린지가 있으면 그것, 없으면 숨김
   function pickChallenge(): Challenge | null {
     const now = Date.now();
     const live = challengeList.filter((c) => new Date(c.at).getTime() > now);
@@ -1147,87 +1628,10 @@ const jsonLd = [
     fetch(`/api/score?challenge=${encodeURIComponent(c.id)}${dev ? `&device=${dev}` : ''}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((st: ChState | null) => {
-        if (challenge !== c) return; // 그 사이 다른 공연을 골랐다
+        if (challenge !== c) return;
         if (st) $('ch-stat').innerHTML = chStatText(st); else $('challenge').hidden = true;
       })
       .catch(() => { if (challenge === c) $('challenge').hidden = true; });
-  }
-
-  // ── 공연 모드 (2026-12-18) ──
-  // 연습을 실제 공연으로 한다: 모의 예매 화면에 그 공연이 나오고, 결과 화면에서 그 공연의 예매·오픈 알림으로 잇는다.
-  // 고르는 순서: 주소 #event= → 이 기기에서 마지막으로 고른 공연 → 이번 주 노을이 추천 1순위 → 7일 안에 열리는 공연 → 목록 첫 공연.
-  // 추천 공연이 예매 클릭이 가장 많이 나는 공연이라 공연을 정하지 않고 온 사람에게 먼저 보여 준다(2026-12-18).
-  type Target = { id: string; name: string; venue: string; date: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
-  const targets: Target[] = (() => { try { return JSON.parse($('target-data').textContent || '[]'); } catch { return []; } })();
-  const TARGET_KEY = 'krconcerts:practice-event';
-  let target: Target | null = null;
-  const isOpened = (t: Target) => !t.openAt || Date.parse(t.openAt) <= Date.now();
-  function defaultTarget(): Target | null {
-    const want = new URLSearchParams(location.hash.slice(1)).get('event');
-    const byId = (id: string | null) => (id ? targets.find((t) => t.id === id) ?? null : null);
-    if (byId(want)) return byId(want);
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(TARGET_KEY); } catch { /* 저장 불가 */ }
-    if (saved === '') return null; // 공연 없이 하기를 골랐던 기기
-    if (byId(saved)) return byId(saved);
-    const now = Date.now();
-    const soon = targets.filter((t) => t.openAt && Date.parse(t.openAt) > now && Date.parse(t.openAt) - now < 7 * 86400_000);
-    const ranked = targets.filter((t) => t.rank < 99).sort((a, b) => a.rank - b.rank);
-    return ranked[0] ?? soon.find((t) => t.hot) ?? soon[0] ?? targets[0] ?? null;
-  }
-  function setEventInUrl(id: string | null) {
-    const url = new URL(location.href);
-    const hp = new URLSearchParams(url.hash.slice(1));
-    if (id) hp.set('event', id); else hp.delete('event');
-    url.hash = hp.toString();
-    history.replaceState(null, '', url.hash ? url : url.pathname + url.search);
-  }
-  function setImg(el: HTMLImageElement, src: string) {
-    el.hidden = !src;
-    if (src) el.src = src; else el.removeAttribute('src');
-  }
-  function applyTarget() {
-    const t = target;
-    const sel = document.getElementById('pick-sel') as HTMLSelectElement | null;
-    if (sel) sel.value = t?.id ?? '';
-    const pp = document.getElementById('pick-poster') as HTMLImageElement | null;
-    if (pp) setImg(pp, t?.poster ?? '');
-    const ps = document.getElementById('pick-sub');
-    if (ps) ps.textContent = !t ? '' : isOpened(t) ? `${t.soldout ? '매진 · 취소표 대기' : '예매 중'}${t.vendorName ? ` · ${t.vendorName}` : ''}` : `티켓 오픈 ${fmtOpen(t.openAt)}`;
-    setImg($('site-poster') as HTMLImageElement, t?.poster ?? '');
-    $('site-title').textContent = t ? t.name : '직관냥 연습 콘서트 LIVE';
-    $('site-sub').textContent = t ? `${t.venue} · ${t.date}` : '2026 연습 투어 · 연습 아레나 · 전석 지정석';
-    // 예매처가 확인된 공연이면 그 예매처 이름으로 연습한다(기기에 저장된 선택은 바꾸지 않는다)
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(PLATFORM_KEY); } catch { /* 저장 불가 */ }
-    platform = t?.vendor && PLATFORM_NAMES[t.vendor] ? t.vendor : saved && PLATFORM_NAMES[saved] ? saved : null;
-    applyPlatform();
-    document.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => {
-      el.hidden = true;
-      if (!t || el.dataset.go !== t.id) return;
-      const opened = isOpened(t);
-      el.querySelectorAll<HTMLElement>('[data-go-soon]').forEach((x) => { x.hidden = opened; });
-      el.querySelectorAll<HTMLElement>('[data-go-sale]').forEach((x) => { x.hidden = !opened; });
-    });
-    renderChallenge();
-  }
-  target = defaultTarget();
-  if (target) setEventInUrl(target.id);
-  applyTarget();
-  document.getElementById('pick-sel')?.addEventListener('change', (ev) => {
-    const id = (ev.target as HTMLSelectElement).value;
-    target = targets.find((t) => t.id === id) ?? null;
-    try { localStorage.setItem(TARGET_KEY, target?.id ?? ''); } catch { /* 저장 불가 */ }
-    setEventInUrl(target?.id ?? null);
-    applyTarget();
-  });
-  const showGo = () => { if (target) document.querySelector<HTMLElement>(`[data-go="${CSS.escape(target.id)}"]`)?.removeAttribute('hidden'); };
-  // 공연별로 몇 판 했는지 센다(연습 → 예매 클릭 전환을 보려는 것). 예매 클릭 자체는 outboundTrack이 practice:ticket으로 센다.
-  function countPlay(m: string) {
-    try {
-      const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: m });
-      if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true });
-    } catch { /* 집계 실패는 무시 */ }
   }
   function showChallengeResult(st: ChState | undefined) {
     const el = $('g-ch-rank');
@@ -1239,18 +1643,16 @@ const jsonLd = [
     resultText = resultText.replace('\n나도', ` · ${challenge.name} 오픈 대비 ${st.n}명 중 ${st.rank}위\n나도`);
   }
 
+  target = pickTarget();
+  applyTarget();
+
   // 순위(상위 N%): 서버가 준비돼 있지 않거나 실패하면 순위 줄만 조용히 숨긴다.
-  // body: 전체 도전은 {score, got, avg, btn}, 단계 연습은 {stage, value, ...}
   async function submitRank(body: Record<string, unknown>) {
     const rankEl = $('g-rank');
     rankEl.hidden = true;
     const who = mode === 'full' ? '전체' : `${MODE_NAMES[mode]}만 연습한 사람`;
     try {
-      const r = await fetch('/api/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+      const r = await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 3, ...body }) });
       if (!r.ok) return;
       const d = await r.json();
       if (d.estimated) {
@@ -1268,32 +1670,23 @@ const jsonLd = [
   function resetRun() {
     score = 0;
     stats.btnMs = []; stats.btnMissed = 0; stats.btnEarly = 0; stats.btnDouble = 0;
-    stats.seatRt = []; stats.seatTotal = 0; stats.seatEarly = 0; stats.seatMiss = 0; stats.seatDouble = 0;
-    stats.zoneRt = []; stats.zoneMiss = 0; stats.zoneRounds = 0;
+    stats.queuePos = 0; stats.capMs = []; stats.capWrong = 0; stats.taken = 0;
+    stats.secureMs = []; stats.secureGrade = []; stats.seatFail = 0; stats.seatTotal = 0;
+    stats.fromOpenMs = 0; stats.checkoutMs = 0; stats.checkoutSlip = 0;
     scoreEl.textContent = '0';
     result.hidden = true;
     $('g-history').hidden = true;
     $('g-ch-rank').hidden = true;
     logList.innerHTML = '';
     logBox.hidden = false;
+    $('captcha').hidden = true;
+    capPending = false;
+    $('cap-reopen').hidden = true;
+    alertEl.hidden = true;
     feedback('', '');
   }
 
-  // 좌석 라운드 설정: q(0~1)가 클수록 빈 좌석이 많고 오래 남는다
-  const seatRounds = (q: number) => BASE_ROUNDS.map((r) => ({
-    n: Math.max(2, r.n + Math.round(q * 2) - 1),
-    life: Math.round(r.life * (0.75 + 0.5 * q)),
-  }));
-  async function playSeats(q: number) {
-    seatsEl.hidden = false;
-    const rounds = seatRounds(q);
-    for (let i = 0; i < rounds.length; i++) await playSeatRound(i, rounds[i]);
-    seatsEl.hidden = true;
-  }
-  const avgOf = (a: number[]) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
-
-  // 단계는 주소의 해시(#stage=)에 적는다. 쿼리(?stage=)로 적으면 복사·공유된 주소를 구글이 따로 크롤링한다.
-  // 예전 쿼리 주소로 들어오면 해시로 옮긴다.
+  // 단계는 주소의 해시(#stage=)에 적는다. 쿼리(?stage=)는 구글이 따로 크롤링한다(2026-11-21). 예전 쿼리 주소는 해시로 옮긴다.
   function setStageInUrl(stage: string | null) {
     const url = new URL(location.href);
     url.searchParams.delete('stage');
@@ -1307,141 +1700,118 @@ const jsonLd = [
     if (running) return;
     running = true;
     mode = m;
-    // 단계 연습은 주소에 남겨 둔다(새로고침·공유하면 같은 단계로 열림)
     setStageInUrl(m === 'full' ? null : m);
     $('start-screen').hidden = true;
     $('game-area').hidden = false;
-    $('hud-score').hidden = m === 'zone'; // 구역 단계는 점수 없이 반응시간만 잰다
+    $('hud-score').hidden = m === 'btn' || m === 'captcha';
     bestEl.parentElement!.hidden = m !== 'full';
-    $('game-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
     resetRun();
+    siteEl.hidden = false;
+    showView('v-product');
+    siteEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     startBtn.disabled = true;
 
-    if (m === 'full') await finishFull();
-    else await finishStage(m);
-
+    if (m === 'full') { await runFull(); finishFull(); }
+    else {
+      if (m === 'btn') await runBtn();
+      else if (m === 'captcha') await runCaptcha();
+      else if (m === 'seat') await runSeat();
+      else await runCancel();
+      finishStage(m);
+    }
+    await sleep(m === 'full' ? 1200 : 300);
+    siteEl.hidden = true;
     result.hidden = false;
     showGo();
     countPlay(m);
     stageEl.textContent = '끝';
-    msg.textContent = '끝! 아래 시도 기록과 팁을 확인하세요';
-    feedback('', '');
+    msg.textContent = '';
     $('g-retry').textContent = m === 'full' ? '▶ 다시 도전 (Enter)' : `▶ ${MODE_NAMES[m]} 다시 (Enter)`;
     $('g-full').hidden = m === 'full';
-    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     startBtn.disabled = false;
     running = false;
   }
 
-  async function finishFull() {
-    const { q: q0, pos } = await playSite();
-    const dq = await playZones();
-    await playSeats(Math.max(0, Math.min(1, q0 + dq)));
+  const shareUrl = (stage?: string) => {
+    const hp = new URLSearchParams();
+    if (stage) hp.set('stage', stage);
+    if (target) hp.set('event', target.id);
+    const h = hp.toString();
+    return `${location.origin}/practice/${h ? `#${h}` : ''}`;
+  };
 
-    const got = stats.seatRt.length;
-    const seatAvg = avgOf(stats.seatRt);
+  function finishFull() {
     const btnAvg = stats.btnMs.length ? avgOf(stats.btnMs) : -1;
-    const zoneAvg = avgOf(stats.zoneRt);
     const best = getBest();
     const isBest = score > best;
     if (isBest) setBest(score);
     renderBest();
     const grade = gradeFor(score);
-    setReact(score >= 10000 ? 'good' : score >= 3500 ? 'ok' : 'slow');
+    setReact(score >= 7500 ? 'good' : score >= 3000 ? 'ok' : 'slow');
     $('g-grade').textContent = grade;
-    $('g-detail').textContent =
-      `대기 ${pos.toLocaleString()}번째 · 예매 버튼 평균 ${btnAvg >= 0 ? btnAvg + 'ms' : '놓침'}` +
-      ` · 구역 평균 ${zoneAvg}ms${stats.zoneMiss ? ` (오클릭 ${stats.zoneMiss})` : ''}` +
-      ` · 좌석 ${stats.seatTotal}개 중 ${got}개 · 점수 ${score}점${isBest ? ' · 최고 기록!' : ''}`;
-    renderTips(btnAvg, seatAvg);
-    resultText = `직관냥 ${target ? target.name + ' ' : platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습 ${grade} · 대기 ${pos.toLocaleString()}번째 · 예매 버튼 ${btnAvg >= 0 ? btnAvg + 'ms' : '놓침'} · 좌석 ${got}/${stats.seatTotal} · ${score}점\n나도 해보기 ${location.origin}/practice/${target ? `#event=${target.id}` : ''}`;
+    const g = stats.secureGrade[0];
+    const parts = [
+      `예매하기 ${btnAvg >= 0 ? sec(btnAvg) : '놓침'}`,
+      `대기 ${stats.queuePos.toLocaleString()}번째`,
+      stats.capMs.length ? `보안문자 ${sec(stats.capMs[0])}` : '',
+      g ? `${G(g).name} 확보 (오픈 후 ${sec(stats.fromOpenMs)})` : '좌석 못 잡음',
+      stats.taken ? `이미 선택된 좌석 ${stats.taken}번` : '',
+      `${score}점${isBest ? ' · 최고 기록!' : ''}`,
+    ].filter(Boolean);
+    $('g-detail').textContent = parts.join(' · ');
+    renderTips();
+    resultText = `직관냥 ${target ? target.name + ' ' : platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습 ${grade} · ${g ? `${G(g).name} 오픈 후 ${sec(stats.fromOpenMs)}` : '좌석 못 잡음'} · ${score}점\n나도 해보기 ${shareUrl()}`;
     const runs = addRun(score);
     renderRuns();
     $('g-history').textContent = historyLine(runs);
     $('g-history').hidden = false;
-    const fullBody: Record<string, unknown> = { score, got, avg: seatAvg, btn: btnAvg };
+    const body: Record<string, unknown> = { score, grade: g ?? '', secure: g ? stats.fromOpenMs : 0, btn: btnAvg };
     if (challenge && new Date(challenge.at).getTime() > Date.now()) {
       const dev = deviceId();
-      if (dev) { fullBody.challenge = challenge.id; fullBody.device = dev; }
+      if (dev) { body.challenge = challenge.id; body.device = dev; }
     }
-    submitRank(fullBody);
+    void submitRank(body);
   }
 
-  // 한 단계만 연습: 그 단계의 기록(value)으로 단계별 순위를 매긴다
-  async function finishStage(m: Exclude<Mode, 'full'>) {
+  function finishStage(m: Exclude<Mode, 'full'>) {
     let value = 0;
     let grade = '';
     let detail = '';
     const body: Record<string, unknown> = { stage: m };
     if (m === 'btn') {
-      const { pos, avg } = await playSite();
-      value = Math.min(6000, Math.round(avg)); // 놓침 1500ms, 일찍 누름 +150ms가 반영된 평균
+      const eff = [...stats.btnMs, ...Array(stats.btnMissed).fill(8000)];
+      value = Math.min(20000, Math.round(avgOf(eff) + stats.btnEarly * 300));
       const j = judgeBtn(value);
       setReact(toneOf(j.tone));
-      grade = `예매 버튼 ${value}ms · ${j.label}`;
-      detail = `3번 중 ${stats.btnMs.length}번 성공` +
-        (stats.btnMissed ? ` · 놓침 ${stats.btnMissed}번` : '') +
-        (stats.btnEarly ? ` · 일찍 누름 ${stats.btnEarly}번` : '') +
-        ` · 이 반응이면 대기 ${pos.toLocaleString()}번째쯤이에요`;
-    } else if (m === 'zone') {
-      await playZones();
-      value = avgOf(stats.zoneRt) + stats.zoneMiss * ZONE_WRONG_DELAY;
-      const j = judgeZone(value);
+      grade = `예매하기 ${sec(value)} · ${j.label}`;
+      detail = `3번 중 ${stats.btnMs.length}번 성공` + (stats.btnMissed ? ` · 놓침 ${stats.btnMissed}번` : '') + (stats.btnEarly ? ` · 일찍 누름 ${stats.btnEarly}번` : '');
+    } else if (m === 'captcha') {
+      value = Math.min(60000, avgOf(stats.capMs) + stats.capWrong * 3000);
+      const j = judgeCaptcha(value);
       setReact(toneOf(j.tone));
-      grade = `구역 고르기 ${value}ms · ${j.label}`;
-      detail = `평균 ${avgOf(stats.zoneRt)}ms` + (stats.zoneMiss ? ` · 오클릭 ${stats.zoneMiss}번(번당 +${ZONE_WRONG_DELAY}ms)` : ' · 오클릭 없음');
-    } else if (m === 'cancel') {
-      await playCancel();
-      const got = stats.seatRt.length;
-      value = score;
-      body.got = got;
-      body.avg = avgOf(stats.seatRt);
-      grade = `취켓팅 ${got}/${stats.seatTotal}번 · ${score}점`;
-      const rate = got / CANCEL_SEATS;
-      setReact(rate >= 0.75 ? 'good' : rate >= 0.4 ? 'ok' : 'slow');
-      detail = got ? `잡은 취소표 평균 ${avgOf(stats.seatRt)}ms · ${judgeSeat(avgOf(stats.seatRt)).label}` : '이번엔 한 장도 못 잡았어요';
-      if (stats.seatMiss) detail += ` · 헛클릭 ${stats.seatMiss}번`;
+      grade = `보안문자 ${sec(value)} · ${j.label}`;
+      detail = `평균 ${sec(avgOf(stats.capMs))}` + (stats.capWrong ? ` · 틀림 ${stats.capWrong}번(번당 +3초)` : ' · 틀림 없음');
     } else {
-      await playSeats(0.5); // 앞 단계 없이 시작하므로 중간 순번 기준
-      const got = stats.seatRt.length;
+      const got = stats.secureMs.length;
       value = score;
       body.got = got;
-      body.avg = avgOf(stats.seatRt);
-      grade = `빈 좌석 ${got}/${stats.seatTotal}개 · ${score}점`;
-      const rate = stats.seatTotal ? got / stats.seatTotal : 0;
+      body.avg = avgOf(stats.secureMs);
+      const total = m === 'seat' ? 3 : CANCEL_SEATS;
+      grade = `${m === 'seat' ? '좌석' : '취소표'} ${got}/${total} · ${score}점`;
+      const rate = got / total;
       setReact(rate >= 0.75 ? 'good' : rate >= 0.4 ? 'ok' : 'slow');
-      detail = got ? `잡은 좌석 평균 ${avgOf(stats.seatRt)}ms · ${judgeSeat(avgOf(stats.seatRt)).label}` : '이번엔 하나도 못 잡았어요';
-      if (stats.seatMiss) detail += ` · 오클릭 ${stats.seatMiss}번`;
+      detail = got ? `평균 ${sec(avgOf(stats.secureMs))} · ${stats.secureGrade.map((x) => G(x).name).join(', ')}` : '이번엔 한 장도 못 잡았어요';
+      if (stats.taken) detail += ` · 이미 선택된 좌석 ${stats.taken}번`;
     }
     const isBest = setStageBest(m, value);
     renderStageBest();
     $('g-grade').textContent = grade;
     $('g-detail').textContent = detail + (isBest ? ' · 내 최고 기록!' : ` · 내 최고 ${fmtStage(m, getStageBest(m) ?? value)}`);
-    renderTips(stats.btnMs.length ? avgOf(stats.btnMs) : (m === 'btn' ? 9999 : -1), avgOf(stats.seatRt));
-    resultText = `직관냥 ${target ? target.name + ' ' : ''}티켓팅 연습 · ${grade}\n나도 해보기 ${location.origin}/practice/#stage=${m}${target ? `&event=${target.id}` : ''}`;
+    renderTips();
+    resultText = `직관냥 ${target ? target.name + ' ' : ''}티켓팅 연습 · ${grade}\n나도 해보기 ${shareUrl(m)}`;
     body.value = value;
-    submitRank(body);
-  }
-
-  const REACT_LINES: Record<'good' | 'ok' | 'slow', string> = {
-    good: '노을이가 신났어요',
-    ok: '새벽이가 지켜보는 중이에요',
-    slow: '새벽이가 졸고 있어요. 한 번 더 해 볼까요?',
-  };
-  function setReact(tone: 'good' | 'ok' | 'slow') {
-    document.querySelectorAll<HTMLElement>('[data-react]').forEach((el) => { el.hidden = el.dataset.react !== tone; });
-    $('g-react-line').textContent = REACT_LINES[tone];
-  }
-  const toneOf = (t: Tone): 'good' | 'ok' | 'slow' => (t === 'good' ? 'good' : t === 'ok' ? 'ok' : 'slow');
-
-  function renderTips(btnAvg: number, seatAvg: number) {
-    const tipsEl = $('g-tips');
-    tipsEl.innerHTML = '';
-    buildTips(btnAvg, seatAvg).forEach((t) => {
-      const li = document.createElement('li');
-      li.textContent = t;
-      tipsEl.appendChild(li);
-    });
+    void submitRank(body);
   }
 
   function showMenu() {
@@ -1449,6 +1819,7 @@ const jsonLd = [
     result.hidden = true;
     $('game-area').hidden = true;
     logBox.hidden = true;
+    siteEl.hidden = true;
     $('start-screen').hidden = false;
     setStageInUrl(null);
     $('start-screen').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1458,12 +1829,11 @@ const jsonLd = [
   document.querySelectorAll<HTMLButtonElement>('.mode').forEach((b) => {
     b.addEventListener('click', () => start(b.dataset.mode as Mode));
   });
-  // 플래시 게임처럼 Enter/Space로도 바로 시작 (시작 화면 또는 결과 화면이 보일 때만)
+  // Enter/Space로도 시작 (시작 화면 또는 결과 화면이 보일 때만)
   document.addEventListener('keydown', (e) => {
-    // 시작 화면이 보이거나, 한 판이 끝나 결과 화면이 떠 있을 때만 (플레이 중엔 무시)
     if (running || ($('start-screen').hidden && result.hidden)) return;
     if (e.key === 'Enter' || e.key === ' ') {
-      if ((e.target as HTMLElement)?.closest?.('.chip, .mode, summary, a, button, input, textarea, #g-share, #g-share-x, #g-share-img, #g-full, #g-menu')) return;
+      if ((e.target as HTMLElement)?.closest?.('.chip, .mode, summary, a, button, input, textarea, select')) return;
       e.preventDefault();
       start($('start-screen').hidden ? mode : 'full');
     }
@@ -1471,11 +1841,11 @@ const jsonLd = [
   $('g-retry').addEventListener('click', () => start(mode));
   $('g-full').addEventListener('click', () => start('full'));
   $('g-menu').addEventListener('click', showMenu);
-  // /practice/#stage=seat 처럼(예전 ?stage= 주소도 받는다) 들어오면 그 단계를 바로 시작한다
-  // 내부 링크는 해시(#stage=)를 쓴다. 쿼리 주소는 구글이 따로 크롤링해서 2026-11-21에 바꿨다.
+  // /practice/#stage=seat 처럼 들어오면 그 단계를 바로 시작한다. 예전 구역 고르기(zone)는 좌석 잡기로 바뀌었다.
   const startFromUrl = () => {
-    const qStage = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`).get('stage');
-    if (qStage === 'btn' || qStage === 'zone' || qStage === 'seat' || qStage === 'cancel') start(qStage);
+    let s = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`).get('stage');
+    if (s === 'zone') s = 'seat';
+    if (s === 'btn' || s === 'captcha' || s === 'seat' || s === 'cancel') start(s);
   };
   startFromUrl();
   window.addEventListener('hashchange', startFromUrl);
