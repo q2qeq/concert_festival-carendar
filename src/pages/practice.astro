@@ -44,7 +44,7 @@ const targets = events
       name: (e.titleName ?? e.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
       venue: e.venue,
       // 연습 배치도: 그 공연 모형이 있으면 그것, 없으면 공연장 모형
-      vslug: practiceEventVenue(e.id, e.stageLayout?.stage, e.stageLayout?.floor === 'seated')?.slug ?? practiceSlugOf[e.venue] ?? '',
+      vslug: practiceEventVenue(e)?.slug ?? practiceSlugOf[e.venue] ?? '',
       date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
       days: daysOf(e.startDate, e.endDate),
       time: e.facts?.startTime ?? '',
@@ -513,7 +513,7 @@ const jsonLd = [
   .go-link { color: var(--cheese); font-size: 0.88rem; }
   /* ── 모의 예매 사이트(2026-12-18 개편) ──
      예매처 쪽 화면이라 밝은 바탕. 좌석 등급 색은 이 화면 안에서만 쓰는 값(사이트 포인트 색·3D 시야 색과 섞지 않는다). */
-  .site { position: relative; --g1: #7b4fd6; --g2: #2f8fd8; --g3: #2fae7a; --sold: #d7d3cb; }
+  .site { position: relative; --g1: #7b4fd6; --g2: #2f8fd8; --g3: #2fae7a; --g4: #d98a2b; --g5: #c9506e; --sold: #d7d3cb; }
   .sim-steps { display: flex; margin: 0; padding: 0; list-style: none; background: var(--card); overflow-x: auto; }
   .sim-steps[hidden] { display: none; }
   .attempt-no:empty { display: none; }
@@ -552,7 +552,7 @@ const jsonLd = [
   @media (max-width: 640px) {
     .seat-v { grid-template-columns: 1fr; padding: 0.6rem; }
     .seat-map { padding: 0.4rem; }
-    .grade-left { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+    .grade-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.4rem; }
     .grade-left :global(li) { flex-wrap: wrap; border: 0; }
     .seat-picked { min-height: 0; }
   }
@@ -585,6 +585,8 @@ const jsonLd = [
   .grade-left :global(i.g1) { background: var(--g1); }
   .grade-left :global(i.g2) { background: var(--g2); }
   .grade-left :global(i.g3) { background: var(--g3); }
+  .grade-left :global(i.g4) { background: var(--g4); }
+  .grade-left :global(i.g5) { background: var(--g5); }
   .seat-picked { margin: 0 0 0.7rem; font-size: 0.88rem; font-weight: 700; min-height: 2.6em; }
   .seat-r .book { max-width: none; }
   .captcha { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 1rem; background: color-mix(in srgb, var(--card) 70%, transparent); z-index: 2; }
@@ -640,7 +642,7 @@ const jsonLd = [
   /* 전체 배치도 그림 */
   .seat-map { overflow: hidden; }
   .seat-map :global(.amap) { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; transition: transform 0.24s ease-in; }
-  .seat-map :global(.amap.zoom) { transform: scale(3.4); }
+  .seat-map :global(.amap.zone .a-stage text) { display: none; }
   .seat-map :global(.amap .a-stage) { fill: var(--card-2); }
   .seat-map :global(.amap text) { fill: var(--fg); font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
   .seat-map :global(.amap .a-k.t) { fill: var(--muted); font-size: 9px; font-weight: 500; }
@@ -661,9 +663,28 @@ const jsonLd = [
   .book:disabled { background: var(--sold); color: var(--fg); cursor: default; }
   /* 공연장 고르기와 공연장 배치도 */
   .venue-pick { display: block; width: min(100%, 320px); margin: 0 auto 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card-2); color: var(--fg); font: inherit; font-weight: 700; }
-  .seat-map :global(.amap.vm text) { font-size: 11px; }
-  .seat-map :global(.amap.vm .shape) { stroke: var(--fg); stroke-width: 1.2; }
-  .seat-map :global(.amap.vm .a-floor) { fill: none; stroke: var(--sold); stroke-width: 1.5; }
+  .seat-map :global(.amap .shape) { stroke: var(--fg); stroke-width: 1.2; }
+  .seat-map :global(.amap .a-floor) { fill: none; stroke: var(--sold); stroke-width: 1.5; }
+  .seat-map :global(.amap .a-dead) { fill: var(--sold); opacity: 0.5; }
+  .seat-map :global(.amap .g4 .shape) { fill: var(--g4); }
+  .seat-map :global(.amap .g5 .shape) { fill: var(--g5); }
+  .seat-map :global(.amap.moving) { pointer-events: none; }
+  /* 구역을 확대한 모습: 고른 구역은 바탕만, 옆 구역은 흐리게, 좌석은 원 */
+  .seat-map :global(.amap.zone .shape) { stroke-width: calc(var(--sw) * 1.2); }
+  .seat-map :global(.amap.zone .a-floor) { stroke-width: calc(var(--sw) * 1.5); }
+  .seat-map :global(.amap.zone .cur .shape) { fill: color-mix(in srgb, var(--sold) 35%, var(--fg)); stroke: var(--sold); }
+  .seat-map :global(.amap.zone .near) { opacity: 0.35; }
+  .seat-map :global(.amap .dot) { cursor: pointer; stroke: transparent; stroke-width: calc(var(--sw) * 2); }
+  .seat-map :global(.amap .dot.g1) { fill: var(--g1); }
+  .seat-map :global(.amap .dot.g2) { fill: var(--g2); }
+  .seat-map :global(.amap .dot.g3) { fill: var(--g3); }
+  .seat-map :global(.amap .dot.g4) { fill: var(--g4); }
+  .seat-map :global(.amap .dot.g5) { fill: var(--g5); }
+  .seat-map :global(.amap .dot.sold) { fill: var(--sold); cursor: default; }
+  .seat-map :global(.amap .dot), .seat-map :global(.amap .dot.pick), .seat-map :global(.amap .dot:focus) { outline: none; }
+  .seat-map :global(.amap .dot:focus-visible) { stroke: var(--card-2); }
+  .seat-map :global(.amap .dot.pick) { stroke: var(--card); stroke-width: calc(var(--sw) * 2.4); }
+  .seat-map :global(.amap .blk:focus:not(:focus-visible)) { outline: none; }
 </style>
 
 <script>
@@ -744,16 +765,49 @@ const jsonLd = [
     { id: 'S', name: 'S석', price: 121000, mean: 22000, keep: 0.12, cls: 'g3', pts: 3600 },
   ];
   const G = (id: string) => GRADES.find((g) => g.id === id)!;
-  type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string; d?: string; x?: number; y?: number };
-  const BASE_ZONES: Zone[] = [
-    ...['A', 'B', 'C', 'D'].map((n) => ({ id: `F${n}`, name: `${n}구역`, grade: G('VIP'), rows: 10, cols: 12, tier: '플로어' })),
-    ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `1${String(n).padStart(2, '0')}`, name: `${100 + n}구역`, grade: G('R'), rows: 8, cols: 12, tier: '1층' })),
-    ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `2${String(n).padStart(2, '0')}`, name: `${200 + n}구역`, grade: G('S'), rows: 8, cols: 12, tier: '2층' })),
-  ];
-  // 고른 공연장의 배치도(없으면 연습 아레나). 구역 모양은 3D 시야 모형, 좌석 수는 연습용으로 줄인 값
-  type VenueMap = { slug: string; name: string; box: number[]; fs: number; floor: string; stage: string; zones: { id: string; name: string; tier: string; grade: string; rows: number; cols: number; d: string; x: number; y: number }[] };
-  let ZONES: Zone[] = BASE_ZONES;
-  let venueMap: VenueMap | null = null;
+  type Pt = number[];
+  // fr·bk: 구역의 앞(무대 쪽)·뒤 가장자리. 좌석은 이 둘 사이에 놓인다
+  type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string; fr: Pt[]; bk: Pt[]; x: number; y: number };
+  type VenueMap = { slug: string; name: string; box: number[]; floor: string; stage: string; dead: string[]; zones: (Omit<Zone, 'grade'> & { grade: string; gn?: string; gp?: number; gi?: number })[] };
+  // 연습 아레나: 무대를 위에 두고 플로어 4구역, 그 둘레로 1층·2층이 말굽 모양으로 감싼다
+  const BASE_MAP: VenueMap = (() => {
+    const cx = 200, cy = 112;
+    const pt = (r: number, a: number): Pt => [+(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1), +(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)];
+    const zones: VenueMap['zones'] = [];
+    ['A', 'B', 'C', 'D'].forEach((n, i) => {
+      const x = 131 + (i % 2) * 70, y = 78 + Math.floor(i / 2) * 46;
+      zones.push({ id: `F${n}`, name: `${n}구역`, grade: 'VIP', rows: 10, cols: 12, tier: '플로어', fr: [[x, y], [x + 68, y]], bk: [[x, y + 44], [x + 68, y + 44]], x: x + 34, y: y + 22 });
+    });
+    const ring = (tier: string, grade: string, base: number, r1: number, r2: number, a0: number, a1: number) => {
+      const step = (a1 - a0) / 6;
+      for (let i = 0; i < 6; i++) {
+        const s0 = a1 - (i + 1) * step + 0.8, s1 = a1 - i * step - 0.8;
+        const arc = (r: number) => Array.from({ length: 7 }, (_, k) => pt(r, s1 - ((s1 - s0) * k) / 6)); // 왼쪽에서 오른쪽으로
+        const m = pt((r1 + r2) / 2, (s0 + s1) / 2);
+        zones.push({ id: String(base + i + 1), name: `${base + i + 1}구역`, grade, rows: 8, cols: 12, tier, fr: arc(r1), bk: arc(r2), x: m[0], y: m[1] });
+      }
+    };
+    ring('1층', 'R', 100, 122, 160, 12, 168);
+    ring('2층', 'S', 200, 168, 206, 4, 176);
+    return { slug: '', name: '연습 아레나', box: [-14, 22, 428, 302], floor: '', dead: [], stage: '<rect x="140" y="34" width="120" height="30" rx="3"/><text class="a-k" x="200" y="49">무대</text>', zones };
+  })();
+  // 고른 공연장의 배치도(없으면 연습 아레나). 구역 모양은 3D 시야 모형, 좌석 수는 연습용으로 줄인 값.
+  // 그 공연의 등급 구역이 데이터에 있으면 등급 이름·가격도 그 공연 것으로 바뀐다(점수 단계는 가격 순위로 VIP·R·S에 맞춘다)
+  const GRADE_CLS = ['g1', 'g2', 'g3', 'g4', 'g5'];
+  function zonesOf(v: VenueMap): Zone[] {
+    const made = new Map<string, Grade>();
+    return v.zones.map((z) => {
+      let g = G(z.grade);
+      if (z.gn !== undefined) {
+        const key = `${z.gi}`;
+        if (!made.has(key)) made.set(key, { ...g, name: z.gn, price: z.gp ?? 0, cls: GRADE_CLS[Math.min(z.gi ?? 0, 4)] });
+        g = made.get(key)!;
+      }
+      return { ...z, grade: g };
+    });
+  }
+  let venueMap: VenueMap = BASE_MAP;
+  let ZONES: Zone[] = zonesOf(BASE_MAP);
   let venueSeq = 0;
   async function loadVenue(slug: string) {
     const seq = ++venueSeq;
@@ -762,8 +816,8 @@ const jsonLd = [
       try { const r = await fetch(`/practice-venues/${slug}.json`); if (r.ok) v = await r.json(); } catch { /* 못 불러오면 연습 아레나 */ }
     }
     if (seq !== venueSeq) return;
-    venueMap = v;
-    ZONES = v ? v.zones.map((z) => ({ ...z, grade: G(z.grade) })) : BASE_ZONES;
+    venueMap = v ?? BASE_MAP;
+    ZONES = zonesOf(venueMap);
   }
   type Seat = { zone: Zone; r: number; c: number; freeFrom: number; takeAt: number };
 
@@ -909,6 +963,7 @@ const jsonLd = [
     taken: 0,                   // "이미 선택된 좌석" 알림 횟수
     secureMs: [] as number[],   // 좌석 화면(또는 취소표가 풀린 순간)부터 좌석을 잡을 때까지
     secureGrade: [] as string[],
+    secureName: [] as string[],
     seatFail: 0,
     seatTotal: 0,
     fromOpenMs: 0,              // 전체 도전: 오픈부터 좌석을 잡을 때까지
@@ -1310,7 +1365,7 @@ const jsonLd = [
   let snapshot = new Set<Seat>();
   const seatName = (s: Seat) => `${s.zone.grade.name} ${s.zone.tier} ${s.zone.name} ${s.r + 1}열 ${s.c + 1}번`;
   function renderGradeLeft(t = simNow()) {
-    $('grade-left').innerHTML = GRADES.filter((g) => ZONES.some((z) => z.grade === g)).map((g) => {
+    $('grade-left').innerHTML = [...new Set(ZONES.map((z) => z.grade))].sort((a, b) => a.cls.localeCompare(b.cls) || b.price - a.price).map((g) => {
       const n = seatsAll.filter((s) => s.zone.grade === g && isFree(s, t)).length;
       return `<li><i class="${g.cls}"></i>${g.name}<b>${n ? `${n}석` : '매진'}</b></li>`;
     }).join('');
@@ -1318,76 +1373,109 @@ const jsonLd = [
   function renderPicked() {
     $('seat-picked').textContent = picked ? seatName(picked) : '-';
   }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dist2 = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const mix = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // 꺾은선 위 u(0~1) 지점
+  function polyAt(pts: Pt[], u: number): Pt {
+    const seg: number[] = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) { const d = dist2(pts[i - 1], pts[i]); seg.push(d); total += d; }
+    let want = clamp01(u) * total;
+    for (let i = 0; i < seg.length; i++) {
+      if (want <= seg[i] || i === seg.length - 1) return mix(pts[i], pts[i + 1], seg[i] ? Math.min(1, want / seg[i]) : 0);
+      want -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+  const lenOf = (pts: Pt[]) => pts.slice(1).reduce((a, p, i) => a + dist2(pts[i], p), 0);
+  const zonePath = (z: Zone) => 'M' + [...z.fr, ...[...z.bk].reverse()].map((p) => `${p[0]} ${p[1]}`).join('L') + 'Z';
+  const zoneLabel = (z: Zone) => z.name.replace(/구역$/, '');
+  const seatXY = (z: Zone, r: number, c: number) => mix(polyAt(z.fr, (c + 0.5) / z.cols), polyAt(z.bk, (c + 0.5) / z.cols), (r + 0.5) / z.rows);
+  const seatR = (z: Zone) => 0.4 * Math.min((lenOf(z.fr) + lenOf(z.bk)) / 2 / z.cols, dist2(polyAt(z.fr, 0.5), polyAt(z.bk, 0.5)) / z.rows);
+  // 구역을 확대해 볼 모습: 구역 앞 가장자리(무대 쪽)가 위에 가로로 오게 돌리고, 둘레에 여유를 두고,
+  // 전체 배치도와 같은 가로세로 비율로 잡는다(확대해도 칸 높이가 안 바뀌게). 비스듬한 구역도 좌석이 누를 만한 크기가 된다.
+  function zoneView(z: Zone): { deg: number; cx: number; cy: number; box: number[] } {
+    const pts = [...z.fr, ...z.bk];
+    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    const a0 = z.fr[0], a1 = z.fr[z.fr.length - 1];
+    let deg = -Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 180 / Math.PI;
+    const turn = (p: Pt, d: number): Pt => {
+      const r = d * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), x = p[0] - cx, y = p[1] - cy;
+      return [cx + x * c - y * sn, cy + x * sn + y * c];
+    };
+    if (turn(polyAt(z.bk, 0.5), deg)[1] < turn(polyAt(z.fr, 0.5), deg)[1]) deg += 180; // 뒤 가장자리가 위로 갔으면 뒤집는다
+    deg = ((deg + 540) % 360) - 180;
+    if (Math.abs(deg) < 8) deg = 0;
+    const rp = pts.map((p) => turn(p, deg));
+    const x0 = Math.min(...rp.map((p) => p[0])), x1 = Math.max(...rp.map((p) => p[0]));
+    const y0 = Math.min(...rp.map((p) => p[1])), y1 = Math.max(...rp.map((p) => p[1]));
+    const ar = venueMap.box[2] / venueMap.box[3];
+    let w = (x1 - x0) * 1.16, h = (y1 - y0) * 1.16;
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    return { deg, cx, cy, box: [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h] };
+  }
+  const mapBase = () => `<g class="a-floor">${venueMap.floor}</g><g class="a-stage">${venueMap.stage}</g>${venueMap.dead.map((d) => `<path class="a-dead" d="${d}"/>`).join('')}`;
   function renderOverview() {
     curZone = null;
     const t = simNow();
     $('seat-where').textContent = '전체 배치도';
     ($('seat-back') as HTMLButtonElement).hidden = true;
-    if (venueMap) {
-      const v = venueMap;
-      const gs = ZONES.map((z) => {
-        const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
-        return `<g class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}"><path class="shape" d="${z.d}"/><text x="${z.x}" y="${z.y}">${z.name.replace(/구역$/, '')}</text></g>`;
-      }).join('');
-      seatMap.innerHTML = `<svg class="amap vm" viewBox="${v.box.join(' ')}" role="group" aria-label="${v.name} 배치도"><g class="a-floor">${v.floor}</g><g class="a-stage">${v.stage}</g>${gs}</svg>`;
-      renderGradeLeft(t);
-      return;
-    }
-    // 무대를 위에 두고 플로어 4구역, 그 둘레로 1층·2층이 말굽 모양으로 감싼다
-    const cx = 200, cy = 112;
-    const pt = (r: number, a: number) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
-    const zoneG = (z: Zone, shape: string, lx: number, ly: number) => {
+    const gs = ZONES.map((z) => {
       const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
-      const label = z.id.startsWith('F') ? z.id.slice(1) : z.id;
-      return `<g class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}">${shape}<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${label}</text></g>`;
-    };
-    const ring = (tier: string, r1: number, r2: number, a0: number, a1: number) => {
-      const zs = ZONES.filter((z) => z.tier === tier);
-      const step = (a1 - a0) / zs.length;
-      return zs.map((z, i) => {
-        const s0 = a1 - (i + 1) * step + 0.8, s1 = a1 - i * step - 0.8, mid = (s0 + s1) / 2, rm = (r1 + r2) / 2;
-        const d = `M${pt(r1, s0)}A${r1} ${r1} 0 0 1 ${pt(r1, s1)}L${pt(r2, s1)}A${r2} ${r2} 0 0 0 ${pt(r2, s0)}Z`;
-        return zoneG(z, `<path class="shape" d="${d}"/>`, cx + rm * Math.cos(mid * Math.PI / 180), cy + rm * Math.sin(mid * Math.PI / 180));
-      }).join('');
-    };
-    const floor = ZONES.filter((z) => z.tier === '플로어').map((z, i) => {
-      const x = 131 + (i % 2) * 70, y = 78 + Math.floor(i / 2) * 46;
-      return zoneG(z, `<rect class="shape" x="${x}" y="${y}" width="68" height="44" rx="3"/>`, x + 34, y + 22);
+      return `<g class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}"><path class="shape" d="${zonePath(z)}"/><text x="${z.x}" y="${z.y}">${zoneLabel(z)}</text></g>`;
     }).join('');
-    seatMap.innerHTML = `<svg class="amap" viewBox="-14 22 428 302" role="group" aria-label="전체 배치도">
-      <rect class="a-stage" x="140" y="34" width="120" height="30" rx="3"/><text class="a-k" x="200" y="49">무대</text>
-      ${floor}${ring('1층', 122, 160, 12, 168)}${ring('2층', 168, 206, 4, 176)}
-      <text class="a-k t" x="200" y="187">플로어</text><text class="a-k t" x="56" y="100">1층</text><text class="a-k t" x="14" y="92">2층</text>
-    </svg>`;
+    seatMap.innerHTML = `<svg class="amap" viewBox="${venueMap.box.join(' ')}" role="group" aria-label="${venueMap.name} 배치도"><g class="rot">${mapBase()}${gs}</g></svg>`;
     renderGradeLeft(t);
   }
-  // 구역 좌석도를 지금 모습으로 그린다(불러오는 시간 없이). 자동 갱신과 선점 뒤에 쓴다.
+  // 구역 좌석을 지금 모습으로 그린다(불러오는 시간 없이). 자동 갱신과 선점 뒤에 쓴다.
+  // 전체 배치도를 그 구역으로 확대한 모습이라 옆 구역도 같이 보이고, 옆 구역을 누르면 그 구역으로 옮겨 간다.
   function drawZone(z: Zone) {
     curZone = z;
     const t = simNow();
     snapshot = new Set(seatsAll.filter((s) => s.zone === z && isFree(s, t)));
     $('seat-where').textContent = `${z.tier} ${z.name} · ${z.grade.name}`;
     ($('seat-back') as HTMLButtonElement).hidden = false;
-    let html = `<div class="stage-bar">무대 방향</div><div class="dots" style="--c:${z.cols}">`;
-    for (let r = 0; r < z.rows; r++) {
-      html += `<span class="row-k">${r + 1}</span>`;
-      for (let c = 0; c < z.cols; c++) {
-        const s = seatsAll.find((x) => x.zone === z && x.r === r && x.c === c)!;
-        const mine = s === picked;
-        const free = mine || snapshot.has(s);
-        html += `<button type="button" class="dot ${free ? z.grade.cls : 'sold'}${mine ? ' pick' : ''}" data-r="${r}" data-c="${c}"${free ? '' : ' disabled'} aria-label="${r + 1}열 ${c + 1}번${free ? '' : ' 판매됨'}"></button>`;
-      }
+    const { deg, cx, cy, box } = zoneView(z);
+    const k = (box[2] / venueMap.box[2]).toFixed(3); // 글자는 전체 배치도에서와 같은 크기로 보이게 줄인다
+    const near = ZONES.map((o) => o === z
+      ? `<g class="cur"><path class="shape" d="${zonePath(o)}"/></g>`
+      : `<g class="blk near ${o.grade.cls}" data-zone="${o.id}" role="button" tabindex="0" aria-label="${o.tier} ${o.name}"><path class="shape" d="${zonePath(o)}"/><text transform="translate(${o.x} ${o.y}) rotate(${(-deg).toFixed(1)}) scale(${k})">${zoneLabel(o)}</text></g>`).join('');
+    const r = seatR(z).toFixed(2);
+    let dots = '';
+    for (const s of seatsAll) {
+      if (s.zone !== z) continue;
+      const mine = s === picked;
+      const free = mine || snapshot.has(s);
+      const [x, y] = seatXY(z, s.r, s.c);
+      dots += `<circle class="dot ${free ? z.grade.cls : 'sold'}${mine ? ' pick' : ''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" data-r="${s.r}" data-c="${s.c}"${free ? ` tabindex="0" role="button" aria-label="${s.r + 1}열 ${s.c + 1}번"` : ''}/>`;
     }
-    seatMap.innerHTML = html + '</div>';
+    seatMap.innerHTML = `<svg class="amap zone" viewBox="${box.map((n) => n.toFixed(2)).join(' ')}" style="--sw:${(box[2] / 300).toFixed(3)}" role="group" aria-label="${z.tier} ${z.name} 좌석"><g class="rot" transform="rotate(${deg.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})">${mapBase()}${near}${dots}</g></svg>`;
     renderGradeLeft(t);
   }
+  // 구역 열기: 보고 있던 배치도가 그 구역으로 확대된 뒤(그 시간이 불러오는 시간) 좌석이 보인다
   async function openZone(z: Zone, quick = false) {
-    seatMap.innerHTML = '<p class="map-load">좌석 정보를 불러오는 중</p>';
-    await sleep(quick ? 150 : 250 + Math.random() * 350);
+    const svg = seatMap.querySelector<SVGSVGElement>('svg.amap');
+    const wait = quick ? 150 : 250 + Math.random() * 350;
+    const rot = svg?.querySelector<SVGGElement>('g.rot');
+    if (svg && rot && !still && !svg.classList.contains('zone')) {
+      const b = svg.viewBox.baseVal, from = [b.x, b.y, b.width, b.height], v = zoneView(z);
+      svg.classList.add('moving');
+      const t0 = performance.now();
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          const p = clamp01((performance.now() - t0) / wait), e = 1 - (1 - p) ** 3;
+          svg.setAttribute('viewBox', from.map((n, i) => (n + (v.box[i] - n) * e).toFixed(2)).join(' '));
+          rot.setAttribute('transform', `rotate(${(v.deg * e).toFixed(1)} ${v.cx.toFixed(1)} ${v.cy.toFixed(1)})`);
+          if (p < 1) requestAnimationFrame(tick); else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+    } else await sleep(wait);
     drawZone(z);
   }
   async function refreshView() {
-    if (curZone) await openZone(curZone); else { seatMap.innerHTML = '<p class="map-load">좌석 정보를 불러오는 중</p>'; await sleep(250 + Math.random() * 300); renderOverview(); }
+    if (curZone) await openZone(curZone); else { seatMap.querySelector('svg.amap')?.classList.add('moving'); await sleep(250 + Math.random() * 300); renderOverview(); }
   }
 
   // 좌석 한 장을 잡을 때까지(또는 시간이 다 될 때까지). 반환: 잡은 좌석과 잡은 순간, 못 잡으면 null
@@ -1417,7 +1505,6 @@ const jsonLd = [
     toast.hidden = !f.seatToast;
     toast.textContent = f.seatToast;
     const toastOff = window.setTimeout(() => { toast.hidden = true; }, 2600);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastLoad = performance.now();
     let heldAt = 0;
     let out: { seat: Seat; at: number } | null = null;
@@ -1449,21 +1536,13 @@ const jsonLd = [
           busy = true;
           toast.hidden = true;
           if (!held) { picked = null; renderPicked(); }
-          // 누른 구역으로 배치도가 확대된 뒤 좌석이 보인다
-          const svg = seatMap.querySelector<SVGSVGElement>('svg.amap');
-          if (svg && !still) {
-            const b = (blk as unknown as SVGGraphicsElement).getBBox(), vb = svg.viewBox.baseVal;
-            svg.style.transformOrigin = `${((b.x + b.width / 2 - vb.x) / vb.width * 100).toFixed(1)}% ${((b.y + b.height / 2 - vb.y) / vb.height * 100).toFixed(1)}%`;
-            svg.classList.add('zoom');
-            await sleep(240);
-          }
           await openZone(ZONES.find((z) => z.id === blk.dataset.zone)!);
           lastLoad = performance.now();
           busy = false;
           return;
         }
-        const dot = el.closest<HTMLButtonElement>('.dot');
-        if (!dot || dot.disabled || !curZone) return;
+        const dot = el.closest<SVGElement>('.dot');
+        if (!dot || dot.classList.contains('sold') || !curZone) return;
         const s = seatsAll.find((x) => x.zone === curZone && x.r === Number(dot.dataset.r) && x.c === Number(dot.dataset.c))!;
         if (capPending && f.laterBlocks === 'seat') { busy = true; await ensureCaptcha(); busy = false; return; }
         if (f.holdOnClick) {
@@ -1492,7 +1571,7 @@ const jsonLd = [
         renderPicked();
       };
       seatMap.onkeydown = (e) => {
-        const g = (e.target as HTMLElement).closest<HTMLElement>('g.blk');
+        const g = (e.target as HTMLElement).closest<HTMLElement>('g.blk, .dot');
         if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
       };
       shDate.onchange = async () => { if (busy) return; busy = true; if (!held) { picked = null; renderPicked(); } await refreshView(); lastLoad = performance.now(); busy = false; };
@@ -1564,7 +1643,7 @@ const jsonLd = [
       const next = last ? '결제하기' : '다음단계';
       const kind = f.ck[k];
       if (kind === 'price') {
-        await step(idx, `<table class="ck-t"><tr><th>등급</th><th>가격</th><th>매수</th></tr><tr><td>${g.name}</td><td>${won(g.price)}</td><td><select id="ck-qty" aria-label="매수"><option value="0">0매</option><option value="1">1매</option></select></td></tr></table>`,
+        await step(idx, `<table class="ck-t"><tr><th>등급</th><th>가격</th><th>매수</th></tr><tr><td>${g.name}</td><td>${g.price ? won(g.price) : '-'}</td><td><select id="ck-qty" aria-label="매수"><option value="0">0매</option><option value="1">1매</option></select></td></tr></table>`,
           () => (($('ck-qty') as HTMLSelectElement).value === '1' ? null : '매수를 선택해 주세요.'), next);
       } else if (kind === 'get') {
         const withAgree = f.agreeIn === 'get';
@@ -1622,7 +1701,7 @@ const jsonLd = [
     if (got) {
       const ms = Math.round(got.at - t0);
       stats.secureMs.push(ms);
-      stats.secureGrade.push(got.seat.zone.grade.id);
+      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
       stats.fromOpenMs = Math.round(got.at - openPerf);
       logSecure('좌석', ms, got.seat, takenBefore);
       stageEl.textContent = '가격·결제';
@@ -1667,7 +1746,7 @@ const jsonLd = [
       if (got) {
         const ms = Math.round(got.at - t0);
         stats.secureMs.push(ms);
-        stats.secureGrade.push(got.seat.zone.grade.id);
+        stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
         logSecure(`${i + 1}라운드`, ms, got.seat, takenBefore);
         addScore(Math.round(got.seat.zone.grade.pts / 10 + 400 * clamp01(1 - ms / 15000)));
       } else {
@@ -1705,7 +1784,7 @@ const jsonLd = [
       const rel = releases.find((r) => r.seat === got.seat)!;
       const ms = Math.round(got.at - simT0 - rel.at);
       stats.secureMs.push(ms);
-      stats.secureGrade.push(got.seat.zone.grade.id);
+      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
       logSecure('취소표', ms, got.seat, takenBefore);
       addScore(Math.max(100, Math.round(1000 * (1 - ms / 6000))));
       await sleep(500);
@@ -1875,7 +1954,7 @@ const jsonLd = [
     score = 0;
     stats.btnMs = []; stats.btnMissed = 0; stats.btnEarly = 0; stats.btnDouble = 0;
     stats.queuePos = 0; stats.capMs = []; stats.capWrong = 0; stats.taken = 0;
-    stats.secureMs = []; stats.secureGrade = []; stats.seatFail = 0; stats.seatTotal = 0;
+    stats.secureMs = []; stats.secureGrade = []; stats.secureName = []; stats.seatFail = 0; stats.seatTotal = 0;
     stats.fromOpenMs = 0; stats.checkoutMs = 0; stats.checkoutSlip = 0;
     scoreEl.textContent = '0';
     result.hidden = true;
@@ -2005,7 +2084,7 @@ const jsonLd = [
       grade = `${m === 'seat' ? '좌석' : '취소표'} ${got}/${total} · ${score}점`;
       const rate = got / total;
       setReact(rate >= 0.75 ? 'good' : rate >= 0.4 ? 'ok' : 'slow');
-      detail = got ? `평균 ${sec(avgOf(stats.secureMs))} · ${stats.secureGrade.map((x) => G(x).name).join(', ')}` : '이번엔 한 장도 못 잡았어요';
+      detail = got ? `평균 ${sec(avgOf(stats.secureMs))} · ${stats.secureName.join(', ')}` : '이번엔 한 장도 못 잡았어요';
       if (stats.taken) detail += ` · 이미 선택된 좌석 ${stats.taken}번`;
     }
     const isBest = setStageBest(m, value);

@@ -8,7 +8,7 @@ export const getStaticPaths = () => {
   const today = kstToday();
   const evs = events
     .filter((e) => e.endDate >= today)
-    .map((e) => practiceEventVenue(e.id, e.stageLayout?.stage, e.stageLayout?.floor === 'seated'))
+    .map((e) => practiceEventVenue(e))
     .filter((v) => !!v);
   return [...PRACTICE_VENUES, ...evs].map((v) => ({ params: { slug: v!.slug }, props: { v } }));
 };
