@@ -9,6 +9,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Mascot from '../components/Mascot.astro';
 import { upcomingTicketOpens, upcomingOpenStages, events, kstToday, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
+import { PRACTICE_VENUES, practiceSlugOf } from '../lib/practiceVenue';
+
+// 연습할 공연장: 3D 시야 모형이 있는 지정석 공연장만. 배치도는 고를 때 /practice-venues/<이름>.json 에서 불러온다
+const venueOpts = PRACTICE_VENUES.map((v) => ({ slug: v.slug, name: v.name }));
 
 // 연습을 마친 사람이 바로 이어서 갈 곳: 곧 열리는 티켓 오픈 3건 (2026-11-07 이탈률 개선).
 const nextOpens = upcomingTicketOpens(3);
@@ -39,6 +43,7 @@ const targets = events
       id: e.id,
       name: (e.titleName ?? e.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
       venue: e.venue,
+      vslug: practiceSlugOf[e.venue] ?? '',
       date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
       days: daysOf(e.startDate, e.endDate),
       time: e.facts?.startTime ?? '',
@@ -142,6 +147,10 @@ const jsonLd = [
       <button type="button" class="chip" data-plat="melon" aria-pressed="false">멜론티켓</button>
       <button type="button" class="chip" data-plat="ticketlink" aria-pressed="false">티켓링크</button>
     </div>
+    <select id="venue-pick" class="venue-pick" aria-label="연습할 공연장">
+      <option value="">연습 아레나</option>
+      {venueOpts.map((v) => <option value={v.slug}>{v.name}</option>)}
+    </select>
     <button id="g-start" type="button" class="start-btn">▶ 전체 도전</button>
     <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b><span id="start-runs"></span> · Enter 키로도 시작해요</div>
     <div id="challenge" class="challenge" hidden>
@@ -649,6 +658,11 @@ const jsonLd = [
   .cap-s[hidden] { display: none; }
   .captcha.full .cap-row input::placeholder { font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
   .book:disabled { background: var(--sold); color: var(--fg); cursor: default; }
+  /* 공연장 고르기와 공연장 배치도 */
+  .venue-pick { display: block; width: min(100%, 320px); margin: 0 auto 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card-2); color: var(--fg); font: inherit; font-weight: 700; }
+  .seat-map :global(.amap.vm text) { font-size: 11px; }
+  .seat-map :global(.amap.vm .shape) { stroke: var(--fg); stroke-width: 1.2; }
+  .seat-map :global(.amap.vm .a-floor) { fill: none; stroke: var(--sold); stroke-width: 1.5; }
 </style>
 
 <script>
@@ -729,12 +743,27 @@ const jsonLd = [
     { id: 'S', name: 'S석', price: 121000, mean: 22000, keep: 0.12, cls: 'g3', pts: 3600 },
   ];
   const G = (id: string) => GRADES.find((g) => g.id === id)!;
-  type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string };
-  const ZONES: Zone[] = [
+  type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string; d?: string; x?: number; y?: number };
+  const BASE_ZONES: Zone[] = [
     ...['A', 'B', 'C', 'D'].map((n) => ({ id: `F${n}`, name: `${n}구역`, grade: G('VIP'), rows: 10, cols: 12, tier: '플로어' })),
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `1${String(n).padStart(2, '0')}`, name: `${100 + n}구역`, grade: G('R'), rows: 8, cols: 12, tier: '1층' })),
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `2${String(n).padStart(2, '0')}`, name: `${200 + n}구역`, grade: G('S'), rows: 8, cols: 12, tier: '2층' })),
   ];
+  // 고른 공연장의 배치도(없으면 연습 아레나). 구역 모양은 3D 시야 모형, 좌석 수는 연습용으로 줄인 값
+  type VenueMap = { slug: string; name: string; box: number[]; fs: number; floor: string; stage: string; zones: { id: string; name: string; tier: string; grade: string; rows: number; cols: number; d: string; x: number; y: number }[] };
+  let ZONES: Zone[] = BASE_ZONES;
+  let venueMap: VenueMap | null = null;
+  let venueSeq = 0;
+  async function loadVenue(slug: string) {
+    const seq = ++venueSeq;
+    let v: VenueMap | null = null;
+    if (slug) {
+      try { const r = await fetch(`/practice-venues/${slug}.json`); if (r.ok) v = await r.json(); } catch { /* 못 불러오면 연습 아레나 */ }
+    }
+    if (seq !== venueSeq) return;
+    venueMap = v;
+    ZONES = v ? v.zones.map((z) => ({ ...z, grade: G(z.grade) })) : BASE_ZONES;
+  }
   type Seat = { zone: Zone; r: number; c: number; freeFrom: number; takeAt: number };
 
   const $ = (id: string) => document.getElementById(id)!;
@@ -915,6 +944,15 @@ const jsonLd = [
     setImg($('site-poster') as HTMLImageElement, t?.poster ?? '');
     $('site-title').textContent = t ? t.name : '직관냥 연습 콘서트 LIVE';
     $('site-sub').textContent = t ? `${t.venue} · ${t.date}` : '연습 아레나 · 전석 지정석';
+    // 공연장: 이 공연의 공연장 배치도가 있으면 그것으로, 없으면 연습 아레나. 시작 화면에서 바꿀 수 있다
+    const vp = $('venue-pick') as HTMLSelectElement;
+    vp.value = t?.vslug ?? '';
+    void loadVenue(vp.value);
+    vp.onchange = () => {
+      void loadVenue(vp.value);
+      const name = vp.value ? vp.selectedOptions[0].textContent : t && !t.vslug ? t.venue : '연습 아레나';
+      $('site-sub').textContent = t ? `${vp.value || !t.vslug ? name : '연습 아레나'} · ${t.date}` : `${name} · 전석 지정석`;
+    };
     // 예매처: 주소의 platform → 이 공연의 예매처 → 이 기기에서 고른 예매처
     let saved: string | null = null;
     try { saved = localStorage.getItem(PLATFORM_KEY); } catch { /* 저장 불가 */ }
@@ -1263,7 +1301,7 @@ const jsonLd = [
   let snapshot = new Set<Seat>();
   const seatName = (s: Seat) => `${s.zone.grade.name} ${s.zone.tier} ${s.zone.name} ${s.r + 1}열 ${s.c + 1}번`;
   function renderGradeLeft(t = simNow()) {
-    $('grade-left').innerHTML = GRADES.map((g) => {
+    $('grade-left').innerHTML = GRADES.filter((g) => ZONES.some((z) => z.grade === g)).map((g) => {
       const n = seatsAll.filter((s) => s.zone.grade === g && isFree(s, t)).length;
       return `<li><i class="${g.cls}"></i>${g.name}<b>${n ? `${n}석` : '매진'}</b></li>`;
     }).join('');
@@ -1276,6 +1314,16 @@ const jsonLd = [
     const t = simNow();
     $('seat-where').textContent = '전체 배치도';
     ($('seat-back') as HTMLButtonElement).hidden = true;
+    if (venueMap) {
+      const v = venueMap;
+      const gs = ZONES.map((z) => {
+        const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
+        return `<g class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}"><path class="shape" d="${z.d}"/><text x="${z.x}" y="${z.y}">${z.name.replace(/구역$/, '')}</text></g>`;
+      }).join('');
+      seatMap.innerHTML = `<svg class="amap vm" viewBox="${v.box.join(' ')}" role="group" aria-label="${v.name} 배치도"><g class="a-floor">${v.floor}</g><g class="a-stage">${v.stage}</g>${gs}</svg>`;
+      renderGradeLeft(t);
+      return;
+    }
     // 무대를 위에 두고 플로어 4구역, 그 둘레로 1층·2층이 말굽 모양으로 감싼다
     const cx = 200, cy = 112;
     const pt = (r: number, a: number) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;

@@ -1,0 +1,125 @@
+// 티켓팅 연습 게임의 공연장 배치도. 3D 시야 모형(src/data/seatmaps/*.json)을 연습용 구역 목록과 그림으로 줄인다.
+// 구역 위치·모양은 모형 그대로, 좌석 수는 연습하기 좋게 줄인다(열 5~12, 한 열 8~14석). 실제 좌석 수와 다르다.
+// 플로어는 모형에 구역이 없어서 무대 앞을 가로 2칸으로 나눠 A, B, C… 구역을 만든다.
+import type { SeatMap, SeatSection, Vec } from './seatGeom';
+import {
+  normalizeSeatMap, rowsOf, sectionPolygon, sectionWidth, stageFrame, floorRun, floorContains,
+  STAGE_W, STAGE_D, CENTER_R, SEAT_W,
+} from './seatGeom';
+
+type Raw = { venue: string; aliases?: string[] };
+const files = import.meta.glob<Raw>('../data/seatmaps/*.json', { eager: true, import: 'default' });
+
+export interface PracticeZone { id: string; name: string; tier: string; grade: 'VIP' | 'R' | 'S'; rows: number; cols: number; d: string; x: number; y: number }
+export interface PracticeVenue { slug: string; name: string; box: [number, number, number, number]; fs: number; floor: string; stage: string; zones: PracticeZone[] }
+
+const f = (n: number) => String(Math.round(n * 10) / 10);
+const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
+
+// K: 그림 배율. 크롬 한국어 설정은 10px보다 작은 글자를 키워 버려서, 어느 공연장이든 그림 폭이 430쯤 되게 키워 글자를 12로 쓴다
+function build(slug: string, raw: Raw, K = 1): PracticeVenue | null {
+  const map = normalizeSeatMap(raw) as SeatMap;
+  if (!map.sections.length) return null; // 전석 스탠딩
+  const dir = map.stageOrder[0];
+  const fr = stageFrame(map, dir);
+  if (!map.noFloor && STAGE_W < 16) return null; // 플로어가 스탠딩인 라이브홀: 좌석 고르기 연습과 맞지 않는다
+  const [cx, cz] = map.center;
+  const rot = fr.center ? 0 : Math.atan2(fr.fwd[0], fr.fwd[1]); // 무대 앞이 화면 아래를 보게
+  const W2S = (p: Vec): Vec => {
+    const x = p[0] - cx, z = p[1] - cz, c = Math.cos(rot), s = Math.sin(rot);
+    return [(x * c - z * s) * K, (x * s + z * c) * K];
+  };
+  const pathOf = (pts: Vec[]) => pts.map((p, i) => { const q = W2S(p); return `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`; }).join('') + 'Z';
+  const shifted = (s: SeatSection): SeatSection => {
+    const d = (s as SeatSection & { mapShift?: Vec }).mapShift;
+    if (!d) return s;
+    const mv = (p: Vec): Vec => [p[0] + d[0], p[1] + d[1]];
+    return { ...s, front: s.front.map(mv), back: s.back.map(mv), mid: mv(s.mid) };
+  };
+
+  const zones: PracticeZone[] = [];
+  const all: Vec[] = [];
+  // 플로어: 무대 앞에서 플로어 끝까지를 가로 2칸으로
+  let hasFloor = false;
+  if (!map.noFloor && !fr.center) {
+    const { s0, s1 } = floorRun(map, dir);
+    const side: Vec = [-fr.fwd[1], fr.fwd[0]];
+    const at = (d: number, w: number): Vec => [fr.pos[0] + fr.fwd[0] * d + side[0] * w, fr.pos[1] + fr.fwd[1] * d + side[1] * w];
+    let hw = 2;
+    while (hw < 60 && floorContains(map, at((s0 + s1) / 2, hw + 0.5), 1) && floorContains(map, at((s0 + s1) / 2, -hw - 0.5), 1)) hw += 0.5;
+    hw = Math.min(hw, STAGE_W / 2 + 6);
+    const depth = s1 - s0;
+    if (depth >= 6 && hw >= 4) {
+      hasFloor = true;
+      const nr = depth > 26 ? 3 : depth > 12 ? 2 : 1;
+      let k = 0;
+      for (let r = 0; r < nr; r++) for (let c = 0; c < 2; c++) {
+        const d0 = s0 + (depth / nr) * r + 0.6, d1 = s0 + (depth / nr) * (r + 1) - 0.6;
+        const w0 = c === 0 ? -hw : 0.6, w1 = c === 0 ? -0.6 : hw;
+        const poly = [at(d0, w0), at(d0, w1), at(d1, w1), at(d1, w0)];
+        const mid = W2S(at((d0 + d1) / 2, (w0 + w1) / 2));
+        const letter = String.fromCharCode(65 + k++);
+        zones.push({ id: `F${letter}`, name: `${letter}구역`, tier: '플로어', grade: 'VIP', rows: 10, cols: 12, d: pathOf(poly), x: +f(mid[0]), y: +f(mid[1]) });
+        all.push(...poly);
+      }
+    }
+  }
+  const tiers = [...new Set(map.sections.map((s) => s.floor))].sort((a, b) => a - b);
+  for (const s0 of map.sections) {
+    const s = shifted(s0);
+    const poly = sectionPolygon(s);
+    const mid = W2S(s.mid);
+    const ti = tiers.indexOf(s.floor);
+    const label = s.name ?? String(s.no);
+    zones.push({
+      id: `S${s.no}`, name: /(석|구역)$/.test(label) ? label : `${label}구역`, tier: `${s.floor}층`,
+      grade: ti === 0 ? (hasFloor ? 'R' : 'VIP') : ti === 1 && !hasFloor ? 'R' : 'S',
+      rows: clamp(rowsOf(map, s), 5, 12), cols: clamp(Math.round(sectionWidth(s) / SEAT_W), 8, 14),
+      d: pathOf(poly), x: +f(mid[0]), y: +f(mid[1]),
+    });
+    all.push(...poly);
+  }
+  // 무대
+  let stage: string;
+  if (fr.center) {
+    const c = W2S(fr.pos);
+    stage = `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(CENTER_R * K)}"/>`;
+    all.push([fr.pos[0] - CENTER_R, fr.pos[1] - CENTER_R], [fr.pos[0] + CENTER_R, fr.pos[1] + CENTER_R]);
+  } else {
+    const c = Math.cos(fr.rotY), sn = Math.sin(fr.rotY);
+    const loc = (x: number, z: number): Vec => [fr.pos[0] + x * c + z * sn, fr.pos[1] - x * sn + z * c];
+    const pts = [loc(-STAGE_W / 2, -STAGE_D / 2), loc(STAGE_W / 2, -STAGE_D / 2), loc(STAGE_W / 2, STAGE_D / 2), loc(-STAGE_W / 2, STAGE_D / 2)];
+    stage = `<path d="${pathOf(pts)}"/>`;
+    all.push(...pts);
+  }
+  const floor = map.noFloor ? '' : map.floor.shape === 'circle'
+    ? (() => { const c = W2S([map.floor.cx ?? 0, map.floor.cz ?? 0]); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f((map.floor as { r: number }).r * K)}"/>`; })()
+    : `<path d="${pathOf((map.floor as { pts: Vec[] }).pts)}"/>`;
+  if (!map.noFloor && map.floor.shape === 'poly') all.push(...map.floor.pts);
+  const sp = all.map(W2S);
+  const x0 = Math.min(...sp.map((p) => p[0])), x1 = Math.max(...sp.map((p) => p[0]));
+  const y0 = Math.min(...sp.map((p) => p[1])), y1 = Math.max(...sp.map((p) => p[1]));
+  if (K === 1) return build(slug, raw, 430 / Math.max(x1 - x0, y1 - y0));
+  const padV = 14;
+  const stageMid = W2S(fr.pos);
+  return {
+    slug, name: raw.venue,
+    box: [+f(x0 - padV), +f(y0 - padV), +f(x1 - x0 + padV * 2), +f(y1 - y0 + padV * 2)],
+    fs: 12,
+    floor, stage: `${stage}<text class="a-k" x="${f(stageMid[0])}" y="${f(stageMid[1])}">무대</text>`,
+    zones,
+  };
+}
+
+export const PRACTICE_VENUES: PracticeVenue[] = Object.entries(files)
+  .map(([path, raw]) => build(path.split('/').pop()!.replace(/\.json$/, ''), raw))
+  .filter((v): v is PracticeVenue => !!v)
+  .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+// 공연장 이름(별칭 포함) → 연습 배치도 주소 이름
+export const practiceSlugOf: Record<string, string> = {};
+for (const [path, raw] of Object.entries(files)) {
+  const slug = path.split('/').pop()!.replace(/\.json$/, '');
+  if (!PRACTICE_VENUES.some((v) => v.slug === slug)) continue;
+  for (const n of [raw.venue, ...(raw.aliases ?? [])]) practiceSlugOf[n] = slug;
+}
