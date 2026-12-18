@@ -9,7 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Mascot from '../components/Mascot.astro';
 import { upcomingTicketOpens, upcomingOpenStages, events, kstToday, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
-import { PRACTICE_VENUES, practiceSlugOf } from '../lib/practiceVenue';
+import { PRACTICE_VENUES, practiceSlugOf, practiceEventVenue } from '../lib/practiceVenue';
 
 // 연습할 공연장: 3D 시야 모형이 있는 지정석 공연장만. 배치도는 고를 때 /practice-venues/<이름>.json 에서 불러온다
 const venueOpts = PRACTICE_VENUES.map((v) => ({ slug: v.slug, name: v.name }));
@@ -43,7 +43,8 @@ const targets = events
       id: e.id,
       name: (e.titleName ?? e.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
       venue: e.venue,
-      vslug: practiceSlugOf[e.venue] ?? '',
+      // 연습 배치도: 그 공연 모형이 있으면 그것, 없으면 공연장 모형
+      vslug: practiceEventVenue(e.id, e.stageLayout?.stage, e.stageLayout?.floor === 'seated')?.slug ?? practiceSlugOf[e.venue] ?? '',
       date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
       days: daysOf(e.startDate, e.endDate),
       time: e.facts?.startTime ?? '',
@@ -151,7 +152,7 @@ const jsonLd = [
       <option value="">연습 아레나</option>
       {venueOpts.map((v) => <option value={v.slug}>{v.name}</option>)}
     </select>
-    <button id="g-start" type="button" class="start-btn">▶ 전체 도전</button>
+    <button id="g-start" type="button" class="start-btn">전체 도전</button>
     <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b><span id="start-runs"></span> · Enter 키로도 시작해요</div>
     <div id="challenge" class="challenge" hidden>
       <p class="ch-title"><a id="ch-link" href="/"></a> 오픈 대비 연습 순위</p>
@@ -381,7 +382,7 @@ const jsonLd = [
   .plat { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1.3rem; }
   .chip { padding: 0.4rem 0.85rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: var(--fg-2); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
   .chip[aria-pressed="true"] { background: #ffd166; color: var(--card); border-color: transparent; }
-  .start-btn { position: relative; z-index: 1; padding: 1rem 3.2rem; border: none; border-radius: 6px; font-size: 1.5rem; font-weight: 900; letter-spacing: 0.04em; color: var(--card); background: var(--pink);cursor: pointer; animation: bob 1.1s ease-in-out infinite; }
+  .start-btn { position: relative; z-index: 1; padding: 1rem 3.2rem; border: none; border-radius: 6px; font-size: 1.5rem; font-weight: 900; letter-spacing: 0.04em; color: var(--ink); background: var(--btn); cursor: pointer; animation: bob 1.1s ease-in-out infinite; }
   .start-btn:active { transform: translateY(4px);animation: none; }
   @keyframes bob { 50% { transform: translateY(-4px); } }
   .challenge { margin: 1rem auto 0; max-width: 30rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line-2); border-radius: 6px; text-align: left; }
@@ -516,10 +517,10 @@ const jsonLd = [
   .sim-steps { display: flex; margin: 0; padding: 0; list-style: none; background: var(--card); overflow-x: auto; }
   .sim-steps[hidden] { display: none; }
   .attempt-no:empty { display: none; }
-  .sim-steps li { flex: 1 0 auto; padding: 0.5rem 0.7rem; font-size: 0.78rem; color: var(--muted); white-space: nowrap; border-right: 1px solid var(--line); }
-  .sim-steps li span { margin-right: 0.3rem; font-variant-numeric: tabular-nums; }
-  .sim-steps li.on { color: var(--ink); background: var(--fg); font-weight: 800; }
-  .sim-steps li.past { color: var(--fg-2); }
+  .sim-steps :global(li) { flex: 1 0 auto; padding: 0.5rem 0.7rem; font-size: 0.78rem; color: var(--muted); white-space: nowrap; border-right: 1px solid var(--line); }
+  .sim-steps :global(li span) { margin-right: 0.3rem; font-variant-numeric: tabular-nums; }
+  .sim-steps :global(li.on) { color: var(--ink); background: var(--fg); font-weight: 800; }
+  .sim-steps :global(li.past) { color: var(--fg-2); }
   .pd-head { display: flex; gap: 1rem; align-items: center; text-align: left; margin-bottom: 1rem; }
   .pd-info { min-width: 0; }
   .pd-head .site-sub { margin-bottom: 0.5rem; }
@@ -628,7 +629,7 @@ const jsonLd = [
   .sh-date { grid-column: 1 / -1; width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--sold); border-radius: 8px; background: transparent; color: var(--card); font: inherit; font-weight: 800; }
   .map-w { position: relative; }
   .site { scroll-margin-top: 5.5rem; }
-  .seat-toast { position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--card); color: var(--fg); font-size: 0.85rem; text-align: left; pointer-events: none; }
+  .seat-toast { position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--card); color: var(--fg); font-size: 0.85rem; text-align: left; pointer-events: none; }
   .seat-toast[hidden] { display: none; }
   .apphead .seat-top { flex-direction: column; align-items: stretch; }
   .apphead .seat-tools { display: flex; flex-direction: row-reverse; justify-content: space-between; order: 2; }
@@ -946,6 +947,13 @@ const jsonLd = [
     $('site-sub').textContent = t ? `${t.venue} · ${t.date}` : '연습 아레나 · 전석 지정석';
     // 공연장: 이 공연의 공연장 배치도가 있으면 그것으로, 없으면 연습 아레나. 시작 화면에서 바꿀 수 있다
     const vp = $('venue-pick') as HTMLSelectElement;
+    vp.querySelector('option[data-ev]')?.remove();
+    if (t?.vslug.startsWith('ev-')) {
+      // 공연별 배치(킨텍스·인스파이어 아레나 등)는 그 공연으로 왔을 때만 목록에 나온다
+      const o = document.createElement('option');
+      o.value = t.vslug; o.textContent = t.venue; o.dataset.ev = '1';
+      vp.insertBefore(o, vp.options[1] ?? null);
+    }
     vp.value = t?.vslug ?? '';
     void loadVenue(vp.value);
     vp.onchange = () => {
@@ -971,6 +979,7 @@ const jsonLd = [
   const showGo = () => { if (target) document.querySelector<HTMLElement>(`[data-go="${CSS.escape(target.id)}"]`)?.removeAttribute('hidden'); };
   // 공연별로 몇 판 했는지 센다(연습 → 예매 클릭 전환을 보려는 것). 예매 클릭 자체는 outboundTrack이 practice:ticket으로 센다.
   function countPlay(m: string) {
+    if (navigator.webdriver) return; // 자동 실행(화면 점검)은 세지 않는다
     try {
       const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: m });
       if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true });
@@ -1844,6 +1853,7 @@ const jsonLd = [
   async function submitRank(body: Record<string, unknown>) {
     const rankEl = $('g-rank');
     rankEl.hidden = true;
+    if (navigator.webdriver) return; // 자동 실행 점수는 순위에 넣지 않는다
     const who = mode === 'full' ? '전체' : `${MODE_NAMES[mode]}만 연습한 사람`;
     try {
       const r = await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 3, ...body }) });

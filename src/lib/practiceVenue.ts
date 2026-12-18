@@ -17,12 +17,13 @@ const f = (n: number) => String(Math.round(n * 10) / 10);
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
 // K: 그림 배율. 크롬 한국어 설정은 10px보다 작은 글자를 키워 버려서, 어느 공연장이든 그림 폭이 430쯤 되게 키워 글자를 12로 쓴다
-function build(slug: string, raw: Raw, K = 1): PracticeVenue | null {
+type Opts = { dir?: string; floorSeats?: boolean };
+function build(slug: string, raw: Raw, o: Opts = {}, K = 1): PracticeVenue | null {
   const map = normalizeSeatMap(raw) as SeatMap;
   if (!map.sections.length) return null; // 전석 스탠딩
-  const dir = map.stageOrder[0];
+  const dir = o.dir && map.stages[o.dir] ? o.dir : map.stageOrder[0];
   const fr = stageFrame(map, dir);
-  if (!map.noFloor && STAGE_W < 16) return null; // 플로어가 스탠딩인 라이브홀: 좌석 고르기 연습과 맞지 않는다
+  if (o.floorSeats === undefined && !map.noFloor && STAGE_W < 16) return null; // 플로어가 스탠딩인 라이브홀: 좌석 고르기 연습과 맞지 않는다
   const [cx, cz] = map.center;
   const rot = fr.center ? 0 : Math.atan2(fr.fwd[0], fr.fwd[1]); // 무대 앞이 화면 아래를 보게
   const W2S = (p: Vec): Vec => {
@@ -41,7 +42,7 @@ function build(slug: string, raw: Raw, K = 1): PracticeVenue | null {
   const all: Vec[] = [];
   // 플로어: 무대 앞에서 플로어 끝까지를 가로 2칸으로
   let hasFloor = false;
-  if (!map.noFloor && !fr.center) {
+  if (!map.noFloor && !fr.center && o.floorSeats !== false) {
     const { s0, s1 } = floorRun(map, dir);
     const side: Vec = [-fr.fwd[1], fr.fwd[0]];
     const at = (d: number, w: number): Vec => [fr.pos[0] + fr.fwd[0] * d + side[0] * w, fr.pos[1] + fr.fwd[1] * d + side[1] * w];
@@ -79,6 +80,7 @@ function build(slug: string, raw: Raw, K = 1): PracticeVenue | null {
     });
     all.push(...poly);
   }
+  if (zones.length < 4) return null; // 고를 구역이 거의 없는 배치(스탠딩 위주 공연)는 연습 아레나로
   // 무대
   let stage: string;
   if (fr.center) {
@@ -99,7 +101,7 @@ function build(slug: string, raw: Raw, K = 1): PracticeVenue | null {
   const sp = all.map(W2S);
   const x0 = Math.min(...sp.map((p) => p[0])), x1 = Math.max(...sp.map((p) => p[0]));
   const y0 = Math.min(...sp.map((p) => p[1])), y1 = Math.max(...sp.map((p) => p[1]));
-  if (K === 1) return build(slug, raw, 430 / Math.max(x1 - x0, y1 - y0));
+  if (K === 1) return build(slug, raw, o, (zones.length > 60 ? 640 : 430) / Math.max(x1 - x0, y1 - y0)); // 구역이 많은 곳은 그림을 키워 번호가 겹치지 않게
   const padV = 14;
   const stageMid = W2S(fr.pos);
   return {
@@ -122,4 +124,16 @@ for (const [path, raw] of Object.entries(files)) {
   const slug = path.split('/').pop()!.replace(/\.json$/, '');
   if (!PRACTICE_VENUES.some((v) => v.slug === slug)) continue;
   for (const n of [raw.venue, ...(raw.aliases ?? [])]) practiceSlugOf[n] = slug;
+}
+
+// 공연마다 배치가 바뀌는 공연장(인스파이어 아레나·킨텍스 등)의 그 공연 모형. 주소 이름은 ev-<공연 id>
+// stage: 그 공연의 무대 위치(stageLayout.stage), floorSeats: 플로어가 좌석인지(스탠딩이면 지정석 구역만 연습한다)
+const eventFiles = import.meta.glob<Raw & { event?: string }>('../data/seatmaps/events/*.json', { eager: true, import: 'default' });
+const eventRaw: Record<string, Raw> = {};
+for (const [path, raw] of Object.entries(eventFiles)) eventRaw[raw.event ?? path.split('/').pop()!.replace(/\.json$/, '')] = raw;
+const evCache = new Map<string, PracticeVenue | null>();
+export function practiceEventVenue(id: string, stage?: string, floorSeats = false): PracticeVenue | null {
+  if (!eventRaw[id]) return null;
+  if (!evCache.has(id)) evCache.set(id, build(`ev-${id}`, eventRaw[id], { dir: stage, floorSeats }));
+  return evCache.get(id)!;
 }
