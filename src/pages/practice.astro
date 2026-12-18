@@ -278,7 +278,7 @@ const jsonLd = [
     <div id="v-seat" class="seat-v" hidden>
       <div id="seat-head" class="seat-head" hidden>
         <div class="sh-t"><b>좌석 선택</b><span id="sh-title"></span></div>
-        <b id="sh-left" class="sh-left">10:00</b>
+        <span class="sh-lw"><span class="sh-k">좌석 선택 시간</span> <b id="sh-left" class="sh-left">10:00</b></span>
         <select id="sh-date" class="sh-date" aria-label="관람일·회차"></select>
       </div>
       <div class="seat-l">
@@ -629,6 +629,8 @@ const jsonLd = [
   .sh-t { min-width: 0; display: flex; flex-direction: column; }
   .sh-t span { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sh-left { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .sh-k { display: none; font-size: 0.85rem; font-weight: 700; }
+  @media (min-width: 720px) { .sh-k { display: inline; } }
   .sh-date { grid-column: 1 / -1; width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--sold); border-radius: 8px; background: transparent; color: var(--card); font: inherit; font-weight: 800; }
   .map-w { position: relative; }
   .site { scroll-margin-top: 5.5rem; }
@@ -660,7 +662,7 @@ const jsonLd = [
   .captcha.full .cap-t { font-size: 1.15rem; margin-bottom: 0.2rem; }
   .cap-s { margin: 0 0 0.8rem; font-size: 0.85rem; color: var(--muted); }
   .cap-s[hidden] { display: none; }
-  .captcha.full .cap-row input::placeholder { font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .captcha .cap-row input::placeholder { font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
   .book:disabled { background: var(--sold); color: var(--fg); cursor: default; }
   /* 공연장 고르기와 공연장 배치도 */
   .venue-pick { display: block; width: min(100%, 320px); margin: 0 auto 1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card-2); color: var(--fg); font: inherit; font-weight: 700; }
@@ -723,7 +725,9 @@ const jsonLd = [
     holdMin: number;          // 좌석을 잡은 뒤 결제까지 시간(분)
     sheet: boolean;           // 예매하기를 누르면 날짜·회차 시트가 올라오고, 시트의 예매하기로 들어간다
     loadMsg: string;          // 대기열 앞에 잠깐 뜨는 확인 화면 문구
-    capFull: boolean;         // 보안문자가 화면 전체(입력 전에는 입력완료가 눌리지 않음)
+    capFull: boolean;         // 보안문자가 화면 전체
+    capGate: boolean;         // 입력 전에는 입력완료가 눌리지 않음
+    pickedEmpty: string;      // 고른 좌석이 없을 때 '선택한 좌석' 칸
     capTitle: string;         // 보안문자 제목
     capSub: string;           // 보안문자 제목 아래 한 줄
     capHint: string;          // 보안문자 입력 칸 안내
@@ -736,17 +740,20 @@ const jsonLd = [
     steps: ['관람일/회차', '좌석 선택', '가격/할인', '수령 방법', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'pay',
     preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
     doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
-    sheet: false, loadMsg: '', capFull: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '',
+    sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '',
   };
   const FLOWS: Record<string, Flow> = {
-    // NOL: 보안문자 '잠깐 접어두기'(좌석은 보이지만 누를 수 없음), 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
+    // NOL: 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
     // 2026-12-18 앱 화면 캡처로 확인: 예매하기 → 날짜·회차 시트 → 예매하기 → 확인 화면 → 보안문자(화면 전체) → 좌석 선택
     // (위에 남은 시간 10분과 날짜·회차 바꾸기, 전체 배치도에서 구역을 누르면 확대되어 좌석이 보임, 아래 새로고침·전체 보기).
-    // 앱 보안문자 화면에는 '잠깐 접어두기'가 없어 좁은 화면에서는 감춘다.
+    // 2026-12-19 PC 화면 캡처로 확인: 상품 페이지 오른쪽 달력에서 날짜·시간을 고르고 예매하기(시트는 앱만) → 같은 확인 화면
+    // → 좌석 화면 위에 보안문자 창(배치도가 뒤에 흐리게 보임) → 좌석 선택(위에 '좌석 선택 시간', 일정변경, 오른쪽 '선택 좌석'과 '선택 완료').
+    // 앱·PC 어느 보안문자 화면에도 '잠깐 접어두기'가 없어 뺐다.
     nol: { ...GENERIC, steps: ['관람일/회차', '좌석 선택', '가격/할인선택', '배송선택/주문자확인', '결제하기'], ck: ['price', 'getbuyer', 'pay'],
-      captchaLater: '잠깐 접어두기', laterBlocks: 'seat', holdOnClick: true, live: true, holdMin: 7,
-      sheet: true, loadMsg: '예매에 필요한 정보를 확인하고 있어요', capFull: true, capTitle: '화면의 문자를 입력해주세요',
-      capSub: '문자 입력 인증 후 좌석을 선택할 수 있습니다', capHint: '대소문자 구분없음', seatHead: true, seatMin: 10, seatToast: '원하는 좌석을 직접 선택해주세요.' },
+      holdOnClick: true, live: true, holdMin: 7, doneLabel: '선택 완료', pickedEmpty: '선택한 좌석이 없습니다.',
+      loadMsg: '예매에 필요한 정보를 확인하고 있어요', capGate: true, capTitle: '화면의 문자를 입력해주세요',
+      capSub: '문자 입력 인증 후 좌석을 선택할 수 있습니다', capHint: '화면의 문자를 입력해주세요 (대소문자 구분없음)', seatHead: true, seatMin: 10,
+      mobile: { sheet: true, capFull: true, capHint: '대소문자 구분없음', seatToast: '원하는 좌석을 직접 선택해주세요.' } },
     // 예스24: 상품 페이지에서 회차를 미리 고를 수 있음, 결제를 먼저 끝낸 사람이 좌석을 가짐, 5분.
     // 2026-12-19 공식 예매 안내(PC·모바일)와 후기로 다시 확인: 보안문자는 부정 예매가 감지될 때만 떠서 넣지 않는다(2024-12-13 공지),
     // 좌석은 눌러도 선점되지 않고 '좌석선택완료'를 눌러야 넘어간다, 먼저 잡힌 좌석 알림은 2024-07 뉴스레터에 인용된 문장,
@@ -1298,14 +1305,14 @@ const jsonLd = [
     const laterBtn = $('cap-later') as HTMLButtonElement;
     const cf = flow();
     const okBtn = $('cap-ok') as HTMLButtonElement;
-    laterBtn.hidden = !(allowLater && cf.captchaLater) || (cf.capFull && matchMedia('(max-width: 719px)').matches);
+    laterBtn.hidden = !(allowLater && cf.captchaLater);
     laterBtn.textContent = cf.captchaLater;
     $('cap-t').textContent = cf.capTitle;
     $('cap-s').textContent = cf.capSub;
     $('cap-s').hidden = !cf.capSub;
     input.placeholder = cf.capHint;
     box.classList.toggle('full', cf.capFull);
-    const syncOk = () => { okBtn.disabled = cf.capFull && !input.value.trim(); };
+    const syncOk = () => { okBtn.disabled = cf.capGate && !input.value.trim(); };
     box.hidden = false;
     input.value = '';
     syncOk();
@@ -1385,7 +1392,7 @@ const jsonLd = [
     }).join('');
   }
   function renderPicked() {
-    $('seat-picked').textContent = picked ? seatName(picked) : '-';
+    $('seat-picked').textContent = picked ? seatName(picked) : flow().pickedEmpty;
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dist2 = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
