@@ -146,6 +146,23 @@ const CH_DEVICE = /^[a-z0-9]{16,32}$/;
 const CH_MAX = 500;
 const CH_KEEP = 45 * 24 * 3600;
 
+// ── 공연장별 순위 (2026-12-19) ───────────────────────────────────────────
+// 전체 도전 점수를 고른 공연장(연습용 배치도)별로도 센다. 기준 분포를 섞지 않고 실제 참가 기록만 쓰고,
+// VENUE_MIN판이 쌓이기 전에는 순위를 돌려주지 않는다(화면에 나오지 않는다). 공연장 수는 practice3:venues로 묶는다.
+const VENUE_KEY = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const VENUE_MAX = 120, VENUE_MIN = 30;
+async function venueRank(slug, bucket) {
+  const key = `${KP}:venue:${slug}:hist`;
+  const [known, count] = await redis([['SISMEMBER', `${KP}:venues`, slug], ['SCARD', `${KP}:venues`]]);
+  if (!Number(known)) {
+    if (Number(count) >= VENUE_MAX) return undefined;
+    await redis([['SADD', `${KP}:venues`, slug]]);
+  }
+  const [, flat] = await redis([['HINCRBY', key, String(bucket), 1], ['HGETALL', key]]);
+  const { total, top } = topPercent(toHist(flat), bucket);
+  return total >= VENUE_MIN ? { n: total, top } : { n: total };
+}
+
 async function challengeState(id, device) {
   const key = `chal3:${id}`;
   const [n, topRow, rank, mine] = await redis([
@@ -228,7 +245,11 @@ export default async function handler(req, res) {
     if (typeof b.challenge === 'string' && CH_EVENT.test(b.challenge) && typeof b.device === 'string' && CH_DEVICE.test(b.device)) {
       try { challenge = (await challengeSubmit(b.challenge, b.device, score)) ?? undefined; } catch { /* 챌린지 없이도 순위는 돌려준다 */ }
     }
-    return res.status(200).json({ total: realTotal, top, estimated, challenge });
+    let venue;
+    if (typeof b.venue === 'string' && VENUE_KEY.test(b.venue)) {
+      try { venue = await venueRank(b.venue, bucket); } catch { /* 공연장 순위 없이도 순위는 돌려준다 */ }
+    }
+    return res.status(200).json({ total: realTotal, top, estimated, challenge, venue });
   } catch {
     return res.status(502).json({ error: 'ranking_error' });
   }

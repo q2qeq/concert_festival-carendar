@@ -45,6 +45,7 @@ const targets = events
       venue: e.venue,
       // 연습 배치도: 그 공연 모형이 있으면 그것, 없으면 공연장 모형
       vslug: practiceEventVenue(e)?.slug ?? practiceSlugOf[e.venue] ?? '',
+      vbase: practiceSlugOf[e.venue] ?? '',
       date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
       days: daysOf(e.startDate, e.endDate),
       time: e.facts?.startTime ?? '',
@@ -729,6 +730,7 @@ const jsonLd = [
     seatHead: boolean;        // 좌석 화면 위에 남은 시간과 날짜·회차 바꾸기
     seatMin: number;          // 좌석 화면 남은 시간(분)
     seatToast: string;        // 좌석 화면에 들어오면 잠깐 뜨는 안내
+    mobile?: Partial<Flow>;   // 좁은 화면(앱·모바일 웹)에서 달라지는 것
   };
   const GENERIC: Flow = {
     steps: ['관람일/회차', '좌석 선택', '가격/할인', '수령 방법', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'pay',
@@ -745,15 +747,23 @@ const jsonLd = [
       captchaLater: '잠깐 접어두기', laterBlocks: 'seat', holdOnClick: true, live: true, holdMin: 7,
       sheet: true, loadMsg: '예매에 필요한 정보를 확인하고 있어요', capFull: true, capTitle: '화면의 문자를 입력해주세요',
       capSub: '문자 입력 인증 후 좌석을 선택할 수 있습니다', capHint: '대소문자 구분없음', seatHead: true, seatMin: 10, seatToast: '원하는 좌석을 직접 선택해주세요.' },
-    // 예스24: 상품 페이지에서 회차를 미리 고를 수 있음, 보안문자 확인 못 함(넣지 않음), 결제를 먼저 끝낸 사람이 좌석을 가짐, 5분
+    // 예스24: 상품 페이지에서 회차를 미리 고를 수 있음, 결제를 먼저 끝낸 사람이 좌석을 가짐, 5분.
+    // 2026-12-19 공식 예매 안내(PC·모바일)와 후기로 다시 확인: 보안문자는 부정 예매가 감지될 때만 떠서 넣지 않는다(2024-12-13 공지),
+    // 좌석은 눌러도 선점되지 않고 '좌석선택완료'를 눌러야 넘어간다, 먼저 잡힌 좌석 알림은 2024-07 뉴스레터에 인용된 문장,
     yes24: { ...GENERIC, steps: ['날짜/시간 선택', '좌석 선택', '할인/쿠폰 선택', '수령 방법 선택', '주문자 확인', '결제방법 선택'], ck: ['price', 'get', 'buyer', 'pay'],
-      preselect: true, captcha: false, doneLabel: '좌석선택 완료', holdMin: 5 },
+      preselect: true, captcha: false, doneLabel: '좌석선택완료', takenMsg: '이미 다른 고객님께 선택된 좌석입니다.', holdMin: 5 },
     // 멜론티켓: 날짜·회차 먼저, 보안문자 '나중에 입력하고 좌석 먼저 확인하기'(완료 누를 때 다시 입력), 5분 선점
+    // 2026-12-19 공식 이용안내와 후기로 다시 확인: PC는 날짜·시간을 먼저 고르고 예매하기, 모바일은 예매하기를 먼저 누르고 날짜·시간.
+    // 대기열·보안문자 화면의 문구와 먼저 잡힌 좌석 알림 문장은 자료마다 달라 공통값 그대로 둔다.
     melon: { ...GENERIC, steps: ['날짜/회차 선택', '좌석 선택', '가격/할인 선택', '배송 방법 선택', '결제수단 선택'], ck: ['price', 'get', 'pay'],
-      preselect: true, captchaLater: '나중에 입력하고 좌석 먼저 확인하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5 },
-    // 티켓링크: 예매 창 안에서 날짜·회차, 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
-    ticketlink: { ...GENERIC, steps: ['날짜/회차', '등급/좌석', '권종/할인/매수', '배송', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
-      dateInWindow: true, doneLabel: '다음단계', securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
+      preselect: true, captchaLater: '나중에 입력하고 좌석 먼저 확인하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5,
+      mobile: { sheet: true, preselect: false } },
+    // 티켓링크: 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
+    // 2026-12-19 고객센터 예매 안내(PC·모바일 화면 그림)로 확인: PC는 상품 페이지에서 날짜·회차를 고르고 예매하기,
+    // 모바일은 예매하기를 먼저 누르고 예매 화면 첫 단계에서 날짜·회차. 단계 이름은 PC 표시, 좌석 화면 아래 띠 문구.
+    ticketlink: { ...GENERIC, steps: ['날짜/회차선택', '등급/좌석선택', '권종/할인/매수선택', '배송선택/예매확인', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
+      dateInWindow: false, doneLabel: '다음단계', seatToast: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.',
+      mobile: { dateInWindow: true, steps: ['관람 날짜/회차 선택', '등급/좌석 선택', '권종/할인/매수 선택', '배송/예매정보 확인', '결제'] }, securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
   };
 
   // ── 연습용 공연장: 플로어 VIP · 1층 R · 2층 S ──
@@ -897,7 +907,11 @@ const jsonLd = [
   const PLATFORM_NAMES: Record<string, string> = { nol: 'NOL 티켓', yes24: '예스24', melon: '멜론티켓', ticketlink: '티켓링크' };
   let platform: string | null = null;
   const platformLabel = () => (platform ? PLATFORM_NAMES[platform] : '');
-  const flow = (): Flow => (platform && FLOWS[platform]) || GENERIC;
+  const narrow = matchMedia('(max-width: 719px)');
+  const flow = (): Flow => {
+    const f = (platform && FLOWS[platform]) || GENERIC;
+    return narrow.matches && f.mobile ? { ...f, ...f.mobile } : f;
+  };
   function applyPlatform() {
     document.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => {
       c.setAttribute('aria-pressed', String(c.dataset.plat === platform));
@@ -978,7 +992,7 @@ const jsonLd = [
   // ── 공연 (2026-12-18) ──
   // 고르는 칸은 없다(2026-12-18 사용자 결정: 번거롭다). 공연 페이지에서 #event=로 오면 그 공연,
   // 아니면 이번 주 노을이 추천 1순위(예매 클릭이 가장 많이 나는 공연) → 7일 안에 열리는 공연 → 목록 첫 공연.
-  type Target = { id: string; name: string; venue: string; date: string; days: string[]; time: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
+  type Target = { id: string; name: string; venue: string; vslug: string; vbase: string; date: string; days: string[]; time: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
   const targets: Target[] = (() => { try { return JSON.parse($('target-data').textContent || '[]'); } catch { return []; } })();
   let target: Target | null = null;
   const isOpened = (t: Target) => !t.openAt || Date.parse(t.openAt) <= Date.now();
@@ -1072,7 +1086,7 @@ const jsonLd = [
     return [iso(d), iso(new Date(d.getTime() + 86400_000))];
   }
   function roundLabel() {
-    return `1회 ${target?.time || '오후 6시'}`;
+    return target ? `1회${target.time ? ` ${target.time}` : ''}` : '1회 오후 6시'; // 시작 시각을 모르는 공연에 지어낸 시각을 붙이지 않는다
   }
   // 달력과 회차 목록을 그리고, 고른 값을 돌려주는 상태를 만든다. canPick()이 false면 누를 때 tooEarly()
   function buildDatePicker(canPick: () => boolean, tooEarly: () => void) {
@@ -1499,7 +1513,7 @@ const jsonLd = [
       $('sh-title').textContent = $('site-title').textContent || '';
       shDate.innerHTML = playDays().map((d) => {
         const dd = new Date(`${d}T00:00:00Z`);
-        return `<option value="${d}">${dd.getUTCFullYear()}.${pad(dd.getUTCMonth() + 1)}.${pad(dd.getUTCDate())}(${DOW[dd.getUTCDay()]}) ${target?.time || '오후 6시'}</option>`;
+        return `<option value="${d}">${dd.getUTCFullYear()}.${pad(dd.getUTCMonth() + 1)}.${pad(dd.getUTCDate())}(${DOW[dd.getUTCDay()]})${target ? (target.time ? ` ${target.time}` : '') : ' 오후 6시'}</option>`;
       }).join('');
     }
     toast.hidden = !f.seatToast;
@@ -1945,6 +1959,8 @@ const jsonLd = [
         rankEl.textContent = `${who} ${d.total.toLocaleString()}명 중 상위 ${d.top}%`;
         resultText = resultText.replace('\n나도', ` · 상위 ${d.top}%\n나도`);
       }
+      // 공연장별 순위: 그 공연장에서 한 실제 기록이 충분히 쌓였을 때만 서버가 돌려준다
+      if (d.venue?.top) rankEl.textContent += ` · ${venueMap.name} ${d.venue.n.toLocaleString()}명 중 상위 ${d.venue.top}%`;
       rankEl.hidden = false;
       if (mode === 'full') showChallengeResult(d.challenge);
     } catch { /* 순위 없이도 게임은 정상 */ }
@@ -2050,6 +2066,8 @@ const jsonLd = [
     $('g-history').textContent = historyLine(runs);
     $('g-history').hidden = false;
     const body: Record<string, unknown> = { score, grade: g ?? '', secure: g ? stats.fromOpenMs : 0, btn: btnAvg };
+    // 공연장별 순위 키: 공연별 배치(ev-…)는 그 공연장 이름으로 모은다. 연습 아레나는 arena
+    body.venue = venueMap.slug.startsWith('ev-') ? target?.vbase || venueMap.slug : venueMap.slug || 'arena';
     if (challenge && new Date(challenge.at).getTime() > Date.now()) {
       const dev = deviceId();
       if (dev) { body.challenge = challenge.id; body.device = dev; }
