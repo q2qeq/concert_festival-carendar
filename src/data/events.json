@@ -11473,7 +11473,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-11-30",
+    "saleCheckedAt": "2026-12-18",
     "prices": [
       {
         "label": "VIP석",
@@ -11495,6 +11495,10 @@
       "age": "연 9세 이상",
       "items": [
         {
+          "label": "좌석",
+          "value": "올 스탠딩, 입장 번호순 입장"
+        },
+        {
           "label": "구매 제한",
           "value": "1인 1매"
         },
@@ -11511,7 +11515,7 @@
           "value": "현역 병사(사회복무요원 포함) 본인 30%"
         }
       ],
-      "checkedAt": "2026-11-30",
+      "checkedAt": "2026-12-18",
       "source": {
         "label": "티켓링크 예매 페이지",
         "url": "https://www.ticketlink.co.kr/product/67252"
@@ -11546,12 +11550,45 @@
       "checkedAt": "2026-12-01"
     },
     "seoTitle": "리제로 엔딩 STYX HELIX 미스 앤 로이드 크리스마스 홍대 공연",
-    "seoDescription": "'Re:제로부터 시작하는 이세계 생활' 엔딩 STYX HELIX의 MYTH & ROID가 12월 25일 오후 5시 30분 상상마당 홍대에서 공연해요.",
-    "seoWrittenAt": "2026-12-03",
+    "seoDescription": "'Re:제로부터 시작하는 이세계 생활' 엔딩 STYX HELIX의 MYTH & ROID가 12월 25일 오후 5시 30분 상상마당 홍대에서 공연해요. 올 스탠딩이고, 무대 앞 VIP와 뒤쪽 일반 구역에서 무대까지 거리를 3D로 봐요.",
+    "seoWrittenAt": "2026-12-18",
     "funFacts": [
       "'Re:제로부터 시작하는 이세계 생활' 엔딩 'STYX HELIX'·오프닝 'Paradisus-Paradoxum', '오버로드' 엔딩 'L.L.L.', '유녀전기' 오프닝 'JINGO JUNGLE'을 불렀어요."
     ],
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "티켓링크 상품 상세 좌석 안내",
+        "url": "https://www.ticketlink.co.kr/product/67252"
+      },
+      "checkedAt": "2026-12-18",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석",
+          "floor": true,
+          "floorRange": [
+            0,
+            0.42
+          ],
+          "bands": []
+        },
+        {
+          "name": "일반",
+          "price": "일반석",
+          "floor": true,
+          "floorRange": [
+            0.42,
+            1
+          ],
+          "bands": []
+        }
+      ],
+      "gradesNote": "무대 앞쪽 VIP, 뒤쪽 일반(경계는 그림에서 어림)."
+    }
   },
   {
     "id": "ron-braunton-jazz-christmas-incheon-2026-12",
@@ -19655,7 +19692,7 @@
     "city": "서울",
     "startDate": "2027-02-26",
     "endDate": "2027-02-26",
-    "description": "지휘자 이반 피셔가 이끄는 헝가리 부다페스트 페스티벌 오케스트라의 내한 공연이에요. 2027년 2월 26일(금) 오후 7시 30분 롯데콘서트홀에서 열리고, 피아니스트 드미트리 시쉬킨이 협연해요. 티켓은 12월 17일(목) 오후 2시에 열리고 R석 32만 원부터 C석 9만 원까지예요.",
+    "description": "지휘자 이반 피셔가 이끄는 헝가리 부다페스트 페스티벌 오케스트라의 내한 공연이에요. 2027년 2월 26일(금) 오후 7시 30분 롯데콘서트홀에서 열리고, 피아니스트 드미트리 시쉬킨이 협연해요. 티켓은 12월 17일(목) 오후 2시에 열렸고 R석 32만 원부터 C석 9만 원까지예요.",
     "schedule": "2/26(금) 오후 7시 30분",
     "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 롯데문화재단. 예스24 공지 18979(12/10 등록). 공지의 상세보기가 상품 61358로 이어짐(포스터 파일명도 61358, 포스터의 공연명·2027.2.26 7:30PM·롯데콘서트홀 일치). 상품 페이지 자체는 열지 않아 saleState 미기재. 프로그램(곡목)은 공지에 없음. 예술의전당 2/24·2/27 공연(마스트미디어)은 12/17에 따로 등록(ivan-fischer-bfo-seoul-2027-02-24·-27). 오케스트라 공연이라 대표곡은 넣지 않음.",
     "ticketingAnnounced": true,
@@ -19739,9 +19776,9 @@
       }
     ],
     "addedAt": "2026-12-11",
-    "seoTitle": "피아노 시쉬킨과 오는 이반 피셔·부다페스트 페스티벌 오케스트라 2/26",
-    "seoDescription": "롯데콘서트홀 2월 26일 금요일 오후 7시 30분. 예매는 12월 17일 오후 2시에 열려요. R석 32만 원, C석 9만 원, 시야방해석은 11만 2천 원부터.",
-    "seoWrittenAt": "2026-12-11",
+    "seoTitle": "시쉬킨 협연 이반 피셔·부다페스트 페스티벌 오케스트라, 롯데 2/26 좌석",
+    "seoDescription": "드미트리 시쉬킨이 협연하는 2월 26일 금요일 오후 7시 30분 롯데콘서트홀 공연이에요. R석 32만 원부터 C석 9만 원까지, 블록마다 무대까지 거리를 3D 시야로 견주고 예스24 티켓에서 예매해요.",
+    "seoWrittenAt": "2026-12-18",
     "posterUrl": "/posters/ivan-fischer-bfo-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261203/20261203-61358.jpg",
     "ticketLinks": [
@@ -20886,5 +20923,378 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214537"
       }
     ]
+  },
+  {
+    "id": "aoi-eir-seoul-2027-02",
+    "artist": "Aoi Eir (아오이 에일)",
+    "aliases": [
+      "藍井エイル",
+      "아오이 에일",
+      "아오이 에이루",
+      "Eir Aoi",
+      "AoiEir",
+      "UNBOUND",
+      "IGNITE",
+      "INNOCENCE",
+      "소드 아트 온라인",
+      "소아온"
+    ],
+    "genre": "J-POP",
+    "venue": "예스24 원더로크홀",
+    "city": "서울",
+    "startDate": "2027-02-21",
+    "endDate": "2027-02-21",
+    "description": "'소드 아트 온라인' 주제가 IGNITE·INNOCENCE를 부른 일본 가수 아오이 에일(藍井エイル)의 첫 서울 단독 공연이에요. 2027년 2월 21일(일) 오후 6시 예스24 원더로크홀에서 약 90분 동안 열려요. 2026년 9월에 낸 앨범 'UNBOUND'의 투어로, 홍콩과 타이베이에 이어 서울에 와요. 티켓은 12월 21일(월) 오후 1시 예스24 티켓 단독으로 열리고 VIP 159,000원, 일반 99,000원이에요.",
+    "schedule": "2/21(일) 오후 6시, 약 90분, 14세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 예스24 공지 19006(12/17 등록)에서 공연명·2027년 2월 21일(일) 18:00·예스24 원더로크홀·가격·14세 이상·90분·단독판매·오픈 12/21 13:00 확인. 공지에 상세보기(상품) 버튼 없음. 주최·주관 Sonolink, Hope Star & HASHIEN. 공식 사이트 공지(aoieir.jp, 11/27)는 공연장을 YES24 WANDERLOCH HALL로 적고 '첫 서울 원맨'이라고 함. VIP 특전·좌석 구분(스탠딩/지정)·매수 제한은 공지에 없음. 한국어 보도는 못 찾음.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-21 오후 1시 - 예스24 티켓 단독판매",
+    "ticketOpenAt": "2026-12-21T13:00:00+09:00",
+    "prices": [
+      {
+        "label": "VIP",
+        "price": 159000
+      },
+      {
+        "label": "일반",
+        "price": 99000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-18",
+    "pricesSource": {
+      "label": "예스24 티켓 티켓 오픈 안내",
+      "url": "https://ticket.yes24.com/Notice#id=19006"
+    },
+    "facts": {
+      "startTime": "오후 6시",
+      "runningTime": "90분",
+      "age": "14세 이상",
+      "items": [],
+      "checkedAt": "2026-12-18",
+      "source": {
+        "label": "예스24 티켓 티켓 오픈 안내",
+        "url": "https://ticket.yes24.com/Notice#id=19006"
+      }
+    },
+    "sources": [
+      {
+        "label": "AoiEir LIVE TOUR 2026-2027 “UNBOUND” IN SEOUL 티켓 오픈 안내 - 예스24 티켓 (2026-12-17)",
+        "url": "https://ticket.yes24.com/Notice#id=19006"
+      },
+      {
+        "label": "Eir Aoi LIVE TOUR 2026-2027 \"UNBOUND\" 서울 공연 공지 - 藍井エイル 공식 사이트 (2026-11-27)",
+        "url": "https://aoieir.jp/live/eir20261126/"
+      },
+      {
+        "label": "藍井エイル 앨범 UNBOUND·투어 발표 - BARKS",
+        "url": "https://barks.jp/news/1074469/"
+      },
+      {
+        "label": "藍井エイル - 위키백과(일본어)",
+        "url": "https://ja.wikipedia.org/wiki/%E8%97%8D%E4%BA%95%E3%82%A8%E3%82%A4%E3%83%AB"
+      }
+    ],
+    "addedAt": "2026-12-18",
+    "posterUrl": "/posters/aoi-eir-seoul-2027-02.webp",
+    "promoBanner": "아오이 에일 첫 서울 단독 공연 - 2027.2.21(일) 예스24 원더로크홀, 티켓 12/21(월) 13시 예스24",
+    "seoTitle": "소드 아트 온라인 IGNITE의 아오이 에일 첫 서울 공연, 원더로크홀 2/21",
+    "seoDescription": "소드 아트 온라인 오프닝 IGNITE·INNOCENCE, 전생슬라임 4기 오프닝 絵空事의 아오이 에일이 2월 21일 오후 6시 예스24 원더로크홀에 서요. VIP 159,000원·일반 99,000원, 12월 21일 오후 1시 예스24 단독 오픈.",
+    "seoWrittenAt": "2026-12-18",
+    "funFacts": [
+      "아오이 에일의 서울 단독 공연은 이번이 처음이에요.",
+      "'소드 아트 온라인' 시리즈에서 INNOCENCE(2012)와 IGNITE(2014)를 오프닝으로, アイリス(2018)와 I will...(2020)을 엔딩으로 불렀어요.",
+      "2026년에는 '전생했더니 슬라임이었던 건에 대하여' 4기 오프닝 絵空事와 '어서오세요 실력지상주의 교실에' 4기 오프닝 MONSTER를 냈어요.",
+      "'킬라킬' 오프닝 シリウス, '아르슬란 전기' 엔딩 ラピスラズリ, 'Fate/Zero' 엔딩 MEMORIA도 아오이 에일의 곡이에요."
+    ],
+    "signatureSong": {
+      "title": "IGNITE",
+      "videoId": "hoxUfOTE5II",
+      "channel": "藍井エイル Official YouTube Channel",
+      "kind": "signature",
+      "reason": "TV 애니메이션 '소드 아트 온라인 II' 팬텀 불릿 편의 오프닝 주제가예요.",
+      "reasonSource": {
+        "label": "YouTube 영상 제목",
+        "url": "https://www.youtube.com/watch?v=hoxUfOTE5II"
+      },
+      "checkedAt": "2026-12-18"
+    },
+    "tieUpCheckedAt": "2026-12-18",
+    "posterSourceUrl": "https://aoieir.jp/cms/wp-content/uploads/2026/11/389462.jpg"
+  },
+  {
+    "id": "monster-hunter-orchestra-seoul-2027-02",
+    "artist": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA",
+    "aliases": [
+      "몬스터 헌터",
+      "몬스터헌터",
+      "몬헌",
+      "Monster Hunter",
+      "Monster Hunter Orchestra Concert",
+      "モンスターハンター",
+      "狩猟音楽祭",
+      "수렵 음악제",
+      "수렵음악제",
+      "와다 카즈키",
+      "A PROJECT ORCHESTRA",
+      "HIDE×HIDE",
+      "캡콤"
+    ],
+    "genre": "애니메이션",
+    "venue": "경희대학교 평화의전당",
+    "city": "서울",
+    "startDate": "2027-02-28",
+    "endDate": "2027-02-28",
+    "description": "캡콤 게임 '몬스터 헌터' 시리즈의 음악을 오케스트라로 듣는 공식 콘서트가 한국에서 처음 열려요. 2027년 2월 28일(일) 오후 7시 경희대학교 평화의전당에서, 와다 카즈키가 지휘하는 A PROJECT ORCHESTRA가 대형 스크린의 게임 영상과 함께 연주해요. 티켓은 12월 23일(수) 오후 8시 티켓링크 단독으로 열리고 VIP석 165,000원부터 A석 99,000원까지예요.",
+    "schedule": "2/28(일) 오후 7시, 140분(인터미션 20분), 만 7세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66835(12/17 등록)에서 공연명·2027년 2월 28일(일) 19시·경희대학교 평화의전당·가격 4등급·140분·만 7세 이상·오픈 12/23 20:00 단독판매 확인. '국내 최초 개최', 지휘 와다 카즈키, 게스트는 공지 본문 표기. 공지에 예매하기(상품) 버튼 없음. 기획·제작 PROMAX／Harmonics International, 주최 PROMAX KOREA／OLI MUSIC, 협력·감수 CAPCOM. 한국 개최 보도나 캡콤·PROMAX 쪽 발표는 못 찾음(2026-12-18). 포스터는 공지 그림(300x424)이라 작음 - 상품 페이지가 열리면 바꿀 것. 오케스트라 공연이라 대표곡 안 넣음.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-23 오후 8시 - 티켓링크 단독판매",
+    "ticketOpenAt": "2026-12-23T20:00:00+09:00",
+    "prices": [
+      {
+        "label": "VIP석",
+        "price": 165000
+      },
+      {
+        "label": "R석",
+        "price": 137500
+      },
+      {
+        "label": "S석",
+        "price": 115500
+      },
+      {
+        "label": "A석",
+        "price": 99000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-18",
+    "pricesSource": {
+      "label": "티켓링크 티켓오픈 안내",
+      "url": "https://www.ticketlink.co.kr/help/notice/66835"
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "runningTime": "140분(인터미션 20분)",
+      "age": "만 7세 이상(미취학 아동 입장 불가)",
+      "items": [
+        {
+          "label": "좌석",
+          "value": "전석 지정석"
+        },
+        {
+          "label": "할인",
+          "value": "장애인·국가유공자 50%"
+        }
+      ],
+      "checkedAt": "2026-12-18",
+      "source": {
+        "label": "티켓링크 티켓오픈 안내",
+        "url": "https://www.ticketlink.co.kr/help/notice/66835"
+      }
+    },
+    "sources": [
+      {
+        "label": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA 티켓오픈 안내 - 티켓링크 (2026-12-17)",
+        "url": "https://www.ticketlink.co.kr/help/notice/66835"
+      }
+    ],
+    "addedAt": "2026-12-18",
+    "promoBanner": "몬스터 헌터 오케스트라 콘서트 한국 첫 개최 - 2027.2.28(일) 경희대 평화의전당, 티켓 12/23(수) 20시 티켓링크",
+    "posterUrl": "/posters/monster-hunter-orchestra-seoul-2027-02.webp",
+    "seoTitle": "수렵 음악제가 한국에 처음 온다, 몬스터 헌터 오케스트라 콘서트 2/28",
+    "seoDescription": "캡콤 공식 몬스터 헌터 오케스트라 콘서트, 2월 28일 오후 7시 경희대학교 평화의전당. 와다 카즈키 지휘에 HIDE×HIDE가 게스트로 나오고, VIP석 165,000원부터 A석 99,000원까지 12월 23일 오후 8시 티켓링크에서 열려요.",
+    "seoWrittenAt": "2026-12-18",
+    "funFacts": [
+      "'몬스터 헌터 오케스트라 콘서트'가 한국에서 열리는 건 이번이 처음이에요.",
+      "2009년 시리즈 5주년을 기념해 처음 열렸고 2014년부터 해마다 이어지고 있어요.",
+      "게스트로 일본 전통 악기 유닛 HIDE×HIDE, 기타 미야자키 다이스케, 신디사이저 이토 마나가 나와요.",
+      "2026년 1월부터 3월까지 미국·싱가포르·태국·대만에서 해외 투어를 했어요."
+    ],
+    "signatureSong": null,
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_3/Monster-Hunter_open1217.jpg"
+  },
+  {
+    "id": "alien-stage-3d-live-seoul-2027-01",
+    "artist": "3D LIVE ALIEN STAGE Museum in 2372 WORLD TOUR -SEOUL-",
+    "aliases": [
+      "ALIEN STAGE",
+      "에일리언 스테이지",
+      "에일리언스테이지",
+      "에이스테",
+      "ALNST",
+      "Museum in 2372",
+      "3D LIVE",
+      "VIVINOS",
+      "비비노스"
+    ],
+    "genre": "애니메이션",
+    "venue": "이화여자대학교 대강당",
+    "city": "서울",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-31",
+    "description": "음악 애니메이션 프로젝트 'ALIEN STAGE(에일리언 스테이지)'의 3D 라이브 월드투어 서울 공연이에요. 2027년 1월 30일(토)과 31일(일) 이화여자대학교 대강당에서 이틀 동안 오후 2시와 7시, 모두 네 번 열려요. 전석 지정석 130,000원이고, 티켓은 12월 24일(목) 오후 8시 멜론티켓 단독으로 열려요.",
+    "schedule": "1/30(토)·31(일) 오후 2시·7시, 120분(인터미션 없음), 12세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 멜론 csoon 13522(12/16 등록), 공지의 상세보기 → 상품 214547. 상품 페이지에서 공연명·2027.01.30~01.31·이화여자대학교 대강당·'오후 2시, 7시'·전석 130,000원·120분·12세 이상 대조, '2026.12.24(목) 오후 20:00 티켓오픈' 표시(2026-12-18). 회차는 공식 사이트(3dlive-alnst.com) 일정에 이틀 모두 14시·19시로 나옴(에이전트가 그림에서 읽음). 주최 Frontier Works Inc., 제작협력 PROMAX KOREA Inc. 매수 제한은 공지·상품 페이지에 없음. 한국 작품의 3D 캐릭터 라이브라 내한은 아니지만 공지가 명확해 넣음 - 범위가 아니라고 보면 사람이 내릴 것. 여러 캐릭터 공연이라 대표곡 안 넣음. 공식 사이트에 서울 MD 가격이 올라와 있음(펜라이트 75,000원 등) - MD 워치가 볼 것.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-24 오후 8시 - 멜론티켓 단독판매",
+    "ticketOpenAt": "2026-12-24T20:00:00+09:00",
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-18",
+    "prices": [
+      {
+        "label": "전석(지정석)",
+        "price": 130000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-18",
+    "pricesSource": {
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214547"
+    },
+    "facts": {
+      "runningTime": "120분(인터미션 없음)",
+      "age": "12세 이상",
+      "items": [
+        {
+          "label": "회차",
+          "rows": [
+            {
+              "label": "1/30(토)",
+              "value": "오후 2시 · 오후 7시"
+            },
+            {
+              "label": "1/31(일)",
+              "value": "오후 2시 · 오후 7시"
+            }
+          ]
+        },
+        {
+          "label": "좌석",
+          "value": "전석 지정석"
+        },
+        {
+          "label": "티켓 배송",
+          "value": "1월 13일(수) 일괄 배송"
+        },
+        {
+          "label": "할인",
+          "value": "장애인·국가유공자 50%(본인과 동반 1인)"
+        }
+      ],
+      "checkedAt": "2026-12-18",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214547"
+      }
+    },
+    "sources": [
+      {
+        "label": "3D LIVE ALIEN STAGE Museum in 2372 WORLD TOUR -SEOUL- 티켓 오픈 안내 - 멜론티켓 (2026-12-16)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13522"
+      },
+      {
+        "label": "3D LIVE ALIEN STAGE Museum in 2372 WORLD TOUR -SEOUL- - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214547"
+      },
+      {
+        "label": "3D LIVE ALIEN STAGE 공식 사이트",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "ALIEN STAGE 프로젝트 소개 - Anime Trending (2026-07-03)",
+        "url": "https://anitrendz.net/news/2026/07/03/alien-stage-multimedia-project-to-receive-anime-series/"
+      }
+    ],
+    "addedAt": "2026-12-18",
+    "posterUrl": "/posters/alien-stage-3d-live-seoul-2027-01.webp",
+    "seoTitle": "에일리언 스테이지 3D LIVE 월드투어 서울, 이대 대강당 이틀 네 번",
+    "seoDescription": "ALIEN STAGE Museum in 2372 서울, 1월 30·31일 오후 2시와 7시 이화여자대학교 대강당. 전석 지정석 130,000원, 12세 이상, 120분. 12월 24일 오후 8시 멜론티켓 단독 오픈.",
+    "seoWrittenAt": "2026-12-18",
+    "funFacts": [
+      "ALIEN STAGE는 VIVINOS가 총감독을 맡아 2022년 유튜브에서 시작한 한국의 음악 애니메이션 프로젝트예요.",
+      "월드투어는 서울에 이어 2027년 4월 로스앤젤레스, 5월 도쿄가 예고돼 있어요.",
+      "2026년 10월 30일부터 11월 1일까지 도쿄 시나가와 스텔라볼에서 쇼케이스가 먼저 열렸어요."
+    ],
+    "signatureSong": null,
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612161536337c6baece-dd48-43c1-8114-b450ac7c8e4f.jpg"
+  },
+  {
+    "id": "strangers-club-vol8-ezaki-ayatake-seoul-2027-01",
+    "artist": "strangers club vol.8 - 에자키 아야타케 & 전진희",
+    "aliases": [
+      "에자키 아야타케",
+      "江﨑文武",
+      "Ayatake Ezaki",
+      "전진희",
+      "strangers club",
+      "스트레인저스 클럽",
+      "WONK"
+    ],
+    "genre": "J-POP",
+    "venue": "서보아트스페이스 보이드홀",
+    "city": "서울",
+    "startDate": "2027-01-10",
+    "endDate": "2027-01-10",
+    "description": "일본 밴드 WONK의 키보디스트 에자키 아야타케(江﨑文武)와 전진희가 함께하는 'strangers club' 여덟 번째 공연이에요. 2027년 1월 10일(일) 오후 6시 서보아트스페이스 보이드홀에서 110분 동안 열려요. 전석 66,000원이고, 티켓은 12월 18일(금) 오후 7시 멜론티켓 단독으로 열려요.",
+    "schedule": "1/10(일) 오후 6시, 110분, 전체관람가",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 멜론 csoon 13516(12/16 등록), 공지의 상세보기 → 상품 214550. 상품 페이지에서 공연명·2027.01.10 오후 6시·서보아트스페이스 보이드홀·전석 66,000원·110분·전체관람가 대조, '2026.12.18(금) 오후 19:00 티켓오픈' 표시(2026-12-18 오전). 주최·주관 래프터스. 좌석 구분(스탠딩/좌석)·매수 제한은 공지·상품 페이지에 없음. 래프터스 쪽 공지는 못 찾음. 두 사람 공연이라 대표곡 안 넣음.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-18 오후 7시 - 멜론티켓 단독판매",
+    "ticketOpenAt": "2026-12-18T19:00:00+09:00",
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-18",
+    "prices": [
+      {
+        "label": "전석",
+        "price": 66000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-18",
+    "pricesSource": {
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214550"
+    },
+    "facts": {
+      "startTime": "오후 6시",
+      "runningTime": "110분",
+      "age": "전체관람가",
+      "items": [],
+      "checkedAt": "2026-12-18",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214550"
+      }
+    },
+    "sources": [
+      {
+        "label": "strangers club vol.8 - 에자키 아야타케 & 전진희 티켓 오픈 안내 - 멜론티켓 (2026-12-16)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13516"
+      },
+      {
+        "label": "strangers club vol.8 - 에자키 아야타케 & 전진희 - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214550"
+      },
+      {
+        "label": "江﨑文武 - 위키백과(일본어)",
+        "url": "https://ja.wikipedia.org/wiki/%E6%B1%9F%EF%A8%91%E6%96%87%E6%AD%A6"
+      },
+      {
+        "label": "WONK 공식 사이트",
+        "url": "https://www.wonk.tokyo/"
+      }
+    ],
+    "addedAt": "2026-12-18",
+    "posterUrl": "/posters/strangers-club-vol8-ezaki-ayatake-seoul-2027-01.webp",
+    "seoTitle": "WONK 키보디스트 에자키 아야타케와 전진희, strangers club 여덟 번째",
+    "seoDescription": "에자키 아야타케 & 전진희, 1월 10일 일요일 오후 6시 서보아트스페이스 보이드홀. 전석 66,000원, 110분, 전체관람가예요. 12월 18일 오후 7시 멜론티켓 단독 오픈.",
+    "seoWrittenAt": "2026-12-18",
+    "funFacts": [
+      "에자키 아야타케는 2013년에 결성한 밴드 WONK에서 키보드와 피아노를 맡고 있고, millennium parade에도 참여해요.",
+      "영화 『ホムンクルス』(2021)와 『＃真相をお話しします』(2025)의 음악을 맡았어요."
+    ],
+    "signatureSong": null,
+    "tieUpCheckedAt": "2026-12-18",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261217133014b587e972-afdd-4c54-b5ab-2f8e850863be.png"
   }
 ]

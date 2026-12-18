@@ -309,5 +309,16 @@
     "showDate": "2027-04-09 ~ 2027-04-11 (목록 포스터 표기)",
     "discoveredAt": "2026-12-17",
     "note": "NOL 오픈 예정 목록에서만 발견(12/18 18시 오픈, 포스터에 1ST LINEUP·4/9~11). 국내 힙합 페스티벌. 보도 2곳 확인이 안 됨 - 검색에는 NOL 블라인드 티켓 상품(26016256, 장소 \"서울 일대 추후 공개\") 스니펫뿐. 원문·공식 채널 확인 후 게시할 것."
+  },
+  {
+    "artist": "언더스코어스 (underscores)",
+    "source": ["nol-upcoming"],
+    "sourceUrl": ["https://nol.yanolja.com/ticket/display/upcoming?genre=concert"],
+    "noticeTitle": "언더스코어스 첫 내한공연",
+    "ticketOpenAt": "2026-12-21T10:00:00+09:00",
+    "venue": "무신사 개러지",
+    "showDate": "",
+    "discoveredAt": "2026-12-18",
+    "note": "NOL 오픈 예정 목록(콘서트)에서만 확인, 상품 26017828 - 상품 페이지 미열람. 공연일이 목록에 없음(포스터에 'GALLERIA'와 날짜가 작게 보이나 읽지 못함). 검색에서는 2027-02-20 싱가포르 'Galleria Asian Chapter' 보도만 나오고 한국 공연 보도 2곳을 못 찾아 후보로 남김."
   }
 ]
