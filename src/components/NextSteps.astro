@@ -71,7 +71,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         {cancelRule ? (
           <>
             <p class="now-s" data-cancel-next hidden={!builtCancel}>다음 취켓팅 <em class="mono" data-cancel-at>{builtCancel ? fmtAt(builtCancel.at) : ''}</em></p>
-            <p class="now-sub" data-cancel-sub hidden={!builtCancel}><span data-cancel-title>{builtCancel?.title}</span> · <a href="/practice/#stage=cancel">취켓팅 연습</a></p>
+            <p class="now-sub" data-cancel-sub hidden={!builtCancel}><span data-cancel-title>{builtCancel?.title}</span> · <a href={`/practice/#stage=cancel&event=${event.id}`}>취켓팅 연습</a></p>
             <p class="now-s" data-cancel-none hidden={!!builtCancel}>취소 마감이 지났어요</p>
           </>
         ) : (
@@ -83,7 +83,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
       </div>
       {cancelRule
         ? <a class="now-btn" href={`/cancel-ticket/#${event.id}`}>취켓팅 시간·알림</a>
-        : <a class="now-btn" href="/practice/#stage=cancel">취켓팅 연습하기</a>}
+        : <a class="now-btn" href={`/practice/#stage=cancel&event=${event.id}`}>취켓팅 연습하기</a>}
     </div>
     <div class="now-item" data-now-kind="week" hidden={built.kind !== 'week'}>
       <div class="now-text">
@@ -93,8 +93,8 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         </p>
         <p class="now-sub">
           {event.venue}에서 돌아오는 차편을 먼저 확인하세요. <a href="#venue">공연장 가는 길</a>
-          <span data-now-practice="cancel" hidden={built.practice !== 'cancel'}> · 취소표를 노린다면 {cancelRule ? <a href={`/cancel-ticket/#${event.id}`}>취켓팅 시간</a> : <a href="/practice/#stage=cancel">취켓팅 연습</a>}</span>
-          <span data-now-practice="ticketing" hidden={built.practice !== 'ticketing'}> · 예매 전이라면 <a href="/practice/">티켓팅 연습</a></span>
+          <span data-now-practice="cancel" hidden={built.practice !== 'cancel'}> · 취소표를 노린다면 {cancelRule ? <a href={`/cancel-ticket/#${event.id}`}>취켓팅 시간</a> : <a href={`/practice/#stage=cancel&event=${event.id}`}>취켓팅 연습</a>}</span>
+          <span data-now-practice="ticketing" hidden={built.practice !== 'ticketing'}> · 예매 전이라면 <a href={`/practice/#event=${event.id}`}>티켓팅 연습</a></span>
         </p>
       </div>
       <a class="now-btn" href={returnHref}>막차 계산하기</a>

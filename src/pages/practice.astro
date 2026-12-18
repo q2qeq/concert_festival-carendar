@@ -7,10 +7,59 @@
 // 자동 예매/매크로가 아니라 순수한 반응속도 연습이다. 최고 기록은 이 기기(localStorage)에만 저장.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Mascot from '../components/Mascot.astro';
-import { upcomingTicketOpens, upcomingOpenStages } from '../lib/events';
+import { upcomingTicketOpens, upcomingOpenStages, events, kstToday, allTicketLinks } from '../lib/events';
+import { vendorOfUrl, VENDORS } from '../lib/vendors';
 
 // 연습을 마친 사람이 바로 이어서 갈 곳: 곧 열리는 티켓 오픈 3건 (2026-11-07 이탈률 개선).
 const nextOpens = upcomingTicketOpens(3);
+
+// 공연 모드 (2026-12-18): 연습을 실제 공연으로 한다. 모의 예매 화면에 그 공연의 포스터·공연장·날짜가 나오고,
+// 끝나면 그 공연의 예매 버튼(예매 중) 또는 오픈 알림(오픈 전)으로 바로 잇는다. 연습 방문을 예매 클릭으로 바꾸려는 것.
+// 대상: 30일 안에 오픈 단계가 있거나 예매처 상품 링크가 걸린 예정 공연(판매 종료 확인된 것 제외).
+const today = kstToday();
+const openSoon = new Map<string, string>();
+for (const { event, stage } of upcomingOpenStages(300)) {
+  if (new Date(stage.at).getTime() - Date.now() > 30 * 86400_000) continue;
+  if (!openSoon.has(event.id)) openSoon.set(event.id, stage.at);
+}
+const md = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
+const targets = events
+  .filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.endDate >= today && e.saleState !== 'closed')
+  .filter((e) => openSoon.has(e.id) || allTicketLinks(e).length > 0)
+  .map((e) => {
+    const link = allTicketLinks(e)[0];
+    const vendor = link ? vendorOfUrl(link.url) : null;
+    return {
+      id: e.id,
+      name: (e.titleName ?? e.artist).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(),
+      venue: e.venue,
+      date: e.startDate === e.endDate ? md(e.startDate) : `${md(e.startDate)}~${md(e.endDate)}`,
+      poster: e.posterUrl?.startsWith('/') ? e.posterUrl : '',
+      openAt: openSoon.get(e.id) ?? '',
+      url: link?.url ?? '',
+      vendor: vendor ?? '',
+      vendorName: vendor ? VENDORS[vendor].short : link?.vendor ?? '',
+      hot: !!e.promo || e.demand === 'high' || e.ticketingDifficulty === 'hard',
+      rank: e.promo?.rank ?? 99,
+      soldout: e.saleState === 'soldout',
+    };
+  })
+  // 오픈 전 공연을 오픈 가까운 순으로 먼저, 그다음 예매 중 공연을 공연일 순으로
+  .sort((a, b) => (a.openAt && b.openAt ? a.openAt.localeCompare(b.openAt) : a.openAt ? -1 : b.openAt ? 1 : 0))
+  .slice(0, 150);
+type Target = (typeof targets)[number];
+const fmtOpenKst = (iso: string) => {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+// 고르기 목록: 이번 주 노을이 추천(예매 클릭이 많은 공연) → 곧 오픈 → 예매 중
+const picked = targets.filter((t) => t.rank < 99).sort((a, b) => a.rank - b.rank);
+const pickGroups: [string, Target[]][] = [
+  ['이번 주 추천', picked],
+  ['곧 티켓 오픈', targets.filter((t) => t.rank === 99 && t.openAt)],
+  ['예매 중', targets.filter((t) => t.rank === 99 && !t.openAt)],
+];
+const optLabel = (t: Target) => `${t.name} · ${t.openAt ? `${fmtOpenKst(t.openAt)} 오픈` : '예매 중'}`;
 
 // 오픈 대비 챌린지 후보 (2026-11-28): 14일 안에 열리는 단계, 공연마다 가장 가까운 단계 하나.
 // 화면은 #event=<id>로 들어오면 그 공연을, 아니면 7일 안에 가장 먼저 열리는 공연을 고른다(지난 오픈은 버린다).
@@ -91,6 +140,22 @@ const jsonLd = [
   <section id="start-screen" class="arcade" aria-label="티켓팅 연습 시작 화면">
     <div class="arcade-title">티켓팅 연습</div>
     <div class="arcade-sub">서버 시간 보고 예매하기 → 대기열 → 구역 고르기 → 빈 좌석 잡기</div>
+    {targets.length > 0 && (
+      <div class="pick" id="pick">
+        <img id="pick-poster" class="pick-poster" alt="" width="56" height="78" hidden />
+        <label class="pick-body">
+          <span class="pick-k">연습할 공연</span>
+          <select id="pick-sel" aria-label="연습할 공연">
+            <option value="">연습 콘서트 (공연 없이)</option>
+            {pickGroups.map(([label, list]) => list.length > 0 && (
+              <optgroup label={label}>{list.map((t) => <option value={t.id}>{optLabel(t)}</option>)}</optgroup>
+            ))}
+          </select>
+          <span class="pick-s" id="pick-sub"></span>
+        </label>
+      </div>
+    )}
+    <script type="application/json" id="target-data" set:html={JSON.stringify(targets)} />
     <div class="plat" role="group" aria-label="연습할 예매처">
       <button type="button" class="chip" data-plat="nol" aria-pressed="false">NOL 티켓</button>
       <button type="button" class="chip" data-plat="yes24" aria-pressed="false">예스24</button>
@@ -140,6 +205,27 @@ const jsonLd = [
     <p id="g-rank" class="rank" hidden></p>
     <p id="g-ch-rank" class="rank" hidden></p>
     <p id="g-history" class="history" hidden></p>
+    <!-- 연습한 공연으로 바로: 오픈 전이면 알림·시계, 예매 중이면 예매 버튼. 공연마다 그려 두고 고른 것만 보인다(알림 버튼이 정적이어야 해서). -->
+    {targets.map((t) => (
+      <div class="go" data-go={t.id} data-track-from="practice" data-track-event={t.id} hidden>
+        {t.poster && <img class="go-poster" src={t.poster} alt={`${t.name} 포스터`} width="72" height="100" loading="lazy" />}
+        <div class="go-body">
+          <a class="go-name" href={`/events/${t.id}/`}>{t.name}</a>
+          <p class="go-meta">{t.venue} · {t.date}</p>
+          <p class="go-open" data-go-soon hidden={!t.openAt}>{t.openAt ? `티켓 오픈 ${fmtOpenKst(t.openAt)}` : ''}</p>
+          <p class="go-open" data-go-sale hidden={!!t.openAt}>{t.soldout ? '매진 · 취소표 대기' : '예매 중'}{t.vendorName && ` · ${t.vendorName}`}</p>
+          <div class="go-acts">
+            {t.url && <a class="go-book" data-go-sale hidden={!!t.openAt} href={t.url} target="_blank" rel="noopener" data-go-book>{t.soldout ? '취소표 확인하기' : '예매하러 가기'}</a>}
+            <span data-go-soon hidden={!t.openAt}>
+              <button class="pa-push" type="button" data-push-id={t.id} data-push-source="practice-event" aria-pressed="false" hidden>오픈 알림 받기</button>
+              {t.openAt && <a class="go-link" href={`/ticketing-clock/#open=${encodeURIComponent(t.openAt)}&artist=${encodeURIComponent(t.name)}`}>티켓팅 시계</a>}
+            </span>
+            <a class="go-link" href={`/events/${t.id}/`}>공연 정보</a>
+          </div>
+          <p class="push-msg" data-push-msg role="status" hidden></p>
+        </div>
+      </div>
+    ))}
     <ul id="g-tips" class="tips"></ul>
     <div class="g-actions">
       <button id="g-retry" type="button" class="btn primary">▶ 다시 도전 (Enter)</button>
@@ -177,8 +263,9 @@ const jsonLd = [
       <span class="srv">서버 시간 <b id="srv-time">--:--:--.---</b></span>
     </div>
     <div class="site-body">
-      <h2>직관냥 연습 콘서트 LIVE</h2>
-      <p class="site-sub">2026 연습 투어 · 연습 아레나 · 전석 지정석</p>
+      <img id="site-poster" class="site-poster" alt="" width="84" height="118" hidden />
+      <h2 id="site-title">직관냥 연습 콘서트 LIVE</h2>
+      <p class="site-sub" id="site-sub">2026 연습 투어 · 연습 아레나 · 전석 지정석</p>
       <p class="site-open">예매 오픈 <b id="open-at">--:--:--</b> <span id="attempt-no" class="attempt-no"></span></p>
       <button id="book-btn" type="button" class="book is-wait">오픈 대기중</button>
       <p id="site-note" class="site-note">서버 시간이 오픈 시각이 되는 순간 버튼을 누르세요</p>
@@ -390,6 +477,31 @@ const jsonLd = [
   .zone-map :global(.zone.wrong) { background: #8a3a3a; }
   .zone-legend { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--faint); text-align: center; }
   .zone-load { padding: 2.2rem 1rem; text-align: center; color: var(--muted); }
+
+  /* 공연 모드: 시작 화면의 공연 고르기 */
+  .pick { display: flex; align-items: center; gap: 0.75rem; max-width: 30rem; margin: 0 auto 1.1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--line-2); border-radius: 6px; text-align: left; }
+  .pick-poster { flex: none; width: 56px; height: 78px; object-fit: cover; border-radius: 4px; background: var(--card-2); }
+  .pick-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+  .pick-k { font-size: 0.78rem; color: var(--muted); }
+  .pick select { width: 100%; padding: 0.45rem 0.5rem; border-radius: 4px; border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); font: inherit; font-size: 0.92rem; font-weight: 700; }
+  .pick-s { font-size: 0.8rem; color: var(--eye); font-variant-numeric: tabular-nums; min-height: 1em; }
+  .site-poster { display: block; width: 84px; height: 118px; object-fit: cover; margin: 0 auto 0.8rem; border-radius: 4px; }
+  /* 결과 화면: 연습한 공연으로 */
+  .go { display: flex; gap: 0.9rem; margin: 0.9rem 0 0.4rem; padding: 0.85rem; border: 1px solid var(--line-2); border-radius: 6px; }
+  .go[hidden] { display: none; }
+  .go-poster { flex: none; width: 72px; height: 100px; object-fit: cover; border-radius: 4px; }
+  .go-body { flex: 1; min-width: 0; }
+  .result .go-body p { margin: 0.1rem 0; line-height: 1.5; }
+  .go-name { color: var(--fg); font-weight: 800; text-decoration: none; }
+  .go-name:hover { color: var(--cheese); }
+  .result .go-meta { color: var(--muted); font-size: 0.85rem; }
+  .result .go-open { color: var(--eye); font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .go-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin-top: 0.55rem; }
+  .go-acts > span { display: contents; }
+  .go-acts > span[hidden] { display: none; }
+  .go-book { padding: 0.6rem 1.1rem; border-radius: 6px; background: var(--pink); color: var(--ink); font-weight: 800; text-decoration: none; }
+  .go-book[hidden] { display: none; }
+  .go-link { color: var(--cheese); font-size: 0.88rem; }
 </style>
 
 <script>
@@ -999,16 +1111,15 @@ const jsonLd = [
     } catch { return ''; }
   }
   const challengeList: Challenge[] = (() => { try { return JSON.parse($('challenge-data').textContent || '[]'); } catch { return []; } })();
+  // 고른 공연이 있으면 그 공연의 챌린지만(없으면 숨김), 공연 없이 하면 7일 안에 열리는 공연 하나
   function pickChallenge(): Challenge | null {
     const now = Date.now();
     const live = challengeList.filter((c) => new Date(c.at).getTime() > now);
-    const want = new URLSearchParams(location.hash.slice(1)).get('event');
-    const asked = want ? live.find((c) => c.id === want) : undefined;
-    if (asked) return asked;
+    if (target) return live.find((c) => c.id === target!.id) ?? null;
     const soon = live.filter((c) => new Date(c.at).getTime() - now < 7 * 86400_000);
     return soon.find((c) => c.hot) ?? soon[0] ?? null;
   }
-  const challenge = pickChallenge();
+  let challenge: Challenge | null = null;
   const chName = (c: Challenge) => `${c.name}${c.label ? ` ${c.label}` : ''}`;
   function fmtOpen(iso: string) {
     const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
@@ -1021,17 +1132,102 @@ const jsonLd = [
     const me = st.rank ? ` · 내 최고 <b>${st.best}점</b>, <b>${st.rank}위</b>` : ' · 전체 도전을 끝내면 순위에 들어가요';
     return `참가 <b>${st.n.toLocaleString()}명</b> · 1위 ${st.top}점${me}`;
   }
-  if (challenge) {
+  function renderChallenge() {
+    challenge = pickChallenge();
+    $('challenge').hidden = true;
+    if (!challenge) return;
+    const c = challenge;
     $('challenge').hidden = false;
     const link = $('ch-link') as HTMLAnchorElement;
-    link.href = `/events/${challenge.id}/`;
-    link.textContent = chName(challenge);
-    $('ch-when').textContent = fmtOpen(challenge.at);
+    link.href = `/events/${c.id}/`;
+    link.textContent = chName(c);
+    $('ch-when').textContent = fmtOpen(c.at);
+    $('ch-stat').textContent = '아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.';
     const dev = deviceId();
-    fetch(`/api/score?challenge=${encodeURIComponent(challenge.id)}${dev ? `&device=${dev}` : ''}`)
+    fetch(`/api/score?challenge=${encodeURIComponent(c.id)}${dev ? `&device=${dev}` : ''}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((st: ChState | null) => { if (st) $('ch-stat').innerHTML = chStatText(st); else $('challenge').hidden = true; })
-      .catch(() => { $('challenge').hidden = true; });
+      .then((st: ChState | null) => {
+        if (challenge !== c) return; // 그 사이 다른 공연을 골랐다
+        if (st) $('ch-stat').innerHTML = chStatText(st); else $('challenge').hidden = true;
+      })
+      .catch(() => { if (challenge === c) $('challenge').hidden = true; });
+  }
+
+  // ── 공연 모드 (2026-12-18) ──
+  // 연습을 실제 공연으로 한다: 모의 예매 화면에 그 공연이 나오고, 결과 화면에서 그 공연의 예매·오픈 알림으로 잇는다.
+  // 고르는 순서: 주소 #event= → 이 기기에서 마지막으로 고른 공연 → 이번 주 노을이 추천 1순위 → 7일 안에 열리는 공연 → 목록 첫 공연.
+  // 추천 공연이 예매 클릭이 가장 많이 나는 공연이라 공연을 정하지 않고 온 사람에게 먼저 보여 준다(2026-12-18).
+  type Target = { id: string; name: string; venue: string; date: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
+  const targets: Target[] = (() => { try { return JSON.parse($('target-data').textContent || '[]'); } catch { return []; } })();
+  const TARGET_KEY = 'krconcerts:practice-event';
+  let target: Target | null = null;
+  const isOpened = (t: Target) => !t.openAt || Date.parse(t.openAt) <= Date.now();
+  function defaultTarget(): Target | null {
+    const want = new URLSearchParams(location.hash.slice(1)).get('event');
+    const byId = (id: string | null) => (id ? targets.find((t) => t.id === id) ?? null : null);
+    if (byId(want)) return byId(want);
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(TARGET_KEY); } catch { /* 저장 불가 */ }
+    if (saved === '') return null; // 공연 없이 하기를 골랐던 기기
+    if (byId(saved)) return byId(saved);
+    const now = Date.now();
+    const soon = targets.filter((t) => t.openAt && Date.parse(t.openAt) > now && Date.parse(t.openAt) - now < 7 * 86400_000);
+    const ranked = targets.filter((t) => t.rank < 99).sort((a, b) => a.rank - b.rank);
+    return ranked[0] ?? soon.find((t) => t.hot) ?? soon[0] ?? targets[0] ?? null;
+  }
+  function setEventInUrl(id: string | null) {
+    const url = new URL(location.href);
+    const hp = new URLSearchParams(url.hash.slice(1));
+    if (id) hp.set('event', id); else hp.delete('event');
+    url.hash = hp.toString();
+    history.replaceState(null, '', url.hash ? url : url.pathname + url.search);
+  }
+  function setImg(el: HTMLImageElement, src: string) {
+    el.hidden = !src;
+    if (src) el.src = src; else el.removeAttribute('src');
+  }
+  function applyTarget() {
+    const t = target;
+    const sel = document.getElementById('pick-sel') as HTMLSelectElement | null;
+    if (sel) sel.value = t?.id ?? '';
+    const pp = document.getElementById('pick-poster') as HTMLImageElement | null;
+    if (pp) setImg(pp, t?.poster ?? '');
+    const ps = document.getElementById('pick-sub');
+    if (ps) ps.textContent = !t ? '' : isOpened(t) ? `${t.soldout ? '매진 · 취소표 대기' : '예매 중'}${t.vendorName ? ` · ${t.vendorName}` : ''}` : `티켓 오픈 ${fmtOpen(t.openAt)}`;
+    setImg($('site-poster') as HTMLImageElement, t?.poster ?? '');
+    $('site-title').textContent = t ? t.name : '직관냥 연습 콘서트 LIVE';
+    $('site-sub').textContent = t ? `${t.venue} · ${t.date}` : '2026 연습 투어 · 연습 아레나 · 전석 지정석';
+    // 예매처가 확인된 공연이면 그 예매처 이름으로 연습한다(기기에 저장된 선택은 바꾸지 않는다)
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(PLATFORM_KEY); } catch { /* 저장 불가 */ }
+    platform = t?.vendor && PLATFORM_NAMES[t.vendor] ? t.vendor : saved && PLATFORM_NAMES[saved] ? saved : null;
+    applyPlatform();
+    document.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => {
+      el.hidden = true;
+      if (!t || el.dataset.go !== t.id) return;
+      const opened = isOpened(t);
+      el.querySelectorAll<HTMLElement>('[data-go-soon]').forEach((x) => { x.hidden = opened; });
+      el.querySelectorAll<HTMLElement>('[data-go-sale]').forEach((x) => { x.hidden = !opened; });
+    });
+    renderChallenge();
+  }
+  target = defaultTarget();
+  if (target) setEventInUrl(target.id);
+  applyTarget();
+  document.getElementById('pick-sel')?.addEventListener('change', (ev) => {
+    const id = (ev.target as HTMLSelectElement).value;
+    target = targets.find((t) => t.id === id) ?? null;
+    try { localStorage.setItem(TARGET_KEY, target?.id ?? ''); } catch { /* 저장 불가 */ }
+    setEventInUrl(target?.id ?? null);
+    applyTarget();
+  });
+  const showGo = () => { if (target) document.querySelector<HTMLElement>(`[data-go="${CSS.escape(target.id)}"]`)?.removeAttribute('hidden'); };
+  // 공연별로 몇 판 했는지 센다(연습 → 예매 클릭 전환을 보려는 것). 예매 클릭 자체는 outboundTrack이 practice:ticket으로 센다.
+  function countPlay(m: string) {
+    try {
+      const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: m });
+      if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true });
+    } catch { /* 집계 실패는 무시 */ }
   }
   function showChallengeResult(st: ChState | undefined) {
     const el = $('g-ch-rank');
@@ -1125,6 +1321,8 @@ const jsonLd = [
     else await finishStage(m);
 
     result.hidden = false;
+    showGo();
+    countPlay(m);
     stageEl.textContent = '끝';
     msg.textContent = '끝! 아래 시도 기록과 팁을 확인하세요';
     feedback('', '');
@@ -1156,7 +1354,7 @@ const jsonLd = [
       ` · 구역 평균 ${zoneAvg}ms${stats.zoneMiss ? ` (오클릭 ${stats.zoneMiss})` : ''}` +
       ` · 좌석 ${stats.seatTotal}개 중 ${got}개 · 점수 ${score}점${isBest ? ' · 최고 기록!' : ''}`;
     renderTips(btnAvg, seatAvg);
-    resultText = `직관냥 ${platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습 ${grade} · 대기 ${pos.toLocaleString()}번째 · 예매 버튼 ${btnAvg >= 0 ? btnAvg + 'ms' : '놓침'} · 좌석 ${got}/${stats.seatTotal} · ${score}점\n나도 해보기 ${location.origin}/practice/`;
+    resultText = `직관냥 ${target ? target.name + ' ' : platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습 ${grade} · 대기 ${pos.toLocaleString()}번째 · 예매 버튼 ${btnAvg >= 0 ? btnAvg + 'ms' : '놓침'} · 좌석 ${got}/${stats.seatTotal} · ${score}점\n나도 해보기 ${location.origin}/practice/${target ? `#event=${target.id}` : ''}`;
     const runs = addRun(score);
     renderRuns();
     $('g-history').textContent = historyLine(runs);
@@ -1220,7 +1418,7 @@ const jsonLd = [
     $('g-grade').textContent = grade;
     $('g-detail').textContent = detail + (isBest ? ' · 내 최고 기록!' : ` · 내 최고 ${fmtStage(m, getStageBest(m) ?? value)}`);
     renderTips(stats.btnMs.length ? avgOf(stats.btnMs) : (m === 'btn' ? 9999 : -1), avgOf(stats.seatRt));
-    resultText = `직관냥 티켓팅 연습 · ${grade}\n나도 해보기 ${location.origin}/practice/#stage=${m}`;
+    resultText = `직관냥 ${target ? target.name + ' ' : ''}티켓팅 연습 · ${grade}\n나도 해보기 ${location.origin}/practice/#stage=${m}${target ? `&event=${target.id}` : ''}`;
     body.value = value;
     submitRank(body);
   }
@@ -1306,8 +1504,11 @@ const jsonLd = [
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
 
-    ctx.fillStyle = muted; ctx.font = `600 44px ${font}`;
-    ctx.fillText(`직관냥 · ${platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습`, W / 2, 170);
+    const head = `직관냥 · ${target ? target.name + ' ' : platformLabel() ? platformLabel() + ' ' : ''}티켓팅 연습`;
+    let hs = 44;
+    ctx.fillStyle = muted;
+    do { ctx.font = `600 ${hs}px ${font}`; hs -= 2; } while (ctx.measureText(head).width > W - 120 && hs > 26);
+    ctx.fillText(head, W / 2, 170);
 
     // 고양이: 지금 결과 화면에 보이는 그림을 SVG 그대로 가져온다
     const svg = document.querySelector<SVGSVGElement>('[data-react]:not([hidden]) svg');

@@ -38,7 +38,9 @@ const seatRows = fetched.filter((r) => r.kind === 'seat3d' || r.kind === 'seat3d
 const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
 // 3D가 그려졌는지(기기.ok/blank/fail.이유, 2026-12-17부터): 휴대폰에서 안 나온다는 제보의 원인 추적용
 const seatStateRows = fetched.filter((r) => r.kind === 'seat3d:state');
-const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:'));
+// practice:play는 연습 게임 한 판(event = 고른 공연, host = 단계), practice:ticket은 연습 결과 화면에서 누른 예매 클릭(2026-12-18부터).
+const practiceRows = fetched.filter((r) => r.kind.startsWith('practice:'));
+const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:') && r.kind !== 'practice:play' && r.kind !== 'practice:ticket');
 const kstDay = (offset) => new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
 const rows = allRows.filter((r) => r.day > kstDay(days));
 
@@ -121,6 +123,19 @@ console.log();
   for (const r of recent) { const k = `${r.kind.slice(6).padEnd(4)}  ${r.event}`; by.set(k, (by.get(k) ?? 0) + r.n); }
   console.log(`[노을이 추천 클릭: top=맨 위 칸, feed=목록 사이 카드] 최근 ${days}일 ${total}회 (2026-12-04부터 셈)`);
   [...by.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
+  console.log();
+}
+
+{
+  const recent = practiceRows.filter((r) => r.day > kstDay(days));
+  const plays = recent.filter((r) => r.kind === 'practice:play');
+  const tix = recent.filter((r) => r.kind === 'practice:ticket');
+  const total = (xs) => xs.reduce((a, r) => a + r.n, 0);
+  const byEv = new Map();
+  for (const r of plays) { const k = r.event || '(공연 없이)'; const v = byEv.get(k) ?? { play: 0, ticket: 0 }; v.play += r.n; byEv.set(k, v); }
+  for (const r of tix) { const k = r.event || '(공연 없이)'; const v = byEv.get(k) ?? { play: 0, ticket: 0 }; v.ticket += r.n; byEv.set(k, v); }
+  console.log(`[연습 게임: 공연별 판 수 / 결과 화면 예매 클릭] 최근 ${days}일 ${total(plays)}판 · 예매 클릭 ${total(tix)}회 (2026-12-18부터 셈)`);
+  [...byEv.entries()].sort((a, b) => b[1].play - a[1].play).slice(0, 15).forEach(([k, v]) => console.log(`  ${String(v.play).padStart(5)} / ${String(v.ticket).padStart(3)}  ${k}`));
   console.log();
 }
 

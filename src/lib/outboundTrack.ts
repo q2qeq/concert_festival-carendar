@@ -43,6 +43,9 @@ function onClick(ev: MouseEvent) {
   send({ kind, event: eventId, host: url.hostname });
   // 3D 시야에서 자리를 골라 본 뒤의 예매 클릭은 따로 한 번 더 센다(3D가 예매로 이어지는지 보려는 것)
   if (kind.startsWith('ticket:') && document.documentElement.dataset.sv3Used === '1') send({ kind: 'seat3d:ticket', event: eventId, host: url.hostname });
+  // 연습 게임 결과 화면의 공연 칸에서 누른 예매 클릭(2026-12-18부터). 공연 페이지 기준 집계와 섞이지 않게 따로 센다.
+  const from = a.closest('[data-track-from]');
+  if (kind.startsWith('ticket:') && from) send({ kind: `${from.getAttribute('data-track-from')}:ticket`, event: from.getAttribute('data-track-event') ?? '', host: url.hostname });
 }
 
 document.addEventListener('click', onClick, true);
