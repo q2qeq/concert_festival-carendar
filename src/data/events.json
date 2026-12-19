@@ -10294,6 +10294,44 @@
         "url": "https://nol.yanolja.com/ticket/products/26016335"
       }
     ],
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트 (12/18)",
+        "date": "2026-12-18",
+        "venue": "KSPO DOME",
+        "songs": [
+          "Dream Rider",
+          "Better Better",
+          "Welcome to the Show",
+          "She Smiled",
+          "Only",
+          "Healer",
+          "hurt road",
+          "Our Season",
+          "You Were Beautiful",
+          "Goodbye Winter",
+          "Monster",
+          "Headache",
+          "Love Me or Leave Me",
+          "Sweet Chaos",
+          "Shoot Me",
+          "How to love",
+          "Sun, Stay Asleep",
+          "COUNTER",
+          "Lovin' the Christmas",
+          "Dream Bus",
+          "Melt Down",
+          "Time of Our Life",
+          "(앙코르) days gone by",
+          "(앙코르) For me",
+          "(앙코르) Wish",
+          "(앙코르) HAPPY",
+          "(앙코르) So It's the End",
+          "(앙코르 2) Best Part"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/day6/2026/kspo-dome-seoul-south-korea-3b7d1c80.html"
+      }
+    ],
     "updates": [
       {
         "date": "2026-11-15",
@@ -19636,7 +19674,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-11",
+    "saleCheckedAt": "2026-12-20",
     "prices": [
       {
         "label": "일반",
