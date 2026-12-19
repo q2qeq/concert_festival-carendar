@@ -262,8 +262,9 @@ const jsonLd = [
         </div>
       </div>
       <div class="pd-pick" id="pd-pick">
-        <div class="cal"><p class="pd-k" id="cal-m"></p><div class="cal-g" id="cal-g"></div></div>
-        <div class="rounds"><p class="pd-k">회차</p><div id="round-list" class="round-list"></div></div>
+        <div class="cal"><p class="pd-k" id="cal-k"></p><p class="cal-m" id="cal-m"></p><div class="cal-g" id="cal-g"></div></div>
+        <div class="rounds"><p class="pd-k" id="round-k">회차</p><div id="round-list" class="round-list"></div></div>
+        <div class="pd-side" id="pd-side" hidden><p class="pd-k" id="side-k"></p><ul id="side-list" class="grade-left"></ul></div>
       </div>
       <button id="book-btn" type="button" class="book is-wait">오픈 대기중</button>
       <button id="pd-refresh" type="button" class="pd-refresh" hidden>새로고침</button>
@@ -540,6 +541,15 @@ const jsonLd = [
   .pd-pick .cal .pd-k::before, .pd-pick .rounds .pd-k::before { display: inline-block; width: 1.3em; height: 1.3em; margin-right: 0.4em; border-radius: 50%; background: var(--card); color: var(--fg); text-align: center; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .pd-pick .cal .pd-k::before { content: '1'; }
   .pd-pick .rounds .pd-k::before { content: '2'; }
+  .pd-pick.has-side { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 719px) { .pd-pick.has-side { grid-template-columns: 1fr; } }
+  .pd-side { padding: 0.6rem; }
+  .pd-side[hidden] { display: none; }
+  .cal-m { margin: 0 0 0.3rem; text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--card); font-variant-numeric: tabular-nums; }
+  .cal-m:empty { display: none; }
+  .cal-g.list { display: flex; flex-direction: column; gap: 0; text-align: center; }
+  .cal-g.list :global(.cal-d) { padding: 0.6rem 0; border-color: transparent; border-bottom-color: var(--line); border-radius: 0; font-weight: 600; }
+  .cal-g.list :global(.cal-d.on) { background: transparent; color: var(--card); border-color: var(--card); border-radius: 4px; }
   .pd-k { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 800; color: var(--card-2); }
   .cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
   .cal-g :global(.cal-h) { color: var(--muted); font-size: 0.72rem; padding: 0.15rem 0; }
@@ -749,13 +759,19 @@ const jsonLd = [
     seatHead: boolean;        // 좌석 화면 위에 남은 시간과 날짜·회차 바꾸기
     seatMin: number;          // 좌석 화면 남은 시간(분)
     seatToast: string;        // 좌석 화면에 들어오면 잠깐 뜨는 안내
+    pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 공통 모양)
     mobile?: Partial<Flow>;   // 좁은 화면(앱·모바일 웹)에서 달라지는 것
   };
+  // list: 날짜가 달력이 아니라 줄 목록, time: 회차 시각 표기, auto: 저절로 골라지는 것
+  // ('round' 날짜를 누르면 회차까지, 'oneDay' 공연일이 하루면 날짜가, 'oneDayRound' 하루면 날짜·회차가 골라져 있음),
+  // side: 회차를 고르면 옆에 나오는 등급 칸 제목, sideShow: 그 칸에 가격을 보여 주는지 좌석 수를 보여 주는지
+  type PickBox = { list: boolean; day: string; round: string; time: 'hm' | 'kr24' | 'kr12'; auto: '' | 'round' | 'oneDay' | 'oneDayRound'; side: string; sideShow: 'price' | 'left' };
+  const PICK: PickBox = { list: false, day: '', round: '회차', time: 'kr12', auto: '', side: '', sideShow: 'price' };
   const GENERIC: Flow = {
     steps: ['관람일/회차', '좌석 선택', '가격/할인', '수령 방법', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'pay',
     preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
     doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
-    sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', showLeft: true, needRefresh: false, waitLabel: '오픈 대기중', autoPick: false, waitTimer: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '',
+    sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', showLeft: true, needRefresh: false, waitLabel: '오픈 대기중', autoPick: false, waitTimer: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '', pick: PICK,
   };
   const FLOWS: Record<string, Flow> = {
     // NOL: 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
@@ -771,23 +787,30 @@ const jsonLd = [
       holdOnClick: true, live: true, holdMin: 7, autoPick: true, waitTimer: true, doneLabel: '선택 완료', pickedEmpty: '선택한 좌석이 없습니다.', showLeft: false,
       loadMsg: '예매에 필요한 정보를 확인하고 있어요', capGate: true, capTitle: '화면의 문자를 입력해주세요',
       capSub: '문자 입력 인증 후 좌석을 선택할 수 있습니다', capHint: '화면의 문자를 입력해주세요 (대소문자 구분없음)', seatHead: true, seatMin: 10,
+      pick: { ...PICK, round: '', time: 'hm' }, // 2026-12-19 PC 상품 페이지: 달력 아래 시각 단추(19:00)
       mobile: { sheet: true, dateInWindow: true, capFull: true, capHint: '대소문자 구분없음', seatToast: '원하는 좌석을 직접 선택해주세요.' } },
     // 예스24: 상품 페이지에서 회차를 미리 고를 수 있음, 결제를 먼저 끝낸 사람이 좌석을 가짐, 5분.
     // 2026-12-19 공식 예매 안내(PC·모바일)와 후기로 다시 확인: 보안문자는 부정 예매가 감지될 때만 떠서 넣지 않는다(2024-12-13 공지),
     // 좌석은 눌러도 선점되지 않고 '좌석선택완료'를 눌러야 넘어간다, 먼저 잡힌 좌석 알림은 2024-07 뉴스레터에 인용된 문장,
     // 오픈 시각에 버튼이 저절로 켜지지 않아 새로고침해야 한다(2026-04 후기).
-    yes24: { ...GENERIC, steps: ['날짜/시간 선택', '좌석 선택', '할인/쿠폰 선택', '수령 방법 선택', '주문자 확인', '결제방법 선택'], ck: ['price', 'get', 'buyer', 'pay'],
+    // 2026-12-19 PC 상품 페이지 캡처: '날짜/시간 선택' 칸에 달력과 회차('1회 오후 8시 00분'), 옆에 '예매 가능 좌석'(등급·가격),
+    // 공연일이 하루면 날짜가 골라져 있고 회차는 눌러야 한다.
+    yes24: { ...GENERIC, pick: { ...PICK, day: '날짜/시간 선택', round: '', auto: 'oneDay', side: '예매 가능 좌석' }, steps: ['날짜/시간 선택', '좌석 선택', '할인/쿠폰 선택', '수령 방법 선택', '주문자 확인', '결제방법 선택'], ck: ['price', 'get', 'buyer', 'pay'],
       preselect: true, captcha: false, needRefresh: true, doneLabel: '좌석선택완료', takenMsg: '이미 다른 고객님께 선택된 좌석입니다.', holdMin: 5 },
     // 멜론티켓: 날짜·회차 먼저, 보안문자 '나중에 입력하고 좌석 먼저 확인하기'(완료 누를 때 다시 입력), 5분 선점
     // 2026-12-19 공식 이용안내와 후기로 다시 확인: PC는 날짜·시간을 먼저 고르고 예매하기, 모바일은 예매하기를 먼저 누르고 날짜·시간.
     // 대기열·보안문자 화면의 문구와 먼저 잡힌 좌석 알림 문장은 자료마다 달라 공통값 그대로 둔다.
-    melon: { ...GENERIC, steps: ['날짜/회차 선택', '좌석 선택', '가격/할인 선택', '배송 방법 선택', '결제수단 선택'], ck: ['price', 'get', 'pay'],
+    // 2026-12-19 PC 상품 페이지 캡처: '날짜 선택'은 줄 목록('2027년 01월 23일 토요일', 달력으로 바꿔 볼 수 있음), 골라진 날짜가 없고,
+    // 날짜를 누르면 '시간 선택'의 시각('18시 00분')이 골라지며 옆에 '선택한 회차별 좌석 현황'(등급·가격)이 나온다.
+    melon: { ...GENERIC, pick: { list: true, day: '날짜 선택', round: '시간 선택', time: 'kr24', auto: 'round', side: '선택한 회차별 좌석 현황', sideShow: 'price' }, steps: ['날짜/회차 선택', '좌석 선택', '가격/할인 선택', '배송 방법 선택', '결제수단 선택'], ck: ['price', 'get', 'pay'],
       preselect: true, captchaLater: '나중에 입력하고 좌석 먼저 확인하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5,
       mobile: { sheet: true, preselect: false } },
     // 티켓링크: 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
     // 2026-12-19 고객센터 예매 안내(PC·모바일 화면 그림)로 확인: PC는 상품 페이지에서 날짜·회차를 고르고 예매하기,
     // 모바일은 예매하기를 먼저 누르고 예매 화면 첫 단계에서 날짜·회차. 단계 이름은 PC 표시, 좌석 화면 아래 띠 문구.
-    ticketlink: { ...GENERIC, steps: ['날짜/회차선택', '등급/좌석선택', '권종/할인/매수선택', '배송선택/예매확인', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
+    // 2026-12-19 PC 상품 페이지 캡처: 'STEP1 날짜 선택' 달력, 'STEP2 회차 선택'(16:00), '예매가능좌석'(등급·좌석 수),
+    // 공연일이 하루면 날짜와 회차가 골라져 있다.
+    ticketlink: { ...GENERIC, pick: { ...PICK, day: '날짜 선택', round: '회차 선택', time: 'hm', auto: 'oneDayRound', side: '예매가능좌석', sideShow: 'left' }, steps: ['날짜/회차선택', '등급/좌석선택', '권종/할인/매수선택', '배송선택/예매확인', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
       dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', seatToast: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.',
       // 오픈 전 버튼은 '오픈예정'(모바일 '예매 오픈예정')이고 정각에 새로고침해야 '예매하기'로 바뀐다(공식 예매 안내).
       mobile: { dateInWindow: true, waitLabel: '예매 오픈예정', steps: ['관람 날짜/회차 선택', '등급/좌석 선택', '권종/할인/매수 선택', '배송/예매정보 확인', '결제'] }, securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
@@ -937,7 +960,7 @@ const jsonLd = [
   const narrow = matchMedia('(max-width: 719px)');
   const flow = (): Flow => {
     const f = (platform && FLOWS[platform]) || GENERIC;
-    return narrow.matches && f.mobile ? { ...f, ...f.mobile } : f;
+    return narrow.matches ? { ...f, ...f.mobile, pick: PICK } : f;
   };
   // 시작 화면의 한 줄: 이 예매처에서 연습하는 순서
   function flowLine() {
@@ -1122,15 +1145,41 @@ const jsonLd = [
     return [iso(d), iso(new Date(d.getTime() + 86400_000))];
   }
   function roundLabel() {
-    return target ? `1회${target.time ? ` ${target.time}` : ''}` : '1회 오후 6시'; // 시작 시각을 모르는 공연에 지어낸 시각을 붙이지 않는다
+    const t = target ? target.time : '오후 6시'; // 시작 시각을 모르는 공연에 지어낸 시각을 붙이지 않는다
+    const m = /(오전|낮|오후|저녁|밤)?\s*(\d{1,2})시(?:\s*(\d{1,2})분)?/.exec(t);
+    if (!m) return '1회';
+    const pm = m[1] && m[1] !== '오전' && !(m[1] === '낮' && Number(m[2]) >= 11);
+    const h = (Number(m[2]) % 12) + (pm || (m[1] === '낮' && Number(m[2]) === 12) ? 12 : 0), mi = Number(m[3] ?? 0);
+    const kind = flow().pick.time;
+    if (kind === 'hm') return `${pad(h)}:${pad(mi)}`;
+    if (kind === 'kr24') return `${pad(h)}시 ${pad(mi)}분`;
+    return `1회 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시 ${pad(mi)}분`;
   }
   // 달력과 회차 목록을 그리고, 고른 값을 돌려주는 상태를 만든다. canPick()이 false면 누를 때 tooEarly()
   function buildDatePicker(canPick: () => boolean, tooEarly: () => void) {
     const days = playDays();
     const first = new Date(`${days[0]}T00:00:00Z`);
     const y = first.getUTCFullYear(), mo = first.getUTCMonth();
-    $('cal-m').textContent = `${y}. ${mo + 1}`;
+    const pk = flow().pick;
+    $('cal-k').textContent = pk.day || `${y}. ${mo + 1}`;
+    $('cal-m').textContent = pk.day && !pk.list ? `${y}. ${pad(mo + 1)}` : '';
+    $('round-k').textContent = pk.round;
+    $('round-k').hidden = !pk.round;
     const cal = $('cal-g');
+    cal.classList.toggle('list', pk.list);
+    const side = $('pd-side');
+    side.hidden = true;
+    $('pd-pick').classList.toggle('has-side', !!pk.side);
+    const showSide = (on: boolean) => {
+      if (!pk.side) return;
+      side.hidden = !on;
+      if (!on) return;
+      $('side-k').textContent = pk.side;
+      $('side-list').innerHTML = [...new Set(ZONES.map((z) => z.grade))].sort((a, b) => a.cls.localeCompare(b.cls) || b.price - a.price).map((g) => {
+        const n = ZONES.filter((z) => z.grade === g).reduce((a, z) => a + z.rows * z.cols, 0);
+        return `<li><i class="${g.cls}"></i>${g.name}<b>${pk.sideShow === 'left' ? `${n}석` : g.price ? won(g.price) : ''}</b></li>`;
+      }).join('');
+    };
     // 공연 기간이 달을 넘기면(12.31~1.3 등) 다음 달도 이어서 그린다
     const months = [...new Set(days.map((d) => d.slice(0, 7)))];
     let html = [...DOW].map((d) => `<span class="cal-h">${d}</span>`).join('');
@@ -1151,32 +1200,48 @@ const jsonLd = [
         if (months.length === 1 || row.some((c) => c.includes('cal-d'))) html += row.join('');
       }
     });
+    if (pk.list) {
+      html = days.map((iso) => {
+        const dd = new Date(`${iso}T00:00:00Z`);
+        return `<button type="button" class="cal-d" data-day="${iso}">${iso.slice(0, 4)}년 ${iso.slice(5, 7)}월 ${iso.slice(8)}일 ${DOW[dd.getUTCDay()]}요일</button>`;
+      }).join('');
+    }
     cal.innerHTML = html;
     const roundList = $('round-list');
     roundList.innerHTML = '<p class="round-empty">-</p>';
     const st = { day: '', round: '', locked: false };
+    let forced = false; // 처음부터 골라져 있는 값은 오픈 전이어도 들어간다
     // 지금 누를 차례인 칸(날짜 → 회차 → 예매하기)에 테두리가 옮겨 간다
     const pick = $('pd-pick');
     pick.dataset.next = 'day';
     cal.onclick = (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cal-d');
       if (!b || st.locked) return;
-      if (!canPick()) { tooEarly(); return; }
+      if (!forced && !canPick()) { tooEarly(); return; }
       st.day = b.dataset.day!;
       st.round = '';
+      showSide(false);
       pick.dataset.next = 'round';
       cal.querySelectorAll('.cal-d').forEach((x) => x.classList.toggle('on', x === b));
       const dd = new Date(`${st.day}T00:00:00Z`);
-      roundList.innerHTML = `<button type="button" class="round" data-round="1"><b>${roundLabel()}</b><small>${dd.getUTCMonth() + 1}월 ${dd.getUTCDate()}일(${DOW[dd.getUTCDay()]})</small></button>`;
+      roundList.innerHTML = `<button type="button" class="round" data-round="1"><b>${roundLabel()}</b>${pk.day ? '' : `<small>${dd.getUTCMonth() + 1}월 ${dd.getUTCDate()}일(${DOW[dd.getUTCDay()]})</small>`}</button>`;
+      if (pk.auto === 'round') { const was = forced; forced = true; roundList.querySelector<HTMLElement>('.round')?.click(); forced = was; }
     };
     roundList.onclick = (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.round');
       if (!b || st.locked) return;
-      if (!canPick()) { tooEarly(); return; }
+      if (!forced && !canPick()) { tooEarly(); return; }
       st.round = b.dataset.round!;
       pick.dataset.next = 'go';
       b.classList.add('on');
+      showSide(true);
     };
+    if (days.length === 1 && (pk.auto === 'oneDay' || pk.auto === 'oneDayRound')) {
+      forced = true;
+      cal.querySelector<HTMLElement>('.cal-d')?.click();
+      if (pk.auto === 'oneDayRound') roundList.querySelector<HTMLElement>('.round')?.click();
+      forced = false;
+    }
     const off = () => { cal.onclick = null; roundList.onclick = null; };
     return { st, off };
   }
