@@ -655,7 +655,9 @@ const jsonLd = [
   /* 예매하기를 누르면 올라오는 날짜·회차 시트 */
   .pd-pick.sheet { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto 1rem; padding: 1.2rem 0.9rem 0.9rem; border: 1px solid var(--sold); border-radius: 8px 8px 0 0; position: relative; animation: sheet-up 0.22s ease-out; }
   .pd-pick.sheet::before { content: ''; position: absolute; top: 0.45rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--sold); }
-  .pd-pick.sheet .cal-g :global(.cal-d) { border-color: transparent; border-radius: 50%; aspect-ratio: 1; padding: 0; }
+  .pd-pick.sheet .cal-g:not(.list) :global(.cal-d) { border-color: transparent; border-radius: 50%; aspect-ratio: 1; padding: 0; }
+  .pd-pick.sheet .cal-g.list :global(.cal-d) { text-align: left; padding: 0.8rem 0.2rem; }
+  .pd-pick.golist .rounds { display: none; }
   @keyframes sheet-up { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
   /* 좌석 화면 머리: 남은 시간, 날짜·회차 바꾸기 */
   .seat-head { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.8rem; align-items: center; text-align: left; }
@@ -809,13 +811,14 @@ const jsonLd = [
     bandPicked: string;       // 배치도 아래 띠: 좌석을 고른 뒤
     prevLabel: string;        // 좌석 화면에서 날짜·회차 단계로 돌아가는 버튼(없으면 '')
     freeMap: boolean;         // 좌석도가 한 장: 구역을 누르거나 확대하면 모든 구역의 좌석이 보이고 끌어서 옮긴다
-    pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 공통 모양)
+    pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 mobile.pick, 없으면 공통 모양)
     mobile?: Partial<Flow>;   // 좁은 화면(앱·모바일 웹)에서 달라지는 것
   };
   // list: 날짜가 달력이 아니라 줄 목록, time: 회차 시각 표기, auto: 저절로 골라지는 것
   // ('round' 날짜를 누르면 회차까지, 'oneDay' 공연일이 하루면 날짜가, 'oneDayRound' 하루면 날짜·회차가 골라져 있음),
   // side: 회차를 고르면 옆에 나오는 등급 칸 제목, sideShow: 그 칸에 가격을 보여 주는지 좌석 수를 보여 주는지
-  type PickBox = { list: boolean; day: string; round: string; time: 'hm' | 'kr24' | 'kr12'; auto: '' | 'round' | 'oneDay' | 'oneDayRound'; side: string; sideShow: 'price' | 'left' };
+  type PickBox = { list: boolean; day: string; round: string; time: 'hm' | 'kr24' | 'kr12'; auto: '' | 'round' | 'oneDay' | 'oneDayRound'; side: string; sideShow: 'price' | 'left'; go?: boolean; listFmt?: 'short' };
+  // go: 회차를 고르면 버튼 없이 바로 넘어간다, listFmt 'short': 날짜 줄이 '2027.1.29(금) 19시 30분' 모양
   const PICK: PickBox = { list: false, day: '', round: '회차', time: 'kr12', auto: '', side: '', sideShow: 'price' };
   const GENERIC: Flow = {
     steps: ['관람일/회차', '좌석 선택', '가격/할인', '수령 방법', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'pay',
@@ -853,7 +856,10 @@ const jsonLd = [
     yes24: { ...GENERIC, pick: { ...PICK, day: '날짜/시간 선택', round: '', auto: 'oneDay', side: '예매 가능 좌석' }, steps: ['관람일/회차', '좌석선택', '할인/쿠폰', '수령방법', '결제방법'], ck: ['price', 'get', 'pay'],
       preselect: true, captcha: false, needRefresh: true, doneLabel: '좌석선택 완료', takenMsg: '이미 다른 고객님께 선택된 좌석입니다.', holdMin: 5,
       winStep: '좌석선택', seatDate: 'two', gradeLabel: '좌석등급/가격', showLeft: false, pickedEmpty: '', prevLabel: '이전화면',
-      mobile: { winStep: '' } },
+      // 2026-12-20 사용자가 보낸 모바일 웹 캡처: 상품 페이지에는 예매하기만 있고(옆에 새로고침 단추), 누르면 '날짜/시간 선택'
+      // (달력 → '관람시간 선택', 넘어가는 버튼 없음) → '좌석 구역 선택'("원하는 좌석구역을 선택하세요.") → '좌석선택'("좌석을 선택하세요.", '다음단계').
+      mobile: { winStep: '', dateInWindow: true, steps: ['날짜/시간 선택', '좌석선택'], doneLabel: '다음단계', seatDate: '', prevLabel: '', gradeLabel: '티켓등급',
+        bandZone: '원하는 좌석구역을 선택하세요.', bandSeat: '좌석을 선택하세요.', pick: { ...PICK, round: '관람시간 선택', go: true } } },
     // 멜론티켓: 날짜·회차 먼저, 보안문자 '나중에 입력하고 좌석 먼저 확인하기'(완료 누를 때 다시 입력), 5분 선점
     // 2026-12-19 공식 이용안내와 후기로 다시 확인: PC는 날짜·시간을 먼저 고르고 예매하기, 모바일은 예매하기를 먼저 누르고 날짜·시간.
     // 대기열·보안문자 화면의 문구와 먼저 잡힌 좌석 알림 문장은 자료마다 달라 공통값 그대로 둔다.
@@ -868,7 +874,11 @@ const jsonLd = [
       capTitle: '인증예매', capSub: '부정예매 방지를 위해 보안문자를 정확히 입력해주세요.', capHint: '대소문자 구분없이 문자입력',
       seatDate: 'one', gradeLabel: '좌석등급/잔여석', showLeft: false, backLabel: '좌석도 전체보기',
       zoneWhere: '현재 보고 계신 구역은 {z}입니다.', bandZone: '구역을 먼저 선택해주세요', bandSeat: '좌석을 선택해 주세요.',
-      mobile: { sheet: true, preselect: false } },
+      // 2026-12-20 사용자가 보낸 앱 캡처: 예매하기를 누르면 아래에서 '회차를 선택해주세요' 목록('2027.1.29(금) 19시 30분')이 올라오고
+      // 한 줄을 누르면 바로 들어간다. 보안문자 창은 PC와 같다. 좌석 화면은 위에 날짜와 '날짜변경', 아래 '등급'·'구역', 구역을 열면
+      // 'FLOOR 층 E2 구역'과 '구역변경', 단추는 '새로고침'과 '다음 (0석)'.
+      mobile: { sheet: true, preselect: false, doneLabel: '다음 (1석)', backLabel: '구역변경', zoneWhere: '{z}', gradeLabel: '등급', bandZone: '', bandSeat: '',
+        pick: { ...PICK, list: true, listFmt: 'short', day: '회차를 선택해주세요', round: '', time: 'kr24', auto: 'round', go: true } } },
     // 티켓링크: 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
     // 2026-12-19 고객센터 예매 안내(PC·모바일 화면 그림)로 확인: PC는 상품 페이지에서 날짜·회차를 고르고 예매하기,
     // 모바일은 예매하기를 먼저 누르고 예매 화면 첫 단계에서 날짜·회차. 단계 이름은 PC 표시, 좌석 화면 아래 띠 문구.
@@ -881,7 +891,10 @@ const jsonLd = [
       dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', freeMap: true, gradeLabel: '등급 선택', showLeft: false, prevLabel: '이전단계',
       bandZone: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandSeat: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandPicked: '선택된 좌석 (1석)',
       // 오픈 전 버튼은 '오픈예정'(모바일 '예매 오픈예정')이고 정각에 새로고침해야 '예매하기'로 바뀐다(공식 예매 안내).
-      mobile: { dateInWindow: true, waitLabel: '예매 오픈예정', steps: ['관람 날짜/회차 선택', '등급/좌석 선택', '권종/할인/매수 선택', '배송/예매정보 확인', '결제'] }, securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
+      // 2026-12-20 사용자가 보낸 앱 캡처: 예매하기 → '날짜/회차 선택'('날짜선택' 달력, 날짜를 누르면 '회차선택'에 '2027.01.16(토) 18:30'이
+      // 골라짐, '다음단계') → '등급/좌석 선택'(PC와 같은 한 장짜리 좌석도, 왼쪽 위 미니맵, 아래 '등급 선택', 이전단계·다음단계).
+      mobile: { dateInWindow: true, waitLabel: '예매 오픈예정', steps: ['날짜/회차 선택', '등급/좌석 선택', '권종/할인/매수 선택', '배송/예매정보 확인', '결제'],
+        pick: { ...PICK, day: '날짜선택', round: '회차선택', time: 'hm', auto: 'round' } }, securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
   };
 
   // ── 연습용 공연장: 플로어 VIP · 1층 R · 2층 S ──
@@ -1028,7 +1041,7 @@ const jsonLd = [
   const narrow = matchMedia('(max-width: 719px)');
   const flow = (): Flow => {
     const f = (platform && FLOWS[platform]) || GENERIC;
-    return narrow.matches ? { ...f, ...f.mobile, pick: PICK } : f;
+    return narrow.matches ? { ...f, ...f.mobile, pick: f.mobile?.pick ?? PICK } : f;
   };
   // 시작 화면의 한 줄: 이 예매처에서 연습하는 순서
   function flowLine() {
@@ -1225,7 +1238,7 @@ const jsonLd = [
   }
   // 달력과 회차 목록을 그리고, 고른 값을 돌려주는 상태를 만든다. canPick()이 false면 누를 때 tooEarly()
   let lastDay = ''; // 마지막으로 고른 관람일(예매 창 첫 단계에 그대로 들어온다)
-  function buildDatePicker(canPick: () => boolean, tooEarly: () => void) {
+  function buildDatePicker(canPick: () => boolean, tooEarly: () => void, onGo?: () => void) {
     const days = playDays();
     const first = new Date(`${days[0]}T00:00:00Z`);
     const y = first.getUTCFullYear(), mo = first.getUTCMonth();
@@ -1239,6 +1252,7 @@ const jsonLd = [
     const side = $('pd-side');
     side.hidden = true;
     $('pd-pick').classList.toggle('has-side', !!pk.side);
+    $('pd-pick').classList.toggle('golist', !!(pk.list && pk.go)); // 줄을 누르면 바로 넘어가는 목록은 회차 칸이 따로 없다
     const showSide = (on: boolean) => {
       if (!pk.side) return;
       side.hidden = !on;
@@ -1272,7 +1286,11 @@ const jsonLd = [
     if (pk.list) {
       html = days.map((iso) => {
         const dd = new Date(`${iso}T00:00:00Z`);
-        return `<button type="button" class="cal-d" data-day="${iso}">${iso.slice(0, 4)}년 ${iso.slice(5, 7)}월 ${iso.slice(8)}일 ${DOW[dd.getUTCDay()]}요일</button>`;
+        const rl = roundLabel();
+        const txt = pk.listFmt === 'short'
+          ? `${iso.slice(0, 4)}.${Number(iso.slice(5, 7))}.${Number(iso.slice(8))}(${DOW[dd.getUTCDay()]})${rl === '1회' ? '' : ` ${rl}`}`
+          : `${iso.slice(0, 4)}년 ${iso.slice(5, 7)}월 ${iso.slice(8)}일 ${DOW[dd.getUTCDay()]}요일`;
+        return `<button type="button" class="cal-d" data-day="${iso}">${txt}</button>`;
       }).join('');
     }
     cal.innerHTML = html;
@@ -1280,6 +1298,7 @@ const jsonLd = [
     roundList.innerHTML = '<p class="round-empty">-</p>';
     const st = { day: '', round: '', locked: false };
     let forced = false; // 처음부터 골라져 있는 값은 오픈 전이어도 들어간다
+    const forcedGo = false;
     // 지금 누를 차례인 칸(날짜 → 회차 → 예매하기)에 테두리가 옮겨 간다
     const pick = $('pd-pick');
     pick.dataset.next = 'day';
@@ -1304,6 +1323,7 @@ const jsonLd = [
       pick.dataset.next = 'go';
       b.classList.add('on');
       showSide(true);
+      if (pk.go && !forcedGo) onGo?.();
     };
     if (days.length === 1 && (pk.auto === 'oneDay' || pk.auto === 'oneDayRound')) {
       forced = true;
@@ -1350,7 +1370,7 @@ const jsonLd = [
       bookBtn.classList.remove('shake'); void bookBtn.offsetWidth; bookBtn.classList.add('shake');
       feedback('warn', `${((openAt - Date.now()) / 1000).toFixed(2)}초 일찍 눌렀어요 · 서버 시간 ${fmtClock(openAt, false)}`);
     };
-    const picker = f.dateInWindow ? null : buildDatePicker(() => f.preselect || f.autoPick || opened(), tooEarly);
+    const picker = f.dateInWindow ? null : buildDatePicker(() => f.preselect || f.autoPick || opened(), tooEarly, () => bookBtn.onpointerdown?.call(bookBtn, new PointerEvent('pointerdown')));
     if (f.autoPick && !f.sheet) {
       $('cal-g').querySelector<HTMLElement>('.cal-d')?.click();
       $('round-list').querySelector<HTMLElement>('.round')?.click();
@@ -1383,8 +1403,10 @@ const jsonLd = [
         if (f.sheet && !f.dateInWindow && $('pd-pick').hidden) {
           // 시트가 올라오면 첫 날짜·회차가 골라져 있다
           $('pd-pick').hidden = false;
-          $('cal-g').querySelector<HTMLElement>('.cal-d')?.click();
-          $('round-list').querySelector<HTMLElement>('.round')?.click();
+          if (!f.pick.go) { // 줄을 누르면 바로 들어가는 곳은 골라져 있는 것이 없다
+            $('cal-g').querySelector<HTMLElement>('.cal-d')?.click();
+            $('round-list').querySelector<HTMLElement>('.round')?.click();
+          }
           return;
         }
         if (picker && !picker.st.day) { feedback('warn', '관람일을 먼저 고르세요'); return; }
@@ -1426,7 +1448,9 @@ const jsonLd = [
     bookBtn.textContent = f.sheet ? '예매하기' : f.winStep || '다음단계';
     msg.textContent = '';
     const t0 = performance.now();
-    const picker = buildDatePicker(() => true, () => {});
+    let go = () => {};
+    const picker = buildDatePicker(() => true, () => {}, () => go());
+    bookBtn.style.display = f.pick.go && !again ? 'none' : '';
     if (f.autoPick || f.winStep || again) {
       // winStep: 상품 페이지에서 고른 날짜가 그대로 들어와 있다
       const cells = [...$('cal-g').querySelectorAll<HTMLElement>('.cal-d')];
@@ -1440,7 +1464,9 @@ const jsonLd = [
         bookBtn.onpointerdown = null;
         resolve();
       };
+      if (f.pick.go && !again) go = () => { picker.st.locked = true; bookBtn.onpointerdown = null; setTimeout(resolve, 250); };
     });
+    bookBtn.style.display = '';
     picker.off();
     const ms = Math.round(performance.now() - t0);
     addLog(`예매 창 날짜·회차 · ${sec(ms)}`);
