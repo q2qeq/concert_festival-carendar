@@ -185,6 +185,16 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       </select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout || !!(map as { noFloor?: boolean }).noFloor || !map.stageOrder.some((k) => k !== 'center')}>돌출무대</button>
+    {tickets.length > 0 && (
+      // 예매 버튼은 3D 조작 줄 끝에 둔다(2026-12-21: 등급 표 아래에 있을 때 14일 자리 선택 905회 → 3D 뒤 예매 3회)
+      <span class="sv3-buy">
+        {tickets.map((t, i) => (
+          <a href={t.url} target="_blank" rel="noopener noreferrer" class={i === 0 ? 'is-main' : ''}>
+            {i === 0 ? <><span data-sv3-buy-grade></span>예매하기</> : t.label.replace(/\s*(티켓\s*)?예매$/, '')}
+          </a>
+        ))}
+      </span>
+    )}
   </div>
   {eventId && (
     <p class="sv3-real" data-track-kind="sightline">
@@ -207,15 +217,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       ))}
       {hasUnsold && <li><i class="is-unsold"></i><b>미판매</b></li>}
     </ul>
-  )}
-  {tickets.length > 0 && (
-    <p class="sv3-buy">
-      {tickets.map((t, i) => (
-        <a href={t.url} target="_blank" rel="noopener noreferrer" class={i === 0 ? 'is-main' : ''}>
-          {i === 0 ? <><span data-sv3-buy-grade></span>예매하러 가기</> : t.label.replace(/\s*(티켓\s*)?예매$/, '')}
-        </a>
-      ))}
-    </p>
   )}
   <div class="sv3-info" data-sv3-info hidden>
     <table class="sv3-cmp" data-sv3-cmptable hidden>
@@ -424,7 +425,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-real b { color: var(--fg); font-weight: 600; margin-right: -0.5rem; }
   .sv3-real a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; }
   /* 3D 칸 안 예매 버튼: 등급을 견준 바로 아래. 예매 버튼이라 핑크 */
-  .sv3-buy { margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .sv3-buy { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .sv3-buy a { border: 1px solid var(--line-2); border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.88rem; color: var(--fg-2); text-decoration: none; }
   .sv3-buy a.is-main { background: var(--pink); border-color: var(--pink); color: var(--ink); font-weight: 700; padding: 0.6rem 1rem; }
   .sv3-buy a.is-main:hover { background: var(--pink-hi); border-color: var(--pink-hi); }
