@@ -1,3 +1,5 @@
 # 윈도에서 받아도 줄바꿈을 LF로 유지한다(스크립트가 쓰는 events.json 등과 diff가 어긋나지 않게).
 * text=auto eol=lf
 *.sh text eol=lf
+# events.json은 공연(id)·칸 단위로 3-way 병합한다(scripts/merge-events.mjs, 설정은 scripts/task.sh start가 맞춘다).
+src/data/events.json merge=eventsjson

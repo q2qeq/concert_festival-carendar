@@ -74,7 +74,7 @@
    - 데이터 JSON과 글 규칙을 검사하고, origin/main 위로 rebase한 뒤 푸시하고, 작업 공간을 지운다.
    - 푸시할 커밋이 없으면 작업 공간만 지운다.
    - 커밋하지 않은 변경이 남아 있으면 멈춘다. 필요한 건 커밋하고, 버릴 건 지운 뒤 다시 실행한다.
-   - 종료 코드 2(rebase 충돌): `cd "$W" && git rebase origin/main` → 충돌 파일에서 **양쪽 변경을 모두 살려** 고친다 → `git add <파일>` → `git rebase --continue` → `npm run build` → 다시 finish. 주로 events.json에서 다른 작업이 같은 공연을 고쳤을 때 생긴다. 상대 작업의 변경을 지우지 않는다.
+   - 종료 코드 2(rebase 충돌): `cd "$W" && git rebase origin/main` → 충돌 파일에서 **양쪽 변경을 모두 살려** 고친다 → `git add <파일>` → `git rebase --continue` → `npm run build` → 다시 finish. events.json은 병합 드라이버(`scripts/merge-events.mjs`, 2026-12-21)가 공연·칸 단위로 합쳐서, 두 작업이 같은 공연의 같은 칸을 다른 값으로 바꿨을 때만 충돌한다. 상대 작업의 변경을 지우지 않는다.
    - 종료 코드 3(검사 실패)이나 4(푸시 실패): 작업 공간은 남아 있다. 원인을 고친 뒤 다시 finish하거나, 못 고치면 경로를 보고에 적는다.
 4. `.routines/` 로그는 git 밖에 있어서 작업 공간에 없다. 메인 체크아웃의 절대 경로로 읽고 쓴다:
    `/Users/yongjin/Downloads/project/profit_model/sites/krconcerts/.routines/<파일>`

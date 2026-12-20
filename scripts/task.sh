@@ -32,6 +32,9 @@ cmd_start() {
   fetch_main || die "git fetch 실패"
   local dir="$BASE/$name-$(date +%Y%m%d-%H%M%S)-$$"
   git -C "$REPO" worktree add -q --detach "$dir" origin/main || die "worktree 생성 실패"
+  # events.json을 공연·칸 단위로 합치는 병합 드라이버(.gitattributes merge=eventsjson). 설정은 저장소 공용이라 한 번이면 되지만 새 컴퓨터를 위해 매번 맞춘다.
+  git -C "$REPO" config merge.eventsjson.name "events.json 공연 단위 병합"
+  git -C "$REPO" config merge.eventsjson.driver "node scripts/merge-events.mjs %O %A %B"
   # git에 없는 로컬 파일은 메인 체크아웃 것을 그대로 쓴다. 옛 .gitignore("node_modules/")가 링크를 못 걸러도 되게 exclude에 추가.
   local ex; ex="$(git -C "$REPO" rev-parse --git-common-dir)/info/exclude"
   case "$ex" in /*) ;; *) ex="$REPO/$ex";; esac
