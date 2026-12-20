@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모형 편집기</title>
+<style>
+  :root { --bg: #1c1a18; --panel: #262320; --line: #3d3833; --fg: #ece6dc; --muted: #9a9187; --acc: #f0a04b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 12px/1.4 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto 1fr auto; height: 100vh; }
+  #bar { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #stage { position: relative; overflow: hidden; }
+  svg#view { width: 100%; height: 100%; display: block; cursor: crosshair; user-select: none; }
+  #side { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 8px; }
+  #foot { grid-column: 1 / 3; padding: 4px 8px; border-top: 1px solid var(--line); background: var(--panel); color: var(--muted); display: flex; gap: 16px; }
+  #foot .err { color: #ff7b6b; }
+  button, select, input, textarea { font: inherit; color: var(--fg); background: #322e2a; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+  button { cursor: pointer; }
+  button.on { background: var(--acc); color: #1c1a18; border-color: var(--acc); }
+  input[type=number] { width: 64px; }
+  input.w { width: 100%; }
+  textarea { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  h3 { margin: 12px 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .row { display: flex; gap: 4px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+  .row > label { width: 52px; color: var(--muted); }
+  #secs { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+  #secs div { padding: 2px 6px; cursor: pointer; display: flex; justify-content: space-between; }
+  #secs div:hover { background: #322e2a; }
+  #secs div.sel { background: #4a3a26; }
+  #secs small { color: var(--muted); }
+  .sep { width: 1px; height: 18px; background: var(--line); }
+  #draft { color: var(--acc); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <select id="fileList"><option value="">모형 열기…</option></select>
+  <button id="newBtn">새로</button>
+  <label><button id="imgBtn" type="button">그림</button><input id="imgFile" type="file" accept="image/*" hidden></label>
+  <span class="sep"></span>
+  <span id="tools"></span>
+  <span class="sep"></span>
+  <button id="undoBtn" title="⌘Z">되돌리기</button>
+  <button id="fitBtn">맞춤</button>
+  <label>그림 <input id="imgAlpha" type="range" min="0" max="1" step="0.05" value="1"></label>
+  <label>모형 <input id="modelAlpha" type="range" min="0" max="1" step="0.05" value="0.55"></label>
+  <span class="sep"></span>
+  <input id="savePath" placeholder="src/data/seatmaps/….json" style="width:280px">
+  <button id="saveBtn">저장</button>
+  <button id="dlBtn">내려받기</button>
+</div>
+<div id="stage"><svg id="view" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="side">
+  <div id="draft"></div>
+  <h3>기본</h3>
+  <div class="row"><label>공연장</label><input class="w" data-k="venue" style="width:240px"></div>
+  <div class="row" id="eventRow"><label>공연 id</label><input data-k="event" style="width:240px"></div>
+  <div class="row"><label>축척</label><input type="number" step="0.001" data-k="px.scale"> 세로 <input type="number" step="0.001" data-k="px.scaleZ" placeholder="="></div>
+  <div class="row"><label>기준점</label><input type="number" data-k="px.origin.0"> <input type="number" data-k="px.origin.1"></div>
+  <div class="row"><label>지붕</label><select data-k="roof"><option>flat</option><option>dome</option><option>open</option></select>
+    <label style="width:auto"><input type="checkbox" data-k="noFloor"> 플로어 없음</label></div>
+  <div class="row"><label>무대 크기</label>w<input type="number" step="0.5" data-k="stageSize.w"> d<input type="number" step="0.5" data-k="stageSize.d"> h<input type="number" step="0.1" data-k="stageSize.h"></div>
+  <div class="row"><label>출처</label><input class="w" data-k="source.label" style="width:240px"></div>
+  <div class="row"><label>주소</label><input class="w" data-k="source.url" style="width:240px"></div>
+  <div class="row"><label>확인일</label><input data-k="checkedAt" placeholder="YYYY-MM-DD"></div>
+  <div class="row"><label>메모</label><textarea data-k="note" rows="2"></textarea></div>
+
+  <h3>무대</h3>
+  <div id="stages"></div>
+  <div class="row"><button id="addStage">무대 추가</button></div>
+
+  <h3>구역 <small id="secCount"></small></h3>
+  <div id="secs"></div>
+  <div id="secEdit"></div>
+
+  <h3>전체 JSON</h3>
+  <textarea id="allJson" rows="8"></textarea>
+  <div class="row"><button id="applyAll">적용</button></div>
+</div>
+<div id="foot"><span id="stat"></span><span id="cursor"></span><span id="msg"></span></div>
+
+<script type="module">
+import * as G from '/geom.js';
+
+const $ = (s) => document.querySelector(s);
+const svg = $('#view');
+const NS = 'http://www.w3.org/2000/svg';
+const FLOOR_COLS = ['#8fa3a0', '#b794f6', '#7c8cf8', '#4fb3d9', '#45c4a0', '#e0b35a'];
+
+let doc = null, origText = null, file = null;
+let hist = [];
+let sel = null; // {kind:'sec', i} | {kind:'floor'} | {kind:'stage', key}
+let mode = 'select';
+let draft = null; // {kind, pts:[], back:[], phase:'front'|'back'}
+let img = { url: null, w: 0, h: 0 };
+let view = { x: 0, y: 0, w: 1000, h: 700 };
+let model = null, modelErr = null, mouse = null;
+let handles = [];
+
+const TOOLS = [
+  ['select', '선택', 'V'], ['rect', '네모 구역', 'R'], ['poly', '꺾은선 구역', 'P'],
+  ['floorRect', '플로어 네모', 'F'], ['floorPoly', '플로어 꺾은선', 'G'], ['stage', '무대', 'S'], ['origin', '기준점', 'O'],
+];
+$('#tools').innerHTML = TOOLS.map(([k, n, h]) => `<button data-mode="${k}" title="${h}">${n}</button>`).join(' ');
+$('#tools').addEventListener('click', (e) => { const m = e.target.dataset.mode; if (m) setMode(m); });
+
+// ---- 좌표: 파일 좌표(px가 있으면 그림 픽셀, 없으면 m) ↔ m ----
+const PX = () => doc?.px;
+const toF = ([x, z]) => { const p = PX(); return p ? [x / p.scale + p.origin[0], z / (p.scaleZ ?? p.scale) + p.origin[1]] : [x, z]; };
+const mPerF = () => PX()?.scale ?? 1;
+const round = (v) => (PX() ? Math.round(v) : Math.round(v * 100) / 100);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const serialize = () => {
+  const t = JSON.stringify(doc, null, 1);
+  // 손대지 않았으면 원문 그대로(1.0 같은 표기 유지)
+  if (origText != null && t === JSON.stringify(JSON.parse(origText), null, 1)) return origText;
+  return t;
+};
+
+function push() { hist.push(JSON.stringify(doc)); if (hist.length > 200) hist.shift(); }
+function undo() { if (!hist.length) return; doc = JSON.parse(hist.pop()); if (sel?.kind === 'sec' && !doc.sections[sel.i]) sel = null; syncAll(); }
+function msg(t, err) { const m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; }
+
+// ---- 불러오기 ----
+function template() {
+  const w = img.w || 1000, h = img.h || 700;
+  const sx = Math.round(w / 2), sy = Math.round(h * 0.15);
+  return {
+    venue: '', aliases: [], note: '',
+    px: { scale: 0.05, origin: [sx, sy] },
+    floor: { rect: [Math.round(w * 0.25), Math.round(h * 0.3), Math.round(w * 0.75), Math.round(h * 0.7)] },
+    stages: { main: { x: sx, z: sy, face: 180, label: '무대' } },
+    stageOrder: ['main'],
+    stageSize: { w: 14, d: 6, h: 1.2 },
+    roof: 'flat',
+    source: { label: '', url: '' },
+    checkedAt: new Date().toLocaleDateString('sv'),
+    sections: [],
+  };
+}
+function loadText(text, f) {
+  doc = text ? JSON.parse(text) : template();
+  origText = text; file = f; hist = []; sel = null; draft = null;
+  $('#savePath').value = f ?? 'src/data/seatmaps/events/새-공연.json';
+  syncAll(); fit();
+}
+async function boot() {
+  const init = await (await fetch('/api/init')).json();
+  const list = await (await fetch('/api/list')).json();
+  $('#fileList').innerHTML += list.map((f) => `<option>${f}</option>`).join('');
+  if (init.image) await setImage(init.image);
+  loadText(init.text, init.file);
+}
+$('#fileList').addEventListener('change', async (e) => {
+  if (!e.target.value) return;
+  const r = await (await fetch('/api/load?file=' + encodeURIComponent(e.target.value))).json();
+  loadText(r.text, r.file); e.target.value = '';
+});
+$('#newBtn').addEventListener('click', () => loadText(null, null));
+$('#imgBtn').addEventListener('click', () => $('#imgFile').click());
+$('#imgFile').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) { await setImage(URL.createObjectURL(f)); fit(); } });
+function setImage(url) {
+  return new Promise((ok) => { const im = new Image(); im.onload = () => { img = { url, w: im.naturalWidth, h: im.naturalHeight }; render(); ok(); }; im.onerror = () => { msg('그림을 못 읽음', 1); ok(); }; im.src = url; });
+}
+
+// ---- 저장 ----
+$('#saveBtn').addEventListener('click', async () => {
+  const r = await (await fetch('/api/save', { method: 'POST', body: JSON.stringify({ file: $('#savePath').value.trim(), text: serialize() }) })).json();
+  if (r.error) return msg('저장 실패: ' + r.error, 1);
+  file = r.file; origText = serialize();
+  msg(`저장 ${r.file} · ${r.sections}구역`);
+});
+$('#dlBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([serialize()], { type: 'application/json' }));
+  a.download = ($('#savePath').value.split('/').pop() || 'seatmap.json');
+  a.click();
+});
+$('#undoBtn').addEventListener('click', undo);
+$('#fitBtn').addEventListener('click', () => fit());
+$('#imgAlpha').addEventListener('input', render);
+$('#modelAlpha').addEventListener('input', render);
+
+// ---- 기본 칸 ----
+const getK = (k) => k.split('.').reduce((o, p) => (o == null ? undefined : o[p]), doc);
+function setK(k, v) {
+  const ps = k.split('.'); let o = doc;
+  for (let i = 0; i < ps.length - 1; i++) { if (o[ps[i]] == null) o[ps[i]] = /^\d+$/.test(ps[i + 1]) ? [] : {}; o = o[ps[i]]; }
+  const last = ps[ps.length - 1];
+  if (v === undefined) delete o[last]; else o[last] = v;
+}
+document.querySelectorAll('#side [data-k]').forEach((el) => {
+  el.addEventListener('change', () => {
+    push();
+    const k = el.dataset.k;
+    let v = el.type === 'checkbox' ? (el.checked || undefined) : el.type === 'number' ? (el.value === '' ? undefined : Number(el.value)) : el.value;
+    if (k === 'px.scaleZ' && v === undefined) { delete doc.px?.scaleZ; } else setK(k, v);
+    // 공연 모형은 event를 venue 바로 뒤에(다른 공연 모형과 같은 순서)
+    if (k === 'event' && Object.keys(doc).indexOf('event') !== 1) { const { venue, event, ...rest } = doc; doc = { venue, event, ...rest }; }
+    syncAll();
+  });
+});
+function syncFields() {
+  document.querySelectorAll('#side [data-k]').forEach((el) => {
+    const v = getK(el.dataset.k);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+  });
+  $('#eventRow').style.display = doc.event != null || $('#savePath').value.includes('/events/') ? '' : 'none';
+}
+
+// ---- 무대 ----
+function syncStages() {
+  const keys = Object.keys(doc.stages ?? {});
+  $('#stages').innerHTML = keys.map((k) => {
+    const s = doc.stages[k], on = sel?.kind === 'stage' && sel.key === k;
+    return `<div class="row" data-stage="${k}"><button class="${on ? 'on' : ''}" data-pick="${k}">${k}</button>
+      x<input type="number" data-sf="x" value="${s.x}"> z<input type="number" data-sf="z" value="${s.z}">
+      방향<input type="number" step="15" data-sf="face" value="${s.face}" style="width:48px">
+      <input data-sf="label" value="${s.label ?? ''}" style="width:52px"><button data-del="${k}">×</button></div>`;
+  }).join('');
+}
+$('#stages').addEventListener('click', (e) => {
+  const k = e.target.dataset.pick, d = e.target.dataset.del;
+  if (k) { sel = { kind: 'stage', key: k }; syncAll(); }
+  if (d && Object.keys(doc.stages).length > 1) { push(); delete doc.stages[d]; doc.stageOrder = (doc.stageOrder ?? []).filter((x) => x !== d); sel = null; syncAll(); }
+});
+$('#stages').addEventListener('change', (e) => {
+  const f = e.target.dataset.sf, k = e.target.closest('[data-stage]')?.dataset.stage;
+  if (!f || !k) return;
+  push();
+  doc.stages[k][f] = f === 'label' ? e.target.value : Number(e.target.value);
+  if (f === 'label' && !e.target.value) delete doc.stages[k].label;
+  syncAll();
+});
+$('#addStage').addEventListener('click', () => {
+  const k = prompt('무대 키(center·end·field 등)', 'center');
+  if (!k || doc.stages[k]) return;
+  push();
+  const m = doc.stages[doc.stageOrder?.[0] ?? Object.keys(doc.stages)[0]];
+  doc.stages[k] = { x: m.x, z: m.z, face: k === 'center' ? 0 : m.face, label: k === 'center' ? '가운데 무대' : k };
+  (doc.stageOrder ??= Object.keys(doc.stages).filter((x) => x !== k)).push(k);
+  sel = { kind: 'stage', key: k }; syncAll();
+});
+
+// ---- 구역 목록·편집 ----
+const secShape = (s) => (s.rect ? '네모' : s.arc ? '부채꼴' : s.front ? '꺾은선' : '?');
+const secNames = (s) => (s.names ?? (s.name != null ? [s.name] : s.no != null ? [s.no] : []));
+function syncSections() {
+  const list = doc.sections ?? [];
+  $('#secCount').textContent = list.length ? `${list.length}줄` : '';
+  $('#secs').innerHTML = list.map((s, i) => `<div data-i="${i}" class="${sel?.kind === 'sec' && sel.i === i ? 'sel' : ''}">
+    <span>${secNames(s).join(', ') || '(이름 없음)'}</span><small>${s.floor}층 · ${secShape(s)}</small></div>`).join('');
+  const box = $('#secEdit');
+  if (sel?.kind !== 'sec' || !list[sel.i]) { box.innerHTML = ''; return; }
+  const s = list[sel.i];
+  box.innerHTML = `
+    <div class="row"><label>이름</label><input id="seNames" style="width:240px" value="${secNames(s).join(', ')}"></div>
+    <div class="row"><label>층</label><input type="number" id="seFloor" value="${s.floor ?? 1}">
+      높이 <input type="number" step="0.1" id="seH0" value="${s.h?.[0] ?? 0.3}"> ~ <input type="number" step="0.1" id="seH1" value="${s.h?.[1] ?? 3}"></div>
+    ${s.rect ? `<div class="row"><label>앞 변</label><select id="seFace">${['', 'top', 'bottom', 'left', 'right'].map((f) => `<option value="${f}" ${(s.face ?? '') === f ? 'selected' : ''}>${f || '자동'}</option>`).join('')}</select>
+      간격 <input type="number" step="0.5" id="seGap" value="${s.gap ?? ''}" placeholder="1"></div>` : ''}
+    <div class="row"><label>블록</label><input id="seBlock" value="${s.block ?? ''}" placeholder="이름과 같음"></div>
+    <div class="row"><label>비켜 그림</label><input type="number" id="seShiftX" value="${s.mapShift?.[0] ?? ''}"> <input type="number" id="seShiftZ" value="${s.mapShift?.[1] ?? ''}"></div>
+    <div class="row">${s.front ? '<button id="seFlip">뒤↔앞</button>' : ''}<button id="seUp">↑</button><button id="seDown">↓</button><button id="seDup">복제</button><button id="seDel">삭제</button></div>
+    <textarea id="seJson" rows="7">${JSON.stringify(s)}</textarea>
+    <div class="row"><button id="seApply">JSON 적용</button></div>`;
+  const ed = (fn) => () => { push(); fn(doc.sections[sel.i]); syncAll(); };
+  const num = (id) => ($(id).value === '' ? undefined : Number($(id).value));
+  $('#seNames').onchange = ed((s) => {
+    const allNum = secNames(s).length > 0 && secNames(s).every((n) => typeof n === 'number');
+    const v = $('#seNames').value.split(',').map((t) => t.trim()).filter(Boolean).map((t) => (allNum && /^\d+$/.test(t) ? Number(t) : t));
+    if (s.names || !('name' in s)) { s.names = v; delete s.name; } else s.name = v[0];
+  });
+  $('#seFloor').onchange = ed((s) => (s.floor = num('#seFloor')));
+  $('#seH0').onchange = $('#seH1').onchange = ed((s) => (s.h = [num('#seH0') ?? 0, num('#seH1') ?? 0]));
+  if ($('#seFace')) $('#seFace').onchange = ed((s) => { const v = $('#seFace').value; if (v) s.face = v; else delete s.face; });
+  if ($('#seGap')) $('#seGap').onchange = ed((s) => { const v = num('#seGap'); if (v == null) delete s.gap; else s.gap = v; });
+  $('#seBlock').onchange = ed((s) => { const v = $('#seBlock').value.trim(); if (v) s.block = v; else delete s.block; });
+  $('#seShiftX').onchange = $('#seShiftZ').onchange = ed((s) => {
+    const x = num('#seShiftX'), z = num('#seShiftZ');
+    if (x == null && z == null) delete s.mapShift; else s.mapShift = [x ?? 0, z ?? 0];
+  });
+  if ($('#seFlip')) $('#seFlip').onclick = ed((s) => { [s.front, s.back] = [s.back, s.front]; });
+  $('#seUp').onclick = () => moveSec(-1);
+  $('#seDown').onclick = () => moveSec(1);
+  $('#seDup').onclick = () => { push(); const c = clone(doc.sections[sel.i]); translate(c, 20, 20); doc.sections.splice(sel.i + 1, 0, c); sel = { kind: 'sec', i: sel.i + 1 }; syncAll(); };
+  $('#seDel').onclick = delSec;
+  $('#seApply').onclick = () => { try { const v = JSON.parse($('#seJson').value); push(); doc.sections[sel.i] = v; syncAll(); } catch (e) { msg('JSON 오류: ' + e.message, 1); } };
+}
+function moveSec(d) {
+  const j = sel.i + d; if (j < 0 || j >= doc.sections.length) return;
+  push(); const a = doc.sections; [a[sel.i], a[j]] = [a[j], a[sel.i]]; sel = { kind: 'sec', i: j }; syncAll();
+}
+function delSec() { if (sel?.kind !== 'sec') return; push(); doc.sections.splice(sel.i, 1); sel = null; syncAll(); }
+$('#secs').addEventListener('click', (e) => { const d = e.target.closest('[data-i]'); if (d) { sel = { kind: 'sec', i: +d.dataset.i }; syncAll(); } });
+$('#applyAll').addEventListener('click', () => { try { const v = JSON.parse($('#allJson').value); push(); doc = v; sel = null; syncAll(); } catch (e) { msg('JSON 오류: ' + e.message, 1); } });
+
+function translate(s, dx, dy) {
+  const mv = (p) => [round(p[0] + dx), round(p[1] + dy)];
+  if (s.rect) s.rect = [round(s.rect[0] + dx), round(s.rect[1] + dy), round(s.rect[2] + dx), round(s.rect[3] + dy)];
+  if (s.arc) { s.arc[0] = round(s.arc[0] + dx); s.arc[1] = round(s.arc[1] + dy); }
+  if (s.front) { s.front = s.front.map(mv); s.back = s.back.map(mv); }
+}
+
+// ---- 모형 계산(사이트와 같은 normalizeSeatMap) ----
+function compute() {
+  model = null; modelErr = null;
+  try {
+    const m = G.normalizeSeatMap(clone(doc));
+    // 화면 구역 → 원본 sections 줄 번호
+    const owner = [];
+    (doc.sections ?? []).forEach((s, i) => { const n = s.rect || s.arc ? (s.names ?? [s.name ?? '']).length : 1; for (let k = 0; k < n; k++) owner.push(i); });
+    m.sections.forEach((s, k) => (s._raw = owner[k]));
+    model = m;
+  } catch (e) { modelErr = e.message; }
+  const st = $('#stat');
+  if (model) {
+    const tot = model.sections.reduce((a, s) => a + s.seats, 0);
+    let bd = '';
+    try { bd = G.blockDistances(model, model.stageOrder[0]).slice(0, 3).map((b) => `${b.tier}층 ${b.block} ${b.front.toFixed(0)}~${b.back.toFixed(0)}m`).join(' / '); } catch {}
+    st.textContent = `${model.sections.length}구역 ${tot}석(어림) 폭 ${(2 * model.outer).toFixed(0)}m  ${bd}${PX() ? '' : '  (px 없음: 좌표 m)'}`;
+    st.className = '';
+  } else { st.textContent = '모형 오류: ' + modelErr; st.className = 'err'; }
+}
+
+// ---- 그리기 ----
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const pts = (a) => a.map((p) => p.join(',')).join(' ');
+const upp = () => view.w / (svg.clientWidth || 1); // 화면 1px당 파일 단위
+
+function render() {
+  if (!doc) return;
+  svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  svg.innerHTML = '';
+  const k = upp(), ma = $('#modelAlpha').value;
+  if (img.url && PX()) el('image', { href: img.url, x: 0, y: 0, width: img.w, height: img.h, opacity: $('#imgAlpha').value });
+  handles = [];
+  const g = el('g', { opacity: ma });
+  if (model) {
+    const f = model.floor;
+    if (f.shape === 'circle') { const c = toF([f.cx ?? 0, f.cz ?? 0]); el('circle', { cx: c[0], cy: c[1], r: f.r / mPerF(), fill: '#777', 'fill-opacity': 0.5, stroke: sel?.kind === 'floor' ? '#f0a04b' : '#bbb', 'stroke-width': 1.5 * k, 'data-floor': 1 }, g); }
+    else el('polygon', { points: pts(f.pts.map(toF)), fill: '#777', 'fill-opacity': 0.5, stroke: sel?.kind === 'floor' ? '#f0a04b' : '#bbb', 'stroke-width': 1.5 * k, 'data-floor': 1 }, g);
+    const floors = [...new Set(model.sections.map((s) => s.floor))].sort((a, b) => a - b);
+    for (const s of model.sections) {
+      const on = sel?.kind === 'sec' && sel.i === s._raw;
+      el('polygon', { points: pts(G.sectionPolygon(s).map(toF)), fill: FLOOR_COLS[floors.indexOf(s.floor) % FLOOR_COLS.length], 'fill-opacity': on ? 0.85 : 0.6, stroke: on ? '#f0a04b' : '#000', 'stroke-width': (on ? 2 : 0.8) * k, 'data-sec': s._raw }, g);
+      el('polyline', { points: pts(s.front.map(toF)), stroke: '#ff0', 'stroke-width': 2 * k, fill: 'none', 'pointer-events': 'none' }, g);
+      const m = toF(s.mid);
+      const t = el('text', { x: m[0], y: m[1], 'font-size': 12 * k, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#000', 'font-weight': 700, 'pointer-events': 'none' }, g);
+      t.textContent = s.name ?? s.no;
+    }
+    for (const key of model.stageOrder) {
+      const fr = G.stageFrame(model, key);
+      if (fr.center) {
+        const c = toF(fr.pos);
+        el('circle', { cx: c[0], cy: c[1], r: G.CENTER_R / mPerF(), fill: '#ddd', 'fill-opacity': 0.8, 'pointer-events': 'none' }, g);
+        continue;
+      }
+      const th = -fr.rotY, W = G.STAGE_W / 2, D = G.STAGE_D / 2;
+      const at = (lx, ly) => toF([fr.pos[0] + lx * Math.cos(th) - ly * Math.sin(th), fr.pos[1] + lx * Math.sin(th) + ly * Math.cos(th)]);
+      el('polygon', { points: pts([at(-W, -D), at(W, -D), at(W, D), at(-W, D)]), fill: '#ddd', 'fill-opacity': 0.8, 'pointer-events': 'none' }, g);
+      el('line', { x1: at(0, 0)[0], y1: at(0, 0)[1], x2: at(0, -2 * D)[0], y2: at(0, -2 * D)[1], stroke: 'red', 'stroke-width': 2 * k, 'pointer-events': 'none' }, g);
+    }
+  }
+  drawHandles(k);
+  drawDraft(k);
+}
+
+function handle(get, set, color, shape = 'circle') { handles.push({ get, set }); return { color, shape, i: handles.length - 1 }; }
+function drawHandles(k) {
+  const list = [];
+  const p = PX();
+  if (p) list.push(handle(() => p.origin, (x, y) => (p.origin = [x, y]), '#fff', 'cross'));
+  for (const [key, s] of Object.entries(doc.stages ?? {})) list.push(handle(() => [s.x, s.z], (x, y) => { s.x = x; s.z = y; }, sel?.kind === 'stage' && sel.key === key ? '#f0a04b' : '#e55', 'square'));
+  if (sel?.kind === 'floor') {
+    const f = doc.floor;
+    if (f.rect) rectHandles(f.rect, list, '#f0a04b');
+    else if (f.pts) f.pts.forEach((q) => list.push(handle(() => q, (x, y) => { q[0] = x; q[1] = y; }, '#f0a04b')));
+    else if (f.shape === 'circle') list.push(handle(() => [f.cx ?? 0, f.cz ?? 0], (x, y) => { f.cx = x; f.cz = y; }, '#f0a04b'));
+  }
+  if (sel?.kind === 'sec' && doc.sections[sel.i]) {
+    const s = doc.sections[sel.i];
+    if (s.rect) rectHandles(s.rect, list, '#f0a04b');
+    if (s.arc) list.push(handle(() => [s.arc[0], s.arc[1]], (x, y) => { s.arc[0] = x; s.arc[1] = y; }, '#f0a04b'));
+    if (s.front) {
+      s.front.forEach((q) => list.push(handle(() => q, (x, y) => { q[0] = x; q[1] = y; }, '#ff0')));
+      s.back.forEach((q) => list.push(handle(() => q, (x, y) => { q[0] = x; q[1] = y; }, '#4fd1ff')));
+    }
+  }
+  const r = 5 * k;
+  for (const h of list) {
+    const [x, y] = handles[h.i].get();
+    const a = { 'data-h': h.i, fill: h.color, stroke: '#000', 'stroke-width': k, style: 'cursor:move' };
+    if (h.shape === 'square') el('rect', { ...a, x: x - r, y: y - r, width: 2 * r, height: 2 * r });
+    else if (h.shape === 'cross') { el('circle', { ...a, cx: x, cy: y, r, fill: 'none', stroke: '#fff', 'stroke-width': 1.5 * k }); el('path', { d: `M${x - 2 * r} ${y}H${x + 2 * r}M${x} ${y - 2 * r}V${y + 2 * r}`, stroke: '#fff', 'stroke-width': k, 'pointer-events': 'none' }); }
+    else el('circle', { ...a, cx: x, cy: y, r });
+  }
+}
+function rectHandles(r, list, color) {
+  for (const [xi, yi] of [[0, 1], [2, 1], [2, 3], [0, 3]]) list.push(handle(() => [r[xi], r[yi]], (x, y) => { r[xi] = x; r[yi] = y; }, color));
+}
+function drawDraft(k) {
+  if (!draft) { $('#draft').textContent = ''; return; }
+  const cur = mouse ? [round(mouse[0]), round(mouse[1])] : null;
+  const dot = (q, c) => el('circle', { cx: q[0], cy: q[1], r: 4 * k, fill: c, 'pointer-events': 'none' });
+  if (draft.kind === 'rect' || draft.kind === 'floorRect') {
+    const a = draft.pts[0];
+    if (a && cur) el('rect', { x: Math.min(a[0], cur[0]), y: Math.min(a[1], cur[1]), width: Math.abs(cur[0] - a[0]), height: Math.abs(cur[1] - a[1]), fill: 'none', stroke: '#f0a04b', 'stroke-width': 2 * k, 'stroke-dasharray': `${6 * k}`, 'pointer-events': 'none' });
+    $('#draft').textContent = a ? '반대쪽 모서리' : '첫 모서리';
+  } else {
+    const fr = draft.pts, bk = draft.back;
+    const live = (arr) => (cur && arr === (draft.phase === 'back' ? bk : fr) ? [...arr, cur] : arr);
+    el('polyline', { points: pts(live(fr)), stroke: '#ff0', 'stroke-width': 2 * k, fill: 'none', 'pointer-events': 'none' });
+    el('polyline', { points: pts(live(bk)), stroke: '#4fd1ff', 'stroke-width': 2 * k, fill: 'none', 'pointer-events': 'none' });
+    fr.forEach((q) => dot(q, '#ff0')); bk.forEach((q) => dot(q, '#4fd1ff'));
+    if (draft.kind === 'floorPoly') $('#draft').innerHTML = `플로어 ${fr.length}점 <button id="dDone">완료 ⏎</button> <button id="dCancel">취소 Esc</button>`;
+    else $('#draft').innerHTML = `앞 ${fr.length}점 · 뒤 ${bk.length}점 <button id="dNext">${draft.phase === 'front' ? '뒤 가장자리 ⏎' : '완료 ⏎'}</button> <button id="dCancel">취소 Esc</button>`;
+    const nx = $('#dNext') ?? $('#dDone'); if (nx) nx.onclick = draftEnter;
+    $('#dCancel').onclick = () => { draft = null; render(); };
+  }
+}
+
+function syncAll() {
+  compute(); syncFields(); syncStages(); syncSections();
+  $('#allJson').value = JSON.stringify(doc, null, 1);
+  document.querySelectorAll('#tools button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  render();
+}
+function setMode(m) { mode = m; draft = null; syncAll(); }
+
+function fit() {
+  let b;
+  if (img.url && PX()) b = [0, 0, img.w, img.h];
+  else if (model) {
+    const all = [...model.sections.flatMap((s) => [...s.front, ...s.back]), ...Object.values(model.stages).map((a) => [a.x, a.z]), ...(model.floor.pts ?? [])].map(toF);
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  } else b = [0, 0, 1000, 700];
+  const pad = (b[2] - b[0]) * 0.04 + 1;
+  const W = b[2] - b[0] + 2 * pad, H = b[3] - b[1] + 2 * pad;
+  const ar = (svg.clientWidth || 1) / (svg.clientHeight || 1);
+  const w = Math.max(W, H * ar), h = w / ar;
+  view = { x: (b[0] + b[2]) / 2 - w / 2, y: (b[1] + b[3]) / 2 - h / 2, w, h };
+  render();
+}
+window.addEventListener('resize', () => { const ar = svg.clientWidth / svg.clientHeight; view.h = view.w / ar; render(); });
+
+// ---- 마우스 ----
+function svgPt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+let drag = null;
+svg.addEventListener('pointerdown', (e) => {
+  const p = svgPt(e);
+  svg.setPointerCapture(e.pointerId);
+  if (e.button === 1 || e.button === 2 || e.altKey || space) { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v: { ...view } }; return; }
+  const t = e.target;
+  if (mode === 'select') {
+    if (t.dataset.h != null) { drag = { kind: 'handle', h: handles[+t.dataset.h], pushed: false }; return; }
+    if (t.dataset.sec != null) {
+      const i = +t.dataset.sec;
+      if (sel?.kind === 'sec' && sel.i === i) { drag = { kind: 'move', start: p, orig: clone(doc.sections[i]), pushed: false }; return; }
+      sel = { kind: 'sec', i }; syncAll(); return;
+    }
+    if (t.dataset.floor != null) { sel = { kind: 'floor' }; syncAll(); return; }
+    drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v: { ...view }, click: true };
+    return;
+  }
+  clickTool([round(p[0]), round(p[1])]);
+});
+svg.addEventListener('pointermove', (e) => {
+  const p = svgPt(e); mouse = p;
+  const pp = PX();
+  $('#cursor').textContent = pp ? `${Math.round(p[0])}, ${Math.round(p[1])}px  →  ${((p[0] - pp.origin[0]) * pp.scale).toFixed(1)}, ${((p[1] - pp.origin[1]) * (pp.scaleZ ?? pp.scale)).toFixed(1)}m` : `${p[0].toFixed(1)}, ${p[1].toFixed(1)}m`;
+  if (!drag) { if (draft) render(); return; }
+  if (drag.kind === 'pan') {
+    const k = drag.v.w / svg.clientWidth;
+    if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 3) drag.click = false;
+    view.x = drag.v.x - (e.clientX - drag.sx) * k; view.y = drag.v.y - (e.clientY - drag.sy) * k; render(); return;
+  }
+  if (!drag.pushed) { push(); drag.pushed = true; }
+  if (drag.kind === 'handle') drag.h.set(round(p[0]), round(p[1]));
+  if (drag.kind === 'move') { const s = clone(drag.orig); translate(s, p[0] - drag.start[0], p[1] - drag.start[1]); doc.sections[sel.i] = s; }
+  compute(); render();
+});
+svg.addEventListener('pointerup', () => {
+  if (drag?.kind === 'pan' && drag.click && sel) { sel = null; syncAll(); }
+  else if (drag?.pushed) syncAll();
+  drag = null;
+});
+svg.addEventListener('contextmenu', (e) => e.preventDefault());
+svg.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const p = svgPt(e), f = Math.exp(e.deltaY * 0.0015);
+  view = { x: p[0] - (p[0] - view.x) * f, y: p[1] - (p[1] - view.y) * f, w: view.w * f, h: view.h * f };
+  render();
+}, { passive: false });
+
+function clickTool(p) {
+  if (mode === 'origin') { push(); (doc.px ??= { scale: 0.05, origin: [0, 0] }).origin = p; syncAll(); return; }
+  if (mode === 'stage') {
+    const key = sel?.kind === 'stage' ? sel.key : doc.stageOrder?.[0] ?? Object.keys(doc.stages)[0];
+    push(); doc.stages[key].x = p[0]; doc.stages[key].z = p[1]; syncAll(); return;
+  }
+  if (mode === 'rect' || mode === 'floorRect') {
+    if (!draft) { draft = { kind: mode, pts: [p] }; render(); return; }
+    const a = draft.pts[0];
+    const r = [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[0], p[0]), Math.max(a[1], p[1])];
+    draft = null;
+    if (r[2] - r[0] < 2 || r[3] - r[1] < 2) { render(); return; }
+    push();
+    if (mode === 'floorRect') { doc.floor = { rect: r }; sel = { kind: 'floor' }; }
+    else { doc.sections ??= []; doc.sections.push({ names: [nextName()], rect: r, ...lastProps() }); sel = { kind: 'sec', i: doc.sections.length - 1 }; }
+    syncAll(); return;
+  }
+  if (mode === 'poly' || mode === 'floorPoly') {
+    if (!draft) draft = { kind: mode, pts: [], back: [], phase: 'front' };
+    (draft.phase === 'back' ? draft.back : draft.pts).push(p);
+    render();
+  }
+}
+function lastProps() {
+  const l = (doc.sections ?? []).at(-1);
+  return { floor: l?.floor ?? 1, h: l?.h ? [...l.h] : [0.3, 3] };
+}
+function nextName() {
+  const used = new Set((doc.sections ?? []).flatMap(secNames).map(String));
+  let n = 1; while (used.has(String(n))) n++;
+  return String(n);
+}
+function draftEnter() {
+  if (!draft) return;
+  if (draft.kind === 'floorPoly') {
+    if (draft.pts.length < 3) return msg('3점 이상', 1);
+    push(); doc.floor = { shape: 'poly', pts: draft.pts }; draft = null; sel = { kind: 'floor' }; syncAll(); return;
+  }
+  if (draft.kind !== 'poly') return;
+  if (draft.phase === 'front') { if (draft.pts.length < 2) return msg('앞 가장자리 2점 이상', 1); draft.phase = 'back'; render(); return; }
+  if (draft.back.length < 2) return msg('뒤 가장자리 2점 이상', 1);
+  // 뒤 가장자리를 앞과 같은 방향으로
+  const f0 = draft.pts[0], b = draft.back;
+  const d = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1]);
+  if (d(f0, b[0]) > d(f0, b[b.length - 1])) b.reverse();
+  push();
+  doc.sections ??= [];
+  doc.sections.push({ names: [nextName()], ...lastProps(), front: draft.pts, back: b });
+  draft = null; sel = { kind: 'sec', i: doc.sections.length - 1 }; syncAll();
+}
+
+let space = false;
+window.addEventListener('keydown', (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#saveBtn').click(); return; }
+  if (typing) return;
+  if (e.key === ' ') { space = true; e.preventDefault(); return; }
+  if (e.key === 'Escape') { draft = null; render(); return; }
+  if (e.key === 'Enter') { draftEnter(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && sel?.kind === 'sec') { delSec(); return; }
+  const t = TOOLS.find((x) => x[2] === e.key.toUpperCase());
+  if (t && !e.metaKey && !e.ctrlKey) setMode(t[0]);
+});
+window.addEventListener('keyup', (e) => { if (e.key === ' ') space = false; });
+
+// 브라우저를 조종하는 에이전트용
+window.seatEditor = { get doc() { return doc; }, text: serialize, setMode, load: loadText, fit, get model() { return model; } };
+boot();
+</script>
+</body>
+</html>

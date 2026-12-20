@@ -37,6 +37,7 @@
     "index:due": "node scripts/index-due.mjs",
     "gsc:record": "node scripts/record-gsc-daily.mjs",
     "seatmap:preview": "npx -y tsx scripts/seatmap-preview.ts",
+    "seatmap:edit": "node --no-warnings scripts/seatmap-editor.mjs",
     "seatviews": "node .claude/tools/shots/seatviews.mjs"
   },
   "license": "UNLICENSED",
