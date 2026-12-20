@@ -176,6 +176,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     </div>
   </div>
   <div class="sv3-bar">
+   <div class="sv3-tools">
     <button type="button" class="sv3-toggle" data-sv3-all disabled>전체 보기</button>
     <label class="sv3-field" hidden={!map.sections.length}>
       <span>열</span>
@@ -191,19 +192,22 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       </select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout || !!(map as { noFloor?: boolean }).noFloor || !map.stageOrder.some((k) => k !== 'center')}>돌출무대</button>
-    {practice && (
-      <a class="sv3-toggle sv3-practice" data-sv3-practice href={practiceBase(practiceMode)} hidden={!practiceMode || practiceMode === 'none'}>이 자리로 연습</a>
-    )}
-    {tickets.length > 0 && (
-      // 예매 버튼은 3D 조작 줄 끝에 둔다(2026-12-21: 등급 표 아래에 있을 때 14일 자리 선택 905회 → 3D 뒤 예매 3회)
-      <span class="sv3-buy">
-        {tickets.map((t, i) => (
-          <a href={t.url} target="_blank" rel="noopener noreferrer" class={i === 0 ? 'is-main' : ''}>
-            {i === 0 ? <><span data-sv3-buy-grade></span>예매하기</> : t.label.replace(/\s*(티켓\s*)?예매$/, '')}
-          </a>
-        ))}
-      </span>
-    )}
+   </div>
+   {(practice || tickets.length > 0) && (
+    // 행동 줄(2026-12-21): 3D로 본 자리를 연습하거나 바로 예매한다. 조작 버튼과 줄을 나눠 눈에 띄게.
+    // 예매 버튼은 등급 표 아래에 있을 때 14일 자리 선택 905회 → 3D 뒤 예매 3회였다.
+    <div class="sv3-acts">
+      {practice && (
+        <a class="sv3-act sv3-practice" data-sv3-practice href={practiceBase(practiceMode)} hidden={!practiceMode || practiceMode === 'none'}>{practiceMode === 'cancel' ? '취켓팅' : '티켓팅'} 연습</a>
+      )}
+      {tickets.length > 0 && (
+        <a class="sv3-act sv3-buy-main" href={tickets[0].url} target="_blank" rel="noopener noreferrer"><span data-sv3-buy-grade></span>예매하기</a>
+      )}
+      {tickets.slice(1).map((t) => (
+        <a class="sv3-buy-alt" href={t.url} target="_blank" rel="noopener noreferrer">{t.label.replace(/\s*(티켓\s*)?예매$/, '')}</a>
+      ))}
+    </div>
+   )}
   </div>
   {eventId && (
     <p class="sv3-real" data-track-kind="sightline">
@@ -434,10 +438,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-real b { color: var(--fg); font-weight: 600; margin-right: -0.5rem; }
   .sv3-real a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; }
   /* 3D 칸 안 예매 버튼: 등급을 견준 바로 아래. 예매 버튼이라 핑크 */
-  .sv3-buy { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-  .sv3-buy a { border: 1px solid var(--line-2); border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.88rem; color: var(--fg-2); text-decoration: none; }
-  .sv3-buy a.is-main { background: var(--pink); border-color: var(--pink); color: var(--ink); font-weight: 700; padding: 0.6rem 1rem; }
-  .sv3-buy a.is-main:hover { background: var(--pink-hi); border-color: var(--pink-hi); }
+  .sv3-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .sv3-act { border-radius: 6px; padding: 0.75rem 1.2rem; font-size: 0.98rem; font-weight: 700; text-decoration: none; text-align: center; color: var(--ink); }
+  .sv3-act[hidden] { display: none; }
+  .sv3-practice { background: var(--btn); }
+  .sv3-practice:hover { background: var(--btn-hi); }
+  .sv3-buy-main { background: var(--pink); }
+  .sv3-buy-main:hover { background: var(--pink-hi); }
+  .sv3-buy-alt { font-size: 0.86rem; color: var(--fg-3); padding: 0.4rem 0.3rem; }
+  @media (max-width: 720px) {
+    .sv3-act { flex: 1 1 0; min-width: 0; padding: 0.8rem 0.6rem; }
+  }
   .sv3-legend { list-style: none; display: grid; gap: 0.1rem; margin: 0.85rem 0 0; padding: 0.5rem 0 0; border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--fg); }
   .sv3-legend li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.32rem 0; }
   .sv3-legend b { font-weight: 600; }
@@ -463,7 +474,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-cap :global(.sv3-sw.g4) { background: var(--seat-5); }
   .sv3-field[hidden], .sv3-toggle[hidden] { display: none; }
 
-  .sv3-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; align-items: center; margin-top: 0.6rem; }
+  .sv3-bar { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.6rem; }
+  .sv3-tools { display: flex; flex-wrap: wrap; gap: 0.45rem 0.5rem; align-items: center; }
+  @media (max-width: 720px) {
+    /* 좁은 화면: 조작 버튼은 한 줄로 두고 옆으로 밀어 본다(세 줄로 쌓이지 않게) */
+    .sv3-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; }
+    .sv3-tools::-webkit-scrollbar { display: none; }
+    .sv3-tools > * { flex: none; }
+  }
   .sv3-field { display: inline-flex; gap: 0.45rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
   .sv3-field select {
     background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
@@ -531,8 +549,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     if (practiceLink) practiceLink.hidden = practiceMode === 'none';
     const paintPractice = () => {
       if (!practiceLink || !practice) return;
-      const z = typeof spot === 'number' && practice.zones.includes(`S${spot}`) ? `&zone=S${spot}` : '';
+      const has = typeof spot === 'number' && practice.zones.includes(`S${spot}`);
+      const z = has ? `&zone=S${spot}` : '';
       practiceLink.href = `/practice/#${practiceMode === 'cancel' ? 'stage=cancel&' : ''}event=${eventId}${z}`;
+      // 고른 구역 이름을 버튼에: '7구역 취켓팅 연습'
+      const s = has ? secOf(spot as number) : null;
+      practiceLink.textContent = `${s ? `${s.name ?? s.no}${unitOf(s.name)} ` : ''}${practiceMode === 'cancel' ? '취켓팅' : '티켓팅'} 연습`;
     };
     practiceLink?.addEventListener('click', () => beacon('seat3d:practice', `${slug}.${spot ?? 'none'}`));
     const allBtn = root.querySelector<HTMLButtonElement>('[data-sv3-all]')!;
