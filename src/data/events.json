@@ -10091,6 +10091,39 @@
   },
   {
     "id": "jaurim-midnight-express-seoul-2026-12",
+    "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트 (12/20)",
+        "date": "2026-12-20",
+        "venue": "올림픽공원 올림픽홀",
+        "songs": [
+          "Over and Over Again I Think of You",
+          "KARMA",
+          "our song",
+          "Curse",
+          "Falling Flower",
+          "I'm My Fan",
+          "Twenty-Five, Twenty-One",
+          "LIFE!",
+          "MY GIRL",
+          "Shining",
+          "I Like You",
+          "NEON",
+          "X-mas Dogs",
+          "If it snows on Christmas day",
+          "PÉON PÉON",
+          "EURYDICE",
+          "Pray for us",
+          "Magic Carpet Ride",
+          "Song of Ha Ha Ha",
+          "Deviation",
+          "ATHENA",
+          "(앙코르) You Know",
+          "(앙코르) STAY WITH ME"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/jaurim/2026/olympic-hall-seoul-south-korea-37c55a3.html"
+      }
+    ],
     "artist": "자우림 (Jaurim)",
     "aliases": [
       "김윤아",
@@ -10295,6 +10328,77 @@
       }
     ],
     "setlists": [
+      {
+        "label": "2026 서울 공연 셋리스트 (12/20)",
+        "date": "2026-12-20",
+        "venue": "KSPO DOME",
+        "songs": [
+          "Dream Rider",
+          "Better Better",
+          "Welcome to the Show",
+          "She Smiled",
+          "Only",
+          "Healer",
+          "hurt road",
+          "Our Season",
+          "You Were Beautiful",
+          "Goodbye Winter",
+          "Monster",
+          "Headache",
+          "Love Me or Leave Me",
+          "Sweet Chaos",
+          "Shoot Me",
+          "How to love",
+          "Sun, Stay Asleep",
+          "COUNTER",
+          "Lovin' the Christmas",
+          "Melt Down",
+          "Time of Our Life",
+          "(앙코르) days gone by",
+          "(앙코르) For me",
+          "(앙코르) Wish",
+          "(앙코르 2) HAPPY",
+          "(앙코르 2) So It's the End",
+          "(앙코르 2) Best Part"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/day6/2026/kspo-dome-seoul-south-korea-2b7d1c86.html"
+      },
+      {
+        "label": "2026 서울 공연 셋리스트 (12/19)",
+        "date": "2026-12-19",
+        "venue": "KSPO DOME",
+        "songs": [
+          "Dream Rider",
+          "Better Better",
+          "Welcome to the Show",
+          "She Smiled",
+          "Only",
+          "Healer",
+          "hurt road",
+          "Our Season",
+          "You Were Beautiful",
+          "Goodbye Winter",
+          "Monster",
+          "Headache",
+          "Love Me or Leave Me",
+          "Sweet Chaos",
+          "Shoot Me",
+          "How to love",
+          "Sun, Stay Asleep",
+          "COUNTER",
+          "Lovin' the Christmas",
+          "Dream Bus",
+          "Melt Down",
+          "Time of Our Life",
+          "(앙코르) days gone by",
+          "(앙코르) For me",
+          "(앙코르) Wish",
+          "(앙코르) HAPPY",
+          "(앙코르) So It's the End",
+          "(앙코르 2) Best Part"
+        ],
+        "sourceUrl": "https://www.setlist.fm/setlist/day6/2026/kspo-dome-seoul-south-korea-237d1c87.html"
+      },
       {
         "label": "2026 서울 공연 셋리스트 (12/18)",
         "date": "2026-12-18",
@@ -21370,7 +21474,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-19",
+    "saleCheckedAt": "2026-12-21",
     "prices": [
       {
         "label": "전석",
