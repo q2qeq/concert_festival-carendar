@@ -11272,7 +11272,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26014222"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-11",
+    "saleCheckedAt": "2026-12-21",
     "signatureSong": {
       "title": "When We Disco (Duet with 선미)",
       "videoId": "zrsBjYukE8s",
@@ -15935,7 +15935,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-11",
+    "saleCheckedAt": "2026-12-21",
     "prices": [
       {
         "label": "R석(플로어 지정석)",
@@ -18455,7 +18455,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-11",
+    "saleCheckedAt": "2026-12-21",
     "prices": [
       {
         "label": "S석 (특전 포함)",
@@ -19429,7 +19429,14 @@
         }
       ],
       "gradesNote": "플로어 지정석(F1~F15)과 1·2층·테이블석이 SR, 3층 R, 4층 S(2026-12-17)."
-    }
+    },
+    "updates": [
+      {
+        "date": "2026-12-15",
+        "text": "1월 2일 공연 쿠팡플레이 생중계 · 시청권 12/15 오후 2시부터 판매",
+        "sourceUrl": "https://sports.khan.co.kr/en/article/202612151357007"
+      }
+    ]
   },
   {
     "id": "shuttle-evan-fan-live-everlasting-korea-2027-01",
@@ -21035,18 +21042,27 @@
         {
           "label": "무대",
           "value": "88잔디마당 · KSPO DOME · 티켓링크 라이브 아레나 · 88호수수변무대"
+        },
+        {
+          "label": "수령",
+          "value": "예매자 본인만 티켓·입장 팔찌 수령 (관람자 명의 ID로 예매)"
+        },
+        {
+          "label": "우천",
+          "value": "우천 시에도 진행 · 우천 취소·환불 없음"
         }
       ],
-      "checkedAt": "2026-12-17",
+      "checkedAt": "2026-12-21",
       "source": {
-        "label": "멜론티켓 티켓 오픈 안내",
-        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13510"
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
       }
     },
     "funFacts": [
       "2007년에 시작해 2027년이 19번째예요.",
       "2026년에는 허비 행콕, 존 바티스트, 자넬 모네, FKJ, 혁오, 백예린, 실리카겔, 최유리가 나왔어요.",
-      "블라인드 티켓은 출연진을 공개하기 전에 파는 3일권 할인 티켓이에요."
+      "블라인드 티켓은 출연진을 공개하기 전에 파는 3일권 할인 티켓이에요.",
+      "해마다 사흘 동안 60여 팀이 서고 6만여 명이 와요."
     ],
     "sources": [
       {
@@ -21056,12 +21072,16 @@
       {
         "label": "제19회 서울재즈페스티벌 2027 블라인드 - 멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
+      },
+      {
+        "label": "서울재즈페스티벌 공식 홈페이지 공지 (개최 공지 2026-12-15, 블라인드 티켓 오픈 안내 2026-12-16)",
+        "url": "https://www.seouljazz.co.kr/notice"
       }
     ],
     "addedAt": "2026-12-17",
     "promoBanner": "서울재즈페스티벌 2027 - 5.21(금)~23(일) 올림픽공원, 블라인드 티켓 12.23(수) 낮 12시",
     "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-17",
+    "saleCheckedAt": "2026-12-21",
     "posterUrl": "/posters/seoul-jazz-festival-2027-05.webp",
     "seoTitle": "서울재즈페스티벌 2027 블라인드 티켓 3일권 39만 원, 12/23 낮 12시",
     "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원이에요. 출연진 공개 전 3일권을 멜론티켓에서 12월 29일까지 한정 수량으로 팔고, 한 ID당 2매, 무통장 입금은 안 돼요.",
