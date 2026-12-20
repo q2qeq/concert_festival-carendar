@@ -36,6 +36,7 @@
 변경을 커밋하기 전에 바뀐 것에 맞춰 돌린다.
 
 - `npm run build` — events.json·글·페이지를 바꿨으면 반드시 통과해야 한다.
+- `npm test` — seatGeom·nextStep을 고쳤으면 통과해야 한다(`tests/`). 공연장 모형 JSON을 고쳐 거리 스냅숏이 바뀌었으면 값을 보고 `npx vitest run -u`로 갱신해 같이 커밋한다.
 - `npm run audit:posts` — 글을 쓰거나 고쳤으면 ERROR 0이어야 한다.
 - `npm run audit:events` — 공연을 추가·수정했으면 ERROR가 없어야 한다.
 - `npm run events:gaps` — 공연을 추가·수정했으면 그 공연에 `!!` 빈틈이 남지 않았는지 본다(아래 "공연 정보 보강").

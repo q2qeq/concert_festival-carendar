@@ -8,6 +8,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "vitest run",
     "astro": "astro",
     "fetch:kopis": "node scripts/fetch-kopis.mjs",
     "tweet:new": "node scripts/tweet-new-events.mjs",
@@ -51,6 +52,7 @@
   },
   "devDependencies": {
     "sharp": "^0.35.4",
-    "vercel": "^59.7.0"
+    "vercel": "^59.7.0",
+    "vitest": "^5.1.2"
   }
 }
