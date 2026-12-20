@@ -28,7 +28,8 @@ import SignatureSong from '../../components/SignatureSong.astro';
 import SeatView3D from '../../components/SeatView3D.astro';
 import { seatMapFor } from '../../lib/seatmaps';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
-import { latestUpdateISO, hasUpcomingOpen, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
+import { kstLabel } from '../../lib/openPhase';
+import { latestUpdateISO, hasUpcomingOpen, ticketOpenStages, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
 
 export function getStaticPaths() {
   return events.map((e) => ({ params: { id: e.id }, props: { event: e } }));
@@ -238,6 +239,40 @@ const ddayDigits = String(Math.abs(Math.ceil((Date.parse(`${event.startDate}T00:
 const showFacts = status === 'scheduled' && !isPast;
 const factStart = showFacts && event.facts?.startTime ? `${event.facts.startTime} 시작` : '';
 const factMeta = showFacts ? [event.facts?.runningTime, event.facts?.age].filter(Boolean).join(' · ') : '';
+// 오픈 전 공연: 첫 화면의 큰 D-day는 공연까지 남은 날이라, 다음 오픈 시각을 날짜 아래에 같이 둔다(2026-12-20 점검: 오픈이 첫 화면 밖에 있었다).
+// 정적 빌드라 브라우저가 오픈 시각이 지나면 숨긴다.
+const openStages = ticketOpenStages(event);
+const heroOpen = showFacts ? openStages.find((s) => new Date(s.at).getTime() > Date.now()) : undefined;
+const heroOpenText = heroOpen ? `${openStages.length > 1 ? heroOpen.label : '티켓 오픈'} ${kstLabel(heroOpen.at)}` : '';
+// 날짜마다 시작 시각이 다른 공연: '예매 전 확인'의 시작·입장 항목을 날짜별로 나눠, 공연 당일 첫 화면에 그날 시각을 보여 준다.
+// "19일(토) 오후 6시 · 20일(일) 오후 5시"(value)나 { label: "1월 16일(토)·17일(일)", value: "오후 7시" }(rows) 모양을 읽는다.
+const daysOfShow = (() => {
+  const out: string[] = [];
+  for (let d = event.startDate; d <= event.endDate; d = new Date(Date.parse(`${d}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10)) out.push(d);
+  return out;
+})();
+const timesByDay = (label: string): Record<string, string> => {
+  const item = event.facts?.items?.find((x) => x.label === label);
+  if (!item) return {};
+  const pairs: [string, string][] = item.rows
+    ? item.rows.map((r) => [r.label, r.value])
+    : (item.value ?? '').split(' · ').map((seg) => { const m = seg.match(/^(.*일(?:\([^)]*\))?)\s+(.+)$/); return m ? [m[1], m[2]] : ['', '']; });
+  const res: Record<string, string> = {};
+  for (const [days, time] of pairs) {
+    for (const m of days.matchAll(/(\d{1,2})일/g)) {
+      const iso = daysOfShow.find((d) => Number(d.slice(8, 10)) === Number(m[1]));
+      if (iso && time) res[iso] = time;
+    }
+  }
+  return res;
+};
+const startByDay = showFacts && !event.facts?.startTime && daysOfShow.length > 1 ? timesByDay('시작 시각') : {};
+const entryByDay = Object.keys(startByDay).length > 0 ? timesByDay('입장 시작') : {};
+// 좁은 칸에서 갈라지지 않게 시작과 입장을 따로 한 줄씩 둔다.
+const dayTimes = Object.entries(startByDay).flatMap(([day, start]) => [
+  { day, text: `오늘 ${start} 시작` },
+  ...(entryByDay[day] ? [{ day, text: `입장 ${entryByDay[day]}` }] : []),
+]);
 
 // 끝난 공연으로 검색해 들어온 사람에게 다음에 볼 공연을 맨 위에서 바로 보여 준다.
 const todayISO = kstToday();
@@ -352,7 +387,9 @@ const breadcrumbLd = {
         <p class="ev-when mono">
           {whenLabel}<span>{event.venue}</span>
           {factStart && <span class="ev-fact">{factStart}</span>}
+          {dayTimes.map((t) => <span class="ev-fact ev-today" data-show-day={t.day} hidden={t.day !== todayISO}>{t.text}</span>)}
           {factMeta && <span class="ev-fact">{factMeta}</span>}
+          {heroOpenText && <span class="ev-open" data-open-at={heroOpen!.at}>{heroOpenText}</span>}
         </p>
       </div>
       {event.signatureSong && <SignatureSong song={event.signatureSong} />}
@@ -364,7 +401,7 @@ const breadcrumbLd = {
 
     {status === 'scheduled' && isPast && (
       <div class="status-banner status-past">
-        <p>끝난 공연이에요.</p>
+        {nextAfterPast.length > 0 && <p>다가오는 공연</p>}
         {nextAfterPast.length > 0 ? (
           <ul>
             {nextAfterPast.map((e) => (
@@ -501,7 +538,8 @@ const breadcrumbLd = {
 
     {showFacts && <EventFacts event={event} heading={saleClosed ? '관람 전 확인' : '예매 전 확인'} />}
 
-    <PriceBox event={event} />
+    {/* 끝난 공연은 지난 가격보다 셋리스트를 먼저 보여 준다(2026-12-20 점검) */}
+    {!isPast && <PriceBox event={event} />}
 
     {seatmap && (
       <div class="info-block" id="seatview">
@@ -587,6 +625,8 @@ const breadcrumbLd = {
         <SetlistBox setlists={event.setlists} startDate={event.startDate} endDate={event.endDate} />
       </div>
     )}
+
+    {isPast && <PriceBox event={event} />}
 
     {!isFestival && (
       <div class="info-block" id="fanchant">
@@ -705,6 +745,14 @@ const breadcrumbLd = {
     </div>
   )}
 </BaseLayout>
+
+<script>
+  // 첫 화면의 오픈 시각·당일 시각은 빌드 시점 기준이라, 지금 시각으로 다시 고른다.
+  const kstDay = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLElement>('[data-show-day]').forEach((el) => { el.hidden = el.dataset.showDay !== kstDay; });
+  document.querySelectorAll<HTMLElement>('[data-open-at]').forEach((el) => { if (Date.parse(el.dataset.openAt ?? '') <= Date.now()) el.hidden = true; });
+  document.querySelectorAll<HTMLElement>('[data-until]').forEach((el) => { if ((el.dataset.until ?? '') < kstDay) el.hidden = true; });
+</script>
 
 <script>
   import { wirePushButtons } from '../../lib/pushButtons';
@@ -1064,6 +1112,8 @@ const breadcrumbLd = {
   .ev-when .ev-fact { color: var(--fg); font-size: 0.8rem; font-weight: 700; line-height: 1.5; }
   .ev-when span + .ev-fact { margin-top: 0.45rem; }
   .ev-when .ev-fact + .ev-fact { margin-top: 0; }
+  .ev-when .ev-fact[hidden], .ev-when .ev-open[hidden] { display: none; }
+  .ev-when .ev-open { margin-top: 0.45rem; color: var(--eye); font-size: 0.8rem; font-weight: 700; line-height: 1.5; }
   .event-description { margin: 0.6rem 0 0; color: var(--fg-3); }
   .ev-pic { position: sticky; top: 5rem; }
   .ev-pic .poster { width: 100%; max-width: none; margin: 0; border-radius: 2px; }

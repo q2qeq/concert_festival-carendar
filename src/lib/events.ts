@@ -328,7 +328,8 @@ export interface ConcertEvent {
     runningTime?: string;
     age?: string;
     // 값이 하나면 value, 조건이 여럿이면 rows(시점·대상별 값)로 나눠 적는다. note는 쪼개면 오해가 생기는 조건만.
-    items?: { label: string; value?: string; rows?: { label: string; value: string }[]; note?: string }[];
+    // until(YYYY-MM-DD, 포함)이 있으면 그날이 지나면 숨긴다(할인 기한·배송 마감처럼 지나면 쓸모없는 항목).
+    items?: { label: string; value?: string; rows?: { label: string; value: string }[]; note?: string; until?: string }[];
     checkedAt: string; // YYYY-MM-DD
     source: { label: string; url: string };
   };

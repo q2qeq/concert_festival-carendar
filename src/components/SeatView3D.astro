@@ -981,7 +981,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     thrustBtn.addEventListener('click', () => { thrust = !thrust; restage(true); });
 
     // 3D가 어떤 기기에서 왜 안 그려지는지 센다(기기 종류와 이유만, npm run clicks:report의 '3D 시야 상태').
-    const device = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent)) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'pc';
+    // 자동 실행(크롤러·헤드리스 브라우저)은 WebGL이 없어 PC 실패로 섞였다(2026-12-20 점검: PC 실패 96 / 성공 66). bot으로 따로 센다.
+    const device = navigator.webdriver || /headless|bot|crawl|spider|lighthouse/i.test(navigator.userAgent) ? 'bot'
+      : /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent)) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'pc';
     const told = new Set<string>();
     const tell = (state: string) => {
       const host = `${device}.${state}`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-').slice(0, 100);

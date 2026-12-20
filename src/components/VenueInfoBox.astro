@@ -76,7 +76,6 @@ const info = getVenueInfo(venue);
       </ul>
     ) : (
       <p class="food-pending">
-        아직 정리된 맛집 정보가 없어요. 아래에서 {venue} 근처 맛집을 바로 검색해보세요.
         <span class="food-map-links">
           <a href={mapLinks(`${venue} 맛집`).naver} target="_blank" rel="noopener noreferrer">네이버지도에서 검색</a>
           <a href={mapLinks(`${venue} 맛집`).google} target="_blank" rel="noopener noreferrer">구글지도에서 검색</a>

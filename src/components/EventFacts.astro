@@ -6,7 +6,8 @@ import type { ConcertEvent } from '../lib/events';
 interface Props { event: ConcertEvent; heading?: string }
 const { event, heading = '예매 전 확인' } = Astro.props;
 const facts = event.facts;
-const items = facts?.items ?? [];
+const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+const items = (facts?.items ?? []).filter((x) => !x.until || x.until >= today);
 const checked = facts ? `${Number(facts.checkedAt.slice(5, 7))}월 ${Number(facts.checkedAt.slice(8, 10))}일` : '';
 ---
 {facts && (
@@ -16,7 +17,7 @@ const checked = facts ? `${Number(facts.checkedAt.slice(5, 7))}월 ${Number(fact
         <h2>{heading}</h2>
         <dl>
           {items.map((x) => x.rows ? (
-            <div class="is-group">
+            <div class="is-group" data-until={x.until}>
               <dt>{x.label}</dt>
               <dd>
                 <dl>
@@ -26,7 +27,7 @@ const checked = facts ? `${Number(facts.checkedAt.slice(5, 7))}월 ${Number(fact
               </dd>
             </div>
           ) : (
-            <div><dt>{x.label}</dt><dd>{x.value}</dd></div>
+            <div data-until={x.until}><dt>{x.label}</dt><dd>{x.value}</dd></div>
           ))}
         </dl>
       </>
@@ -44,6 +45,7 @@ const checked = facts ? `${Number(facts.checkedAt.slice(5, 7))}월 ${Number(fact
   .facts-box dt { color: var(--fg-3); font-size: 0.92rem; white-space: nowrap; }
   .facts-box dd { margin: 0; color: var(--fg); font-weight: 700; font-size: 0.95rem; text-align: right; word-break: keep-all; }
   .facts-box dl div.is-group { display: block; }
+  .facts-box dl div[hidden] { display: none; }
   .facts-box dd dl { margin-top: 0.4rem; border: 0; }
   .facts-box dd dl div { padding: 0.28rem 0 0.28rem 0.75rem; border: 0; border-left: 2px solid var(--line-2); }
   .facts-box dd dl dt { white-space: normal; font-weight: 400; font-size: 0.88rem; }

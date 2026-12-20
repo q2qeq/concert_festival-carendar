@@ -1,5 +1,6 @@
 // 공연 다음날 셋리스트 채우기 후보 목록.
-//   npm run setlists:due          # 최근 7일 안에 공연한 날이 있는 공연
+//   npm run setlists:due          # 최근 21일 안에 공연한 날이 있는 공연
+//     (2026-12-20: 7일이면 못 채운 공연이 목록에서 빠졌다. 방문 1위 YUURI가 그렇게 셋리스트 없이 남았다)
 //   npm run setlists:due -- 14    # 기간(일) 바꾸기
 // "OO 셋리스트"는 공연 직후에 검색이 몰린다. 그래서 끝난 공연(여러 날 공연은 지난 회차)의
 // 실제 셋리스트를 공연 페이지 setlists에 빨리 넣는다. 새 글이 아니라서 주 2편 한도와 상관없다.
@@ -13,7 +14,7 @@ import path from 'node:path';
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..');
 const POSTS = path.join(ROOT, 'src/content/posts');
 const events = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/events.json'), 'utf8'));
-const days = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a))) || 7;
+const days = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a))) || 21;
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 const shift = (iso, n) => new Date(Date.parse(iso) + n * 86400_000).toISOString().slice(0, 10);
 const from = shift(today, -days);
