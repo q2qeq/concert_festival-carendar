@@ -718,6 +718,7 @@ const jsonLd = [
   .seat-map :global(.amap text) { fill: var(--fg); font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
   .seat-map :global(.amap .a-k.t) { fill: var(--muted); font-size: 9px; font-weight: 500; }
   .seat-map :global(.amap .blk) { cursor: pointer; outline-offset: 2px; }
+  .seat-map :global(.amap .blk.aim .shape) { stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
   .seat-map :global(.amap .g1 .shape) { fill: var(--g1); }
   .seat-map :global(.amap .g2 .shape) { fill: var(--g2); }
   .seat-map :global(.amap .g3 .shape) { fill: var(--g3); }
@@ -779,6 +780,9 @@ const jsonLd = [
 
   let venueMap: VenueMap = BASE_MAP;
   let ZONES: Zone[] = zonesOf(BASE_MAP);
+  // 공연 페이지 3D 시야의 '이 자리로 연습'으로 오면 #zone=S<번호>: 배치도에서 그 구역에 테두리를 둘러 둔다(2026-12-21)
+  const aimId = new URLSearchParams(location.hash.slice(1)).get('zone');
+  const aimCls = (z: Zone) => (z.id === aimId ? ' aim' : '');
   let venueSeq = 0;
   async function loadVenue(slug: string) {
     const seq = ++venueSeq;
@@ -986,7 +990,8 @@ const jsonLd = [
   function countPlay(m: string) {
     if (navigator.webdriver) return; // 자동 실행(화면 점검)은 세지 않는다
     try {
-      const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: m });
+      // 3D 시야에서 구역을 들고 온 판은 host 끝에 -sv3(3D → 연습 → 예매로 이어지는지 보려는 것)
+      const body = JSON.stringify({ kind: 'practice:play', event: target?.id ?? '', host: aimId ? `${m}-sv3` : m });
       if (!navigator.sendBeacon?.('/api/click', new Blob([body], { type: 'text/plain' }))) void fetch('/api/click', { method: 'POST', body, keepalive: true });
     } catch { /* 집계 실패는 무시 */ }
   }
@@ -1470,7 +1475,7 @@ const jsonLd = [
     ($('seat-back') as HTMLButtonElement).hidden = true;
     const gs = ZONES.map((z) => {
       const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
-      return `<g class="blk ${left ? z.grade.cls : 'sold'}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}"><path class="shape" d="${zonePath(z)}"/><text x="${z.x}" y="${z.y}">${zoneLabel(z)}</text></g>`;
+      return `<g class="blk ${left ? z.grade.cls : 'sold'}${aimCls(z)}" data-zone="${z.id}" role="button" tabindex="0" aria-label="${z.tier} ${z.name}${left ? '' : ' 매진'}"><path class="shape" d="${zonePath(z)}"/><text x="${z.x}" y="${z.y}">${zoneLabel(z)}</text></g>`;
     }).join('');
     seatMap.innerHTML = `<svg class="amap" viewBox="${venueMap.box.join(' ')}" role="group" aria-label="${venueMap.name} 배치도"><g class="rot">${mapBase()}${gs}</g></svg>`;
     renderGradeLeft(t);
@@ -1611,7 +1616,7 @@ const jsonLd = [
     const k = (box[2] / venueMap.box[2]).toFixed(3); // 글자는 전체 배치도에서와 같은 크기로 보이게 줄인다
     const near = ZONES.map((o) => o === z
       ? `<g class="cur"><path class="shape" d="${zonePath(o)}"/></g>`
-      : `<g class="blk near ${o.grade.cls}" data-zone="${o.id}" role="button" tabindex="0" aria-label="${o.tier} ${o.name}"><path class="shape" d="${zonePath(o)}"/><text transform="translate(${o.x} ${o.y}) rotate(${(-deg).toFixed(1)}) scale(${k})">${zoneLabel(o)}</text></g>`).join('');
+      : `<g class="blk near ${o.grade.cls}${aimCls(o)}" data-zone="${o.id}" role="button" tabindex="0" aria-label="${o.tier} ${o.name}"><path class="shape" d="${zonePath(o)}"/><text transform="translate(${o.x} ${o.y}) rotate(${(-deg).toFixed(1)}) scale(${k})">${zoneLabel(o)}</text></g>`).join('');
     const r = seatR(z).toFixed(2);
     let dots = '';
     for (const s of seatsAll) {

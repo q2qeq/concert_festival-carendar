@@ -6,6 +6,7 @@
 // 사용자가 자리를 바꿀 때 /api/click에 종류 seat3d, 호스트 칸 '공연장.자리.열'로 한 번 센다(npm run clicks:report).
 import type { SeatMap } from '../lib/seatGeom';
 import seatViews from '../data/seatviews.json';
+import { nextStepKind } from '../lib/nextStep';
 import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt, isSideAt, floorSpot } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
@@ -28,12 +29,17 @@ interface Props {
   prices?: { label: string; price: number }[];
   artist?: string; // 시야 그림 설명 글자(alt)에 쓰는 아티스트 이름
   tickets?: { label: string; url: string }[]; // 예매처 상품 링크(판매 종료·취소면 넘기지 않는다). 3D 칸 안 예매 버튼
+  // '이 자리로 연습' 버튼(2026-12-21): 연습 게임 배치도의 구역 id(S<번호>)와 오픈 전후를 가르는 값. 연습할 배치도가 없으면 넘기지 않는다
+  practice?: { zones: string[]; start: string; end: string; stages: { at: string }[]; onSale: boolean; closed: boolean };
   map: SeatMap & { source: { label: string; url: string }; checkedAt: string; vr?: { label: string; url: string } };
   views?: { items: ViewItem[] };
 }
 const { slug, map, views, eventId, layout, poster, prices } = Astro.props;
 const shotTitle = Astro.props.artist ?? '';
 const tickets = (Astro.props.tickets ?? []).slice(0, 3);
+const practice = eventId ? Astro.props.practice ?? null : null;
+const practiceMode = practice ? nextStepKind({ start: practice.start, end: practice.end, stages: practice.stages as never, onSale: practice.onSale, closed: practice.closed }, Date.now()).practice : null;
+const practiceBase = (mode: string | null) => `/practice/#${mode === 'cancel' ? 'stage=cancel&' : ''}event=${eventId}`;
 // 응원봉: 공연이 정하면 그것, 아니면 공연장 모형의 sticks(클래식 전용 홀은 false)
 const sticks = Astro.props.sticks ?? ((map as { sticks?: boolean }).sticks !== false);
 // 층 이름: 공연이 예매처 이름(tierNames, 층 낮은 순)을 주면 그것, 아니면 공연장 기본 이름(floorNames), 아니면 'N층'
@@ -148,7 +154,7 @@ const gradeRows = gradeList.map((g) => {
   };
 }).sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
-const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo });
+const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo, practice });
 ---
 <div class="sv3" data-sv3>
   <p class="sv3-cap" data-sv3-cap aria-live="polite">
@@ -185,6 +191,9 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       </select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-thrust aria-pressed={String(layout ? layout.thrust : ((map as { thrustDefault?: boolean }).thrustDefault ?? true))} hidden={!!layout || !!(map as { noFloor?: boolean }).noFloor || !map.stageOrder.some((k) => k !== 'center')}>돌출무대</button>
+    {practice && (
+      <a class="sv3-toggle sv3-practice" data-sv3-practice href={practiceBase(practiceMode)} hidden={!practiceMode || practiceMode === 'none'}>이 자리로 연습</a>
+    )}
     {tickets.length > 0 && (
       // 예매 버튼은 3D 조작 줄 끝에 둔다(2026-12-21: 등급 표 아래에 있을 때 14일 자리 선택 905회 → 3D 뒤 예매 3회)
       <span class="sv3-buy">
@@ -467,6 +476,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   }
   .sv3-toggle[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
   .sv3-toggle:disabled { opacity: 0.45; cursor: default; }
+  a.sv3-toggle { text-decoration: none; }
 
   .sv3-info { margin-top: 0.8rem; }
   .sv3-info[hidden] { display: none; }
@@ -504,12 +514,27 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   import type { SeatViewHandle, ViewInfo } from '../lib/seatView3d';
   import { mountSeatMap, type SeatMapHandle } from '../lib/seatMap2d';
   import { gradeAt, floorDepthT, floorSpot as floorSpotAt, TIP_R, stageAngleAt } from '../lib/seatGeom';
+  import { nextStepKind } from '../lib/nextStep';
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
-    const { map, reviews, slug, rowsBySection, eventId, layout, poster, sticks, tierNames, gradeInfo } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
+    const { map, reviews, slug, rowsBySection, eventId, layout, poster, sticks, tierNames, gradeInfo, practice } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
     const box = root.querySelector<HTMLElement>('[data-sv3-canvas]')!;
     const mapBox = root.querySelector<HTMLElement>('[data-sv3-map]')!;
+    const beacon = (kind: string, host: string) => {
+      if (navigator.webdriver) return; // 자동 실행(화면 점검)은 세지 않는다
+      try { navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ kind, event: eventId ?? '', host })], { type: 'text/plain' })); } catch { /* 무시 */ }
+    };
+    // '이 자리로 연습': 연습 게임이 이 공연·이 구역을 표시한 채로 시작한다. 오픈 전이면 티켓팅, 지났으면 취켓팅(빌드 뒤 시간이 지나도 맞게 여기서 다시 정한다)
+    const practiceLink = root.querySelector<HTMLAnchorElement>('[data-sv3-practice]');
+    const practiceMode = practice ? nextStepKind({ start: practice.start, end: practice.end, stages: practice.stages, onSale: practice.onSale, closed: practice.closed }, Date.now()).practice : 'none';
+    if (practiceLink) practiceLink.hidden = practiceMode === 'none';
+    const paintPractice = () => {
+      if (!practiceLink || !practice) return;
+      const z = typeof spot === 'number' && practice.zones.includes(`S${spot}`) ? `&zone=S${spot}` : '';
+      practiceLink.href = `/practice/#${practiceMode === 'cancel' ? 'stage=cancel&' : ''}event=${eventId}${z}`;
+    };
+    practiceLink?.addEventListener('click', () => beacon('seat3d:practice', `${slug}.${spot ?? 'none'}`));
     const allBtn = root.querySelector<HTMLButtonElement>('[data-sv3-all]')!;
     const rowSel = root.querySelector<HTMLSelectElement>('[data-sv3-row]')!;
     const dir = root.querySelector<HTMLSelectElement>('[data-sv3-dir]')!;
@@ -822,6 +847,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       zoomBtn.disabled = spot == null;
       cmpBtn.disabled = spot == null;
       zoomBtn.setAttribute('aria-pressed', String(spot != null && zoom));
+      paintPractice();
       if (spot == null) {
         info.hidden = true;
       } else {
@@ -967,6 +993,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     new ResizeObserver(() => paintCompare()).observe(box);
     zoomBtn.addEventListener('click', () => {
       zoom = !zoom;
+      if (zoom) beacon('seat3d:zoom', `${slug}.${spot}`);
       zoomBtn.setAttribute('aria-pressed', String(zoom));
       view?.setZoom(zoom);
     });

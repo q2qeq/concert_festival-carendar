@@ -27,9 +27,10 @@ import EventCard from '../../components/EventCard.astro';
 import SignatureSong from '../../components/SignatureSong.astro';
 import SeatView3D from '../../components/SeatView3D.astro';
 import { seatMapFor } from '../../lib/seatmaps';
+import { PRACTICE_VENUES, practiceSlugOf, practiceEventVenue } from '../../lib/practiceVenue';
 import { isShuttleLikely, getVenueInfo, venueSlug } from '../../lib/venues';
 import { kstLabel } from '../../lib/openPhase';
-import { latestUpdateISO, hasUpcomingOpen, ticketOpenStages, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
+import { latestUpdateISO, hasUpcomingOpen, ticketOpenStages, hasTicketsOnSale, events, festivalLineupDays, allTicketLinks, festivalHighlightSet, isBuzzing, relatedEvents, sameDayEvents, sameVenueUpcoming, isDomestic, artistAliases, kstToday, genreSlug } from '../../lib/events';
 
 export function getStaticPaths() {
   return events.map((e) => ({ params: { id: e.id }, props: { event: e } }));
@@ -554,6 +555,11 @@ const breadcrumbLd = {
           prices={event.prices}
           artist={event.artist}
           tickets={isPast ? [] : ticketPopoverLinks}
+          practice={(() => {
+            // 연습 게임 배치도(공연 모형 → 공연장 모형). 없으면(스탠딩 라이브홀 등) 버튼을 내지 않는다
+            const pv = practiceEventVenue(event) ?? PRACTICE_VENUES.find((v) => v.slug === practiceSlugOf[event.venue]);
+            return pv && !isPast ? { zones: pv.zones.map((z) => z.id), start: event.startDate, end: event.endDate, stages: ticketOpenStages(event), onSale: hasTicketsOnSale(event), closed: event.saleState === 'closed' } : undefined;
+          })()}
           sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
       </div>

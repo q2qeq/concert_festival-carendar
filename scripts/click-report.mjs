@@ -35,6 +35,8 @@ const promoRows = fetched.filter((r) => r.kind.startsWith('promo:'));
 const tryRows = fetched.filter((r) => r.kind === 'push:try');
 // seat3d는 공연장 3D 시야에서 자리를 고른 것(host 칸 = '공연장.자리.열', 2026-12-16부터).
 const seatRows = fetched.filter((r) => r.kind === 'seat3d' || r.kind === 'seat3d:vr' || r.kind === 'seat3d:save');
+// seat3d:zoom = 망원 켬, seat3d:practice = '이 자리로 연습' 누름(2026-12-21부터 셈)
+const seatExtraRows = fetched.filter((r) => r.kind === 'seat3d:zoom' || r.kind === 'seat3d:practice');
 const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
 // 3D가 그려졌는지(기기.ok/blank/fail.이유, 2026-12-17부터): 휴대폰에서 안 나온다는 제보의 원인 추적용
 const seatStateRows = fetched.filter((r) => r.kind === 'seat3d:state');
@@ -112,6 +114,11 @@ console.log();
   console.log(`  3D 시야 뒤 예매 클릭 ${st.reduce((a, r) => a + r.n, 0)}회${byEv.size ? ': ' + [...byEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''}`);
   const ss = new Map();
   for (const r of seatStateRows.filter((x) => x.day > kstDay(days))) ss.set(r.host, (ss.get(r.host) ?? 0) + r.n);
+  const ex = seatExtraRows.filter((r) => r.day > kstDay(days));
+  const sum = (k) => ex.filter((r) => r.kind === k).reduce((a, r) => a + r.n, 0);
+  const practEv = new Map();
+  for (const r of ex.filter((x) => x.kind === 'seat3d:practice')) practEv.set(r.event, (practEv.get(r.event) ?? 0) + r.n);
+  console.log(`  망원 켬 ${sum('seat3d:zoom')}회 · '이 자리로 연습' ${sum('seat3d:practice')}회${practEv.size ? ': ' + [...practEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''} (2026-12-21부터 셈)`);
   if (ss.size) console.log(`  3D 시야 상태(기기.결과): ${[...ss.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   console.log();
 }
@@ -135,6 +142,7 @@ console.log();
   for (const r of plays) { const k = r.event || '(공연 없이)'; const v = byEv.get(k) ?? { play: 0, ticket: 0 }; v.play += r.n; byEv.set(k, v); }
   for (const r of tix) { const k = r.event || '(공연 없이)'; const v = byEv.get(k) ?? { play: 0, ticket: 0 }; v.ticket += r.n; byEv.set(k, v); }
   console.log(`[연습 게임: 공연별 판 수 / 결과 화면 예매 클릭] 최근 ${days}일 ${total(plays)}판 · 예매 클릭 ${total(tix)}회 (2026-12-18부터 셈)`);
+  console.log(`  3D 시야에서 구역을 들고 온 판 ${total(plays.filter((r) => r.host.endsWith('-sv3')))}판 (2026-12-21부터 셈)`);
   [...byEv.entries()].sort((a, b) => b[1].play - a[1].play).slice(0, 15).forEach(([k, v]) => console.log(`  ${String(v.play).padStart(5)} / ${String(v.ticket).padStart(3)}  ${k}`));
   console.log();
 }
