@@ -38,18 +38,19 @@ export const HEAD = {
 function eye(cx, cy, r, kind, iris, lookX = 0) {
   if (kind === 'closed') return `<path d="M${cx - r} ${cy} Q${cx} ${cy + r * 0.75} ${cx + r} ${cy}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`;
   if (kind === 'happy') return `<path d="M${cx - r} ${cy + 3} Q${cx} ${cy - r * 0.85} ${cx + r} ${cy + 3}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`;
-  if (kind === 'half') {
-    // 눈꺼풀이 반쯤 내려온 눈. 안쪽이 살짝 처져 시큰둥해 보인다.
-    const tilt = cx < 100 ? 2.5 : -2.5;
+  if (kind === 'half' || kind === 'sad') {
+    // 눈꺼풀이 반쯤 내려온 눈. half는 안쪽이 살짝 처져 시큰둥해 보이고, sad는 바깥쪽이 처져 시무룩하다.
+    const tilt = (cx < 100 ? 2.5 : -2.5) * (kind === 'sad' ? -2.2 : 1);
     const x0 = cx - r, x1 = cx + r, y0 = cy - 1 - tilt, y1 = cy - 1 + tilt;
     const p = r * 0.34;
     return `<path d="M${x0} ${y0} L${x1} ${y1} A${r} ${r * 0.95} 0 0 1 ${x0} ${y0} Z" fill="${iris}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
       `<path d="M${cx - p + lookX} ${cy - 1} L${cx + p + lookX} ${cy - 1} A${p} ${r * 0.62} 0 0 1 ${cx - p + lookX} ${cy - 1} Z" fill="${INK}"/>` +
       `<path d="M${x0 - 2} ${y0} L${x1 + 2} ${y1}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
   }
-  const R = kind === 'wide' ? r * 1.16 : r;
-  const pr = kind === 'wide' ? R * 0.3 : R * 0.42;
-  const ph = kind === 'wide' ? R * 0.36 : R * 0.72;
+  // focus: 사냥감을 노리는 눈. 동공이 동그랗게 커진다.
+  const R = kind === 'wide' ? r * 1.16 : kind === 'focus' ? r * 1.08 : r;
+  const pr = kind === 'wide' ? R * 0.3 : kind === 'focus' ? R * 0.66 : R * 0.42;
+  const ph = kind === 'wide' ? R * 0.36 : kind === 'focus' ? R * 0.7 : R * 0.72;
   return `<ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R * 0.94}" fill="${iris}" stroke="${INK}" stroke-width="3"/>` +
     `<ellipse cx="${cx + lookX}" cy="${cy + 0.5}" rx="${pr}" ry="${ph}" fill="${INK}"/>` +
     `<circle cx="${cx + lookX - pr * 0.5}" cy="${cy - ph * 0.45}" r="${R * 0.17}" fill="${WHITE}"/>`;
@@ -57,6 +58,7 @@ function eye(cx, cy, r, kind, iris, lookX = 0) {
 
 function mouth(kind) {
   if (kind === 'open') return `<ellipse cx="100" cy="134" rx="6.5" ry="8.5" fill="${INK}"/>`;
+  if (kind === 'frown') return `<path d="M90 133 Q95 127 100 130 Q105 127 110 133" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (kind === 'smile') return `<path d="M88 127 Q94 136 100 128 Q106 136 112 127" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<path d="M91 129 Q96 133 100 128 Q104 133 109 129" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
@@ -169,7 +171,7 @@ function body(who) {
 }
 
 // 식빵 자세로 엎드린 몸(자는 모습). 머리는 앞쪽에 낮게 붙는다.
-function loaf(who) {
+function loaf(who, { tailUp = false } = {}) {
   const c = COAT[who];
   const g = who === 'godeung';
   const id = `${pre}ml${uid++}`;
@@ -177,14 +179,20 @@ function loaf(who) {
   const back = g
     ? [[[76, 90], [82, 108], [76, 128], 8], [[98, 88], [105, 108], [99, 134], 9], [[120, 89], [128, 110], [122, 138], 9], [[142, 93], [152, 112], [147, 140], 9], [[164, 101], [174, 118], [170, 140], 8], [[185, 116], [190, 128], [188, 144], 7]]
     : [[[84, 88], [92, 108], [85, 130], 12], [[115, 86], [125, 110], [118, 138], 13], [[146, 92], [157, 114], [151, 140], 12], [[176, 108], [183, 124], [180, 144], 10]];
-  const tailShape = 'M186 138 C212 148 212 178 182 179 C166 180 146 180 144 172 C143 165 156 163 168 166 C184 169 192 160 180 150 Z';
-  const rings = [[[214, 158], [202, 156], [184, 158], 7], [[200, 184], [194, 172], [182, 163], 8], [[177, 186], [175, 176], [170, 163], 7]];
+  // tailUp: 웅크려 노릴 때처럼 꼬리를 세운다
+  const tailShape = tailUp
+    ? 'M180 138 C198 126 206 104 203 80 C201 62 204 44 214 36 C222 30 230 38 223 45 C215 53 214 66 216 84 C219 110 208 136 190 150 Z'
+    : 'M186 138 C212 148 212 178 182 179 C166 180 146 180 144 172 C143 165 156 163 168 166 C184 169 192 160 180 150 Z';
+  const rings = tailUp
+    ? [[[190, 66], [208, 66], [232, 60], 7], [[188, 92], [208, 92], [232, 88], 8], [[184, 118], [204, 118], [228, 112], 8]]
+    : [[[214, 158], [202, 156], [184, 158], 7], [[200, 184], [194, 172], [182, 163], 8], [[177, 186], [175, 176], [170, 163], 7]];
+  const tipX = tailUp ? 220 : 147, tipY = tailUp ? 38 : 172;
   return `<defs><clipPath id="${id}"><path d="${shape}"/></clipPath><clipPath id="${id}t"><path d="${tailShape}"/></clipPath></defs>` +
     `<path d="${shape}" fill="${c.base}"/>` +
     `<g clip-path="url(#${id})">${tapers(back, c.stripe)}` +
     `<path d="M20 160 Q34 150 44 156 Q58 146 70 153 Q86 145 98 153 Q112 147 122 156 Q132 151 138 162 L142 180 H20 Z" fill="${WHITE}"/>` +
     `<path d="M134 128 C158 126 180 144 180 166" fill="none" stroke="${c.shade}" stroke-width="2.6" stroke-linecap="round" opacity=".55"/></g>` +
-    `<path d="${tailShape}" fill="${c.base}" stroke="${c.shade}" stroke-width="1.4"/><g clip-path="url(#${id}t)">${tapers(rings, c.stripe)}<ellipse cx="147" cy="172" rx="10" ry="9" fill="${c.stripe}"/></g>` +
+    `<path d="${tailShape}" fill="${c.base}" stroke="${c.shade}" stroke-width="1.4"/><g clip-path="url(#${id}t)">${tapers(rings, c.stripe)}<ellipse cx="${tipX}" cy="${tipY}" rx="10" ry="9" fill="${c.stripe}"/></g>` +
     // 턱 옆으로 삐져나온 앞발
     `<path d="M112 176 C110 165 122 161 134 163 C144 165 146 173 141 177 Z" fill="${WHITE}" stroke="${EDGE}" stroke-width="2"/>` +
     `<path d="M125 170 Q124 174 125 177 M134 170 Q135 174 134 177" fill="none" stroke="${EDGE}" stroke-width="1.7" stroke-linecap="round"/>`;
@@ -195,7 +203,20 @@ const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">
 const heart = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8 C-14 -6 -30 2 -24 18 C-20 30 -8 38 0 46 C8 38 20 30 24 18 C30 2 14 -6 0 8 Z" fill="#ff5fa2"/>`;
 const ticket = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-30 -17 H30 V-6 A6 6 0 0 0 30 6 V17 H-30 V6 A6 6 0 0 0 -30 -6 Z" fill="#d3d65c"/><path d="M12 -13 V13" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/></g>`;
 
-export const POSES = ['watch', 'wave', 'cheer', 'sleep', 'search', 'heart', 'shock', 'ticket', 'face'];
+// 새 소품(2026-12-21)은 페이지 안에 인라인 SVG로 들어가므로 사이트 색 변수(BaseLayout :root)를 쓴다.
+// 표는 티켓오픈 색(--eye), 시계는 크림(--fg) 판에 주황(--cheese) 테.
+const ticketV = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-30 -17 H30 V-6 A6 6 0 0 0 30 6 V17 H-30 V6 A6 6 0 0 0 -30 -6 Z" fill="var(--eye, #d3d65c)" stroke="${INK}" stroke-width="2"/><path d="M12 -13 V13" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/></g>`;
+const clock = (x, y) => `<g transform="translate(${x} ${y})">` +
+  `<path d="M0 -56 V-62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` +
+  [-38, 38].map((r) => `<g transform="rotate(${r})"><path d="M0 -40 V-50" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-17 -41 A17 15 0 0 1 17 -41 Z" fill="var(--cheese, #e9953f)" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>`).join('') +
+  `<path d="M-24 34 L-32 46 M24 34 L32 46" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` +
+  `<circle r="40" fill="var(--cheese, #e9953f)" stroke="${INK}" stroke-width="3"/><circle r="32" fill="var(--fg, #f6f1e7)"/>` +
+  `<g stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M0 -27 V-22 M27 0 H22 M0 27 V22 M-27 0 H-22"/><path d="M0 0 V-19" stroke-width="4"/><path d="M0 0 L13 7"/></g>` +
+  `<circle r="3.6" fill="${INK}"/></g>`;
+// 머리를 (100,150)을 축으로 기울인다
+const tilt = (deg, inner) => `<g transform="rotate(${deg} 100 150)">${inner}</g>`;
+
+export const POSES = ['watch', 'wave', 'cheer', 'sleep', 'search', 'heart', 'shock', 'ticket', 'face', 'clock', 'grab', 'pounce', 'miss'];
 
 /** pose와 who(duo·godeung·cheese)에 맞는 그림을 { viewBox, w, h, body }로 돌려준다. xmas면 산타 모자·목도리를 입힌다. */
 export function mascot(pose = 'watch', who = 'duo', xmas = false) {
@@ -211,6 +232,16 @@ export function mascot(pose = 'watch', who = 'duo', xmas = false) {
     const one = who === 'cheese' ? 'cheese' : 'godeung';
     return box(220, 180, at(8, 0, 1, loaf(one)) + at(-6, 46, 0.72, head(one, { eyes: 'closed' })));
   }
+  // 아래 넷은 한 마리만 그린다(duo면 노을이). 오픈 카운트다운·취켓팅·연습 결과용(2026-12-21).
+  const solo = who === 'duo' ? (pose === 'pounce' || pose === 'miss' ? 'godeung' : 'cheese') : who;
+  // clock: 앞에 놓인 자명종을 고개 갸웃하며 지켜본다(오픈 전)
+  if (pose === 'clock') return box(320, 290, at(8, 4, 1, body(solo) + tilt(9, head(solo, { look: 5 }))) + clock(258, 228));
+  // grab: 표를 입에 물었다(오픈 중·연습 성공)
+  if (pose === 'grab') return box(230, 282, at(15, 0, 1, body(solo) + tilt(-5, head(solo, { eyes: 'happy', mouth: 'open' }) + ticketV(100, 146, -12, 0.95))));
+  // pounce: 엎드려 꼬리를 세우고 노린다(취켓팅)
+  if (pose === 'pounce') return box(240, 190, at(14, 10, 1, loaf(solo, { tailUp: true })) + at(-4, 44, 0.74, head(solo, { eyes: 'focus', look: 0 })));
+  // miss: 납작 엎드려 시무룩하다(광탈·느림)
+  if (pose === 'miss') return box(230, 190, at(8, 10, 1, loaf(solo)) + at(-6, 64, 0.72, tilt(-8, head(solo, { eyes: 'sad', mouth: 'frown' }))));
   const g = (o) => cat('godeung', o);
   const c = (o) => cat('cheese', o);
   if (who !== 'duo') {

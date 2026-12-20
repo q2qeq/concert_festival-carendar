@@ -10,6 +10,7 @@ import { ticketOpenStages, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
 import { ticketOpenGoogleUrl } from '../lib/ticketAlert';
 import { openPhase, kstLabel, kstDayDiff, hms } from '../lib/openPhase';
+import Mascot from './Mascot.astro';
 
 interface Props { event: ConcertEvent; variant?: 'page' | 'post' }
 const { event, variant = 'page' } = Astro.props;
@@ -51,10 +52,12 @@ const bigText = phase.kind === 'before'
     data-stages={JSON.stringify(data)}
     data-book={bookUrl}
     data-variant={variant}
+    data-oc-phase={phase.kind}
   >
     {variant === 'post' && (
       <p class="oc-title"><a href={`/events/${event.id}/`}>{shortName}</a> 티켓팅 준비</p>
     )}
+    <div class="oc-top">
     <div class="oc-head">
       <p class="oc-kicker mono" data-oc-kicker>
         {phase.kind === 'before' ? '티켓 오픈까지' : phase.kind === 'live' ? '지금 예매 진행 중' : '티켓 오픈이 끝났어요'}
@@ -67,6 +70,13 @@ const bigText = phase.kind === 'before'
           '취소표는 예고 없이 풀려요. 시계를 켜두고 틈틈이 새로고침해 보세요.'
         )}
       </p>
+    </div>
+    {/* 단계마다 고양이가 바뀐다: 오픈 전 시계 보는 노을이, 오픈 중 표 문 노을이, 오픈이 끝나면(글) 취소표 노리는 새벽이 */}
+    <div class="oc-cat" aria-hidden="true">
+      <span data-oc-cat="before"><Mascot size={118} pose="clock" who="cheese" /></span>
+      <span data-oc-cat="live"><Mascot size={84} pose="grab" who="cheese" /></span>
+      {variant === 'post' && <span data-oc-cat="after"><Mascot size={112} pose="pounce" who="godeung" /></span>}
+    </div>
     </div>
 
     {data.length > 1 && (
@@ -113,7 +123,13 @@ const bigText = phase.kind === 'before'
   .oc { border: 1px solid rgba(255,255,255,0.16); border-left: 3px solid var(--eye); border-radius: 8px; background: var(--card); padding: 1rem 1.1rem 0.9rem; margin: 1rem 0 1.4rem; color: var(--fg); }
   .oc-title { margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; color: var(--fg-2); }
   .oc-title a { color: var(--fg); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.3); }
-  .oc-head { display: grid; gap: 0.15rem; }
+  .oc-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.8rem; }
+  .oc-head { display: grid; gap: 0.15rem; min-width: 0; }
+  .oc-cat { flex-shrink: 0; margin: -0.3rem 0 -0.2rem; }
+  .oc-cat [data-oc-cat] { display: none; }
+  .oc[data-oc-phase="before"] [data-oc-cat="before"],
+  .oc[data-oc-phase="live"] [data-oc-cat="live"],
+  .oc[data-oc-phase="after"] [data-oc-cat="after"] { display: block; }
   .oc-kicker { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--muted); }
   .oc-big { display: block; font-size: clamp(2.4rem, 9vw, 3.6rem); line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--fg); }
   .oc-post .oc-big { font-size: clamp(2rem, 7vw, 2.8rem); }
@@ -148,6 +164,8 @@ const bigText = phase.kind === 'before'
   .mono { font-variant-numeric: tabular-nums; }
   @media (max-width: 560px) {
     .oc-btn { flex: 1 1 auto; justify-content: center; }
+    .oc-cat :global(svg) { width: 76px; height: auto; }
+    .oc-cat [data-oc-cat="live"] :global(svg) { width: 58px; }
   }
 </style>
 
@@ -250,6 +268,7 @@ const bigText = phase.kind === 'before'
       if (key !== lastKey) {
         lastKey = key;
         if (p.kind === 'after' && variant === 'page') { root.hidden = true; return; }
+        root.dataset.ocPhase = p.kind;
         items.forEach((li, i) => {
           li.classList.toggle('is-next', p.kind !== 'after' && i === p.index);
           li.classList.toggle('is-past', p.kind === 'after' || i < (p as { index: number }).index);
