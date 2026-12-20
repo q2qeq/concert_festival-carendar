@@ -279,7 +279,10 @@ const jsonLd = [
       <div id="seat-head" class="seat-head" hidden>
         <div class="sh-t"><b>좌석 선택</b><span id="sh-title"></span></div>
         <span class="sh-lw"><span class="sh-k">좌석 선택 시간</span> <b id="sh-left" class="sh-left">10:00</b></span>
+        <span id="sh-date-k" class="sh-ck" hidden>관람일 변경</span>
         <select id="sh-date" class="sh-date" aria-label="관람일·회차"></select>
+        <span id="sh-round-k" class="sh-ck" hidden>회차 변경</span>
+        <select id="sh-round" class="sh-date" aria-label="회차" hidden></select>
       </div>
       <div class="seat-l">
         <div class="seat-top">
@@ -291,6 +294,7 @@ const jsonLd = [
           </span>
         </div>
         <div class="map-w"><div id="seat-map" class="seat-map"></div><p id="seat-toast" class="seat-toast" hidden></p></div>
+        <p id="seat-band" class="seat-band" hidden></p>
       </div>
       <aside class="seat-r">
         <p class="pd-k" id="grade-k">등급별 잔여석</p>
@@ -656,6 +660,15 @@ const jsonLd = [
   .site { scroll-margin-top: 5.5rem; }
   .seat-toast { position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--card); color: var(--fg); font-size: 0.85rem; text-align: left; pointer-events: none; }
   .seat-toast[hidden] { display: none; }
+  .seat-band { margin: 0.5rem 0 0; padding: 0.55rem 0.8rem; border-radius: 4px; background: var(--card); color: var(--fg); font-size: 0.85rem; font-weight: 700; text-align: left; }
+  .seat-band[hidden] { display: none; }
+  .sh-ck { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+  .sh-ck[hidden], .sh-date[hidden] { display: none; }
+  .seat-head.one .sh-lw, .seat-head.two .sh-lw, .seat-head.two .sh-t { display: none; }
+  .seat-head.one .sh-date { grid-column: auto; width: auto; }
+  .seat-head.two { grid-template-columns: auto 1fr; }
+  .seat-head.two .sh-date { grid-column: auto; }
+  @media (min-width: 720px) { .seat-head.two { grid-template-columns: auto 1fr auto 1fr; } }
   .apphead .seat-top { flex-direction: column; align-items: stretch; }
   .apphead .seat-tools { display: flex; flex-direction: row-reverse; justify-content: space-between; order: 2; }
   .apphead .seat-l { display: flex; flex-direction: column; }
@@ -759,6 +772,13 @@ const jsonLd = [
     seatHead: boolean;        // 좌석 화면 위에 남은 시간과 날짜·회차 바꾸기
     seatMin: number;          // 좌석 화면 남은 시간(분)
     seatToast: string;        // 좌석 화면에 들어오면 잠깐 뜨는 안내
+    winStep: string;          // 예매 창 첫 단계(골라 둔 날짜·회차가 들어와 있음)에서 좌석 화면으로 넘어가는 버튼. 없으면 ''
+    seatDate: '' | 'one' | 'two'; // 좌석 화면 위 날짜 바꾸기: 공연명 옆 한 칸 / '관람일 변경'·'회차 변경' 두 칸(남은 시간 없이)
+    gradeLabel: string;       // 좌석 화면 등급 칸 제목(없으면 공통 제목)
+    backLabel: string;        // 구역에서 전체 배치도로 돌아가는 버튼
+    zoneWhere: string;        // 구역을 열었을 때 배치도 위 글자({z} = 층·구역). 없으면 공통
+    bandZone: string;         // 배치도 아래 띠: 구역 고르기 전
+    bandSeat: string;         // 배치도 아래 띠: 구역을 연 뒤
     pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 공통 모양)
     mobile?: Partial<Flow>;   // 좁은 화면(앱·모바일 웹)에서 달라지는 것
   };
@@ -772,6 +792,7 @@ const jsonLd = [
     preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
     doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
     sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', showLeft: true, needRefresh: false, waitLabel: '오픈 대기중', autoPick: false, waitTimer: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '', pick: PICK,
+    winStep: '', seatDate: '', gradeLabel: '', backLabel: '전체 보기', zoneWhere: '', bandZone: '', bandSeat: '',
   };
   const FLOWS: Record<string, Flow> = {
     // NOL: 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
@@ -795,15 +816,28 @@ const jsonLd = [
     // 오픈 시각에 버튼이 저절로 켜지지 않아 새로고침해야 한다(2026-04 후기).
     // 2026-12-19 PC 상품 페이지 캡처: '날짜/시간 선택' 칸에 달력과 회차('1회 오후 8시 00분'), 옆에 '예매 가능 좌석'(등급·가격),
     // 공연일이 하루면 날짜가 골라져 있고 회차는 눌러야 한다.
-    yes24: { ...GENERIC, pick: { ...PICK, day: '날짜/시간 선택', round: '', auto: 'oneDay', side: '예매 가능 좌석' }, steps: ['날짜/시간 선택', '좌석 선택', '할인/쿠폰 선택', '수령 방법 선택', '주문자 확인', '결제방법 선택'], ck: ['price', 'get', 'buyer', 'pay'],
-      preselect: true, captcha: false, needRefresh: true, doneLabel: '좌석선택완료', takenMsg: '이미 다른 고객님께 선택된 좌석입니다.', holdMin: 5 },
+    // 2026-12-20 로그인한 PC 예매창을 직접 열어 확인(한산한 공연이라 대기열·보안문자는 안 나옴): 위 단계 띠는
+    // 'step1 관람일/회차 · step2 좌석선택 · step3 할인/쿠폰 · step4 수령방법 · step5 결제방법'. 상품 페이지에서 고른 날짜·회차가
+    // 첫 단계에 들어와 있고 '좌석선택'을 눌러야 좌석 화면으로 간다. 좌석 화면은 위에 '관람일 변경'·'회차 변경',
+    // 오른쪽에 '좌석등급/가격'(잔여석 수 없음)·'선택한 좌석'(빈 칸)·'좌석선택 완료'. 좁은 화면은 못 봐서 단계를 더하지 않는다.
+    yes24: { ...GENERIC, pick: { ...PICK, day: '날짜/시간 선택', round: '', auto: 'oneDay', side: '예매 가능 좌석' }, steps: ['관람일/회차', '좌석선택', '할인/쿠폰', '수령방법', '결제방법'], ck: ['price', 'get', 'pay'],
+      preselect: true, captcha: false, needRefresh: true, doneLabel: '좌석선택 완료', takenMsg: '이미 다른 고객님께 선택된 좌석입니다.', holdMin: 5,
+      winStep: '좌석선택', seatDate: 'two', gradeLabel: '좌석등급/가격', showLeft: false, pickedEmpty: '',
+      mobile: { winStep: '' } },
     // 멜론티켓: 날짜·회차 먼저, 보안문자 '나중에 입력하고 좌석 먼저 확인하기'(완료 누를 때 다시 입력), 5분 선점
     // 2026-12-19 공식 이용안내와 후기로 다시 확인: PC는 날짜·시간을 먼저 고르고 예매하기, 모바일은 예매하기를 먼저 누르고 날짜·시간.
     // 대기열·보안문자 화면의 문구와 먼저 잡힌 좌석 알림 문장은 자료마다 달라 공통값 그대로 둔다.
     // 2026-12-19 PC 상품 페이지 캡처: '날짜 선택'은 줄 목록('2027년 01월 23일 토요일', 달력으로 바꿔 볼 수 있음), 골라진 날짜가 없고,
     // 날짜를 누르면 '시간 선택'의 시각('18시 00분')이 골라지며 옆에 '선택한 회차별 좌석 현황'(등급·가격)이 나온다.
     melon: { ...GENERIC, pick: { list: true, day: '날짜 선택', round: '시간 선택', time: 'kr24', auto: 'round', side: '선택한 회차별 좌석 현황', sideShow: 'price' }, steps: ['날짜/회차 선택', '좌석 선택', '가격/할인 선택', '배송 방법 선택', '결제수단 선택'], ck: ['price', 'get', 'pay'],
-      preselect: true, captchaLater: '나중에 입력하고 좌석 먼저 확인하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5,
+      // 2026-12-20 로그인한 PC 예매창을 직접 열어 확인(인증예매 표시가 붙은 공연, 한산해서 대기열은 안 나옴): 좌석 화면 위에
+      // 보안문자 창이 뜨고 제목 '인증예매', 영문 대문자 6자, 아래 '좌석 먼저 확인하고 나중에 입력하기'. 좌석 화면은 위에
+      // '좌석 선택 + 공연명'과 날짜·시각 한 칸, 오른쪽에 '좌석등급/잔여석'(등급·가격, 펼치면 구역 목록)·'좌석도 전체보기'·'좌석 선택 완료',
+      // 배치도 아래 띠 '구역을 먼저 선택해주세요' → 구역을 열면 '현재 보고 계신 구역은 1 층 5 구역입니다.'와 '좌석을 선택해 주세요.'
+      preselect: true, captchaLater: '좌석 먼저 확인하고 나중에 입력하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5,
+      capTitle: '인증예매', capSub: '부정예매 방지를 위해 보안문자를 정확히 입력해주세요.', capHint: '대소문자 구분없이 문자입력',
+      seatDate: 'one', gradeLabel: '좌석등급/잔여석', showLeft: false, backLabel: '좌석도 전체보기',
+      zoneWhere: '현재 보고 계신 구역은 {z}입니다.', bandZone: '구역을 먼저 선택해주세요', bandSeat: '좌석을 선택해 주세요.',
       mobile: { sheet: true, preselect: false } },
     // 티켓링크: 좌석 뒤 '다음단계', 확보 알림(공식 문구), 8분, 동의는 배송 단계
     // 2026-12-19 고객센터 예매 안내(PC·모바일 화면 그림)로 확인: PC는 상품 페이지에서 날짜·회차를 고르고 예매하기,
@@ -1156,6 +1190,7 @@ const jsonLd = [
     return `1회 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시 ${pad(mi)}분`;
   }
   // 달력과 회차 목록을 그리고, 고른 값을 돌려주는 상태를 만든다. canPick()이 false면 누를 때 tooEarly()
+  let lastDay = ''; // 마지막으로 고른 관람일(예매 창 첫 단계에 그대로 들어온다)
   function buildDatePicker(canPick: () => boolean, tooEarly: () => void) {
     const days = playDays();
     const first = new Date(`${days[0]}T00:00:00Z`);
@@ -1218,7 +1253,7 @@ const jsonLd = [
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cal-d');
       if (!b || st.locked) return;
       if (!forced && !canPick()) { tooEarly(); return; }
-      st.day = b.dataset.day!;
+      st.day = lastDay = b.dataset.day!;
       st.round = '';
       showSide(false);
       pick.dataset.next = 'round';
@@ -1354,12 +1389,14 @@ const jsonLd = [
     $('pd-pick').classList.toggle('sheet', f.sheet);
     renderSteps(f.seatHead ? -1 : 0);
     bookBtn.className = 'book is-open';
-    bookBtn.textContent = f.sheet ? '예매하기' : '다음단계';
+    bookBtn.textContent = f.sheet ? '예매하기' : f.winStep || '다음단계';
     msg.textContent = '';
     const t0 = performance.now();
     const picker = buildDatePicker(() => true, () => {});
-    if (f.autoPick) {
-      $('cal-g').querySelector<HTMLElement>('.cal-d')?.click();
+    if (f.autoPick || f.winStep) {
+      // winStep: 상품 페이지에서 고른 날짜가 그대로 들어와 있다
+      const cells = [...$('cal-g').querySelectorAll<HTMLElement>('.cal-d')];
+      (cells.find((c) => f.winStep && c.dataset.day === lastDay) ?? cells[0])?.click();
       $('round-list').querySelector<HTMLElement>('.round')?.click();
     }
     await new Promise<void>((resolve) => {
@@ -1447,7 +1484,7 @@ const jsonLd = [
     $('cap-s').hidden = !cf.capSub;
     input.placeholder = cf.capHint;
     box.classList.toggle('full', cf.capFull);
-    if (cf.seatHead) $('sim-steps').hidden = true; // 좌석 화면 머리를 쓰는 예매처는 보안문자 때도 단계 띠가 없다
+    if (cf.seatHead || cf.seatDate) $('sim-steps').hidden = true; // 좌석 화면 머리를 쓰는 예매처는 보안문자 때도 단계 띠가 없다
     const syncOk = () => { okBtn.disabled = cf.capGate && !input.value.trim(); };
     box.hidden = false;
     input.value = '';
@@ -1527,7 +1564,7 @@ const jsonLd = [
       const n = seatsAll.filter((s) => s.zone.grade === g && isFree(s, t)).length;
       return `<li><i class="${g.cls}"></i>${g.name}<b>${show ? (n ? `${n}석` : '매진') : g.price ? won(g.price) : ''}</b></li>`;
     }).join('');
-    $('grade-k').textContent = show ? '등급별 잔여석' : '좌석 등급';
+    $('grade-k').textContent = flow().gradeLabel || (show ? '등급별 잔여석' : '좌석 등급');
   }
   function renderPicked() {
     $('seat-picked').textContent = picked ? seatName(picked) : flow().pickedEmpty;
@@ -1575,10 +1612,16 @@ const jsonLd = [
     return { deg, cx, cy, box: [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h] };
   }
   const mapBase = () => `<g class="a-floor">${venueMap.floor}</g><g class="a-stage">${venueMap.stage}</g>${venueMap.dead.map((d) => `<path class="a-dead" d="${d}"/>`).join('')}`;
+  function setBand(zone: boolean) {
+    const t = zone ? flow().bandSeat : flow().bandZone;
+    $('seat-band').hidden = !t;
+    $('seat-band').textContent = t;
+  }
   function renderOverview() {
     curZone = null;
     const t = simNow();
     $('seat-where').textContent = '전체 배치도';
+    setBand(false);
     ($('seat-back') as HTMLButtonElement).hidden = true;
     const gs = ZONES.map((z) => {
       const left = seatsAll.some((s) => s.zone === z && isFree(s, t));
@@ -1593,7 +1636,8 @@ const jsonLd = [
     curZone = z;
     const t = simNow();
     snapshot = new Set(seatsAll.filter((s) => s.zone === z && isFree(s, t)));
-    $('seat-where').textContent = `${z.tier} ${z.name} · ${z.grade.name}`;
+    $('seat-where').textContent = flow().zoneWhere ? flow().zoneWhere.replace('{z}', `${z.tier} ${z.name}`) : `${z.tier} ${z.name} · ${z.grade.name}`;
+    setBand(true);
     ($('seat-back') as HTMLButtonElement).hidden = false;
     const { deg, cx, cy, box } = zoneView(z);
     const k = (box[2] / venueMap.box[2]).toFixed(3); // 글자는 전체 배치도에서와 같은 크기로 보이게 줄인다
@@ -1652,13 +1696,18 @@ const jsonLd = [
     // 좌석 화면 머리(남은 시간, 날짜·회차 바꾸기)와 들어올 때 뜨는 안내
     const head = $('seat-head'), shLeft = $('sh-left'), shDate = $('sh-date') as HTMLSelectElement, toast = $('seat-toast');
     $('v-seat').classList.toggle('apphead', f.seatHead);
-    head.hidden = !f.seatHead;
-    if (f.seatHead) {
+    head.hidden = !(f.seatHead || f.seatDate);
+    head.classList.toggle('one', f.seatDate === 'one');
+    head.classList.toggle('two', f.seatDate === 'two');
+    $('sh-date-k').hidden = $('sh-round-k').hidden = $('sh-round').hidden = f.seatDate !== 'two';
+    $('seat-back').textContent = f.backLabel;
+    if (f.seatDate === 'two') $('sh-round').innerHTML = `<option>${roundLabel()}</option>`;
+    if (f.seatHead || f.seatDate) {
       $('sim-steps').hidden = true;
       $('sh-title').textContent = $('site-title').textContent || '';
       shDate.innerHTML = playDays().map((d) => {
         const dd = new Date(`${d}T00:00:00Z`);
-        return `<option value="${d}">${dd.getUTCFullYear()}.${pad(dd.getUTCMonth() + 1)}.${pad(dd.getUTCDate())}(${DOW[dd.getUTCDay()]})${target ? (target.time ? ` ${target.time}` : '') : ' 오후 6시'}</option>`;
+        return `<option value="${d}">${dd.getUTCFullYear()}.${pad(dd.getUTCMonth() + 1)}.${pad(dd.getUTCDate())}(${DOW[dd.getUTCDay()]})${f.seatDate === 'two' ? '' : target ? (target.time ? ` ${target.time}` : '') : ' 오후 6시'}</option>`;
       }).join('');
     }
     toast.hidden = !f.seatToast;
@@ -1779,7 +1828,7 @@ const jsonLd = [
     const { ms: btnMs, openPerf } = await playProduct(0, 1);
     stageEl.textContent = '대기열';
     await playQueue(btnMs);
-    if (flow().dateInWindow) await playWindowDate();
+    if (flow().dateInWindow || flow().winStep) await playWindowDate();
     // 좌석은 오픈 순간부터 팔리기 시작한다. 예매하기가 늦을수록 앞 사람이 더 많다.
     buildSeats('open');
     simT0 = openPerf;
