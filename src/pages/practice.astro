@@ -784,7 +784,13 @@ const jsonLd = [
   const aimId = new URLSearchParams(location.hash.slice(1)).get('zone');
   const aimCls = (z: Zone) => (z.id === aimId ? ' aim' : '');
   let venueSeq = 0;
-  async function loadVenue(slug: string) {
+  // 지금 불러오는 배치도. 게임 시작이 이걸 기다린다(2026-12-21: #stage=cancel로 바로 들어오면 배치도가 오기 전에 시작돼 연습 아레나가 나왔다)
+  let venueLoading: Promise<void> = Promise.resolve();
+  function loadVenue(slug: string) {
+    venueLoading = fetchVenue(slug);
+    return venueLoading;
+  }
+  async function fetchVenue(slug: string) {
     const seq = ++venueSeq;
     let v: VenueMap | null = null;
     if (slug) {
@@ -2116,6 +2122,7 @@ const jsonLd = [
   async function start(m: Mode = 'full') {
     if (running) return;
     running = true;
+    await venueLoading;
     mode = m;
     setStageInUrl(m === 'full' ? null : m);
     $('start-screen').hidden = true;
