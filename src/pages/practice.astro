@@ -685,7 +685,12 @@ const jsonLd = [
   .mini-map :global(svg) { display: block; width: 100%; height: auto; }
   .mini-map :global(text) { display: none; }
   .mini-map :global(.mv) { fill: none; stroke: var(--fg); stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
-  @media (max-width: 640px) { .mini-map { display: none; } }
+  .map-w .mini-map { position: absolute; left: 0.5rem; top: 0.5rem; width: 27%; margin: 0; background: var(--fg); }
+  .grade-left.pickable :global(li.gr) { cursor: pointer; }
+  .grade-left :global(li.zls) { flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem 0 0.5rem; max-height: 8.5rem; overflow: auto; grid-column: 1 / -1; }
+  .grade-left :global(.zl) { padding: 0.25rem 0.45rem; border: 1px solid var(--sold); border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 0.78rem; cursor: pointer; }
+  .grade-left :global(.zl:disabled) { opacity: 0.4; cursor: default; }
+  .seat-go .book:disabled { opacity: 0.4; cursor: default; }
   .map-tools { position: absolute; right: 0.5rem; top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
   .map-tools[hidden] { display: none; }
   .map-tools .mini { min-width: 2.6rem; background: var(--card); color: var(--fg); }
@@ -809,6 +814,8 @@ const jsonLd = [
     bandZone: string;         // 배치도 아래 띠: 구역 고르기 전
     bandSeat: string;         // 배치도 아래 띠: 구역을 연 뒤
     bandPicked: string;       // 배치도 아래 띠: 좌석을 고른 뒤
+    zoneList: boolean;        // 등급을 누르면 그 등급의 구역 목록이 펼쳐지고, 구역 이름을 눌러 들어갈 수 있다
+    doneGate: boolean;        // 좌석을 고르기 전에는 완료 버튼이 꺼져 있다
     prevLabel: string;        // 좌석 화면에서 날짜·회차 단계로 돌아가는 버튼(없으면 '')
     freeMap: boolean;         // 좌석도가 한 장: 구역을 누르거나 확대하면 모든 구역의 좌석이 보이고 끌어서 옮긴다
     pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 mobile.pick, 없으면 공통 모양)
@@ -825,7 +832,7 @@ const jsonLd = [
     preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
     doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
     sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', showLeft: true, needRefresh: false, waitLabel: '오픈 대기중', autoPick: false, waitTimer: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '', pick: PICK,
-    winStep: '', seatDate: '', gradeLabel: '', backLabel: '전체 보기', zoneWhere: '', bandZone: '', bandSeat: '', bandPicked: '', freeMap: false, prevLabel: '',
+    winStep: '', seatDate: '', gradeLabel: '', backLabel: '전체 보기', zoneWhere: '', bandZone: '', bandSeat: '', bandPicked: '', freeMap: false, prevLabel: '', zoneList: false, doneGate: false,
   };
   const FLOWS: Record<string, Flow> = {
     // NOL: 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
@@ -872,7 +879,7 @@ const jsonLd = [
       // 배치도 아래 띠 '구역을 먼저 선택해주세요' → 구역을 열면 '현재 보고 계신 구역은 1 층 5 구역입니다.'와 '좌석을 선택해 주세요.'
       preselect: true, captchaLater: '좌석 먼저 확인하고 나중에 입력하기', laterBlocks: 'done', doneLabel: '좌석 선택 완료', holdMin: 5,
       capTitle: '인증예매', capSub: '부정예매 방지를 위해 보안문자를 정확히 입력해주세요.', capHint: '대소문자 구분없이 문자입력',
-      seatDate: 'one', gradeLabel: '좌석등급/잔여석', showLeft: false, backLabel: '좌석도 전체보기',
+      seatDate: 'one', gradeLabel: '좌석등급/잔여석', showLeft: false, backLabel: '좌석도 전체보기', zoneList: true,
       zoneWhere: '현재 보고 계신 구역은 {z}입니다.', bandZone: '구역을 먼저 선택해주세요', bandSeat: '좌석을 선택해 주세요.',
       // 2026-12-20 사용자가 보낸 앱 캡처: 예매하기를 누르면 아래에서 '회차를 선택해주세요' 목록('2027.1.29(금) 19시 30분')이 올라오고
       // 한 줄을 누르면 바로 들어간다. 보안문자 창은 PC와 같다. 좌석 화면은 위에 날짜와 '날짜변경', 아래 '등급'·'구역', 구역을 열면
@@ -888,7 +895,7 @@ const jsonLd = [
       // 2026-12-20 사용자가 보낸 PC 예매창 캡처(벡스코 오디토리움 공연): 좌석도가 한 장이라 구역을 누르거나 확대하면 모든 구역의
       // 좌석이 보이고 끌어서 옮긴다(오른쪽 위 전체 맞춤·확대·축소 단추와 미니맵). 오른쪽은 '등급 선택'(등급·가격)과 새로고침,
       // 아래 띠는 '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.' → 좌석을 고르면 '선택된 좌석 (1석)', 단추는 이전단계·다음단계.
-      dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', freeMap: true, gradeLabel: '등급 선택', showLeft: false, prevLabel: '이전단계',
+      dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', freeMap: true, gradeLabel: '등급 선택', showLeft: false, prevLabel: '이전단계', doneGate: true,
       bandZone: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandSeat: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandPicked: '선택된 좌석 (1석)',
       // 오픈 전 버튼은 '오픈예정'(모바일 '예매 오픈예정')이고 정각에 새로고침해야 '예매하기'로 바뀐다(공식 예매 안내).
       // 2026-12-20 사용자가 보낸 앱 캡처: 예매하기 → '날짜/회차 선택'('날짜선택' 달력, 날짜를 누르면 '회차선택'에 '2027.01.16(토) 18:30'이
@@ -1620,14 +1627,32 @@ const jsonLd = [
   const seatName = (s: Seat) => `${s.zone.grade.name} ${s.zone.tier} ${s.zone.name} ${s.r + 1}열 ${s.c + 1}번`;
   function renderGradeLeft(t = simNow()) {
     const show = flow().showLeft;
-    $('grade-left').innerHTML = [...new Set(ZONES.map((z) => z.grade))].sort((a, b) => a.cls.localeCompare(b.cls) || b.price - a.price).map((g) => {
+    const zl = flow().zoneList;
+    $('grade-left').classList.toggle('pickable', zl);
+    $('grade-left').innerHTML = [...new Set(ZONES.map((z) => z.grade))].sort((a, b) => a.cls.localeCompare(b.cls) || b.price - a.price).map((g, gi) => {
       const n = seatsAll.filter((s) => s.zone.grade === g && isFree(s, t)).length;
-      return `<li><i class="${g.cls}"></i>${g.name}<b>${show ? (n ? `${n}석` : '매진') : g.price ? won(g.price) : ''}</b></li>`;
+      const zones = zl && openGrade === gi ? `<li class="zls">${ZONES.filter((z) => z.grade === g).map((z) => `<button type="button" class="zl" data-zone="${z.id}"${seatsAll.some((s) => s.zone === z && isFree(s, t)) ? '' : ' disabled'}>${z.tier} ${z.name}</button>`).join('')}</li>` : '';
+      return `<li class="gr" data-gi="${gi}"><i class="${g.cls}"></i>${g.name}<b>${show ? (n ? `${n}석` : '매진') : g.price ? won(g.price) : ''}</b></li>${zones}`;
     }).join('');
     $('grade-k').textContent = flow().gradeLabel || (show ? '등급별 잔여석' : '좌석 등급');
   }
+  let openGrade = -1; // 구역 목록을 펼친 등급
+  $('grade-left').onclick = (e) => {
+    if (!flow().zoneList) return;
+    const el = e.target as HTMLElement;
+    const zb = el.closest<HTMLButtonElement>('.zl');
+    if (zb) { // 배치도의 그 구역을 누른 것과 같다
+      seatMap.querySelector(`.blk[data-zone="${zb.dataset.zone}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      return;
+    }
+    const li = el.closest<HTMLElement>('li.gr');
+    if (!li) return;
+    openGrade = openGrade === Number(li.dataset.gi) ? -1 : Number(li.dataset.gi);
+    renderGradeLeft();
+  };
   function renderPicked() {
     $('seat-picked').textContent = picked ? seatName(picked) : flow().pickedEmpty;
+    ($('seat-done') as HTMLButtonElement).disabled = flow().doneGate && !picked;
     setBand(!!curZone);
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1714,6 +1739,8 @@ const jsonLd = [
     const el = $('mini-map');
     el.hidden = !flow().freeMap;
     if (!flow().freeMap) return;
+    const host = narrow.matches ? seatMap.parentElement! : document.querySelector<HTMLElement>('.seat-r')!; // 좁은 화면은 좌석도 왼쪽 위에 겹친다
+    if (el.parentElement !== host) host.prepend(el);
     const vb = venueMap.box, b = fv ?? vb;
     el.innerHTML = `<svg class="amap" viewBox="${vb.join(' ')}" aria-hidden="true">${mapBase()}${ZONES.map((o) => `<g class="${o.grade.cls}"><path class="shape" d="${zonePath(o)}"/></g>`).join('')}<rect class="mv" x="${b[0].toFixed(1)}" y="${b[1].toFixed(1)}" width="${b[2].toFixed(1)}" height="${b[3].toFixed(1)}"/></svg>`;
   }
