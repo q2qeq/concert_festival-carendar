@@ -293,7 +293,13 @@ const jsonLd = [
             <button id="seat-refresh" type="button" class="mini">새로고침</button>
           </span>
         </div>
-        <div class="map-w"><div id="seat-map" class="seat-map"></div><p id="seat-toast" class="seat-toast" hidden></p></div>
+        <div class="map-w"><div id="seat-map" class="seat-map"></div><p id="seat-toast" class="seat-toast" hidden></p>
+          <div id="map-tools" class="map-tools" hidden>
+            <button id="mt-fit" type="button" class="mini">전체</button>
+            <button id="mt-in" type="button" class="mini" aria-label="확대">+</button>
+            <button id="mt-out" type="button" class="mini" aria-label="축소">−</button>
+          </div>
+        </div>
         <p id="seat-band" class="seat-band" hidden></p>
       </div>
       <aside class="seat-r">
@@ -662,6 +668,11 @@ const jsonLd = [
   .seat-toast[hidden] { display: none; }
   .seat-band { margin: 0.5rem 0 0; padding: 0.55rem 0.8rem; border-radius: 4px; background: var(--card); color: var(--fg); font-size: 0.85rem; font-weight: 700; text-align: left; }
   .seat-band[hidden] { display: none; }
+  .map-tools { position: absolute; right: 0.5rem; top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .map-tools[hidden] { display: none; }
+  .map-tools .mini { min-width: 2.6rem; background: var(--card); color: var(--fg); }
+  .seat-map :global(.amap.free) { touch-action: none; cursor: grab; }
+  .seat-map :global(.amap.free.drag) { cursor: grabbing; }
   .sh-ck { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
   .sh-ck[hidden], .sh-date[hidden] { display: none; }
   .seat-head.one .sh-lw, .seat-head.two .sh-lw, .seat-head.two .sh-t { display: none; }
@@ -779,6 +790,8 @@ const jsonLd = [
     zoneWhere: string;        // 구역을 열었을 때 배치도 위 글자({z} = 층·구역). 없으면 공통
     bandZone: string;         // 배치도 아래 띠: 구역 고르기 전
     bandSeat: string;         // 배치도 아래 띠: 구역을 연 뒤
+    bandPicked: string;       // 배치도 아래 띠: 좌석을 고른 뒤
+    freeMap: boolean;         // 좌석도가 한 장: 구역을 누르거나 확대하면 모든 구역의 좌석이 보이고 끌어서 옮긴다
     pick: PickBox;               // PC 상품 페이지의 날짜·회차 칸 모양(좁은 화면은 공통 모양)
     mobile?: Partial<Flow>;   // 좁은 화면(앱·모바일 웹)에서 달라지는 것
   };
@@ -792,7 +805,7 @@ const jsonLd = [
     preselect: false, dateInWindow: false, captcha: true, captchaLater: '', laterBlocks: 'seat', holdOnClick: false, live: false,
     doneLabel: '좌석선택완료', takenMsg: '이미 선택된 좌석입니다.', securedMsg: '', holdMin: 7,
     sheet: false, loadMsg: '', capFull: false, capGate: false, pickedEmpty: '-', showLeft: true, needRefresh: false, waitLabel: '오픈 대기중', autoPick: false, waitTimer: false, capTitle: '보안문자', capSub: '', capHint: '', seatHead: false, seatMin: 10, seatToast: '', pick: PICK,
-    winStep: '', seatDate: '', gradeLabel: '', backLabel: '전체 보기', zoneWhere: '', bandZone: '', bandSeat: '',
+    winStep: '', seatDate: '', gradeLabel: '', backLabel: '전체 보기', zoneWhere: '', bandZone: '', bandSeat: '', bandPicked: '', freeMap: false,
   };
   const FLOWS: Record<string, Flow> = {
     // NOL: 좌석 누르면 선점·7분, 좌석도 자동 갱신(2025 개편)
@@ -845,7 +858,11 @@ const jsonLd = [
     // 2026-12-19 PC 상품 페이지 캡처: 'STEP1 날짜 선택' 달력, 'STEP2 회차 선택'(16:00), '예매가능좌석'(등급·좌석 수),
     // 공연일이 하루면 날짜와 회차가 골라져 있다.
     ticketlink: { ...GENERIC, pick: { ...PICK, day: '날짜 선택', round: '회차 선택', time: 'hm', auto: 'oneDayRound', side: '예매가능좌석', sideShow: 'left' }, steps: ['날짜/회차선택', '등급/좌석선택', '권종/할인/매수선택', '배송선택/예매확인', '결제'], ck: ['price', 'get', 'pay'], agreeIn: 'get',
-      dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', seatToast: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.',
+      // 2026-12-20 사용자가 보낸 PC 예매창 캡처(벡스코 오디토리움 공연): 좌석도가 한 장이라 구역을 누르거나 확대하면 모든 구역의
+      // 좌석이 보이고 끌어서 옮긴다(오른쪽 위 전체 맞춤·확대·축소 단추와 미니맵). 오른쪽은 '등급 선택'(등급·가격)과 새로고침,
+      // 아래 띠는 '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.' → 좌석을 고르면 '선택된 좌석 (1석)', 단추는 이전단계·다음단계.
+      dateInWindow: false, needRefresh: true, waitLabel: '오픈예정', doneLabel: '다음단계', freeMap: true, gradeLabel: '등급 선택', showLeft: false,
+      bandZone: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandSeat: '직접선택으로 예매 진행이 가능합니다. 좌석을 선택해 주세요.', bandPicked: '선택된 좌석 (1석)',
       // 오픈 전 버튼은 '오픈예정'(모바일 '예매 오픈예정')이고 정각에 새로고침해야 '예매하기'로 바뀐다(공식 예매 안내).
       mobile: { dateInWindow: true, waitLabel: '예매 오픈예정', steps: ['관람 날짜/회차 선택', '등급/좌석 선택', '권종/할인/매수 선택', '배송/예매정보 확인', '결제'] }, securedMsg: '선택한 좌석은 성공적으로 확보되었습니다. 8분 이내 결제하면 예매가 완료됩니다.', holdMin: 8 },
   };
@@ -1568,6 +1585,7 @@ const jsonLd = [
   }
   function renderPicked() {
     $('seat-picked').textContent = picked ? seatName(picked) : flow().pickedEmpty;
+    setBand(!!curZone);
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dist2 = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -1613,7 +1631,7 @@ const jsonLd = [
   }
   const mapBase = () => `<g class="a-floor">${venueMap.floor}</g><g class="a-stage">${venueMap.stage}</g>${venueMap.dead.map((d) => `<path class="a-dead" d="${d}"/>`).join('')}`;
   function setBand(zone: boolean) {
-    const t = zone ? flow().bandSeat : flow().bandZone;
+    const t = picked && flow().bandPicked ? flow().bandPicked : zone ? flow().bandSeat : flow().bandZone;
     $('seat-band').hidden = !t;
     $('seat-band').textContent = t;
   }
@@ -1621,6 +1639,8 @@ const jsonLd = [
     curZone = null;
     const t = simNow();
     $('seat-where').textContent = '전체 배치도';
+    fv = null;
+    $('map-tools').hidden = !flow().freeMap;
     setBand(false);
     ($('seat-back') as HTMLButtonElement).hidden = true;
     const gs = ZONES.map((z) => {
@@ -1632,7 +1652,92 @@ const jsonLd = [
   }
   // 구역 좌석을 지금 모습으로 그린다(불러오는 시간 없이). 자동 갱신과 선점 뒤에 쓴다.
   // 전체 배치도를 그 구역으로 확대한 모습이라 옆 구역도 같이 보이고, 옆 구역을 누르면 그 구역으로 옮겨 간다.
+  // ── 한 장짜리 좌석도(티켓링크): 돌리지 않고, 보이는 범위 fv를 끌어서 옮기고 확대·축소한다 ──
+  let fv: number[] | null = null;
+  let dragged = false;
+  function flatView(z: Zone): { deg: number; cx: number; cy: number; box: number[] } {
+    const pts = [...z.fr, ...z.bk];
+    const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
+    const y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+    const ar = venueMap.box[2] / venueMap.box[3];
+    let w = (x1 - x0) * 1.5, h = (y1 - y0) * 1.5;
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    return { deg: 0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, box: [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h] };
+  }
+  function setView(b: number[]) {
+    const vb = venueMap.box;
+    const w = Math.max(vb[2] * 0.14, Math.min(vb[2], b[2])), h = w * vb[3] / vb[2];
+    const x = Math.max(vb[0] - w * 0.3, Math.min(vb[0] + vb[2] - w * 0.7, b[0] + (b[2] - w) / 2));
+    const y = Math.max(vb[1] - h * 0.3, Math.min(vb[1] + vb[3] - h * 0.7, b[1] + (b[3] - h) / 2));
+    fv = [x, y, w, h];
+    const svg = seatMap.querySelector<SVGSVGElement>('svg.amap.free');
+    if (!svg) return;
+    svg.setAttribute('viewBox', fv.map((n) => n.toFixed(2)).join(' '));
+    svg.style.setProperty('--sw', (w / 300).toFixed(3));
+  }
+  function drawFree(z: Zone) {
+    curZone = z;
+    const t = simNow();
+    snapshot = new Set(seatsAll.filter((s) => isFree(s, t)));
+    $('seat-where').textContent = '전체 배치도';
+    ($('seat-back') as HTMLButtonElement).hidden = true;
+    $('map-tools').hidden = false;
+    const box = fv ?? (fv = flatView(z).box);
+    const shapes = ZONES.map((o) => `<g class="cur"><path class="shape" d="${zonePath(o)}"/></g>`).join('');
+    let dots = '';
+    for (const s of seatsAll) {
+      const mine = s === picked;
+      const free = mine || snapshot.has(s);
+      const [x, y] = seatXY(s.zone, s.r, s.c);
+      dots += `<circle class="dot ${free ? s.zone.grade.cls : 'sold'}${mine ? ' pick' : ''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${seatR(s.zone).toFixed(2)}" data-z="${s.zone.id}" data-r="${s.r}" data-c="${s.c}"${free ? ` tabindex="0" role="button" aria-label="${s.zone.name} ${s.r + 1}열 ${s.c + 1}번"` : ''}/>`;
+    }
+    seatMap.innerHTML = `<svg class="amap zone free" viewBox="${box.map((n) => n.toFixed(2)).join(' ')}" style="--sw:${(box[2] / 300).toFixed(3)}" role="group" aria-label="${venueMap.name} 좌석"><g class="rot">${mapBase()}${shapes}${dots}</g></svg>`;
+    setBand(true);
+    renderGradeLeft(t);
+  }
+  function zoomBy(k: number) {
+    if (!flow().freeMap) return;
+    const vb = venueMap.box;
+    if (!fv) {
+      if (k >= 1) return;
+      fv = [vb[0] + vb[2] * (1 - k) / 2, vb[1] + vb[3] * (1 - k) / 2, vb[2] * k, vb[3] * k];
+      const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+      drawFree([...ZONES].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]);
+      return;
+    }
+    const w = fv[2] * k, h = fv[3] * k;
+    setView([fv[0] + (fv[2] - w) / 2, fv[1] + (fv[3] - h) / 2, w, h]);
+  }
+  {
+    let from: number[] | null = null, sx = 0, sy = 0;
+    seatMap.addEventListener('pointerdown', (e) => {
+      if (!fv || !seatMap.querySelector('svg.amap.free')) return;
+      from = [...fv]; sx = e.clientX; sy = e.clientY; dragged = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      const svg = seatMap.querySelector<SVGSVGElement>('svg.amap.free');
+      if (!from || !svg) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      dragged = true;
+      svg.classList.add('drag');
+      const k = from[2] / svg.getBoundingClientRect().width;
+      setView([from[0] - dx * k, from[1] - dy * k, from[2], from[3]]);
+    });
+    const end = () => {
+      if (!from) return;
+      from = null;
+      seatMap.querySelector('svg.amap.free')?.classList.remove('drag');
+      setTimeout(() => { dragged = false; }, 0); // 끌고 난 뒤 손을 뗄 때 좌석이 눌리지 않게
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    $('mt-in').onclick = () => zoomBy(0.7);
+    $('mt-out').onclick = () => zoomBy(1 / 0.7);
+    $('mt-fit').onclick = () => $('seat-back').click();
+  }
   function drawZone(z: Zone) {
+    if (flow().freeMap) { drawFree(z); return; }
     curZone = z;
     const t = simNow();
     snapshot = new Set(seatsAll.filter((s) => s.zone === z && isFree(s, t)));
@@ -1662,7 +1767,8 @@ const jsonLd = [
     const wait = quick ? 150 : 250 + Math.random() * 350;
     const rot = svg?.querySelector<SVGGElement>('g.rot');
     if (svg && rot && !still && !svg.classList.contains('zone')) {
-      const b = svg.viewBox.baseVal, from = [b.x, b.y, b.width, b.height], v = zoneView(z);
+      const b = svg.viewBox.baseVal, from = [b.x, b.y, b.width, b.height], v = flow().freeMap ? flatView(z) : zoneView(z);
+      if (flow().freeMap) fv = v.box;
       svg.classList.add('moving');
       const t0 = performance.now();
       await new Promise<void>((resolve) => {
@@ -1740,6 +1846,7 @@ const jsonLd = [
         if (busy) return;
         const el = e.target as HTMLElement;
         const blk = el.closest<HTMLElement>('.blk');
+        if (dragged) return;
         if (blk) {
           busy = true;
           toast.hidden = true;
@@ -1751,6 +1858,7 @@ const jsonLd = [
         }
         const dot = el.closest<SVGElement>('.dot');
         if (!dot || dot.classList.contains('sold') || !curZone) return;
+        if (dot.dataset.z) curZone = ZONES.find((z) => z.id === dot.dataset.z)!;
         const s = seatsAll.find((x) => x.zone === curZone && x.r === Number(dot.dataset.r) && x.c === Number(dot.dataset.c))!;
         if (capPending && f.laterBlocks === 'seat') { busy = true; await ensureCaptcha(); busy = false; return; }
         if (f.holdOnClick) {
