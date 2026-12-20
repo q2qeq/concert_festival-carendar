@@ -27,7 +27,7 @@ const qs = new URLSearchParams({
   since: since.toISOString(),
   until: until.toISOString(),
   filter: "startswith(requestPath, '/events/')",
-  limit: '300',
+  limit: '100', // Vercel API 상한(2026-12 기준 100 넘으면 400)
 });
 const res = await fetch(`${base}/v1/query/web-analytics/visits/aggregate?${qs}`, { headers: { Authorization: `Bearer ${token}` } });
 if (!res.ok) {

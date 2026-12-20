@@ -36,6 +36,8 @@ jobs:
         run: node scripts/record-traffic-daily.mjs
 
       - name: Record event page views (28 days)
+        # 이 단계가 실패해도 일별 방문 기록은 커밋되게 한다(12/15~20 limit 오류로 둘 다 빠졌다)
+        continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node scripts/record-event-views.mjs
