@@ -45,9 +45,9 @@ export function wirePushButtons(source: string, root: ParentNode = document) {
     const r = on ? await disableAlert(id) : await enableAlert(id, b.dataset.pushSource || source);
     b.disabled = false;
     paint();
-    if (r === 'on') say(b, b.dataset.pushOn || '알림을 켰어요. 오픈 하루 전, 30분 전, 10분 전에 이 기기로 알려드려요.');
-    else if (r === 'off') say(b, '이 공연 알림을 껐어요.');
+    if (r === 'on') say(b, b.dataset.pushOn || '알림 켬 · 오픈 하루 전 · 30분 전 · 10분 전');
+    else if (r === 'off') say(b, '알림 끔');
     else if (r === 'denied') say(b, '알림 권한이 허용되지 않았어요. <a href="/alerts/#trouble">다시 허용하는 방법</a>');
-    else say(b, '알림을 설정하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    else say(b, '알림 설정 실패 · 잠시 뒤 다시 눌러 주세요');
   }));
 }

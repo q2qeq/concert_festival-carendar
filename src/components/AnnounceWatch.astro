@@ -13,7 +13,7 @@ const pending = [venuePending ? '공연장' : '', ticketPending ? '티켓 오픈
 ---
 {show && (
   <section class="announce-watch" aria-label="발표 대기 안내">
-    <p class="aw-text"><b>{pending}은 아직 발표 전이에요.</b> 위의 ♡ 찜하기를 눌러 두면 새 소식이 올라왔을 때 <a href="/my/">내 찜</a>과 홈에서 알려줘요. 가입은 필요 없어요.</p>
+    <p class="aw-text"><b>{pending} 발표 전</b> · ♡ 찜해 두면 <a href="/my/">내 찜</a>에 새 소식 표시</p>
     <div class="aw-acts">
       <a class="aw-cal" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent('webcal://jikgwannyang.com/calendar/ticket-open.ics')}`} target="_blank" rel="noopener noreferrer" data-track-kind="calendar">티켓오픈 캘린더 구독</a>
     </div>

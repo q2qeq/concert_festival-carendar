@@ -26,7 +26,7 @@ const fmt = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8
     <h1>이번 주 내한공연</h1>
     <p class="count mono" id="range">{fmt(builtToday)} – {fmt(g.end)}</p>
   </section>
-  <p class="lead">오늘부터 7일 안에 열리는 공연이에요. 이번 주말과 이번 주 티켓오픈도 따로 모았어요.</p>
+  <p class="lead">오늘부터 7일 · 이번 주말 · 이번 주 티켓오픈</p>
 
   <div class="wk" id="wk" data-built={builtToday} data-json={JSON.stringify(data)} data-opens={JSON.stringify(opens)}>
     <section id="sec-today"><h2 class="sec mono">오늘</h2><ol class="rows" id="l-today" set:html={g.today.map(rowHtml).join('')} /></section>

@@ -105,7 +105,7 @@ const jsonLd = {
       <input type="datetime-local" id="custom-at" step="1" aria-label="오픈 시각 (한국 시간)" />
       <button type="button" id="custom-go">시작</button>
     </div>
-    <p class="custom-help">한국 시간(KST) 기준이에요. 시작하면 주소가 바뀌어서, 링크를 복사해 친구에게 보낼 수 있어요.</p>
+    <p class="custom-help">한국 시간(KST)</p>
   </details>
 
   <section class="schedule" aria-label="티켓오픈 일정">
@@ -156,7 +156,6 @@ const jsonLd = {
   </details>
 
   <h2>예매 사이트 선택</h2>
-  <p class="platform-help">예매하는 사이트를 골라두면 바로가기 버튼이 그 사이트를 기억해요.</p>
   <div class="platform-grid" id="platform-grid">
     {PLATFORMS.map((p) => (
       <div class="platform-item" data-platform={p.id}>
@@ -515,7 +514,7 @@ const jsonLd = {
     if (artistEl) artistEl.textContent = target.artist || '이 공연';
     const diff = target.at - now.getTime();
     if (diff <= 0) {
-      timeEl.textContent = '오픈 시각이 지났어요';
+      timeEl.textContent = '오픈 시각 지남';
       banner.classList.remove('is-urgent');
       banner.classList.add('is-open');
       if (!firedOpen && diff > -3000) {
@@ -577,7 +576,7 @@ const jsonLd = {
     } catch { return; }
     try {
       await navigator.clipboard.writeText(url);
-      shareBtn.textContent = '✓ 복사됐어요';
+      shareBtn.textContent = '✓ 복사됨';
       setTimeout(() => { shareBtn.textContent = '링크 복사'; }, 1800);
     } catch { /* 복사 불가 환경이면 주소창 링크를 직접 복사 */ }
   });
@@ -627,7 +626,7 @@ const jsonLd = {
     if (note) {
       if (id && PLATFORM_NAMES[id]) {
         note.hidden = false;
-        note.textContent = `✓ ${PLATFORM_NAMES[id]} 기준으로 설정했어요. 다음에 다시 와도 기억해요.`;
+        note.textContent = `✓ ${PLATFORM_NAMES[id]}`;
       } else {
         note.hidden = true;
       }

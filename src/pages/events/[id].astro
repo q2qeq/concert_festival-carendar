@@ -199,7 +199,7 @@ const tocItems = [
   !isFestival && { id: 'fanchant', label: '떼창·콜 가이드' },
   event.previousEditions && event.previousEditions.length > 0 && { id: 'compare', label: '이전 회차 비교' },
   ((event.merch && event.merch.length > 0) || event.mdUrl) && { id: 'merch', label: 'MD·굿즈' },
-  event.funFacts && event.funFacts.length > 0 && { id: 'notes', label: '새벽이 포인트' },
+  event.funFacts && event.funFacts.length > 0 && { id: 'notes', label: '공연 포인트' },
   event.youtubeVideos && event.youtubeVideos.length > 0 && { id: 'videos', label: '영상' },
   event.updates && event.updates.length > 0 && { id: 'updates', label: '업데이트' },
   showShuttleSection && { id: 'shuttle', label: '셔틀버스' },
@@ -479,7 +479,7 @@ const breadcrumbLd = {
           data-push-id={event.id}
           data-push-source="event-news"
           data-push-label="소식 알림 받기"
-          data-push-on="알림을 켰어요. 추가 회차·취소·MD 같은 새 소식이 올라올 때와 공연 전날에 이 기기로 알려드려요."
+          data-push-on="알림 켬 · 추가 회차·취소·MD 소식 · 공연 전날"
           aria-pressed="false"
           hidden
         >소식 알림 받기</button>
@@ -828,9 +828,9 @@ const breadcrumbLd = {
   copyBtn?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(copyBtn.dataset.url ?? location.href);
-      copyBtn.textContent = '복사됐어요';
+      copyBtn.textContent = '복사됨';
     } catch {
-      copyBtn.textContent = '복사하지 못했어요';
+      copyBtn.textContent = '복사 실패';
     }
     setTimeout(() => { copyBtn.textContent = '링크 복사'; }, 1800);
   });

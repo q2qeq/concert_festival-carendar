@@ -22,7 +22,7 @@ const GROUPS = [
 >
   <section class="head">
     <h1>티켓팅 준비 점검</h1>
-    <p class="lead">오픈 직전 1분 점검. 측정은 이 브라우저 안에서만 이뤄지고 어디에도 저장되지 않아요.</p>
+    <p class="lead">오픈 직전 1분 점검 · 측정값은 저장하지 않음</p>
   </section>
 
   <section class="auto">
@@ -142,7 +142,7 @@ const GROUPS = [
     if (vals.length === 0) return;
     const ok = vals.filter((r) => r.s === 'ok').length;
     const el = $('summary'); el.hidden = false;
-    el.textContent = `자동 점검 ${ok} / ${vals.length} 통과` + (ok === vals.length ? ' · 준비 완료' : ' · 위 항목을 확인해 보세요');
+    el.textContent = `자동 점검 ${ok} / ${vals.length} 통과` + (ok === vals.length ? ' · 준비 완료' : '');
   }
 
   let running = false;

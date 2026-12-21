@@ -62,8 +62,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
       <MascotArt name="tap" width={120} class="now-cat" />
       <div class="now-text">
         <p class="now-k">티켓 오픈 전</p>
-        <p class="now-s">티켓 오픈 일정은 아직 발표 전이에요</p>
-        <p class="now-sub">열리는 날 바로 누를 수 있게 미리 손을 풀어 두세요.</p>
+        <p class="now-s">티켓 오픈 일정 발표 전</p>
       </div>
       <a class="now-btn" href={`/practice/#event=${event.id}`}>티켓팅 연습하기</a>
     </div>
@@ -75,12 +74,11 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
           <>
             <p class="now-s" data-cancel-next hidden={!builtCancel}>다음 취켓팅 <em class="mono" data-cancel-at>{builtCancel ? fmtAt(builtCancel.at) : ''}</em></p>
             <p class="now-sub" data-cancel-sub hidden={!builtCancel}><span data-cancel-title>{builtCancel?.title}</span> · <a href={`/practice/#stage=cancel&event=${event.id}`}>취켓팅 연습</a></p>
-            <p class="now-s" data-cancel-none hidden={!!builtCancel}>취소 마감이 지났어요</p>
+            <p class="now-s" data-cancel-none hidden={!!builtCancel}>취소 마감 지남</p>
           </>
         ) : (
           <>
             <p class="now-s">매진이어도 취소표는 예고 없이 풀려요</p>
-            <p class="now-sub">뜨는 순간 누를 수 있게 손을 풀어 두세요.</p>
           </>
         )}
       </div>
@@ -93,7 +91,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
       <div class="now-text">
         <p class="now-k">공연 주간</p>
         <p class="now-s" data-now-week>
-          {built.days > 0 ? <>공연이 <em class="mono">{built.days}일</em> 남았어요</> : <>오늘 공연이에요</>}
+          {built.days > 0 ? <>공연까지 <em class="mono">{built.days}일</em></> : <>오늘 공연</>}
         </p>
         <p class="now-sub">
           {event.venue}에서 돌아오는 차편을 먼저 확인하세요. <a href="#venue">공연장 가는 길</a>
@@ -144,9 +142,9 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         const em = document.createElement('em');
         em.className = 'mono';
         em.textContent = `${now.days}일`;
-        week.append('공연이 ', em, ' 남았어요');
+        week.append('공연까지 ', em);
       } else {
-        week.textContent = '오늘 공연이에요';
+        week.textContent = '오늘 공연';
       }
     }
   }

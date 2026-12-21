@@ -60,14 +60,14 @@ const bigText = phase.kind === 'before'
     <div class="oc-top">
     <div class="oc-head">
       <p class="oc-kicker mono" data-oc-kicker>
-        {phase.kind === 'before' ? '티켓 오픈까지' : phase.kind === 'live' ? '지금 예매 진행 중' : '티켓 오픈이 끝났어요'}
+        {phase.kind === 'before' ? '티켓 오픈까지' : phase.kind === 'live' ? '지금 예매 진행 중' : '티켓 오픈 종료'}
       </p>
       <strong class="oc-big mono" data-oc-big>{bigText}</strong>
       <p class="oc-when" data-oc-when>
         {cur ? (
           <><b>{cur.label}</b> {cur.when}{vendorName && ` · ${vendorName}`}</>
         ) : (
-          '취소표는 예고 없이 풀려요. 시계를 켜두고 틈틈이 새로고침해 보세요.'
+          '예고 없이 풀림'
         )}
       </p>
     </div>
@@ -208,7 +208,7 @@ const bigText = phase.kind === 'before'
       const support = pushSupport();
       if (!alertEvents().includes(id)) countAlertTry(id, 'event', support);
       if (support === 'ios-install') {
-        say('아이폰은 사파리에서 직관냥을 홈 화면에 추가한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요. 30초면 돼요.', GUIDE('#ios-1'));
+        say('아이폰은 사파리에서 직관냥을 홈 화면에 추가한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.', GUIDE('#ios-1'));
         return;
       }
       if (support === 'inapp-android') {
@@ -232,10 +232,10 @@ const bigText = phase.kind === 'before'
       const result = on ? await disableAlert(id) : await enableAlert(id, 'event');
       btn.disabled = false;
       paint();
-      if (result === 'on') say('알림을 켰어요. 오픈 하루 전, 30분 전, 10분 전과 새 소식이 올라올 때 이 기기로 알려드려요.');
-      else if (result === 'off') say('이 공연 알림을 껐어요.');
+      if (result === 'on') say('알림 켬 · 오픈 하루 전 · 30분 전 · 10분 전 · 새 소식');
+      else if (result === 'off') say('알림 끔');
       else if (result === 'denied') say('알림 권한이 허용되지 않아 켜지 못했어요.', { text: '다시 허용하는 방법', href: '/alerts/#trouble' });
-      else say('알림을 설정하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      else say('알림 설정 실패 · 잠시 뒤 다시 눌러 주세요');
     });
   }
 
@@ -273,9 +273,9 @@ const bigText = phase.kind === 'before'
           li.classList.toggle('is-past', p.kind === 'after' || i < (p as { index: number }).index);
         });
         if (p.kind === 'after') {
-          if (kicker) kicker.textContent = '티켓 오픈이 끝났어요';
+          if (kicker) kicker.textContent = '티켓 오픈 종료';
           if (big) big.textContent = '취소표 노리기';
-          if (when) when.textContent = '취소표는 예고 없이 풀려요. 시계를 켜두고 틈틈이 새로고침해 보세요.';
+          if (when) when.textContent = '예고 없이 풀림';
           if (primary) { primary.textContent = book ? '예매처 바로가기 →' : '티켓팅 시계'; primary.href = book || '/ticketing-clock/'; }
           if (alert) alert.hidden = true;
           if (pushBtn) pushBtn.hidden = true;

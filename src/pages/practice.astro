@@ -160,11 +160,11 @@ const jsonLd = [
       {venueOpts.map((v) => <option value={v.slug}>{v.name}</option>)}
     </select>
     <button id="g-start" type="button" class="start-btn">전체 도전</button>
-    <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b><span id="start-runs"></span> · Enter 키로도 시작해요</div>
+    <div class="arcade-best">전체 도전 최고 기록 <b id="start-best">-</b><span id="start-runs"></span></div>
     <div id="challenge" class="challenge" hidden>
       <p class="ch-title"><a id="ch-link" href="/"></a> 오픈 대비 연습 순위</p>
-      <p class="ch-sub"><span id="ch-when"></span> 오픈까지 전체 도전 점수로 겨뤄요. 이 기기의 최고 점수만 남아요.</p>
-      <p class="ch-stat" id="ch-stat">아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.</p>
+      <p class="ch-sub"><span id="ch-when"></span> 오픈까지 · 기기별 최고 점수</p>
+      <p class="ch-stat" id="ch-stat">참가 0명</p>
     </div>
     <script type="application/json" id="challenge-data" set:html={JSON.stringify(challenges)} />
     <div class="modes" role="group" aria-label="한 단계만 연습">
@@ -175,7 +175,6 @@ const jsonLd = [
         <button type="button" class="mode" data-mode="seat"><b>좌석 잡기</b><span>구역 → 좌석 3라운드</span><em data-mode-best="seat">-</em></button>
         <button type="button" class="mode" data-mode="cancel"><b>취켓팅</b><span>취소표 5장</span><em data-mode-best="cancel">-</em></button>
       </div>
-      <p class="modes-note">단계 기록은 단계끼리만 순위를 매겨요. 전체 도전 순위에는 들어가지 않아요.</p>
     </div>
   </section>
 
@@ -190,12 +189,11 @@ const jsonLd = [
   </div>
 
   <div id="g-result" class="result" hidden>
-    <!-- 결과에 따라 고양이 한 마리가 반응한다: 잘하면 노을이가 표를 들고 신나고, 보통이면 새벽이가 지켜보고, 느리면 새벽이가 존다(그림은 docs/mascot-art.md) -->
+    <!-- 결과에 따라 고양이 그림만 바뀐다(해설 문장은 2026-12-21 'AI 티'로 뺐다): 잘하면 표를 든 노을이, 보통이면 지켜보는 새벽이, 느리면 조는 새벽이(그림은 docs/mascot-art.md) -->
     <div class="react" aria-hidden="true">
       <span data-react="good" hidden><MascotArt name="ticket-get" width={150} fallback={{ pose: 'cheer', who: 'cheese', size: 110 }} /></span>
       <span data-react="ok" hidden><MascotArt name="nod" width={140} fallback={{ pose: 'watch', who: 'godeung', size: 110 }} /></span>
       <span data-react="slow" hidden><MascotArt name="miss" width={160} fallback={{ pose: 'sleep', who: 'godeung', size: 110 }} /></span>
-      <p id="g-react-line"></p>
     </div>
     <h2 id="g-grade"></h2>
     <p id="g-detail"></p>
@@ -242,7 +240,7 @@ const jsonLd = [
     {nextOpens.length > 0 && (
       <div class="real-next">
         <p>곧 열리는 진짜 티켓팅</p>
-        <p class="real-sub">알림을 켜 두면 오픈 하루 전, 30분 전, 10분 전에 알려드려요.</p>
+        <p class="real-sub">알림 · 오픈 하루 전 · 30분 전 · 10분 전</p>
         <ul>
           {nextOpens.map((e) => (
             <li>
@@ -381,7 +379,7 @@ const jsonLd = [
   )}
 
   <section class="seo" aria-label="티켓팅 연습 안내">
-    <h2>티켓팅 연습, 이렇게 해보세요</h2>
+    <h2>예매처별 티켓팅 순서</h2>
     <p>
       티켓팅은 예매 오픈 직후 몇 초에서 승패가 갈려요. <strong>NOL(인터파크), 예스24, 멜론티켓, 티켓링크</strong> 어느 예매처든
       날짜·회차를 고르고 예매하기를 누른 뒤 대기열, 보안문자, 구역, 좌석 순서로 가요. 예매처마다 다른 점(오픈 때 새로고침이 필요한지, 날짜를 언제 고르는지, 보안문자를 미루는 버튼,
@@ -1304,7 +1302,7 @@ const jsonLd = [
       };
       const giveUp = setInterval(() => {
         if (!doneAt && Date.now() >= openAt + 20000) {
-          feedback('slow', '놓쳤어요! 오픈 20초가 지나도록 예매하기를 못 눌렀어요');
+          feedback('slow', '놓침 · 오픈 20초 안에 예매하기를 못 누름');
           finish();
         }
       }, 200);
@@ -1441,7 +1439,7 @@ const jsonLd = [
         if (v === capText) { cleanup(); resolve(false); return; }
         wrong++;
         stats.capWrong++;
-        feedback('warn', '보안문자가 틀렸어요');
+        feedback('warn', '보안문자 틀림');
         await simAlert('입력하신 문자가 일치하지 않습니다. 다시 입력해 주세요.');
         input.value = '';
         syncOk();
@@ -1461,7 +1459,7 @@ const jsonLd = [
     const ms = Math.round(performance.now() - t0);
     capPending = later;
     $('cap-reopen').hidden = !later;
-    if (later) { addLog(`보안문자 · ${tag('ok', '미뤘어요')}`); return { ms, later }; }
+    if (later) { addLog(`보안문자 · ${tag('ok', '나중에 입력')}`); return { ms, later }; }
     stats.capMs.push(ms);
     const j = judgeCaptcha(ms);
     feedback(j.tone, `보안문자 ${j.label} · ${sec(ms)}`);
@@ -1821,7 +1819,7 @@ const jsonLd = [
           await sleep(120 + Math.random() * 180); // 서버 확인
           if (!isFree(s)) {
             stats.taken++;
-            feedback('warn', '다른 사람이 먼저 잡은 자리예요');
+            feedback('warn', '이미 팔린 자리');
             await simAlert(f.takenMsg);
             await openZone(curZone, true);
             lastLoad = performance.now();
@@ -1879,7 +1877,7 @@ const jsonLd = [
           return;
         }
         stats.taken++;
-        feedback('warn', '다른 사람이 먼저 잡은 자리예요');
+        feedback('warn', '이미 팔린 자리');
         await simAlert(f.takenMsg);
         picked = null;
         renderPicked();
@@ -1933,7 +1931,7 @@ const jsonLd = [
       score = g.pts + Math.round(4000 * clamp01(1 - stats.fromOpenMs / 45000));
     } else {
       stats.seatFail++;
-      addLog(`좌석 · ${tag('slow', '시간 안에 못 잡았어요')}` + (stats.taken - takenBefore ? ` · ${tag('warn', `이미 선택된 좌석 ${stats.taken - takenBefore}번`)}` : ''));
+      addLog(`좌석 · ${tag('slow', '시간 초과')}` + (stats.taken - takenBefore ? ` · ${tag('warn', `이미 선택된 좌석 ${stats.taken - takenBefore}번`)}` : ''));
       score = btnMs < 0 ? 0 : Math.round(1000 * clamp01(1 - btnMs / 6000));
     }
     scoreEl.textContent = String(score);
@@ -1974,7 +1972,7 @@ const jsonLd = [
         addScore(Math.round(got.seat.zone.grade.pts / 10 + 400 * clamp01(1 - ms / 15000)));
       } else {
         stats.seatFail++;
-        addLog(`${i + 1}라운드 · ${tag('slow', '못 잡았어요')}`);
+        addLog(`${i + 1}라운드 · ${tag('slow', '놓침')}`);
       }
       await sleep(900);
     }
@@ -1998,7 +1996,7 @@ const jsonLd = [
       t = s.takeAt + 1500 + Math.random() * 3500;
     }
     const endAt = releases[releases.length - 1].seat.takeAt + 800;
-    msg.textContent = '취켓팅 · 새로고침하며 빈자리를 찾으세요';
+    msg.textContent = '취켓팅';
     stats.seatTotal = CANCEL_SEATS;
     while (simNow() < endAt) {
       const takenBefore = stats.taken;
@@ -2027,7 +2025,6 @@ const jsonLd = [
     if (stats.taken >= 2) tips.push('이미 선택된 좌석이 여러 번 떴어요. 좌석도는 연 순간의 모습이라 앞줄 가운데는 이미 팔렸을 때가 많아요. 실패하면 몇 줄 뒤나 옆 구역 빈자리를 바로 누르세요.');
     if (stats.seatFail > 0) tips.push('좌석을 못 잡았어요. 한 등급만 고집하지 말고 잔여석이 남은 등급으로 바로 넘어가세요.');
     if (stats.btnDouble > 0) tips.push('더블클릭이 있었어요. 실제 사이트에서는 중복 요청으로 오류가 날 수 있으니 한 번만 누르세요.');
-    if (tips.length === 0) tips.push('막힌 곳 없이 좌석까지 갔어요.');
     return tips.slice(0, 2);
   }
   function renderTips() {
@@ -2039,14 +2036,8 @@ const jsonLd = [
       tipsEl.appendChild(li);
     });
   }
-  const REACT_LINES: Record<'good' | 'ok' | 'slow', string> = {
-    good: '노을이가 신났어요',
-    ok: '새벽이가 지켜보는 중이에요',
-    slow: '새벽이가 졸고 있어요. 한 번 더 해 볼까요?',
-  };
   function setReact(tone: 'good' | 'ok' | 'slow') {
     document.querySelectorAll<HTMLElement>('[data-react]').forEach((el) => { el.hidden = el.dataset.react !== tone; });
-    $('g-react-line').textContent = REACT_LINES[tone];
   }
   const toneOf = (t: Tone): 'good' | 'ok' | 'slow' => (t === 'good' ? 'good' : t === 'ok' ? 'ok' : 'slow');
 
@@ -2067,7 +2058,7 @@ const jsonLd = [
   }
   renderRuns();
   function historyLine(runs: Run[]): string {
-    if (runs.length < 2) return '첫 기록이에요. 오픈 전날 한 번 더 해 보면 얼마나 빨라졌는지 여기서 보여 드려요.';
+    if (runs.length < 2) return '';
     const first = runs[0].s;
     const best = Math.max(...runs.map((r) => r.s));
     const recent = runs.slice(-5).map((r) => r.s);
@@ -2106,7 +2097,7 @@ const jsonLd = [
   }
   type ChState = { n: number; top: number | null; rank?: number; best?: number };
   function chStatText(st: ChState): string {
-    if (!st.n) return '아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.';
+    if (!st.n) return '참가 0명';
     const me = st.rank ? ` · 내 최고 <b>${st.best}점</b>, <b>${st.rank}위</b>` : ' · 전체 도전을 끝내면 순위에 들어가요';
     return `참가 <b>${st.n.toLocaleString()}명</b> · 1위 ${st.top}점${me}`;
   }
@@ -2120,7 +2111,7 @@ const jsonLd = [
     link.href = `/events/${c.id}/`;
     link.textContent = chName(c);
     $('ch-when').textContent = fmtOpen(c.at);
-    $('ch-stat').textContent = '아직 참가한 사람이 없어요. 첫 기록을 남겨 보세요.';
+    $('ch-stat').textContent = '참가 0명';
     const dev = deviceId();
     fetch(`/api/score?challenge=${encodeURIComponent(c.id)}${dev ? `&device=${dev}` : ''}`)
       .then((r) => (r.ok ? r.json() : null))
@@ -2259,7 +2250,7 @@ const jsonLd = [
       stats.capMs.length ? `보안문자 ${sec(stats.capMs[0])}` : '',
       g ? `${G(g).name} 확보 (오픈 후 ${sec(stats.fromOpenMs)})` : '좌석 못 잡음',
       stats.taken ? `이미 선택된 좌석 ${stats.taken}번` : '',
-      `${score}점${isBest ? ' · 최고 기록!' : ''}`,
+      `${score}점${isBest ? ' · 최고 기록' : ''}`,
     ].filter(Boolean);
     $('g-detail').textContent = parts.join(' · ');
     renderTips();
@@ -2267,7 +2258,7 @@ const jsonLd = [
     const runs = addRun(score);
     renderRuns();
     $('g-history').textContent = historyLine(runs);
-    $('g-history').hidden = false;
+    $('g-history').hidden = !$('g-history').textContent;
     const body: Record<string, unknown> = { score, grade: g ?? '', secure: g ? stats.fromOpenMs : 0, btn: btnAvg };
     // 공연장별 순위 키: 공연별 배치(ev-…)는 그 공연장 이름으로 모은다. 연습 아레나는 arena
     body.venue = venueMap.slug.startsWith('ev-') ? target?.vbase || venueMap.slug : venueMap.slug || 'arena';
@@ -2305,13 +2296,13 @@ const jsonLd = [
       grade = `${m === 'seat' ? '좌석' : '취소표'} ${got}/${total} · ${score}점`;
       const rate = got / total;
       setReact(rate >= 0.75 ? 'good' : rate >= 0.4 ? 'ok' : 'slow');
-      detail = got ? `평균 ${sec(avgOf(stats.secureMs))} · ${stats.secureName.join(', ')}` : '이번엔 한 장도 못 잡았어요';
+      detail = got ? `평균 ${sec(avgOf(stats.secureMs))} · ${stats.secureName.join(', ')}` : '';
       if (stats.taken) detail += ` · 이미 선택된 좌석 ${stats.taken}번`;
     }
     const isBest = setStageBest(m, value);
     renderStageBest();
     $('g-grade').textContent = grade;
-    $('g-detail').textContent = detail + (isBest ? ' · 내 최고 기록!' : ` · 내 최고 ${fmtStage(m, getStageBest(m) ?? value)}`);
+    $('g-detail').textContent = [detail, isBest ? '내 최고 기록' : `내 최고 ${fmtStage(m, getStageBest(m) ?? value)}`].filter(Boolean).join(' · ');
     renderTips();
     resultText = `직관냥 ${target ? target.name + ' ' : ''}티켓팅 연습 · ${grade}\n나도 해보기 ${shareUrl(m)}`;
     body.value = value;

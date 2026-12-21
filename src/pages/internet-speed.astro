@@ -64,7 +64,7 @@ const jsonLd = [
 
   <section class="head">
     <h1>티켓팅 인터넷 속도 측정</h1>
-    <p class="lead">오픈 직전, 내 인터넷이 예매에 괜찮은지 10초에 확인해요. 지연과 다운로드 속도에 더해 <strong>예매처 4곳까지의 응답 시간</strong>을 같이 봐요. 측정은 이 브라우저 안에서만 이뤄지고 어디에도 전송되지 않아요.</p>
+    <p class="lead">지연 · 다운로드 속도 · <strong>예매처 4곳 응답 시간</strong> · 측정값은 전송하지 않음</p>
   </section>
 
   <section class="auto" aria-label="측정">
@@ -178,7 +178,7 @@ const jsonLd = [
     if (vals.length === 0) return;
     const ok = vals.filter((r) => r.s === 'ok').length;
     const el = $('summary'); el.hidden = false;
-    el.textContent = `${ok} / ${vals.length} 항목 양호` + (ok === vals.length ? ' · 이 연결이면 준비 완료' : ' · 위 항목을 확인해 보세요');
+    el.textContent = `${ok} / ${vals.length} 항목 양호` + (ok === vals.length ? ' · 준비 완료' : '');
 
     // 내 연결 vs 예매처 비교: 어디가 병목인지 한 줄로
     const diag = $('diag');

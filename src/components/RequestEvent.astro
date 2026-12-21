@@ -8,7 +8,7 @@ const { title = '찾는 공연이 없나요?', inputId = 'req-name' } = Astro.pr
 ---
 <section class="reqbox" aria-labelledby={`${inputId}-h`}>
   <h2 class="req-h" id={`${inputId}-h`}>{title}</h2>
-  <p class="req-p">아티스트 이름을 남겨 주세요. 공연이 올라오면 이 기기로 알림을 보내드려요. 아직 발표되지 않은 공연은 공식 발표가 난 뒤에 올라와요.</p>
+  <p class="req-p">공식 발표 뒤 공연이 올라오면 이 기기로 알림</p>
   <form class="req-f" novalidate>
     <label class="sr" for={inputId}>아티스트 이름</label>
     <input id={inputId} name="name" type="text" maxlength="60" autocomplete="off" placeholder="예: 콜드플레이, Coldplay" />
@@ -75,7 +75,7 @@ const { title = '찾는 공연이 없나요?', inputId = 'req-name' } = Astro.pr
           saveRequestedKeys(d.requests ?? []);
           write(NAMES, { ...read<Record<string, string>>(NAMES, {}), [key]: name });
           paintMine();
-          say(`요청했어요. <b>${esc(name)}</b> 공연이 올라오면 이 기기로 알림을 보낼게요.`);
+          say(`요청 완료 · <b>${esc(name)}</b> 공연이 올라오면 알림`);
         } else {
           const sent = read<string[]>(SENT, []);
           if (!sent.includes(key)) {
@@ -95,8 +95,8 @@ const { title = '찾는 공연이 없나요?', inputId = 'req-name' } = Astro.pr
         forced = null;
       } catch (e) {
         say(String((e as Error).message) === '429'
-          ? '요청이 너무 많아요. 잠시 뒤에 다시 해 주세요.'
-          : '지금은 요청을 받지 못했어요. 잠시 뒤에 다시 해 주세요.');
+          ? '요청이 많아요 · 잠시 뒤 다시 해 주세요'
+          : '요청 실패 · 잠시 뒤 다시 해 주세요');
       } finally {
         btn.disabled = false;
       }
@@ -131,10 +131,10 @@ const { title = '찾는 공연이 없나요?', inputId = 'req-name' } = Astro.pr
         if (sub) keys = (await post({ name, action: 'remove', subscription: sub.toJSON() })).requests ?? [];
         saveRequestedKeys(keys);
         paintMine();
-        say(`<b>${esc(name)}</b> 알림을 취소했어요.`);
+        say(`<b>${esc(name)}</b> 알림 취소`);
       } catch {
         b.disabled = false;
-        say('지금은 취소하지 못했어요. 잠시 뒤에 다시 해 주세요.');
+        say('취소 실패 · 잠시 뒤 다시 해 주세요');
       }
     });
   }

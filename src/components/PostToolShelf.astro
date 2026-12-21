@@ -34,7 +34,7 @@ const cards: Card[] = [];
 let heading = '공연 보러 가기 전에';
 
 if (primary) {
-  heading = '이 공연, 이렇게 준비해요';
+  heading = '준비 도구';
   const nextStage = ticketOpenStages(primary).find((s) => new Date(s.at).getTime() >= nowMs);
   const venueKnown = Boolean(getVenueInfo(primary.venue));
 

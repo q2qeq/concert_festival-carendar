@@ -83,7 +83,7 @@ const R = [
       </fieldset>
 
       <div class="lb-foot">
-        <p>누가 눌렀는지는 저장하지 않아요. 한 기기에서 한 번씩 세고, 답은 다시 눌러 바꿀 수 있어요.</p>
+        <p>익명 · 기기당 한 번</p>
         <a class="lb-share" data-lb-share href="#" target="_blank" rel="noopener noreferrer" data-track-kind="share">X에 현황 공유</a>
       </div>
     </div>
@@ -172,7 +172,7 @@ const R = [
       if (cur.mode === 'tease') {
         status.textContent = '오픈 전';
         status.classList.remove('is-live');
-        sub.textContent = `${label}${cur.stage.when} 정각부터 여기서 대기번호와 결과를 모아요. 예매 창 옆에 이 페이지를 켜 두세요.`;
+        sub.textContent = `${label}${cur.stage.when} 정각부터 대기번호·결과 제보`;
         body.hidden = true;
         return;
       }
@@ -180,8 +180,8 @@ const R = [
       status.textContent = open ? '제보 받는 중' : '지난 오픈 기록';
       status.classList.toggle('is-live', open);
       sub.textContent = open
-        ? `${label}${cur.stage.when} 오픈. 다른 사람들은 몇 번이었는지 눌러서 같이 봐요.`
-        : `${label}${cur.stage.when} 오픈 때 모인 제보예요.`;
+        ? `${label}${cur.stage.when} 오픈`
+        : `${label}${cur.stage.when} 오픈 제보`;
 
       for (const g of groups) {
         const kind = g.dataset.kind as 'q' | 'r';
@@ -201,8 +201,8 @@ const R = [
         });
         const n = g.querySelector<HTMLElement>('[data-lb-n]')!;
         n.textContent = total === 0
-          ? (open ? '아직 제보가 없어요. 첫 제보를 남겨 주세요.' : '')
-          : enough ? `제보 ${total}건` : `제보 ${total}건 · ${MIN_SHOW}건부터 비율을 보여드려요`;
+          ? (open ? '제보 0건' : '')
+          : enough ? `제보 ${total}건` : `제보 ${total}건 · ${MIN_SHOW}건부터 비율`;
       }
 
       // 공유 문구: 대기번호 제보에서 가장 많은 구간

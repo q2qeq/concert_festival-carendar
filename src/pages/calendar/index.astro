@@ -19,7 +19,7 @@ const enc = (p: string) => encodeURIComponent(`webcal://jikgwannyang.com${p}`);
 <BaseLayout title="내한공연 캘린더 구독 - 티켓오픈 알림 (구글·애플 캘린더)" description="내한공연 일정과 티켓오픈 알림을 구글 캘린더·애플 캘린더에 구독하세요. 새 공연과 일정 변경이 자동으로 반영돼요.">
   <section class="head">
     <h1>캘린더 구독</h1>
-    <p class="lead">한 번 추가해 두면 새 공연과 일정 변경이 내 캘린더에 자동으로 들어와요. 계정이나 가입은 필요 없어요.</p>
+    <p class="lead">새 공연·일정 변경이 내 캘린더에 자동 반영 · 가입 없음</p>
   </section>
 
   {FEEDS.map((f) => (
@@ -39,7 +39,6 @@ const enc = (p: string) => encodeURIComponent(`webcal://jikgwannyang.com${p}`);
 
   <section class="genres">
     <h2 class="sec mono">장르별 캘린더</h2>
-    <p class="sub">보고 싶은 장르만 따로 구독할 수 있어요.</p>
     <ul>
       {genres.map((g) => (
         <li>
