@@ -13,8 +13,9 @@ model: sonnet
 
 ## 먼저 읽을 것
 
-- `CLAUDE.md`의 "화면에 나오는 문장", "공연 페이지 검색 제목", "노을이 추천", "블로그 글"
-- 글이 바뀌었으면 `docs/blog-post-rules.md` 6절
+- `docs/copy-rules.md`(화면에 나오는 문장)
+- 검색 제목·추천 문구가 바뀌었으면 `docs/seo-title-promo.md`
+- 글이 바뀌었으면 `docs/blog-post-rules.md` 6·7절
 
 ## 볼 것
 

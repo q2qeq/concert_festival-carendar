@@ -45,7 +45,7 @@ node .claude/tools/shots/event-review.mjs http://localhost:4321 <출력 폴더> 
 
 6번은 데이터와 화면을 같이 본다. `note`와 `schedule`은 화면에 나오지 않아서, 확인한 사실이 거기에만 있으면 방문자는 볼 수 없다. 화면에 보여 줄 사실은 예매처에서 확인해 `facts`에 넣는다.
 
-답이 틀리거나 없으면 화면보다 데이터부터 고친다(CLAUDE.md "공연 정보 보강").
+답이 틀리거나 없으면 화면보다 데이터부터 고친다(`docs/event-enrichment.md`).
 
 ## 3단계: 숫자로 확인
 

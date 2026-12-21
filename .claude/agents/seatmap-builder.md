@@ -13,7 +13,7 @@ model: inherit
 ## 먼저 읽을 것
 
 - `docs/seatmap-quick.md` 전체. 표기·배치도 찾는 순서·확인 방법이 여기 있고, 이 문서와 다르게 하지 않는다.
-- `CLAUDE.md` "공연 정보 보강"의 `stageLayout`·`grades` 항목
+- `docs/event-enrichment.md`의 `stageLayout`·`grades` 항목
 - 비슷한 공연장의 기존 모형 하나(`src/data/seatmaps/*.json`, 공연마다 바뀌는 곳이면 `src/data/seatmaps/events/*.json`)
 
 ## 하는 일

@@ -108,6 +108,6 @@ npm run seatviews -- <공연장 주소 이름(예: kspo-dome)>
 
 ## 5. 공연마다 stageLayout
 
-그 공연 배치도를 연 것만 적는다(CLAUDE.md '공연 정보 보강'). 등급이 구역 안에서 앞뒤로 갈리면 `from`·`to`, 플로어가 앞뒤로 갈리면 `floorRange`.
+그 공연 배치도를 연 것만 적는다(`docs/event-enrichment.md`). 등급이 구역 안에서 앞뒤로 갈리면 `from`·`to`, 플로어가 앞뒤로 갈리면 `floorRange`.
 `source.label`은 '예매처 상품 상세'까지만 쓴다(화면에 '… 좌석 배치도 기준'이 붙는다).
-3D 시야가 생긴 공연은 `seoDescription`에 시야를 넣는다(CLAUDE.md '공연 페이지 검색 제목').
+3D 시야가 생긴 공연은 `seoDescription`에 시야를 넣는다(`docs/seo-title-promo.md`).
