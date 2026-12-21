@@ -13381,6 +13381,7 @@
   },
   {
     "id": "kenshi-yonezu-ghost-incheon-2027-01",
+    "demand": "high",
     "artist": "요네즈 켄시 (米津玄師 / Kenshi Yonezu)",
     "genre": "J-POP",
     "venue": "인스파이어 아레나",
@@ -15927,7 +15928,6 @@
   },
   {
     "id": "idolish7-seoul-2027-02",
-    "demand": "high",
     "artist": "IDOLiSH7 (아이돌리쉬 세븐)",
     "aliases": [
       "아이돌리쉬 세븐",
@@ -20108,6 +20108,7 @@
   },
   {
     "id": "hololive-our-new-symphony-seoul-2027-01",
+    "demand": "high",
     "artist": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul",
     "aliases": [
       "hololive",
@@ -20477,6 +20478,7 @@
   },
   {
     "id": "umamusume-7th-event-seoul-2027-03",
+    "demand": "high",
     "artist": "우마무스메 프리티 더비 7th EVENT WORLD TOUR \"THE STAGE\" in SEOUL",
     "aliases": [
       "우마무스메",
