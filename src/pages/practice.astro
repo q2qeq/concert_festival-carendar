@@ -188,7 +188,7 @@ const jsonLd = [
     <!-- 결과에 따라 고양이 한 마리가 반응한다: 잘하면 노을이가 표를 들고 신나고, 보통이면 새벽이가 지켜보고, 느리면 새벽이가 존다(그림은 docs/mascot-art.md) -->
     <div class="react" aria-hidden="true">
       <span data-react="good" hidden><MascotArt name="ticket-get" width={150} fallback={{ pose: 'cheer', who: 'cheese', size: 110 }} /></span>
-      <span data-react="ok" hidden><Mascot size={110} pose="watch" who="godeung" /></span>
+      <span data-react="ok" hidden><MascotArt name="nod" width={140} fallback={{ pose: 'watch', who: 'godeung', size: 110 }} /></span>
       <span data-react="slow" hidden><MascotArt name="miss" width={160} fallback={{ pose: 'sleep', who: 'godeung', size: 110 }} /></span>
       <p id="g-react-line"></p>
     </div>

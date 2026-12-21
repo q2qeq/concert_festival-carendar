@@ -2,7 +2,7 @@
 // 티켓오픈 푸시 알림 받는 법. 기기마다 켜는 방법이 달라서(특히 아이폰은 사파리 → 홈 화면에 추가가 필수)
 // 지금 보고 있는 기기를 알아내 맞는 안내를 위에 먼저 보여 준다. 화면 그림은 AlertGuideShot.astro.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Mascot from '../components/Mascot.astro';
+import MascotArt from '../components/MascotArt.astro';
 import AlertGuideShot from '../components/AlertGuideShot.astro';
 ---
 <BaseLayout
@@ -17,7 +17,7 @@ import AlertGuideShot from '../components/AlertGuideShot.astro';
         가입은 필요 없어요. 다만 기기마다 켜는 방법이 조금 달라요.
       </p>
     </div>
-    <Mascot size={110} pose="wave" who="cheese" class="head-cat" />
+    <MascotArt name="bell" width={120} class="head-cat" fallback={{ pose: 'wave', who: 'cheese', size: 110 }} />
   </header>
 
   <!-- 지금 기기에 맞춘 안내. 스크립트가 data-now에 맞는 칸만 보여 준다 -->

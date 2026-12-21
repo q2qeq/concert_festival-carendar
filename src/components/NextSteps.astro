@@ -59,6 +59,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
     hidden={built.kind === 'none'}
   >
     <div class="now-item" data-now-kind="soon" hidden={built.kind !== 'soon'}>
+      <MascotArt name="tap" width={120} class="now-cat" />
       <div class="now-text">
         <p class="now-k">티켓 오픈 전</p>
         <p class="now-s">티켓 오픈 일정은 아직 발표 전이에요</p>
@@ -88,6 +89,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
         : <a class="now-btn" href={`/practice/#stage=cancel&event=${event.id}`}>취켓팅 연습하기</a>}
     </div>
     <div class="now-item" data-now-kind="week" hidden={built.kind !== 'week'}>
+      <MascotArt name="lightstick" width={130} class="now-cat" />
       <div class="now-text">
         <p class="now-k">공연 주간</p>
         <p class="now-s" data-now-week>
