@@ -805,7 +805,7 @@
   "venue": "인스파이어 아레나",
   "w": 993,
   "h": 660,
-  "madeAt": "2026-12-17",
+  "madeAt": "2026-12-21",
   "shots": [
    {
     "no": "floor-seat",
@@ -913,7 +913,7 @@
   "venue": "킨텍스 제1전시장",
   "w": 993,
   "h": 660,
-  "madeAt": "2026-12-17",
+  "madeAt": "2026-12-21",
   "shots": [
    {
     "no": "floor",
@@ -993,6 +993,114 @@
     "file": "3-3.jpg",
     "where": "2층 Z구역 3열",
     "dist": "본무대 10~15m"
+   }
+  ]
+ },
+ "events/shuttle-akmu-concert-encore-goyang-2027-01": {
+  "venue": "킨텍스 제1전시장 3,4홀",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-21",
+  "shots": [
+   {
+    "no": 101,
+    "row": 6,
+    "file": "101-6.jpg",
+    "where": "플로어 101구역 6열",
+    "dist": "플로어 R석 165,000원 · 본무대 20~25m"
+   },
+   {
+    "no": 108,
+    "row": 3,
+    "file": "108-3.jpg",
+    "where": "플로어 108구역 3열",
+    "dist": "플로어 R석 165,000원 · 본무대 15~25m"
+   },
+   {
+    "no": 206,
+    "row": 7,
+    "file": "206-7.jpg",
+    "where": "지정석 206구역 7열",
+    "dist": "지정석 VIP석 176,000원 · 본무대 30~45m"
+   },
+   {
+    "no": 213,
+    "row": 8,
+    "file": "213-8.jpg",
+    "where": "지정석 213구역 8열",
+    "dist": "지정석 R석 165,000원 · 본무대 30~45m"
+   }
+  ]
+ },
+ "events/hololive-our-new-symphony-seoul-2027-01": {
+  "venue": "KBS홀",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-21",
+  "shots": [
+   {
+    "no": 1,
+    "row": 2,
+    "file": "1-2.jpg",
+    "where": "피트 PA구역 2열",
+    "dist": "본무대 5~10m"
+   },
+   {
+    "no": 6,
+    "row": 11,
+    "file": "6-11.jpg",
+    "where": "1층 A구역 11열",
+    "dist": "본무대 15~20m"
+   },
+   {
+    "no": 10,
+    "row": 11,
+    "file": "10-11.jpg",
+    "where": "1층 E구역 11열",
+    "dist": "본무대 15~25m"
+   },
+   {
+    "no": 15,
+    "row": 4,
+    "file": "15-4.jpg",
+    "where": "2층 E구역 4열",
+    "dist": "본무대 15~25m"
+   }
+  ]
+ },
+ "events/umamusume-7th-event-seoul-2027-03": {
+  "venue": "고려대학교 화정체육관",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-21",
+  "shots": [
+   {
+    "no": "floor-seat",
+    "row": "mid",
+    "file": "floor-seat-mid.jpg",
+    "where": "플로어 좌석 가운데",
+    "dist": "P1석 220,000원 · 본무대 15~20m"
+   },
+   {
+    "no": 2,
+    "row": 7,
+    "file": "2-7.jpg",
+    "where": "2층 J구역 7열",
+    "dist": "P3석 110,000원 · 본무대 25~30m"
+   },
+   {
+    "no": 6,
+    "row": 7,
+    "file": "6-7.jpg",
+    "where": "2층 E구역 7열",
+    "dist": "P3석 110,000원 · 본무대 25~30m"
+   },
+   {
+    "no": 9,
+    "row": 6,
+    "file": "9-6.jpg",
+    "where": "2층 M구역 6열",
+    "dist": "P2석 140,000원 · 본무대 40~55m"
    }
   ]
  }
