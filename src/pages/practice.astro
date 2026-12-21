@@ -7,6 +7,7 @@
 // 자동 예매/매크로가 아니라 순수한 반응속도 연습이다. 최고 기록은 이 기기(localStorage)에만 저장.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Mascot from '../components/Mascot.astro';
+import MascotArt from '../components/MascotArt.astro';
 import { upcomingTicketOpens, upcomingOpenStages, events, kstToday, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
 import { PRACTICE_VENUES, practiceSlugOf, practiceEventVenue } from '../lib/practiceVenue';
@@ -184,11 +185,11 @@ const jsonLd = [
   </div>
 
   <div id="g-result" class="result" hidden>
-    <!-- 결과에 따라 고양이 한 마리가 반응한다: 잘하면 노을이가 표를 물고, 보통이면 새벽이가 지켜보고, 느리면 새벽이가 시무룩하다 -->
+    <!-- 결과에 따라 고양이 한 마리가 반응한다: 잘하면 노을이가 표를 들고 신나고, 보통이면 새벽이가 지켜보고, 느리면 새벽이가 존다(그림은 docs/mascot-art.md) -->
     <div class="react" aria-hidden="true">
-      <span data-react="good" hidden><Mascot size={96} pose="grab" who="cheese" /></span>
+      <span data-react="good" hidden><MascotArt name="ticket-get" width={150} fallback={{ pose: 'cheer', who: 'cheese', size: 110 }} /></span>
       <span data-react="ok" hidden><Mascot size={110} pose="watch" who="godeung" /></span>
-      <span data-react="slow" hidden><Mascot size={120} pose="miss" who="godeung" /></span>
+      <span data-react="slow" hidden><MascotArt name="miss" width={160} fallback={{ pose: 'sleep', who: 'godeung', size: 110 }} /></span>
       <p id="g-react-line"></p>
     </div>
     <h2 id="g-grade"></h2>
@@ -1963,9 +1964,9 @@ const jsonLd = [
     });
   }
   const REACT_LINES: Record<'good' | 'ok' | 'slow', string> = {
-    good: '노을이가 표를 물었어요',
+    good: '노을이가 신났어요',
     ok: '새벽이가 지켜보는 중이에요',
-    slow: '새벽이가 시무룩해요. 한 번 더 해 볼까요?',
+    slow: '새벽이가 졸고 있어요. 한 번 더 해 볼까요?',
   };
   function setReact(tone: 'good' | 'ok' | 'slow') {
     document.querySelectorAll<HTMLElement>('[data-react]').forEach((el) => { el.hidden = el.dataset.react !== tone; });

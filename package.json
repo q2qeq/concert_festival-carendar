@@ -39,7 +39,8 @@
     "seatmap:preview": "npx -y tsx scripts/seatmap-preview.ts",
     "seatmap:edit": "node --no-warnings scripts/seatmap-editor.mjs",
     "seatviews": "node .claude/tools/shots/seatviews.mjs",
-    "seatview:check": "node .claude/tools/shots/seatview-check.mjs"
+    "seatview:check": "node .claude/tools/shots/seatview-check.mjs",
+    "mascot:import": "node scripts/mascot-import.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

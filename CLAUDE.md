@@ -20,6 +20,7 @@
 | 공연 데이터 | `src/data/events.json` (공연장 `venues.json`, 공연장 공식 출처 `venue-sources.json`) |
 | 블로그 글 | `src/content/posts/*.mdx` → `/blog/<파일 이름>/` |
 | 공연장 3D 시야 모형 | 공연장 모형 `src/data/seatmaps/<공연장>.json`, 공연마다 배치가 바뀌는 곳(인스파이어 아레나·킨텍스 등)은 공연 모형 `src/data/seatmaps/events/<공연 id>.json`. 파일만 넣으면 공연장·공연 페이지에 붙는다(`src/lib/seatmaps.ts`). 예매처 배치도 그림을 픽셀 좌표로 옮기는 간단 표기와 절차는 `docs/seatmap-quick.md`, 그림 위에서 눌러 만드는 편집기는 `npm run seatmap:edit`, 확인은 `npm run seatmap:preview`. 공식 좌석 수가 없으면 좌석 수를 숨긴다(`seatsEstimated`). 2026-12-17 기준 공연장 21곳·공연 모형 9건. 그리는 코드 `src/lib/seatView3d.ts`, 화면 `SeatView3D.astro`. 주소 `#seat=<구역>&row=<열>` |
+| 고양이 그림(노을이·새벽이) | 작은 자리·로고는 SVG `src/lib/mascot.mjs`(`Mascot.astro`), 상황별 일러스트는 `public/mascot/*.webp`(`MascotArt.astro`, 파일만 넣으면 자리마다 붙음). 새 그림 목록·생성 프롬프트·넣는 법은 `docs/mascot-art.md` |
 | 블로그 글 규칙 | `docs/blog-post-rules.md` |
 | 인기 공연 디벨롭 절차 | `docs/popular-event-routine.md` |
 | 구글 색인 요청 절차 | `docs/search-console-index-request.md` |

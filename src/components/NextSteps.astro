@@ -18,7 +18,7 @@ import { allTicketLinks } from '../lib/events';
 import { vendorOfUrl, type VendorId } from '../lib/vendors';
 import { cancelTimes, showDates, fmtAt, kstDate, type VendorRule } from '../lib/cancelTimes';
 import cancelRules from '../data/cancel-rules.json';
-import Mascot from './Mascot.astro';
+import MascotArt from './MascotArt.astro';
 import holidaysRaw from '../data/kr-holidays.json';
 interface Props { event: ConcertEvent }
 const { event } = Astro.props;
@@ -67,7 +67,7 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
       <a class="now-btn" href={`/practice/#event=${event.id}`}>티켓팅 연습하기</a>
     </div>
     <div class="now-item" data-now-kind="sale" hidden={built.kind !== 'sale'}>
-      <span class="now-cat" aria-hidden="true"><Mascot size={96} pose="pounce" who="godeung" /></span>
+      <MascotArt name="pounce" width={130} class="now-cat" />
       <div class="now-text">
         <p class="now-k">예매 중 · 공연까지 <span class="mono" data-now-days>{built.days}</span>일</p>
         {cancelRule ? (
@@ -154,8 +154,8 @@ const returnHref = getVenueInfo(event.venue) ? `/return-trip/#venue=${encodeURIC
   .now-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; }
   .now-item[hidden], .now [hidden] { display: none; }
   .now-text { flex: 1 1 14rem; min-width: 0; }
-  .now-cat { flex-shrink: 0; margin: -0.4rem -0.4rem -0.4rem 0; }
-  @media (max-width: 560px) { .now-cat :global(svg) { width: 72px; height: auto; } }
+  .now-item :global(.now-cat) { margin: -0.4rem -0.6rem -0.4rem 0; }
+  @media (max-width: 560px) { .now-item :global(.now-cat) { width: 92px; } }
   .now-k { margin: 0; font-size: 0.8rem; color: var(--muted); }
   .now-s { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; color: var(--fg); }
   .now-s :global(em) { font-style: normal; color: var(--cheese); }

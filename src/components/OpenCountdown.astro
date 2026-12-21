@@ -10,7 +10,7 @@ import { ticketOpenStages, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
 import { ticketOpenGoogleUrl } from '../lib/ticketAlert';
 import { openPhase, kstLabel, kstDayDiff, hms } from '../lib/openPhase';
-import Mascot from './Mascot.astro';
+import MascotArt from './MascotArt.astro';
 
 interface Props { event: ConcertEvent; variant?: 'page' | 'post' }
 const { event, variant = 'page' } = Astro.props;
@@ -71,11 +71,11 @@ const bigText = phase.kind === 'before'
         )}
       </p>
     </div>
-    {/* 단계마다 고양이가 바뀐다: 오픈 전 시계 보는 노을이, 오픈 중 표 문 노을이, 오픈이 끝나면(글) 취소표 노리는 새벽이 */}
+    {/* 단계마다 고양이가 바뀐다(그림은 docs/mascot-art.md): 오픈 전 시계 지키는 노을이, 오픈 중 달려가는 노을이, 오픈이 끝나면(글) 취소표 노리는 새벽이 */}
     <div class="oc-cat" aria-hidden="true">
-      <span data-oc-cat="before"><Mascot size={118} pose="clock" who="cheese" /></span>
-      <span data-oc-cat="live"><Mascot size={84} pose="grab" who="cheese" /></span>
-      {variant === 'post' && <span data-oc-cat="after"><Mascot size={112} pose="pounce" who="godeung" /></span>}
+      <span data-oc-cat="before"><MascotArt name="wait-clock" width={130} /></span>
+      <span data-oc-cat="live"><MascotArt name="run" width={140} /></span>
+      {variant === 'post' && <span data-oc-cat="after"><MascotArt name="pounce" width={140} /></span>}
     </div>
     </div>
 
@@ -164,8 +164,7 @@ const bigText = phase.kind === 'before'
   .mono { font-variant-numeric: tabular-nums; }
   @media (max-width: 560px) {
     .oc-btn { flex: 1 1 auto; justify-content: center; }
-    .oc-cat :global(svg) { width: 76px; height: auto; }
-    .oc-cat [data-oc-cat="live"] :global(svg) { width: 58px; }
+    .oc-cat :global(img) { width: 92px; }
   }
 </style>
 

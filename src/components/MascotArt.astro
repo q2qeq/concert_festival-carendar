@@ -1,0 +1,43 @@
+---
+// 상황별 고양이 일러스트(public/mascot/<name>.webp). 그림 목록·프롬프트·넣는 법은 docs/mascot-art.md.
+//   파일이 있으면 그 그림을, 없으면 fallback(SVG 마스코트)을, 둘 다 없으면 아무것도 그리지 않는다.
+//   그래서 그림을 public/mascot/에 넣고 빌드만 하면 자리마다 저절로 붙는다.
+//   크리스마스 기간(xmasSeason)에는 <name>-xmas.webp가 있으면 그것을 쓴다.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Mascot from './Mascot.astro';
+import { xmasSeason } from '../lib/season';
+
+type Pose = 'watch' | 'wave' | 'cheer' | 'sleep' | 'search' | 'heart' | 'shock' | 'ticket' | 'face';
+interface Props {
+  name: string;
+  width: number; // 화면 가로 폭(px)
+  alt?: string;
+  class?: string;
+  fallback?: { pose: Pose; who?: 'duo' | 'godeung' | 'cheese'; size?: number };
+}
+const { name, width, alt = '', class: className = '', fallback } = Astro.props;
+
+const dir = join(process.cwd(), 'public', 'mascot');
+const pick = [xmasSeason() ? `${name}-xmas` : '', name].filter(Boolean).find((n) => existsSync(join(dir, `${n}.webp`)));
+
+// webp 머리에서 가로·세로를 읽는다(VP8X·VP8·VP8L)
+function webpSize(buf: Buffer): [number, number] | null {
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+  if (kind === 'VP8 ') return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8L') {
+    const b = buf.readUInt32LE(21);
+    return [1 + (b & 0x3fff), 1 + ((b >> 14) & 0x3fff)];
+  }
+  return null;
+}
+const size = pick ? webpSize(readFileSync(join(dir, `${pick}.webp`))) : null;
+const height = size ? Math.round((width * size[1]) / size[0]) : 0;
+---
+{pick && size
+  ? <img class={`mascot-art ${className}`} src={`/mascot/${pick}.webp`} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+  : fallback && <Mascot pose={fallback.pose} who={fallback.who} size={fallback.size ?? width} class={className} />}
+<style>
+  .mascot-art { display: block; flex-shrink: 0; height: auto; }
+</style>
