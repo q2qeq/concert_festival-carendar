@@ -1,0 +1,15 @@
+---
+// 공연 요청 전용 주소. 요청 상자는 전체 일정의 빈 검색 결과와 티켓오픈 목록 끝에도 있지만,
+// 글·SNS·404에서 바로 보낼 수 있는 주소가 없었다(2026-12-21).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RequestEvent from '../components/RequestEvent.astro';
+---
+<BaseLayout title="공연 요청" description="직관냥에 없는 내한공연·콘서트를 아티스트 이름으로 요청하면, 공식 발표 뒤 공연이 올라올 때 알림을 보내요.">
+  <h1>공연 요청</h1>
+  <RequestEvent title="아티스트 이름" inputId="req-page-name" />
+  <p class="req-links"><a href="/events/">전체 일정</a><a href="/ticket-open/">티켓오픈</a></p>
+</BaseLayout>
+<style>
+  .req-links { display: flex; gap: 1.1rem; margin-top: 1.4rem; font-size: 0.92rem; }
+  .req-links a { color: var(--cheese); font-weight: 700; }
+</style>
