@@ -42,7 +42,7 @@ const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
 const seatStateRows = fetched.filter((r) => r.kind === 'seat3d:state');
 // practice:play는 연습 게임 한 판(event = 고른 공연, host = 단계), practice:ticket은 연습 결과 화면에서 누른 예매 클릭(2026-12-18부터).
 const practiceRows = fetched.filter((r) => r.kind.startsWith('practice:'));
-const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:') && r.kind !== 'practice:play' && r.kind !== 'practice:ticket');
+const allRows = fetched.filter((r) => r.kind !== 'push:on' && r.kind !== 'push:try' && !r.kind.startsWith('seat3d') && !r.kind.startsWith('promo:') && r.kind !== 'practice:play' && r.kind !== 'practice:ticket' && r.kind !== 'practice:view');
 const kstDay = (offset) => new Date(Date.now() + 9 * 3600000 - offset * 86400000).toISOString().slice(0, 10);
 const rows = allRows.filter((r) => r.day > kstDay(days));
 
@@ -143,6 +143,8 @@ console.log();
   for (const r of tix) { const k = r.event || '(공연 없이)'; const v = byEv.get(k) ?? { play: 0, ticket: 0 }; v.ticket += r.n; byEv.set(k, v); }
   console.log(`[연습 게임: 공연별 판 수 / 결과 화면 예매 클릭] 최근 ${days}일 ${total(plays)}판 · 예매 클릭 ${total(tix)}회 (2026-12-18부터 셈)`);
   console.log(`  3D 시야에서 구역을 들고 온 판 ${total(plays.filter((r) => r.host.endsWith('-sv3')))}판 (2026-12-21부터 셈)`);
+  const views = recent.filter((r) => r.kind === 'practice:view');
+  console.log(`  결과 화면 '잡은/노린 자리 시야 보기' ${total(views)}회 (잡은 ${total(views.filter((r) => r.host.startsWith('got')))} · 노린 ${total(views.filter((r) => r.host.startsWith('want')))}, 2026-12-21부터 셈)`);
   [...byEv.entries()].sort((a, b) => b[1].play - a[1].play).slice(0, 15).forEach(([k, v]) => console.log(`  ${String(v.play).padStart(5)} / ${String(v.ticket).padStart(3)}  ${k}`));
   console.log();
 }

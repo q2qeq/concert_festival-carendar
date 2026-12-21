@@ -1123,6 +1123,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     }
     render();
     if (h0.spot != null) {
+      // 주소로 자리를 들고 왔으면(연습 결과 '시야 보기' 등) 3D를 쓴 방문으로 센다(3D 뒤 예매 클릭)
+      if (eventId) document.documentElement.dataset.sv3Used = '1';
       root.scrollIntoView({ block: 'start' });
       void start();
     } else {

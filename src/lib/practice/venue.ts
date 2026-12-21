@@ -11,7 +11,7 @@ export const GRADES: Grade[] = [
 export const G = (id: string) => GRADES.find((g) => g.id === id)!;
 export type Pt = number[];
 // fr·bk: 구역의 앞(무대 쪽)·뒤 가장자리. 좌석은 이 둘 사이에 놓인다
-export type Zone = { id: string; name: string; grade: Grade; rows: number; cols: number; tier: string; fr: Pt[]; bk: Pt[]; x: number; y: number };
+export type Zone = { rr?: number; id: string; name: string; grade: Grade; rows: number; cols: number; tier: string; fr: Pt[]; bk: Pt[]; x: number; y: number };
 export type VenueMap = { slug: string; name: string; box: number[]; floor: string; stage: string; dead: string[]; zones: (Omit<Zone, 'grade'> & { grade: string; gn?: string; gp?: number; gi?: number })[] };
 // 연습 아레나: 무대를 위에 두고 플로어 4구역, 그 둘레로 1층·2층이 말굽 모양으로 감싼다
 export const BASE_MAP: VenueMap = (() => {

@@ -3,7 +3,7 @@
 // 플로어는 모형에 구역이 없어서 무대 앞을 가로 2칸으로 나눠 A, B, C… 구역을 만든다.
 import type { SeatMap, SeatSection, Vec, Grade } from './seatGeom';
 import {
-  normalizeSeatMap, sectionDepth, sectionPolygon, sectionWidth, stageFrame, floorRun, floorContains, bandsOf,
+  normalizeSeatMap, rowsOf, sectionDepth, sectionPolygon, sectionWidth, stageFrame, floorRun, floorContains, bandsOf,
   STAGE_W, STAGE_D, CENTER_R,
 } from './seatGeom';
 
@@ -11,7 +11,8 @@ type Raw = { venue: string; aliases?: string[] };
 const files = import.meta.glob<Raw>('../data/seatmaps/*.json', { eager: true, import: 'default' });
 
 // fr·bk: 구역의 앞(무대 쪽)·뒤 가장자리 꺾은선. 좌석은 이 둘 사이에 놓는다. gn·gp·gi: 그 공연의 등급 이름·가격·가격 순위(0 = 가장 비쌈)
-export interface PracticeZone { id: string; name: string; tier: string; grade: 'VIP' | 'R' | 'S'; rows: number; cols: number; fr: Vec[]; bk: Vec[]; x: number; y: number; gn?: string; gp?: number; gi?: number }
+// rr: 실제 열 수(3D 모형). 연습 좌석 열을 3D 시야 주소 #row=로 옮길 때 쓴다
+export interface PracticeZone { rr?: number; id: string; name: string; tier: string; grade: 'VIP' | 'R' | 'S'; rows: number; cols: number; fr: Vec[]; bk: Vec[]; x: number; y: number; gn?: string; gp?: number; gi?: number }
 export interface PracticeVenue { slug: string; name: string; box: [number, number, number, number]; fs: number; floor: string; stage: string; dead: string[]; zones: PracticeZone[] }
 
 const f = (n: number) => String(Math.round(n * 10) / 10);
@@ -96,7 +97,7 @@ function build(slug: string, raw: Raw, o: Opts = {}, K = 1): PracticeVenue | nul
     const z: PracticeZone = {
       id: `S${s.no}`, name: /(석|구역)$/.test(label) ? label : `${label}구역`, tier: `${s.floor}층`,
       grade: ti === 0 ? (hasFloor ? 'R' : 'VIP') : ti === 1 && !hasFloor ? 'R' : 'S',
-      ...grid(sectionWidth(s), sectionDepth(s)),
+      ...grid(sectionWidth(s), sectionDepth(s)), rr: rowsOf(map, s0),
       fr: sp2(s.front), bk: sp2(s.back), x: +f(mid[0]), y: +f(mid[1]),
     };
     zones.push(z);

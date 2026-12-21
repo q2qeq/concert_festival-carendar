@@ -11,6 +11,9 @@ import MascotArt from '../components/MascotArt.astro';
 import { upcomingTicketOpens, upcomingOpenStages, events, kstToday, allTicketLinks } from '../lib/events';
 import { vendorOfUrl, VENDORS } from '../lib/vendors';
 import { PRACTICE_VENUES, practiceSlugOf, practiceEventVenue } from '../lib/practiceVenue';
+import seatViews from '../data/seatviews.json';
+// 공연별 시야 그림(npm run seatviews -- --promo, 노을이 추천 공연): 결과 화면의 '잡은 자리 시야'에 가장 가까운 한 장을 붙인다
+const evShots = seatViews as unknown as Record<string, { shots: { no: number | string; row: number | string; file: string; where: string }[] }>;
 
 // 연습할 공연장: 3D 시야 모형이 있는 지정석 공연장만. 배치도는 고를 때 /practice-venues/<이름>.json 에서 불러온다
 const venueOpts = PRACTICE_VENUES.map((v) => ({ slug: v.slug, name: v.name }));
@@ -58,6 +61,8 @@ const targets = events
       hot: !!e.promo || e.demand === 'high' || e.ticketingDifficulty === 'hard',
       rank: e.promo?.rank ?? 99,
       soldout: e.saleState === 'soldout',
+      fl: e.stageLayout?.floor ?? '',
+      shots: (evShots[`events/${e.id}`]?.shots ?? []).filter((x) => typeof x.no === 'number').map((x) => ({ no: x.no as number, src: `/seatviews/events/${e.id}/${x.file}`, where: x.where })),
     };
   })
   // 오픈 전 공연을 오픈 가까운 순으로 먼저, 그다음 예매 중 공연을 공연일 순으로
@@ -197,6 +202,16 @@ const jsonLd = [
     <p id="g-rank" class="rank" hidden></p>
     <p id="g-ch-rank" class="rank" hidden></p>
     <p id="g-history" class="history" hidden></p>
+    <!-- 잡은 자리(못 잡았으면 노린 구역)의 3D 시야로: 공연 페이지 3D 칸이 그 자리로 열린다(2026-12-21) -->
+    <a id="g-view" class="gview" hidden>
+      <img id="g-view-img" alt="" width="240" height="160" hidden />
+      <span class="gview-body">
+        <span class="gview-k" id="g-view-k"></span>
+        <b class="gview-where" id="g-view-where"></b>
+        <span class="gview-shot" id="g-view-shot" hidden></span>
+        <span class="gview-go">시야 보기</span>
+      </span>
+    </a>
     <!-- 연습한 공연으로 바로: 오픈 전이면 알림·시계, 예매 중이면 예매 버튼. 공연마다 그려 두고 고른 것만 보인다(알림 버튼이 정적이어야 해서). -->
     {targets.map((t) => (
       <div class="go" data-go={t.id} data-track-from="practice" data-track-event={t.id} hidden>
@@ -410,6 +425,16 @@ const jsonLd = [
   .ch-sub span { color: var(--eye); font-variant-numeric: tabular-nums; }
   .ch-stat { margin-top: 0.45rem !important; color: var(--fg-2); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
   .ch-stat b { color: var(--fg); }
+  .gview { display: flex; gap: 0.8rem; align-items: center; margin: 1rem 0; padding: 0.6rem; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--fg); text-decoration: none; }
+  .gview[hidden] { display: none; }
+  .gview img { width: 9.5rem; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; flex: none; }
+  .gview img[hidden] { display: none; }
+  .gview-body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .gview-k { font-size: 0.8rem; color: var(--fg-3); }
+  .gview-where { font-size: 1.05rem; }
+  .gview-shot { font-size: 0.78rem; color: var(--muted); }
+  .gview-go { align-self: flex-start; margin-top: 0.35rem; background: var(--btn); color: var(--ink); font-weight: 700; font-size: 0.9rem; border-radius: 6px; padding: 0.45rem 0.85rem; }
+  .gview:hover .gview-go { background: var(--btn-hi); }
   .history { color: var(--muted) !important; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   .arcade-best { margin-top: 1.1rem; color: var(--muted); font-size: 0.85rem; }
   .arcade-best b { color: var(--fg); font-variant-numeric: tabular-nums; }
@@ -925,6 +950,8 @@ const jsonLd = [
     secureMs: [] as number[],   // 좌석 화면(또는 취소표가 풀린 순간)부터 좌석을 잡을 때까지
     secureGrade: [] as string[],
     secureName: [] as string[],
+    gotSeat: null as Seat | null,  // 처음 잡은 좌석(결과 화면 '잡은 자리 시야')
+    wantZone: null as Zone | null, // 마지막으로 연 구역(못 잡았을 때 '노린 자리')
     seatFail: 0,
     seatTotal: 0,
     fromOpenMs: 0,              // 전체 도전: 오픈부터 좌석을 잡을 때까지
@@ -939,7 +966,7 @@ const jsonLd = [
   // ── 공연 (2026-12-18) ──
   // 고르는 칸은 없다(2026-12-18 사용자 결정: 번거롭다). 공연 페이지에서 #event=로 오면 그 공연,
   // 아니면 이번 주 노을이 추천 1순위(예매 클릭이 가장 많이 나는 공연) → 7일 안에 열리는 공연 → 목록 첫 공연.
-  type Target = { id: string; name: string; venue: string; vslug: string; vbase: string; date: string; days: string[]; time: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean };
+  type Target = { id: string; name: string; venue: string; vslug: string; vbase: string; date: string; days: string[]; time: string; poster: string; openAt: string; url: string; vendor: string; vendorName: string; hot: boolean; rank: number; soldout: boolean; fl: string; shots: { no: number; src: string; where: string }[] };
   const targets: Target[] = (() => { try { return JSON.parse($('target-data').textContent || '[]'); } catch { return []; } })();
   let target: Target | null = null;
   const isOpened = (t: Target) => !t.openAt || Date.parse(t.openAt) <= Date.now();
@@ -993,6 +1020,53 @@ const jsonLd = [
     renderChallenge();
   }
   const showGo = () => { if (target) document.querySelector<HTMLElement>(`[data-go="${CSS.escape(target.id)}"]`)?.removeAttribute('hidden'); };
+  // 결과 화면 '잡은 자리 시야': 잡은 좌석(못 잡았으면 노린 구역)을 공연 페이지 3D 시야 주소로 옮긴다.
+  // 연습 배치도가 그 공연의 것일 때만(시작 화면에서 다른 공연장으로 바꿨으면 숨김). 노을이 추천 공연은 미리 만든 시야 그림 중 가장 가까운 한 장을 붙인다.
+  function showSeatView() {
+    const box = $('g-view') as HTMLAnchorElement;
+    box.hidden = true;
+    const t = target;
+    const z = stats.gotSeat?.zone ?? stats.wantZone ?? (aimId ? ZONES.find((x) => x.id === aimId) ?? null : null);
+    if (!t || !z || !t.vslug || venueMap.slug !== t.vslug) return;
+    const got = !!stats.gotSeat;
+    let hash = '';
+    // 층 이름은 연습 배치도(모형 층 번호)와 예매처 이름이 다를 수 있어 구역 이름만 쓴다. 공연 페이지 캡션에 정확한 층이 나온다
+    let where = z.id.startsWith('F') ? `${z.tier} ${z.name}` : z.name;
+    if (z.id.startsWith('S')) {
+      const no = Number(z.id.slice(1));
+      if (got && z.rr) {
+        const row = Math.min(z.rr, Math.max(1, Math.round(((stats.gotSeat!.r + 0.5) / z.rows) * z.rr)));
+        hash = `seat=${no}&row=${row}`;
+        where += ` ${row}열`;
+      } else hash = `seat=${no}`;
+    } else if (z.id.startsWith('F')) {
+      // 플로어: 연습 배치도는 무대 앞부터 두 칸씩 A·B, C·D… 깊이를 앞·가운데·뒤로
+      const floors = ZONES.filter((x) => x.id.startsWith('F'));
+      const i = Math.floor(floors.indexOf(z) / 2), n = Math.ceil(floors.length / 2);
+      hash = `seat=${t.fl === 'seated' ? 'floor-seat' : 'floor'}&row=${i === 0 ? 'front' : i >= n - 1 ? 'back' : 'mid'}`;
+    }
+    box.href = `/events/${t.id}/${hash ? `#${hash}` : '#seatview'}`;
+    $('g-view-k').textContent = got ? '잡은 자리' : '노린 자리';
+    $('g-view-where').textContent = where;
+    // 그림: 같은 구역 그림이 있으면 그것, 없으면 연습 배치도에서 가장 가까운 구역의 그림. 그림 아래 실제 자리 이름을 적는다
+    const img = $('g-view-img') as HTMLImageElement;
+    const shots = t.shots ?? [];
+    const near = shots
+      .map((s) => ({ s, zz: ZONES.find((x) => x.id === `S${s.no}`) }))
+      .filter((o) => o.zz && o.zz.tier === z.tier) // 같은 층 그림만(플로어에 2층 그림을 붙이지 않게)
+      .sort((a, b) => Math.hypot(a.zz!.x - z.x, a.zz!.y - z.y) - Math.hypot(b.zz!.x - z.x, b.zz!.y - z.y))[0];
+    img.hidden = !near;
+    if (near) { img.src = near.s.src; img.alt = `${near.s.where} 시야`; }
+    // 그림의 실제 자리를 적는다(미리 만든 대표 자리 그림이라 잡은 자리와 열·구역이 다를 수 있다)
+    const shotEl = $('g-view-shot');
+    shotEl.hidden = !near;
+    if (near) shotEl.textContent = `그림 ${near.s.where}`;
+    box.hidden = false;
+    box.onclick = () => {
+      if (navigator.webdriver) return;
+      try { navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ kind: 'practice:view', event: t.id, host: `${got ? 'got' : 'want'}.${z.id.toLowerCase()}` })], { type: 'text/plain' })); } catch { /* 무시 */ }
+    };
+  }
   // 공연별로 몇 판 했는지 센다(연습 → 예매 클릭 전환을 보려는 것). 예매 클릭 자체는 outboundTrack이 practice:ticket으로 센다.
   function countPlay(m: string) {
     if (navigator.webdriver) return; // 자동 실행(화면 점검)은 세지 않는다
@@ -1537,6 +1611,7 @@ const jsonLd = [
   }
   function drawFree(z: Zone) {
     curZone = z;
+    stats.wantZone = z;
     const t = simNow();
     snapshot = new Set(seatsAll.filter((s) => isFree(s, t)));
     $('seat-where').textContent = '전체 배치도';
@@ -1614,6 +1689,7 @@ const jsonLd = [
   function drawZone(z: Zone) {
     if (flow().freeMap) { drawFree(z); return; }
     curZone = z;
+    stats.wantZone = z;
     const t = simNow();
     snapshot = new Set(seatsAll.filter((s) => s.zone === z && isFree(s, t)));
     $('seat-where').textContent = flow().zoneWhere ? flow().zoneWhere.replace('{z}', `${z.tier} ${z.name}`) : `${z.tier} ${z.name} · ${z.grade.name}`;
@@ -1846,7 +1922,7 @@ const jsonLd = [
     if (got) {
       const ms = Math.round(got.at - t0);
       stats.secureMs.push(ms);
-      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
+      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name); stats.gotSeat ??= got.seat;
       stats.fromOpenMs = Math.round(got.at - openPerf);
       logSecure('좌석', ms, got.seat, takenBefore);
       // 연습은 좌석을 잡는 데까지다(가격·수령·결제는 경쟁이 없어 뺐다, 2026-12-19)
@@ -1893,7 +1969,7 @@ const jsonLd = [
       if (got) {
         const ms = Math.round(got.at - t0);
         stats.secureMs.push(ms);
-        stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
+        stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name); stats.gotSeat ??= got.seat;
         logSecure(`${i + 1}라운드`, ms, got.seat, takenBefore);
         addScore(Math.round(got.seat.zone.grade.pts / 10 + 400 * clamp01(1 - ms / 15000)));
       } else {
@@ -1931,7 +2007,7 @@ const jsonLd = [
       const rel = releases.find((r) => r.seat === got.seat)!;
       const ms = Math.round(got.at - simT0 - rel.at);
       stats.secureMs.push(ms);
-      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name);
+      stats.secureGrade.push(got.seat.zone.grade.id); stats.secureName.push(got.seat.zone.grade.name); stats.gotSeat ??= got.seat;
       logSecure('취소표', ms, got.seat, takenBefore);
       addScore(Math.max(100, Math.round(1000 * (1 - ms / 6000))));
       await sleep(500);
@@ -2095,7 +2171,7 @@ const jsonLd = [
     score = 0;
     stats.btnMs = []; stats.btnMissed = 0; stats.btnEarly = 0; stats.btnDouble = 0;
     stats.queuePos = 0; stats.capMs = []; stats.capWrong = 0; stats.taken = 0;
-    stats.secureMs = []; stats.secureGrade = []; stats.secureName = []; stats.seatFail = 0; stats.seatTotal = 0;
+    stats.secureMs = []; stats.secureGrade = []; stats.secureName = []; stats.gotSeat = null; stats.wantZone = null; stats.seatFail = 0; stats.seatTotal = 0;
     stats.fromOpenMs = 0; stats.checkoutMs = 0; stats.checkoutSlip = 0;
     scoreEl.textContent = '0';
     result.hidden = true;
@@ -2148,6 +2224,7 @@ const jsonLd = [
     siteEl.hidden = true;
     result.hidden = false;
     showGo();
+    showSeatView();
     countPlay(m);
     stageEl.textContent = '끝';
     msg.textContent = '';
