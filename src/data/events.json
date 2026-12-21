@@ -18888,7 +18888,7 @@
     "endDate": "2027-02-20",
     "description": "일본 삿포로에서 결성한 3인조 록밴드 셰본(Chevon)이 직접 기획하는 공연 시리즈 'Yoshinani'의 외전 'Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul'이에요. 2027년 2월 20일(토) 오후 6시 예스24 라이브홀에서 열리고, 쏜애플(THORNAPPLE)이 게스트로 나와요. 티켓은 12월 22일(화) 오후 6시 예스24 티켓 단독으로 열리고 1층 스탠딩과 2층 지정석 모두 99,000원이에요.",
     "schedule": "2/20(토) 오후 6시",
-    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18943(12/7 등록). 상품 페이지 아직 없음(공지에 상세보기 버튼 없음) - 12/22 오픈 뒤 상품 링크 채울 것. 관람 연령·러닝타임은 공지에 없음.",
+    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18943(12/7 등록). 상품 페이지 Perf/61610(12/21 확인, 상세 그림에 2027.02.20 SAT · YES24 LIVE HALL). 판매 상태는 12/22 오픈 뒤 확인할 것. 관람 연령·러닝타임은 공지에 없음.",
     "funFacts": [
       "2021년 6월 9일 삿포로에서 결성했고 2022년부터 라이브를 시작했어요. 보컬 谷絹茉優, 기타 Ktjm, 베이스 オオノタツヤ 세 사람이에요.",
       "밴드 이름 Chevon은 다 자란 염소의 고기라는 뜻이에요. 마스코트도 염소 머리를 한 '셰본군'이에요.",
@@ -18898,6 +18898,12 @@
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-22 오후 6시 - 예스24 티켓 단독판매",
     "ticketOpenAt": "2026-12-22T18:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "예스24 티켓",
+        "url": "https://ticket.yes24.com/Perf/61610"
+      }
+    ],
     "prices": [
       {
         "label": "1층 스탠딩",
@@ -18935,6 +18941,37 @@
         "url": "https://chevon.biz/live/2027/yoshinani2027.html"
       }
     },
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "예스24 티켓 상품 상세",
+        "url": "https://ticket.yes24.com/Perf/61610"
+      },
+      "checkedAt": "2026-12-21",
+      "grades": [
+        {
+          "name": "1층 스탠딩",
+          "price": "1층 스탠딩",
+          "floor": true,
+          "bands": []
+        },
+        {
+          "name": "2층 지정석",
+          "price": "2층 지정석",
+          "bands": [
+            {
+              "sections": [
+                "X",
+                "Y",
+                "Z"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "sources": [
       {
         "label": "Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul 티켓 오픈 안내 - 예스24 티켓 (2026-12-07)",
@@ -18971,8 +19008,8 @@
       "checkedAt": "2026-12-09"
     },
     "seoTitle": "Chevon이 쏜애플을 부른 Yoshinani 외전, 2/20 예스24 라이브홀",
-    "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani의 서울 편이에요. 게스트는 쏜애플, 스탠딩·지정석 모두 99,000원이고 12월 22일 오후 6시 예스24에서 열려요.",
-    "seoWrittenAt": "2026-12-09",
+    "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani의 서울 편, 게스트는 쏜애플이에요. 무대 앞 1층 스탠딩과 2층 X·Y·Z 구역에서 본무대까지 거리를 3D로 견줘요. 12월 22일 오후 6시 예스24 오픈, 99,000원.",
+    "seoWrittenAt": "2026-12-21",
     "posterUrl": "/posters/chevon-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261207/20261207-8122db72-7e87-4cce-8c67-e3f634c6cd87.jpg",
     "tieUpCheckedAt": "2026-12-16"
