@@ -11283,7 +11283,7 @@
     "seoTitle": "박진영 크리스마스 콘서트 WET 올림픽홀 12/24~26 사흘",
     "seoDescription": "7월 싱글과 같은 이름의 박진영 크리스마스 콘서트 WET, 12월 24~26일 올림픽홀. 플로어 가·나·다 지정석과 1층 SR석, 2층 R·S석에서 본 무대를 구역별 3D 시야로 담았어요.",
     "seoWrittenAt": "2026-12-17",
-    "merchCheckedAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-21",
     "stageLayout": {
       "stage": "main",
       "thrust": false,
@@ -11408,7 +11408,7 @@
     "aliases": [
       "크리스마스이브 콘서트"
     ],
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-21",
     "tieUpCheckedAt": "2026-12-16",
     "stageLayout": {
       "stage": "main",
@@ -11799,7 +11799,7 @@
     "seoTitle": "인천에서 보는 론 브랜튼 재즈 크리스마스 12월 26일 아트센터인천",
     "seoDescription": "론 브랜튼 재즈 크리스마스 인천 공연은 12월 26일 오후 5시 아트센터인천 콘서트홀이에요. A석 4만 9천 원부터, 1~3층 블록별 무대 거리는 3D 시야로 볼 수 있어요.",
     "seoWrittenAt": "2026-12-17",
-    "merchCheckedAt": "2026-12-14",
+    "merchCheckedAt": "2026-12-21",
     "stageLayout": {
       "stage": "main",
       "thrust": false,
@@ -11843,6 +11843,10 @@
       {
         "label": "COUNTDOWN FANTASY 2026-2027 맵 - 민트페이퍼 공지(2026.12.08)",
         "url": "https://www.mintpaper.co.kr/posts/4889"
+      },
+      {
+        "label": "COUNTDOWN FANTASY 아티스트 부스 타임테이블 - 공식 인스타그램(2026.12.19)",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhKiDCJEl6T/"
       }
     ],
     "shuttleBus": [
@@ -11880,8 +11884,13 @@
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-21",
     "updates": [
+      {
+        "date": "2026-12-19",
+        "text": "아티스트 부스 운영 팀 공개: 극동아시아타이거즈 · 실리카겔 · 캔트비블루 · FNC · FuturePeerClub · Tokai · LUCY · MPMG MUSIC · IDIOTAPE · 지소쿠리클럽",
+        "sourceUrl": "https://www.instagram.com/countdownfantasy/p/DhKiDCJEl6T/"
+      },
       {
         "date": "2026-12-14",
         "text": "공식 MD '민트샵'은 7B홀 콘텐츠존 · 콘텐츠존 13:20~익일 05:00 · 상품·부스별 시간은 추후 안내",
@@ -12172,7 +12181,7 @@
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
     },
-    "merchCheckedAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-21",
     "updates": [
       {
         "date": "2026-12-17",
@@ -12655,7 +12664,7 @@
       }
     ],
     "mdUrl": "https://fujiikaze.com/store/",
-    "merchCheckedAt": "2026-12-17",
+    "merchCheckedAt": "2026-12-21",
     "posterUrl": "/posters/fujii-kaze-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/06/20260611144538e817c8c4-b53a-4438-9227-1ab4dcb4ba0a.jpg",
     "shuttleBus": [
@@ -13384,7 +13393,8 @@
         "url": "https://nol.yanolja.com/ticket/products/26017236"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "merchCheckedAt": "2026-12-21"
   },
   {
     "id": "kenshi-yonezu-ghost-incheon-2027-01",
@@ -14479,7 +14489,8 @@
         }
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
-    }
+    },
+    "merchCheckedAt": "2026-12-21"
   },
   {
     "id": "humpback-seoul-2027-01",
@@ -14756,7 +14767,8 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "merchCheckedAt": "2026-12-21"
   },
   {
     "id": "kimchikura-anisama-seoul-2027-01",
@@ -14884,7 +14896,7 @@
         "url": "https://www.instagram.com/maroon5/"
       }
     ],
-    "merchCheckedAt": "2026-09-02",
+    "merchCheckedAt": "2026-12-21",
     "officialUrl": "https://www.maroon5.com/",
     "description": "2024년 공연 이후 3년 만에 다시 찾는 마룬5의 내한 콘서트. 2025년 발매한 정규 8집 'Love Is Like'를 기념하는 아시아 투어의 일환이에요.",
     "funFacts": [
