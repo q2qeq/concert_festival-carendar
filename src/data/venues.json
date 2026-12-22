@@ -1201,7 +1201,10 @@
     "parkingNotes": [
       "주차장 안 도난 등 사고는 센터가 책임지지 않음"
     ],
-    "parkingCheckedAt": "2026-11-07"
+    "parkingCheckedAt": "2026-11-07",
+    "imageUrl": "/venues/a47f5933b0.webp",
+    "imageCredit": "한국관광공사, 공공누리 제1유형",
+    "imageSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/searchAll"
   },
   "한국소리문화의전당": {
     "address": "전북 전주시 덕진구 소리로 31 (덕진동1가)",
@@ -2564,7 +2567,10 @@
         "url": "https://www.kopis.or.kr/"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "imageUrl": "/venues/7bb0f24872.webp",
+    "imageCredit": "한국관광공사, 공공누리 제1유형",
+    "imageSourceUrl": "https://conlab.visitkorea.or.kr/TAP/#/searchAll"
   },
   "명화라이브홀": {
     "address": "서울 영등포구 버드나루로 30",
