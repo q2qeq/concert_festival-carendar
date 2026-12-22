@@ -21,7 +21,7 @@
 | 이름(검색에 걸리는 칸) | `직관냥 | 내한·콘서트·페스티벌` |
 | 계정 종류 | 크리에이터 계정. 비즈니스 계정은 릴스에 쓸 수 있는 음악이 크게 줄어드는 걸로 알려져 있으니 전환 화면에서 확인 |
 | 카테고리 | 화면에 나오는 것 중 '웹사이트' 또는 '미디어' 쪽 |
-| 프로필 사진 | `launch-2026-12/profile.png` (티켓 든 노을이, `make-avatar.mjs`. 대안 `profile-alt-clock.png`·`profile-alt-duo.png`) |
+| 프로필 사진 | `launch-2026-12/profile.png` (새벽이 위에 턱 괸 노을이. `node make-avatar.mjs peek cream <출력> --split=430 --ax=500 --ay=740 --bx=560 --by=350`. 대안 `profile-alt-ticket.png`·`profile-alt-clock.png`·`profile-alt-duo.png`) |
 | 링크 | `https://jikgwannyang.com/?utm_source=instagram&utm_medium=bio` |
 | 연락처 | 홍보 협업 문의용 메일(공식 협업만 받는다) |
 
