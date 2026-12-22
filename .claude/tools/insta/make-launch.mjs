@@ -82,36 +82,7 @@ for (const [f, form, who] of HL) {
     <div style="width:760px;height:760px;border-radius:50%;background:#221f1c;display:flex;align-items:center;justify-content:center;overflow:hidden">${formSvg(form, who, 600)}</div></div>`);
 }
 
-// 고정 게시물: 직관냥 소개(5장)
-add('intro-01.png', 1080, 1350, `<div class="s"><div class="chip">처음 오셨다면</div>
-  <h1>새벽이랑<br><em>노을이</em>예요</h1>
-  <p class="sub">내한 공연 티켓팅, 같이 시계 봐 줄게요</p>
-  <div style="position:absolute;left:0;right:0;bottom:120px;display:flex;justify-content:center;gap:10px">${formSvg('phone', 'godeung', 420)}${formSvg('lightstick', 'cheese', 420)}</div>${foot(1, 5)}</div>`);
-add('intro-02.png', 1080, 1350, `<div class="s"><div class="chip">노을이 <b>치즈</b></div>
-  <h2>티켓 열린다는 소식에<br><em>제일 먼저</em> 뛰어가요</h2>
-  <div style="display:flex;gap:40px;align-items:flex-end;margin-top:40px">
-    <div style="flex:none">${formSvg('lightstick', 'cheese', 440)}</div>
-    <div style="font-size:38px;line-height:1.6;color:var(--fg-2);padding-bottom:60px">
-      <div>좋아하는 것 <b style="color:var(--fg)">J-POP 내한</b></div><div>잘하는 것 <b style="color:var(--fg)">알림 켜기</b></div><div>입버릇 <b style="color:var(--cheese)">"열린대!"</b></div></div>
-  </div>${foot(2, 5)}</div>`);
-add('intro-03.png', 1080, 1350, `<div class="s"><div class="chip">새벽이 <b>고등어</b></div>
-  <h2>오픈 시각, 가격,<br><em>매수 제한</em>부터 봐요</h2>
-  <div style="display:flex;gap:40px;align-items:flex-end;margin-top:40px">
-    <div style="flex:none">${formSvg('clock', 'godeung', 440)}</div>
-    <div style="font-size:38px;line-height:1.6;color:var(--fg-2);padding-bottom:60px">
-      <div>좋아하는 것 <b style="color:var(--fg)">공식 공지</b></div><div>잘하는 것 <b style="color:var(--fg)">확인 날짜 적기</b></div><div>입버릇 <b style="color:var(--cheese)">"그건 아직 몰라."</b></div></div>
-  </div>${foot(3, 5)}</div>`);
-const series = [['calendar', 'godeung', '이번 주 열리는 티켓', '월요일'], ['clock', 'cheese', '내일 열려요', '오픈 전날'], ['setlist', 'godeung', '어젯밤 셋리스트', '공연 다음 날'], ['headphones', 'cheese', '처음이면 이 한 곡', '주 1회']];
-add('intro-04.png', 1080, 1350, `<div class="s"><div class="chip">여기서 올리는 것</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px">${series.map(([f, w, name, when]) => `<div class="card" style="padding:26px 24px 30px;text-align:center">
-    <div style="display:flex;justify-content:center">${formSvg(f, w, 250)}</div><div style="font-size:38px;font-weight:900;letter-spacing:-0.04em;margin-top:6px">${name}</div><div style="font-size:30px;color:var(--cheese);margin-top:6px;font-weight:700">${when}</div></div>`).join('')}</div>${foot(4, 5)}</div>`);
-add('intro-05.png', 1080, 1350, `<div class="s"><div class="chip">사이트에는</div>
-  <h2>알림, 연습, 셔틀은<br>프로필 링크에서</h2>
-  <div class="talks">
-    ${talk('노을이', '공연마다 알림 켜 두면 하루 전·30분 전·10분 전에 와.')}
-    ${talk('새벽이', '셔틀이랑 막차 시간도 공연 페이지에 있어.', true)}
-  </div>
-  <div class="cta">jikgwannyang.com</div>${foot(5, 5)}</div>`);
+// 고정 게시물 '직관냥 소개'(intro-01~05)는 make-intro.mjs가 만든다(기능 소개: 공연 정보·3D 시야·티켓팅 연습).
 
 // 홀로라이브 '내일 열려요' 안쪽 장(표지는 concept-2026-12/extra-01)
 add('holo-02.png', 1080, 1350, `<div class="s"><div class="chip">내일 열려요 <b>홀로라이브</b></div>
