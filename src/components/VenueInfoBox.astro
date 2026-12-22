@@ -1,12 +1,14 @@
 ---
-import { getVenueInfo, venueSlug, mapLinks } from '../lib/venues';
+import { getVenueInfo, venueSlug, mapLinks, stayLink } from '../lib/venues';
 import RouteFinder from './RouteFinder.astro';
 import InfoRows from './InfoRows.astro';
 import SightlineSearch from './SightlineSearch.astro';
 // sightline=false: 공연 페이지에 3D 시야 칸이 있을 때는 후기 검색을 그 칸 아래로 옮기므로 여기선 뺀다
-interface Props { venue: string; sightline?: boolean }
-const { venue, sightline = true } = Astro.props;
+// stay: 숙소 링크에 넣을 공연 날짜. 지난 공연은 넘기지 않는다(링크를 숨김).
+interface Props { venue: string; sightline?: boolean; stay?: { from: string; to?: string } }
+const { venue, sightline = true, stay } = Astro.props;
 const info = getVenueInfo(venue);
+const stayTo = stay ? stayLink(venue, stay.from, stay.to) : undefined;
 ---
 <section class="venue-box">
   <h2>공연장 정보 · {venue}</h2>
@@ -18,6 +20,12 @@ const info = getVenueInfo(venue);
     <span>공연 끝나고 집에 갈 수 있을까요?</span>
     <a href={info ? `/return-trip/#venue=${encodeURIComponent(venue)}` : '/return-trip/'}>막차 계산 →</a>
   </p>
+  {stayTo && (
+    <p class="aside-line" data-track-kind="stay" data-track-event={stayTo.track}>
+      <span>{stayTo.label}</span>
+      <a href={stayTo.url} target="_blank" rel="noopener noreferrer">여기어때에서 보기 →</a>
+    </p>
+  )}
 
   {sightline && (
     <div class="venue-block venue-sightline" id="sightline">
@@ -98,6 +106,7 @@ const info = getVenueInfo(venue);
   .venue-box h2 { font-size: 1.05rem; margin: 0 0 0.5rem; color: var(--fg-2); }
   .venue-address { margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem; }
   .venue-sightline { scroll-margin-top: 7rem; }
+  .aside-line + .aside-line { margin-top: -0.6rem; }
   .aside-line { margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; font-size: 0.92rem; color: var(--fg-2); }
   .aside-line a { color: var(--cheese); font-weight: 700; text-decoration: none; white-space: nowrap; }
   .aside-line a:hover { text-decoration: underline; }

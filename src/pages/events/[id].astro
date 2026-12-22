@@ -685,7 +685,7 @@ const breadcrumbLd = {
     )}
 
     <div class="info-block" id="venue">
-      <VenueInfoBox venue={event.venue} sightline={!seatmap} />
+      <VenueInfoBox venue={event.venue} sightline={!seatmap} stay={status === 'scheduled' && !isPast ? { from: event.startDate, to: event.endDate } : undefined} />
     </div>
 
     <p class="disclaimer">

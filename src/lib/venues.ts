@@ -31,6 +31,8 @@ export interface VenueInfo {
   smokingArea?: string;
   nearbyFood?: VenueFood[];
   tip?: string;
+  // 숙소 검색에 넣을 지역 이름(2026-12-22). 귀가가 어려운 공연장에만 적는다. 있으면 공연장 칸에 숙소 링크가 나온다.
+  stayArea?: string;
   // 수용 인원 - 공식 시설 안내 등 출처가 확인된 곳만 채운다(블로그·커뮤니티 수치는 쓰지 않는다).
   // 무대 구성에 따라 실제 판매 좌석은 달라지므로 capacityNote로 단서를 함께 적는다.
   // 주차 요금을 계산기에서 자동 계산할 수 있는 곳만 채운다(공식 안내의 단위 요금이 확인된 경우).
@@ -273,6 +275,28 @@ export function mapLinks(query: string): { naver: string; google: string } {
     naver: `https://map.naver.com/p/search/${q}`,
     google: `https://www.google.com/maps/search/?api=1&query=${q}`,
   };
+}
+
+// 근처 숙소 검색 링크(2026-12-22, 숙소 수요를 재려고 넣음. 제휴 링크가 아니다. 클릭 집계 종류 `stay`).
+// 여기어때 검색 주소: 지역 이름과 날짜만으로 열린다(2026-12-22 확인). 공연 날짜를 주면 그날 체크인, 마지막 날 다음날 체크아웃.
+export function stayLink(venueName: string, from?: string, to?: string): { area: string; url: string; label: string; track: string } | undefined {
+  const area = getVenueInfo(venueName)?.stayArea;
+  if (!area) return undefined;
+  const q = new URLSearchParams({ keyword: area });
+  let label = `${area} 숙소`;
+  const day = 86400000;
+  const start = from ? Date.parse(`${from}T00:00:00Z`) : NaN;
+  const out = Date.parse(`${to ?? from}T00:00:00Z`) + day;
+  // 여러 날에 걸친 회차(3박 초과)는 어느 날 가는지 모르니 날짜를 비운다
+  if (from && out - start <= 3 * day) {
+    q.set('checkIn', from);
+    q.set('checkOut', new Date(out).toISOString().slice(0, 10));
+    const d = new Date(start);
+    label += ` · ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${Math.round((out - start) / day)}박`;
+  }
+  q.set('personal', '2');
+  const slug = venueSlug(venueName);
+  return { area, url: `https://www.yeogi.com/domestic-accommodations?${q}`, label, track: /^[a-z0-9_-]+$/.test(slug) ? slug : '' };
 }
 
 // Kakao T 셔틀(카카오모빌리티의 행사/콘서트 전용 셔틀버스 예약 서비스) 검색 링크.

@@ -16,7 +16,7 @@ import SightlineSearch from '../../components/SightlineSearch.astro';
 import SeatView3D from '../../components/SeatView3D.astro';
 import { SEATMAPS } from '../../lib/seatmaps';
 import { upcomingEvents, pastEvents } from '../../lib/events';
-import { regionOf, isShuttleLikely } from '../../lib/venues';
+import { regionOf, isShuttleLikely, stayLink } from '../../lib/venues';
 import { postsMentioningVenue, postDateLabel } from '../../lib/posts';
 import { SITE_URL } from '../../../astro.config.mjs';
 
@@ -187,6 +187,9 @@ const pageDescription = !seatmap
 
   <RouteFinder venue={venueName} address={info?.address} />
   <p class="return-link"><a href={`/return-trip/#venue=${encodeURIComponent(venueName)}`}>공연 끝나고 막차 탈 수 있을까? 막차 계산하기 →</a></p>
+  {stayLink(venueName) && (
+    <p class="return-link" data-track-kind="stay" data-track-event={stayLink(venueName)!.track}><a href={stayLink(venueName)!.url} target="_blank" rel="noopener noreferrer">막차가 끊기면? {stayLink(venueName)!.area} 숙소 보기 →</a></p>
+  )}
 
   <section class="venue-sightline-section" id="sightline">
     <h2>{seating ? (byHall ? '홀별 크기와 구역별 시야' : byRoom ? '객석 규모와 시야' : '좌석 배치와 구역별 시야') : '구역별 시야'}</h2>

@@ -38,7 +38,8 @@ function onClick(ev: MouseEvent) {
     return;
   }
   if (!/^https?:$/.test(url.protocol) || url.hostname === location.hostname) return;
-  const eventId = location.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? '';
+  // 공연 페이지 밖(공연장 페이지의 숙소 링크 등)에서는 칸에 적힌 이름을 공연 칸에 넣는다
+  const eventId = location.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] ?? a.closest('[data-track-kind][data-track-event]')?.getAttribute('data-track-event') ?? '';
   const kind = kindOf(a, url);
   send({ kind, event: eventId, host: url.hostname });
   // 3D 시야에서 자리를 골라 본 뒤의 예매 클릭은 따로 한 번 더 센다(3D가 예매로 이어지는지 보려는 것)
