@@ -18886,9 +18886,9 @@
     "city": "서울",
     "startDate": "2027-02-20",
     "endDate": "2027-02-20",
-    "description": "일본 삿포로에서 결성한 3인조 록밴드 셰본(Chevon)이 직접 기획하는 공연 시리즈 'Yoshinani'의 외전 'Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul'이에요. 2027년 2월 20일(토) 오후 6시 예스24 라이브홀에서 열리고, 쏜애플(THORNAPPLE)이 게스트로 나와요. 티켓은 12월 22일(화) 오후 6시 예스24 티켓 단독으로 열리고 1층 스탠딩과 2층 지정석 모두 99,000원이에요.",
-    "schedule": "2/20(토) 오후 6시",
-    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18943(12/7 등록). 상품 페이지 Perf/61610(12/21 확인, 상세 그림에 2027.02.20 SAT · YES24 LIVE HALL). 판매 상태는 12/22 오픈 뒤 확인할 것. 관람 연령·러닝타임은 공지에 없음.",
+    "description": "일본 삿포로에서 결성한 3인조 록밴드 셰본(Chevon)이 직접 기획하는 공연 시리즈 'Yoshinani'의 외전 'Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul'이에요. 2027년 2월 20일(토) 오후 6시 예스24 라이브홀에서 열리고, 쏜애플(THORNAPPLE)이 게스트로 나와요. 티켓은 예스24 티켓 단독으로 12월 22일부터 예매 중이고, 1층 스탠딩과 2층 지정석 모두 99,000원이에요.",
+    "schedule": "2/20(토) 오후 6시, 120분, 초등학생 이상",
+    "note": "주최 ㈜엠피엠지, 주관 더 볼트·민트페이퍼. 예스24 공지 18943(12/7 등록). 상품 페이지 Perf/61610(12/21 확인, 상세 그림에 2027.02.20 SAT · YES24 LIVE HALL). 12/23 상품 페이지에서 예매하기 버튼·초등학생 이상·120분·일괄배송 1/27부터 확인.",
     "funFacts": [
       "2021년 6월 9일 삿포로에서 결성했고 2022년부터 라이브를 시작했어요. 보컬 谷絹茉優, 기타 Ktjm, 베이스 オオノタツヤ 세 사람이에요.",
       "밴드 이름 Chevon은 다 자란 염소의 고기라는 뜻이에요. 마스코트도 염소 머리를 한 '셰본군'이에요.",
@@ -18992,6 +18992,10 @@
       {
         "label": "Chevon - 위키백과(일본어)",
         "url": "https://ja.wikipedia.org/wiki/Chevon"
+      },
+      {
+        "label": "Chevon pre. Yoshinani ~ GAIDEN ~ 2027 in Seoul - 예스24 티켓 예매 페이지 (2026-12-23 확인)",
+        "url": "https://ticket.yes24.com/Perf/61610"
       }
     ],
     "addedAt": "2026-12-09",
@@ -19007,12 +19011,14 @@
       },
       "checkedAt": "2026-12-09"
     },
-    "seoTitle": "Chevon이 쏜애플을 부른 Yoshinani 외전, 2/20 예스24 라이브홀",
-    "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani의 서울 편, 게스트는 쏜애플이에요. 무대 앞 1층 스탠딩과 2층 X·Y·Z 구역에서 본무대까지 거리를 3D로 견줘요. 12월 22일 오후 6시 예스24 오픈, 99,000원.",
-    "seoWrittenAt": "2026-12-21",
+    "seoTitle": "쏜애플이 게스트로 서는 Chevon 내한, 예스24 라이브홀 스탠딩·2층 예매 중",
+    "seoDescription": "셰본이 직접 여는 공연 시리즈 Yoshinani 외전의 서울 편, 2월 20일 오후 6시 예스24 라이브홀이에요. 1층 스탠딩과 2층 X·Y·Z 구역에서 본무대까지 거리를 3D로 견줘 보고 고르세요. 예스24 단독 예매 중, 1인 2매.",
+    "seoWrittenAt": "2026-12-23",
     "posterUrl": "/posters/chevon-seoul-2027-02.webp",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/BoardNotice/202612/20261207/20261207-8122db72-7e87-4cce-8c67-e3f634c6cd87.jpg",
-    "tieUpCheckedAt": "2026-12-16"
+    "tieUpCheckedAt": "2026-12-16",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-23"
   },
   {
     "id": "sultan-of-the-disco-seoul-2026-12",
@@ -21688,5 +21694,87 @@
     "signatureSong": null,
     "tieUpCheckedAt": "2026-12-18",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261217133014b587e972-afdd-4c54-b5ab-2f8e850863be.png"
+  },
+  {
+    "id": "toto-seoul-2027-03",
+    "artist": "TOTO (토토)",
+    "aliases": [
+      "토토",
+      "TOTO 50th Anniversary Tour",
+      "토토 내한",
+      "Steve Lukather",
+      "스티브 루카서",
+      "Joseph Williams",
+      "조셉 윌리엄스",
+      "Africa",
+      "Rosanna"
+    ],
+    "genre": "팝/락",
+    "venue": "경희대학교 평화의전당",
+    "city": "서울",
+    "startDate": "2027-03-27",
+    "endDate": "2027-03-27",
+    "description": "'Africa', 'Rosanna', 'Hold the Line'의 밴드 TOTO(토토)가 결성 50주년 투어 'TOTO 50th Anniversary Tour in Korea'로 2008년 이후 19년 만에 한국에 와요. 2027년 3월 27일(토) 오후 5시 경희대학교 평화의전당에서, 기타리스트 스티브 루카서와 보컬 조셉 윌리엄스를 중심으로 한 7인 편성으로 공연해요. 티켓은 12월 29일(화) 오후 6시 티켓링크 단독으로 열리고 R석 165,000원이에요.",
+    "schedule": "3/27(토) 오후 5시, 90분, 초등학생 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66877(12/22 등록, 단독판매)에서 공연명·2027년 3월 27일(토) 17시·경희대학교 평화의전당·R석 165,000 KRW·90분·초등학생 이상·1인 2매·오픈 12/29 18:00 확인. '19년 만의 한국 무대'(2008년 이후), 7인 편성은 공지 본문 표기. 가격은 공지에 R석 한 줄만 있음 - 상품 페이지가 열리면 다른 등급이 있는지 볼 것. 공지에 예매하기(상품) 버튼 없음. 주최 ㈜엠피엠지, 주관 민트페이퍼·더 볼트. 일본(오사카 3/22, 도쿄 3/23·24)·필리핀(마닐라 3/29, 세부 3/30) 일정 사이 날짜. 한국어 보도는 못 찾음(2026-12-23).",
+    "funFacts": [
+      "TOTO가 한국에서 공연하는 건 2008년 이후 19년 만이에요.",
+      "결성 때부터 함께한 기타리스트 스티브 루카서, 그리고 보컬 조셉 윌리엄스를 중심으로 일곱 명이 무대에 서요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-29 오후 6시 - 티켓링크 단독판매",
+    "ticketOpenAt": "2026-12-29T18:00:00+09:00",
+    "prices": [
+      {
+        "label": "R석",
+        "price": 165000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-23",
+    "pricesSource": {
+      "label": "티켓링크 티켓오픈 안내",
+      "url": "https://www.ticketlink.co.kr/help/notice/66877"
+    },
+    "facts": {
+      "startTime": "오후 5시",
+      "runningTime": "90분",
+      "age": "초등학생 이상",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "1인 2매"
+        }
+      ],
+      "checkedAt": "2026-12-23",
+      "source": {
+        "label": "티켓링크 티켓오픈 안내",
+        "url": "https://www.ticketlink.co.kr/help/notice/66877"
+      }
+    },
+    "sources": [
+      {
+        "label": "TOTO 50th Anniversary Tour in Korea 티켓오픈 안내 - 티켓링크 (2026-12-22)",
+        "url": "https://www.ticketlink.co.kr/help/notice/66877"
+      }
+    ],
+    "addedAt": "2026-12-23",
+    "promoBanner": "TOTO 19년 만의 내한 - 2027.3.27(토) 경희대 평화의전당, 티켓 12/29(화) 18시 티켓링크",
+    "signatureSong": {
+      "title": "Toto - Africa (Official HD Video)",
+      "videoId": "FTQbiNvZqaY",
+      "channel": "TotoVEVO",
+      "kind": "signature",
+      "reason": "티켓 오픈 공지가 TOTO의 명곡으로 가장 먼저 꼽은 곡이에요.",
+      "reasonSource": {
+        "label": "티켓링크 티켓오픈 안내",
+        "url": "https://www.ticketlink.co.kr/help/notice/66877"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    "seoTitle": "TOTO 19년 만의 내한, Africa를 3/27 경희대 평화의전당에서",
+    "seoDescription": "결성 50주년 투어로 스티브 루카서와 조셉 윌리엄스가 이끄는 7인 편성이 2008년 이후 처음 한국 무대에 서요. 3월 27일(토) 오후 5시, R석 165,000원. 12월 29일 오후 6시 티켓링크 단독 오픈이에요.",
+    "seoWrittenAt": "2026-12-23",
+    "posterUrl": "/posters/toto-seoul-2027-03.webp",
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/m.JPG"
   }
 ]
