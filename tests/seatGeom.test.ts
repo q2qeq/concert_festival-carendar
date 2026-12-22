@@ -18,6 +18,7 @@ import {
   sectionPoint,
   sectionPolygon,
   seatEye,
+  SEATED_EYE,
   stageAngleAt,
   useStageSize,
   BEHIND_DEG,
@@ -82,7 +83,7 @@ describe('구역 안 계산', () => {
     for (const s of m.sections) {
       const n = rowsOf(m, s);
       expect(seatEye(s, 1, n)[1]).toBeLessThanOrEqual(seatEye(s, n, n)[1] + 1e-9);
-      expect(seatEye(s, 1, n)[1]).toBeCloseTo(s.h[0] + 1.15, 9);
+      expect(seatEye(s, 1, n)[1]).toBeCloseTo(s.h[0] + SEATED_EYE, 9);
     }
   });
 

@@ -15,7 +15,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { SeatSection, SeatMap, Row, StageDir, Spot, Vec } from './seatGeom';
 import {
   rowsOf, CENTER_R, FENCE, STAGE_W, STAGE_D, STAGE_H, RUNWAY_L, TIP_R, SEAT_W,
-  sectionPoint, sectionHeight, seatEye, stageFrame, useStageSize, floorSpot, floorContains, floorBounds, isBehindAt, sectionWidth,
+  sectionPoint, sectionHeight, seatEye, SEATED_EYE, stageFrame, useStageSize, floorSpot, floorContains, floorBounds, isBehindAt, sectionWidth,
 } from './seatGeom';
 export type { SeatSection, SeatMap, Row, StageDir, Spot, FloorPoint } from './seatGeom';
 export { rowsOf } from './seatGeom';
@@ -38,8 +38,8 @@ export interface SeatViewHandle {
 }
 
 const FLOOR_T = { front: 0, mid: 0.5, back: 1 } as const;
-const SEATED_EYE = 1.15;
-const STANDING_EYE = 1.6;
+// 스탠딩 눈높이: 둘레 관객 키(1.55~1.82m)보다 조금 위. 앞사람 머리 위로 무대가 보이게(2026-12-22, 1.6 → 1.85)
+const STANDING_EYE = 1.85;
 const FOV = 55;
 const ZOOM = 3;
 const BEHIND_DEG = 135; // seatGeom의 BEHIND_DEG와 같다

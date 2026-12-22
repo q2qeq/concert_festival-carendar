@@ -83,10 +83,12 @@ export const sectionWidth = (s: SeatSection, t = 0.5) => {
   return w;
 };
 export const rowsOf = (_map: SeatMap, s: SeatSection) => Math.max(1, Math.round(sectionDepth(s) / ROW_DEPTH));
-// k열(1부터) 가운데 자리의 눈 위치(x, y, z). 앉은 눈높이 1.15m
+// 앉은 눈높이. 앞줄 머리끝(약 1.25m)보다 조금 위: 경사가 얕은 구역·플로어 좌석에서 앞사람 머리가 무대를 가리지 않게(2026-12-22, 1.15 → 1.35)
+export const SEATED_EYE = 1.35;
+// k열(1부터) 가운데 자리의 눈 위치(x, y, z)
 export function seatEye(s: SeatSection, k: number, n: number): [number, number, number] {
   const p = sectionPoint(s, 0.5, (k - 0.55) / n);
-  return [p[0], s.h[0] + ((s.h[1] - s.h[0]) * (k - 1)) / n + 1.15, p[1]];
+  return [p[0], s.h[0] + ((s.h[1] - s.h[0]) * (k - 1)) / n + SEATED_EYE, p[1]];
 }
 // 구역 모양(앞 가장자리 → 뒤 가장자리 거꾸로)
 export const sectionPolygon = (s: SeatSection): Vec[] => [...s.front, ...[...s.back].reverse()];
