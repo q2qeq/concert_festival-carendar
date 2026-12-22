@@ -2209,7 +2209,10 @@
         "value": "센트럴파크역 2번 출구 · 도보 약 10분"
       }
     ],
-    "tip": "콘서트홀은 약 1,727석 클래식 전용 공간이에요. 같은 건물 7층에 400석 다목적홀이 따로 있으니 예매할 때 홀을 확인하세요."
+    "tip": "콘서트홀은 약 1,727석 클래식 전용 공간이에요. 같은 건물 7층에 400석 다목적홀이 따로 있으니 예매할 때 홀을 확인하세요.",
+    "imageUrl": "/venues/69b4aedeb0.webp",
+    "imageCredit": "인천경제자유구역청, 공공누리 제1유형",
+    "imageSourceUrl": "https://www.ifez.go.kr/promote/pst/view.do?pst_id=scene_photo&pst_sn=665025"
   },
   "송도컨벤시아": {
     "address": "인천 연수구 센트럴로 123",
@@ -2256,7 +2259,10 @@
         "value": "간선 6-1·8·82·9, 광역 1301·M6724"
       }
     ],
-    "coinLocker": "전시장 4홀 입구에 사물함이 1기 있어요."
+    "coinLocker": "전시장 4홀 입구에 사물함이 1기 있어요.",
+    "imageUrl": "/venues/8d66d017dd.webp",
+    "imageCredit": "인천경제자유구역청, 공공누리 제1유형",
+    "imageSourceUrl": "https://www.ifez.go.kr/promote/pst/view.do?pst_id=scene_photo&pst_sn=665027"
   },
   "강릉 올림픽파크 (스피드스케이팅경기장)": {
     "address": "강원 강릉시 수리골길 100",
