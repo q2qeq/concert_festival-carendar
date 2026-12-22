@@ -1,1 +1,0 @@
-12/14 데이터로 뽑은 것. 올리는 날 make-series.mjs tomorrow chevon-seoul-2027-02 로 다시 뽑는다.

@@ -1,3 +1,0 @@
-NEE(12/18)·럭라이프(12/19) 셋리스트가 데이터에 채워지면 공연 다음 날:
-node make-series.mjs setlist nee-seoul-2026-12
-채워지지 않으면 건너뛴다.

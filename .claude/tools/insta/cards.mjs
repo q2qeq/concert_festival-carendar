@@ -79,14 +79,15 @@ export const priceText = (e) => {
   return lo === hi ? won(lo) : `${won(lo)} – ${won(hi)}`;
 };
 export const GENRE_TAG = { 'J-POP': ['#제이팝', '#jpop'], '가요': ['#콘서트'], '팝': ['#팝'], '팝/락': ['#밴드'], '클래식': ['#클래식'], '재즈/내한': ['#재즈'], '페스티벌': ['#페스티벌'] };
+// 해시태그는 글자·숫자·밑줄만 이어진다(&, ~, - 에서 끊긴다). 긴 공연명은 태그로 쓰지 않는다.
+const tagOf = (x) => x.replace(/[^\p{L}\p{N}_]/gu, '');
 export const nameTags = (e) => {
   const tags = new Set();
-  const k = short(e.artist).replace(/\s+/g, '');
-  if (k) tags.add(`#${k}`);
+  const add = (x) => { const t = tagOf(x); if (t && t.length <= 20) tags.add(`#${t}`); };
+  add(short(e.artist));
   const m = e.artist.match(/\(([^)]*)\)/);
-  if (m) m[1].split('/').map((x) => x.trim().replace(/\s+/g, '')).filter((x) => x && x.length <= 20).forEach((x) => tags.add(`#${x}`));
-  const head = e.artist.split('(')[0].trim().replace(/\s+/g, '');
-  if (head && head.length <= 20) tags.add(`#${head}`);
+  if (m) m[1].split('/').forEach(add);
+  add(e.artist.split('(')[0]);
   return [...tags].slice(0, 3);
 };
 
@@ -97,8 +98,8 @@ export const CSS = `
   body { background:var(--bg); color:var(--fg); font-family:Pretendard,'Apple SD Gothic Neo',sans-serif; overflow:hidden; }
   .s { position:relative; width:1080px; height:1350px; padding:84px 80px 0; display:flex; flex-direction:column; }
   .v { position:relative; width:1080px; height:1920px; padding:290px 90px 0; display:flex; flex-direction:column; }
-  .chip { align-self:flex-start; display:inline-flex; gap:14px; align-items:center; font-size:30px; font-weight:800; color:var(--fg-2); border:2px solid var(--line-2); border-radius:8px; padding:10px 20px; letter-spacing:-0.02em; }
-  .chip b { color:var(--cheese); }
+  .chip { align-self:flex-start; display:inline-flex; gap:14px; align-items:center; font-size:30px; font-weight:800; color:var(--fg-2); border:2px solid var(--line-2); border-radius:8px; padding:10px 20px; letter-spacing:-0.02em; white-space:nowrap; }
+  .chip b { color:var(--cheese); white-space:normal; }
   h1 { font-size:104px; line-height:1.1; font-weight:900; letter-spacing:-0.055em; margin-top:34px; word-break:keep-all; }
   h2 { font-size:72px; line-height:1.16; font-weight:900; letter-spacing:-0.05em; margin-top:34px; word-break:keep-all; }
   em { font-style:normal; color:var(--cheese); }
