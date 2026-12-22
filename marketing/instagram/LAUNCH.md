@@ -21,7 +21,7 @@
 | 이름(검색에 걸리는 칸) | `직관냥 | 내한·콘서트·페스티벌` |
 | 계정 종류 | 크리에이터 계정. 비즈니스 계정은 릴스에 쓸 수 있는 음악이 크게 줄어드는 걸로 알려져 있으니 전환 화면에서 확인 |
 | 카테고리 | 화면에 나오는 것 중 '웹사이트' 또는 '미디어' 쪽 |
-| 프로필 사진 | `launch-2026-12/profile.png` |
+| 프로필 사진 | `launch-2026-12/profile.png` (티켓 든 노을이, `make-avatar.mjs`. 대안 `profile-alt-clock.png`·`profile-alt-duo.png`) |
 | 링크 | `https://jikgwannyang.com/?utm_source=instagram&utm_medium=bio` |
 | 연락처 | 홍보 협업 문의용 메일(공식 협업만 받는다) |
 
@@ -43,7 +43,7 @@
 | 3 | 게시물 3장 | `concept-2026-12/song-01~03` 처음이면 'Lemon'부터 | |
 | 4 | 릴스 18초 | `launch-2026-12/reel-1-practice.mp4`, 표지 `reel-1-cover.png` | |
 | 5 | 게시물 4장 | `concept-2026-12/week-01~04` 이번 주 열리는 티켓 (21시쯤) | |
-| 6 | 게시물 5장 | `launch-2026-12/intro-01~05` 직관냥 소개(공연 정보·3D 시야·연습) | 고정 |
+| 6 | 릴스 13초 | `launch-2026-12/intro-reel.mp4`, 표지 `intro-reel-cover.png` 직관냥 소개(공연 정보·3D 시야·연습) | 고정 |
 
 고정 순서: 연습 → 알림 → 소개 순으로 누른다. 화면에서 소개가 맨 앞이 아니면 고정을 풀고 원하는 순서로 다시 누른다.
 
