@@ -7,7 +7,7 @@ import path from 'node:path';
 const ROOT = new URL('../../../', import.meta.url).pathname;
 const UP = path.join(ROOT, 'marketing/instagram/upload');
 const out = process.argv[2] ?? path.join(ROOT, 'marketing/instagram/concept-2026-12/00-profile.png');
-const b64 = (f) => `data:image/png;base64,${readFileSync(f).toString('base64')}`;
+const b64 = (f) => `data:image/${f.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${readFileSync(f).toString('base64')}`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const memo = readFileSync(path.join(UP, '0_계정설정/메모.txt'), 'utf8');
@@ -18,7 +18,7 @@ const bio = memo.split(/^소개:\s*$/m)[1].split(/\n\s*\n/)[0].trim().split('\n'
 // 첫날 폴더: 번호가 큰 것(나중에 올린 것)이 앞, 고정은 맨 앞
 const day1 = readdirSync(UP).find((d) => d.startsWith('1_'));
 const posts = readdirSync(path.join(UP, day1)).filter((d) => /^\d+_(게시물|릴스)/.test(d)).sort().reverse()
-  .map((d) => ({ d, pin: d.includes('고정'), reel: d.includes('릴스'), f: ['1.png', '표지.png'].map((x) => path.join(UP, day1, d, x)).find(existsSync) }))
+  .map((d) => ({ d, pin: d.includes('고정'), reel: d.includes('릴스'), f: ['1.png', '표지.png', '표지.jpg'].map((x) => path.join(UP, day1, d, x)).find(existsSync) }))
   .filter((p) => p.f);
 const grid = [...posts.filter((p) => p.pin), ...posts.filter((p) => !p.pin)];
 const HL = [['하이라이트-1-howto.png', '사용법'], ['하이라이트-2-week.png', '이번 주'], ['하이라이트-3-tomorrow.png', '내일 열려요']];

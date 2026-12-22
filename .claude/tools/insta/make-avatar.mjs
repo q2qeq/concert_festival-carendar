@@ -15,7 +15,8 @@ const [name = 'ticket-get', bg = 'cream', out = path.join(ROOT, 'marketing/insta
 const SPLIT = Number(opt.split ?? 0);
 const TOP = Number(opt.top ?? 1), WIDTH = Number(opt.width ?? 0.9), DY = Number(opt.dy ?? 0);
 const BG = { dark: '#11100e', cream: '#f3eee4' }[bg];
-const src = `data:image/webp;base64,${readFileSync(path.join(ROOT, 'public/mascot', `${name}.webp`)).toString('base64')}`;
+// 그림 자리에 .png 경로를 주면 그 파일을 쓴다(새로 만든 프로필 그림: marketing/instagram/assets/profile-art/duo-투명.png).
+const src = name.endsWith('.png') ? `data:image/png;base64,${readFileSync(path.resolve(name)).toString('base64')}` : `data:image/webp;base64,${readFileSync(path.join(ROOT, 'public/mascot', `${name}.webp`)).toString('base64')}`;
 // 그림의 투명 여백을 잘라 낸 뒤, 원 안에 들어가는 가장 큰 크기로 놓는다(대각선이 원 지름의 97%).
 const html = `<body style="margin:0;width:1080px;height:1080px;background:${BG};overflow:hidden"><canvas id="c" width="1080" height="1080"></canvas>
 <script>

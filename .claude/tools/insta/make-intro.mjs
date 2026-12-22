@@ -64,18 +64,3 @@ await render([
     <div class="cta" style="margin-top:70px">jikgwannyang.com</div>${foot(5, 5)}</div>` },
 ], path.join(root, 'marketing/instagram/launch-2026-12'));
 
-// ── 같은 5장으로 고정 릴스(1080x1920, 30fps, 소리 없음). 4:5 장을 같은 바탕색 세로 화면 가운데에 두고 넘긴다.
-import { execFileSync } from 'node:child_process';
-const L = path.join(root, 'marketing/instagram/launch-2026-12');
-const SEC = 2.8, FADE = 0.3, N = 5;
-const inputs = [], fc = [];
-for (let i = 1; i <= N; i++) {
-  inputs.push('-loop', '1', '-t', String(SEC), '-i', path.join(L, `intro-0${i}.png`));
-  fc.push(`[${i - 1}:v]pad=1080:1920:0:285:color=0x11100e,fps=30,format=yuv420p[v${i}]`);
-}
-let prev = 'v1';
-for (let i = 2; i <= N; i++) { fc.push(`[${prev}][v${i}]xfade=transition=slideleft:duration=${FADE}:offset=${((SEC - FADE) * (i - 1)).toFixed(2)}[x${i}]`); prev = `x${i}`; }
-const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
-ff([...inputs, '-filter_complex', fc.join(';'), '-map', `[${prev}]`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-movflags', '+faststart', path.join(L, 'intro-reel.mp4')]);
-ff(['-i', path.join(L, 'intro-01.png'), '-vf', 'pad=1080:1920:0:285:color=0x11100e', '-frames:v', '1', path.join(L, 'intro-reel-cover.png')]);
-console.log('saved', path.join(L, 'intro-reel.mp4'));
