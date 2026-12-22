@@ -188,7 +188,7 @@ const pageDescription = !seatmap
   <RouteFinder venue={venueName} address={info?.address} />
   <p class="return-link"><a href={`/return-trip/#venue=${encodeURIComponent(venueName)}`}>공연 끝나고 막차 탈 수 있을까? 막차 계산하기 →</a></p>
   {stayLink(venueName) && (
-    <p class="return-link" data-track-kind="stay" data-track-event={stayLink(venueName)!.track}><a href={stayLink(venueName)!.url} target="_blank" rel="noopener noreferrer">막차가 끊기면? {stayLink(venueName)!.area} 숙소 보기 →</a></p>
+    <p class="return-link" data-track-kind="stay" data-track-event={stayLink(venueName)!.track}><a href={stayLink(venueName)!.url} target="_blank" rel="noopener noreferrer">{stayLink(venueName)!.area} 숙소 보기 →</a></p>
   )}
 
   <section class="venue-sightline-section" id="sightline">
