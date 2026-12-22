@@ -128,7 +128,7 @@ console.log();
   const total = recent.reduce((a, r) => a + r.n, 0);
   const by = new Map();
   for (const r of recent) { const k = `${r.kind.slice(6).padEnd(4)}  ${r.event}`; by.set(k, (by.get(k) ?? 0) + r.n); }
-  console.log(`[노을이 추천 클릭: top=맨 위 칸, feed=목록 사이 카드] 최근 ${days}일 ${total}회 (2026-12-04부터 셈)`);
+  console.log(`[사이트 안 공연 칸 클릭: top=노을이 추천 맨 위 칸, feed=목록 사이 카드, venue=공연장 페이지 위쪽 공연(12/22부터), region=공연 없는 공연장의 같은 지역 공연(12/22부터)] 최근 ${days}일 ${total}회 (2026-12-04부터 셈)`);
   [...by.entries()].sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(`  ${String(n).padStart(5)}  ${k}`));
   console.log();
 }
