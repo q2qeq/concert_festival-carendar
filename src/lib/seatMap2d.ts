@@ -1,13 +1,15 @@
 // 3D 시야 옆에 두는 누르는 좌석표(SVG). 3D 모형과 같은 좌석 데이터(src/data/seatmaps/, seatGeom 공통 형식)로 그린다.
 // - 예매처 좌석표처럼 본무대가 위로 오게 돌려 그린다(가운데 무대면 배치도 그대로).
 // - 구역을 누르면 누른 깊이로 열을 정한다(구역 앞 가장자리 = 1열, 뒤 = 마지막 열).
-// - 플로어를 누르면 그 지점에 선다(무대·펜스 위는 무시).
+// - 플로어를 누르면 그 지점에 선다(무대·펜스 위는 무시). 어디든 설 수 있다는 것을 글 대신 화면으로 알린다(2026-12-24):
+//   점 무늬(구역처럼 열이 없는 바닥), 마우스를 따라다니는 빈 원, 끌어서 옮기는 자리 표시.
+// - 지금 자리에서 무대 쪽으로 옅은 부채꼴(보는 방향)을 그린다.
 // - 1층 위로 걸친 발코니(2·3층)는 3D에선 실제 자리(겹침)에 두고, 좌석표에선 구역의 mapShift(m)만큼 비켜 그린다
 //   (예매처 배치도처럼 층을 따로 보이게). 누르기·표시도 비켜 그린 모양 기준.
 // 단위는 m. 월드 좌표: x 오른쪽, z 아래(배치도 위쪽 = −z).
 import type { SeatMap, SeatSection, Spot, Row, StageDir, Grade, Vec } from './seatGeom';
 import {
-  rowsOf, bandsOf, stageFrame, floorRun, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot, useStageSize,
+  rowsOf, bandsOf, stageFrame, stageFocus, floorRun, sectionPoint, sectionPolygon, pointInPoly, depthOf, floorContains, floorSpot, useStageSize,
   STAGE_W, STAGE_D, RUNWAY_L, TIP_R, CENTER_R,
 } from './seatGeom';
 
@@ -28,7 +30,8 @@ export function mountSeatMap(
   map: SeatMap,
   tierName: (f: number) => string,
   floorSpotName: 'floor' | 'floor-seat',
-  onPick: (spot: Exclude<Spot, null>, row: Row) => void,
+  // live = 끄는 중(집계·주소는 손을 뗄 때 한 번만)
+  onPick: (spot: Exclude<Spot, null>, row: Row, live?: boolean) => void,
   onHover: (no: number | null) => void = () => {},
   // 공연별 가격 등급과 등급마다의 색 단계(0 = 가장 비싼 등급). 없으면 층마다 한 색.
   grades: { list: Grade[]; shade: Record<string, number> } | null = null,
@@ -78,9 +81,18 @@ export function mountSeatMap(
 
   const gFloor = el('g', {});
   const gBands = el('g', { 'pointer-events': 'none' });
+  // 플로어 점 무늬: 열이 없는 바닥이라는 표시
+  const dotsId = `smdots-${clipSeq}`;
+  const pat = el('pattern', { id: dotsId, width: f(2.6 * U), height: f(2.6 * U), patternUnits: 'userSpaceOnUse' }, el('defs', {}));
+  el('circle', { cx: f(1.3 * U), cy: f(1.3 * U), r: f(0.3 * U), class: 'sm-dot' }, pat);
+  const gDots = el('g', { 'pointer-events': 'none' });
+  const gSight = el('g', { 'pointer-events': 'none' }); // 무대·구역 아래에 깐다(무대 글자와 구역 번호를 덮지 않게)
   const gStage = el('g', { class: 'sm-stage' });
   const gSecs = el('g', { class: grades ? 'has-grades' : '' });
   const gMarks = el('g', { 'pointer-events': 'none' });
+  // 플로어 자리 표시를 잡는 손잡이(터치로도 끌 수 있게 표시보다 넓다)와, 마우스를 따라다니는 빈 원
+  const handle = el('circle', { class: 'sm-handle', r: f(6 * U), visibility: 'hidden' });
+  const ghost = el('circle', { class: 'sm-ghost', r: f(2.1 * U), 'pointer-events': 'none', visibility: 'hidden' });
   const gTiers = el('g', { 'pointer-events': 'none' });
   // 비켜 그린 층에는 층 이름을 붙인다(어느 층인지 바로 보이게)
   const shiftedFloors = [...new Set(map.sections.filter((x) => (x as SeatSection & { mapShift?: Vec }).mapShift).map((x) => x.floor))];
@@ -243,6 +255,14 @@ export function mountSeatMap(
         el('path', { d: pathOf([at(d0, -200), at(d0, 200), at(d1, 200), at(d1, -200)]), class: `sm-band sm-fband g${grades!.shade[g.name] ?? 4}`, 'clip-path': `url(#${clipId})` }, gBands);
       }
     }
+    gDots.replaceChildren();
+    if (!map.noFloor) {
+      const dots = floor.cloneNode() as SVGElement;
+      for (const a of ['tabindex', 'role', 'aria-label']) dots.removeAttribute(a);
+      dots.setAttribute('class', 'sm-dots');
+      dots.setAttribute('fill', `url(#${dotsId})`);
+      gDots.append(dots);
+    }
     drawStage();
     gTiers.replaceChildren();
     for (const fl of shiftedFloors) {
@@ -252,16 +272,110 @@ export function mountSeatMap(
       t.textContent = tierName(fl);
     }
     gMarks.replaceChildren();
+    const here = st.spot != null ? spotXY(st.spot, st.row) : null;
+    // 고른 구역은 색을 그대로 두고 테두리와 그 열의 띠로 표시한다(구역 색 = 층·등급이 고른 뒤에도 읽히게)
+    const outline = (sp: Spot, r: Row, cls: string) => {
+      const s0 = typeof sp === 'number' ? map.sections.find((x) => x.no === sp) : null;
+      if (!s0) return;
+      const s = disp(s0), n = rowsOf(map, s);
+      if (typeof r === 'number') {
+        const k = Math.min(Math.max(r, 1), n);
+        el('path', { d: pathOf(bandPoly(s, (k - 1) / n, k / n)), class: `sm-row ${cls}` }, gMarks);
+      }
+      el('path', { d: pathOf(sectionPolygon(s)), class: `sm-pick ${cls}` }, gMarks);
+    };
+    if (st.cmp) outline(st.cmp.spot, st.cmp.row, 'is-a');
+    outline(st.spot, st.row, 'is-b');
+    gSight.replaceChildren();
+    if (here) sight(here);
     if (st.cmp) mark(spotXY(st.cmp.spot, st.cmp.row), 'A', 'is-a');
-    if (st.spot != null) mark(spotXY(st.spot, st.row), st.cmp ? 'B' : '', 'is-b');
+    if (st.spot != null) mark(here, st.cmp ? 'B' : '', 'is-b');
+    if (here && onFloor && !map.noFloor) {
+      const q = W2S(here);
+      handle.setAttribute('cx', f(q[0]));
+      handle.setAttribute('cy', f(q[1]));
+      handle.setAttribute('visibility', 'visible');
+    } else handle.setAttribute('visibility', 'hidden');
   }
+
+  // 지금 자리에서 무대를 보는 방향: 자리에서 무대 앞 양 끝까지 옅은 부채꼴
+  function sight(p: Vec) {
+    const fr = stageFrame(map, st!.stage);
+    const c = stageFocus(map, st!.stage);
+    const dx = c[0] - p[0], dz = c[1] - p[1], d = Math.hypot(dx, dz);
+    if (d < 3) return;
+    // 폭은 무대 폭까지, 가까운 자리는 일정한 각도(좌우 14도)로 좁힌다. 보는 방향에 수직으로 벌려 무대 옆 자리에서도 모양이 같다
+    const half = Math.min(fr.center ? CENTER_R : STAGE_W / 2, d * Math.tan((14 * Math.PI) / 180));
+    const n: Vec = [-dz / d, dx / d];
+    el('path', { d: pathOf([p, [c[0] + n[0] * half, c[1] + n[1] * half], [c[0] - n[0] * half, c[1] - n[1] * half]]), class: 'sm-sight' }, gSight);
+  }
+
+  // 화면 좌표 → 월드
+  function worldAt(e: { clientX: number; clientY: number }): Vec | null {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return S2W([pt.x, pt.y]);
+  }
+  // 설 수 있는 플로어 지점인지(구역·무대·펜스 위가 아님)
+  function standable(w: Vec) {
+    if (map.noFloor || !floorContains(map, w, 0.5) || onStage(w)) return false;
+    return !map.sections.some((s0) => pointInPoly(w, sectionPolygon(disp(s0))));
+  }
+  const asRow = (w: Vec) => ({ x: +w[0].toFixed(1), z: +w[1].toFixed(1) });
+
+  // 플로어 위에서 끌면 자리가 따라온다. 마우스는 플로어 어디서든, 터치는 자리 표시(손잡이)를 잡았을 때만(화면 밀기와 겹치지 않게).
+  let drag: { id: number; last: Vec | null; moved: boolean; x: number; y: number } | null = null;
+  let skipClick = false;
+  svg.addEventListener('pointerdown', (e) => {
+    if (!st || e.button !== 0) return;
+    const onHandle = e.target === handle;
+    if (!onHandle && !(e.pointerType === 'mouse' && e.target === floor)) return;
+    const w = worldAt(e);
+    if (!w) return;
+    drag = { id: e.pointerId, last: standable(w) ? w : null, moved: false, x: e.clientX, y: e.clientY };
+    svg.setPointerCapture(e.pointerId);
+    ghost.setAttribute('visibility', 'hidden');
+    if (onHandle) e.preventDefault();
+  });
+  let raf = 0;
+  svg.addEventListener('pointermove', (e) => {
+    if (drag && e.pointerId === drag.id) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      const w = worldAt(e);
+      if (!w || !standable(w)) return;
+      drag.last = w;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (drag?.last) onPick(floorSpotName, asRow(drag.last), true); });
+      return;
+    }
+    if (e.pointerType !== 'mouse') return;
+    const w = e.target === floor ? worldAt(e) : null;
+    if (w && standable(w)) {
+      const q = W2S(w);
+      ghost.setAttribute('cx', f(q[0]));
+      ghost.setAttribute('cy', f(q[1]));
+      ghost.setAttribute('visibility', 'visible');
+    } else ghost.setAttribute('visibility', 'hidden');
+  });
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.moved) return; // 끌지 않았으면 아래 click이 고른다
+    skipClick = true;
+    setTimeout(() => { skipClick = false; }, 0);
+    if (d.last) onPick(floorSpotName, asRow(d.last));
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('pointerleave', () => ghost.setAttribute('visibility', 'hidden'));
 
   // 누른 곳 → 자리
   svg.addEventListener('click', (e) => {
-    const ctm = svg.getScreenCTM();
-    if (!ctm || !st) return;
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-    const w = S2W([pt.x, pt.y]);
+    if (skipClick) { skipClick = false; return; }
+    const w = worldAt(e);
+    if (!w || !st) return;
     // 위층(비켜 그린 구역)부터 본다
     for (const s0 of [...map.sections].sort((a, b) => b.floor - a.floor)) {
       const s = disp(s0);
@@ -270,7 +384,7 @@ export function mountSeatMap(
       onPick(s.no, Math.min(n, Math.max(1, Math.ceil(depthOf(s, w) * n))));
       return;
     }
-    if (!map.noFloor && floorContains(map, w, 0.5) && !onStage(w)) onPick(floorSpotName, { x: +w[0].toFixed(1), z: +w[1].toFixed(1) });
+    if (standable(w)) onPick(floorSpotName, asRow(w));
   });
 
   return {

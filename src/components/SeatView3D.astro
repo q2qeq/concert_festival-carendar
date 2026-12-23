@@ -172,7 +172,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <a class="sv3-fallback" href={map.source.url} target="_blank" rel="noopener noreferrer">공식 좌석배치도</a>
       <span class="sv3-tag" data-sv3-tag="a" hidden></span>
       <span class="sv3-tag" data-sv3-tag="b" hidden></span>
-      <span class="sv3-hint" data-sv3-hint><span class="sv3-hint-arrow" aria-hidden="true"></span><span class="sv3-hint-wide">좌석표에서 자리를 누르면 여기서 그 자리 시야가 보여요</span><span class="sv3-hint-narrow">아래 좌석표에서 자리를 누르면 시야가 보여요</span></span>
     </div>
   </div>
   <div class="sv3-bar">
@@ -325,7 +324,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-sec.t2) { fill: var(--seat-2); }
   .sv3-map :global(.sm-sec.t3) { fill: var(--seat-4); }
   .sv3-map :global(.sm-sec.t2.is-box), .sv3-map :global(.sm-sec.t3.is-box) { fill-opacity: 0.7; }
-  .sv3-map :global(.sm-sec.t2.is-picked), .sv3-map :global(.sm-sec.t3.is-picked) { fill: var(--fg); }
   .sv3-map :global(.sm-sec.t2:hover), .sv3-map :global(.sm-sec.t3:hover) { fill-opacity: 0.75; }
   .sv3-map :global(.sm-band) { fill-opacity: 0.92; }
   /* 플로어는 넓어서 등급 색을 옅게 깐다(좌석표가 플로어 한 색으로 덮이지 않게) */
@@ -334,7 +332,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.has-grades .sm-sec) { fill: transparent; }
   .sv3-map :global(.has-grades .sm-sec:hover), .sv3-map :global(.has-grades .sm-sec:focus-visible) { fill: var(--fg); fill-opacity: 0.22; }
   .sv3-map :global(.has-grades .sm-sec.is-unsold) { fill: var(--card); }
-  .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; stroke: var(--fg); stroke-width: calc(0.7px * var(--u, 1)); }
+  .sv3-map :global(.has-grades .sm-sec.is-picked), .sv3-map :global(.has-grades .sm-sec.is-a) { fill: transparent; }
   .sv3-map :global(.sm-no.on-light) { fill: var(--ink); }
   .sv3-map :global(.sm-no.on-color) { fill: var(--ink); }
   .sv3-map :global(.sm-no.is-unsold) { fill: var(--faint); }
@@ -342,6 +340,15 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.sm-mark.is-b) { fill: var(--fg); stroke: var(--ink); }
   .sv3-map :global(.sm-mark-label) { font-size: calc(2.3px * var(--u, 1)); font-weight: 700; fill: var(--fg); }
   .sv3-map :global(.sm-mark-label.is-b) { fill: var(--ink); }
+  .sv3-map :global(.sm-pick) { fill: none; stroke: var(--fg); stroke-width: calc(0.7px * var(--u, 1)); stroke-linejoin: round; }
+  .sv3-map :global(.sm-pick.is-a) { stroke: var(--fg-3); }
+  .sv3-map :global(.sm-row) { fill: var(--fg); fill-opacity: 0.85; }
+  .sv3-map :global(.sm-row.is-a) { fill: var(--fg-3); }
+  .sv3-map :global(.sm-dot) { fill: var(--fg); fill-opacity: 0.2; }
+  .sv3-map :global(.sm-sight) { fill: var(--fg); fill-opacity: 0.16; }
+  .sv3-map :global(.sm-ghost) { fill: none; stroke: var(--fg); stroke-width: calc(0.5px * var(--u, 1)); }
+  .sv3-map :global(.sm-handle) { fill: transparent; cursor: grab; touch-action: none; }
+  .sv3-map :global(.sm-handle:active) { cursor: grabbing; }
 
   .sv3-stage {
     position: relative; min-height: 0; border-radius: 8px; overflow: hidden;
@@ -364,21 +371,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     .sv3-stage { order: -1; }
     .sv3-stage::before { content: ''; display: block; padding-top: 75%; }
     .sv3-map { width: min(100%, 22rem); justify-self: center; }
-  }
-  /* 처음(자리 고르기 전)에만 3D 위에 띄우는 안내. 자리를 고르면 사라진다 */
-  .sv3-hint {
-    position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); z-index: 1; pointer-events: none;
-    display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap;
-    background: var(--btn); color: var(--ink); border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.86rem; font-weight: 600;
-  }
-  .sv3-hint[hidden] { display: none; }
-  .sv3-hint-narrow { display: none; }
-  .sv3-hint-arrow { width: 0; height: 0; border-top: 0.35rem solid transparent; border-bottom: 0.35rem solid transparent; border-right: 0.5rem solid var(--ink); }
-  @media (max-width: 720px) {
-    .sv3-hint { font-size: 0.8rem; }
-    .sv3-hint-wide { display: none; }
-    .sv3-hint-narrow { display: inline; }
-    .sv3-hint-arrow { border-left: 0.35rem solid transparent; border-right: 0.35rem solid transparent; border-top: 0.5rem solid var(--ink); border-bottom: 0; }
   }
   .sv3-cap {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; margin: 0 0 0.55rem;
@@ -656,7 +648,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const tagB = root.querySelector<HTMLElement>('[data-sv3-tag="b"]')!;
     const cmpTable = root.querySelector<HTMLTableElement>('[data-sv3-cmptable]')!;
     const photo = root.querySelector<HTMLAnchorElement>('[data-sv3-photo]')!;
-    const hint = root.querySelector<HTMLElement>('[data-sv3-hint]')!;
     // 두 자리 비교: A는 고정한 자리, B는 지금 고른 자리
     let cmp: { spot: Exclude<Spot, null>; row: Row; info: ViewInfo | null } | null = null;
     let infoB: ViewInfo | null = null;
@@ -780,7 +771,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       return `${tierNames[s.floor]} ${s.block && !s.name && /[A-Z]$/.test(s.block) ? `${s.block}블록 ` : ''}${s.name ?? s.no}${unitOf(s.name)}`;
     };
     const rowName = (sp: Spot = spot, r: Row = row) => {
-      if (typeof r === 'object') return '누른 곳';
+      if (typeof r === 'object') return ''; // 플로어에서 고른 지점: 이름 대신 좌석표의 표시와 거리로 읽는다
       return isFloor(sp) ? ({ front: '앞쪽', mid: '가운데', back: '뒤쪽' } as Record<string, string>)[r as string] : `${r}열`;
     };
     
@@ -841,7 +832,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         ? '무대 뒤 · 공연마다 미판매·시야제한'
         : `본무대 ${range(v.main)}${v.thrust != null ? ` · 돌출무대 끝 ${range(v.thrust)}` : ''} (추정)`;
       paintCompare();
-      canvas?.setAttribute('aria-label', `${spotName()} ${rowName()}에서 본 무대. ${text}`);
+      canvas?.setAttribute('aria-label', `${`${spotName()} ${rowName()}`.trim()}에서 본 무대. ${text}`);
     };
 
     const markBehind = () => {
@@ -861,7 +852,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     };
 
     const render = () => {
-      hint.hidden = spot != null;
       if (spot == null) infoB = null;
       paintCaption();
       fillRows();
@@ -917,7 +907,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     let started = false;
     let fails = 0;
     let watching = false;
-    const go = (s: Spot, r: Row, from: 'user' | 'hash') => {
+    // from 'drag' = 좌석표에서 플로어 자리를 끄는 중: 3D만 따라가고 집계·주소·스크롤은 손을 뗄 때('user') 한 번
+    const go = (s: Spot, r: Row, from: 'user' | 'hash' | 'drag') => {
       spot = s;
       row = normRow(s, r);
       if (s == null) { zoom = false; cmp = null; }
@@ -938,7 +929,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       mapBox, map,
       (f: number) => tierNames[f],
       floorSpot,
-      (s, r) => go(s, r, 'user'),
+      (s, r, live) => go(s, r, live ? 'drag' : 'user'),
       (no) => view?.highlight(no),
       gradeInfo ? { list: gradeInfo.list, shade: gradeInfo.shade } : null,
     );
@@ -1090,10 +1081,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     if (h0.vs && h0.spot != null) cmp = { spot: h0.vs.spot as Exclude<Spot, null>, row: h0.vs.row, info: null };
     spot = h0.spot;
     row = h0.row;
-    // 공연 페이지는 전체 보기 대신 대표 자리에서 시작한다(주소에 자리가 있으면 그 자리).
-    // 예매로 이어지게: 가장 비싼 지정석 등급의 무대 정면 자리를 먼저 보여 준다(좋은 시야가 첫인상, 싼 등급은 아래 등급별 줄에서 견준다).
-    // 지정석 등급이 없으면(전석 스탠딩 등) 플로어 가운데, 등급 데이터가 없으면 아래층 정면 구역.
-    if (spot == null && eventId) {
+    // 전체 보기 대신 대표 자리에서 시작한다(주소에 자리가 있으면 그 자리). 시야를 찾아온 사람에게 첫 화면이 시야가 되게.
+    // 공연 페이지는 예매로 이어지게 가장 비싼 지정석 등급의 무대 정면 자리(좋은 시야가 첫인상, 싼 등급은 아래 등급별 줄에서 견준다).
+    // 지정석 등급이 없으면(전석 스탠딩 등) 플로어 가운데. 공연장 페이지처럼 등급 데이터가 없으면 아래층 정면 구역(2026-12-24, 그전엔 전체 보기 + 안내문).
+    if (spot == null) {
       const facing = (s: { mid: [number, number] }) => stageAngleAt(map, dir.value as StageDir, s.mid);
       const front = map.sections.filter((s: { mid: [number, number] }) => facing(s) <= 100);
       const mid = (sec: { no: number }, from = 0, to = 1) => Math.max(1, Math.round(((from + to) / 2) * rowsBySection[sec.no]));
