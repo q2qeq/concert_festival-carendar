@@ -21093,13 +21093,19 @@
     "city": "서울",
     "startDate": "2027-05-21",
     "endDate": "2027-05-23",
-    "description": "제19회 서울재즈페스티벌이 2027년 5월 21일(금)부터 23일(일)까지 사흘 동안 올림픽공원에서 열려요. 88잔디마당, KSPO DOME, 티켓링크 라이브 아레나, 88호수수변무대를 써요. 출연진 공개 전에 파는 블라인드 티켓(3일권 390,000원)이 12월 23일(수) 낮 12시 멜론티켓에서 단독으로 열리고 12월 29일까지 한정 수량으로 판매해요.",
+    "description": "제19회 서울재즈페스티벌이 2027년 5월 21일(금)부터 23일(일)까지 사흘 동안 올림픽공원에서 열려요. 88잔디마당, KSPO DOME, 티켓링크 라이브 아레나, 88호수수변무대를 써요. 출연진 공개 전에 파는 블라인드 티켓(3일권 390,000원)을 멜론티켓 단독으로 12월 29일까지 한정 수량으로 팔아요.",
     "schedule": "5/21(금)~5/23(일), 공연 시간 추후 공지",
     "officialUrl": "https://www.seouljazz.co.kr",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜프라이빗커브·카카오엔터테인먼트·국민체육진흥공단. 멜론 csoon 13510(12/15 등록), 상세보기 → 상품 214538을 열어 공연명·기간·장소·가격 대조(12/17, 오픈 전). 오픈 전이라 ticketLinks는 비움 - 12/23 오픈 뒤 https://ticket.melon.com/performance/index.htm?prodId=214538 을 넣을 것. 출연진·일자별 티켓은 발표 전.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜프라이빗커브·카카오엔터테인먼트·국민체육진흥공단. 멜론 csoon 13510(12/15 등록), 상세보기 → 상품 214538을 열어 공연명·기간·장소·가격 대조(12/17, 오픈 전). 12/24 상품 214538을 다시 열어 예매하기 버튼 확인, ticketLinks 넣음. 출연진·일자별 티켓은 발표 전.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-23 낮 12시 (블라인드 티켓) - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-23T12:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "멜론티켓",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
+      }
+    ],
     "ticketOpens": [
       {
         "label": "블라인드 티켓",
@@ -21113,7 +21119,7 @@
         "price": 390000
       }
     ],
-    "pricesCheckedAt": "2026-12-17",
+    "pricesCheckedAt": "2026-12-24",
     "pricesSource": {
       "label": "멜론티켓 예매 페이지",
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
@@ -21177,17 +21183,17 @@
       }
     ],
     "addedAt": "2026-12-17",
-    "promoBanner": "서울재즈페스티벌 2027 - 5.21(금)~23(일) 올림픽공원, 블라인드 티켓 12.23(수) 낮 12시",
-    "saleState": "upcoming",
-    "saleCheckedAt": "2026-12-21",
+    "promoBanner": "서울재즈페스티벌 2027 - 5.21(금)~23(일) 올림픽공원, 블라인드 티켓 12.29(화)까지",
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-24",
     "posterUrl": "/posters/seoul-jazz-festival-2027-05.webp",
-    "seoTitle": "서울재즈페스티벌 2027 블라인드 티켓 3일권 39만 원, 12/23 낮 12시",
-    "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원이에요. 출연진 공개 전 3일권을 멜론티켓에서 12월 29일까지 한정 수량으로 팔고, 한 ID당 2매, 무통장 입금은 안 돼요.",
-    "seoWrittenAt": "2026-12-17",
+    "seoTitle": "서울재즈페스티벌 2027 블라인드 티켓 3일권 39만 원, 12/29까지",
+    "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원이에요. 출연진 공개 전 3일권을 멜론티켓에서 12월 29일 밤까지 한정 수량으로 팔아요. 한 ID당 2매, 무통장 입금은 안 돼요.",
+    "seoWrittenAt": "2026-12-24",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121610370960f203b2-5849-4962-b747-f0af979291d4.jpg",
     "promo": {
       "text": "출연진 모르고 사는 3일권",
-      "why": "12/23 낮 12시 블라인드 39만 원",
+      "why": "블라인드 39만 원, 12/29까지",
       "name": "서울재즈페스티벌",
       "rank": 5,
       "writtenAt": "2026-12-21"
@@ -21445,12 +21451,137 @@
     "city": "서울",
     "startDate": "2027-02-28",
     "endDate": "2027-02-28",
-    "description": "캡콤 게임 '몬스터 헌터' 시리즈의 음악을 오케스트라로 듣는 공식 콘서트가 한국에서 처음 열려요. 2027년 2월 28일(일) 오후 7시 경희대학교 평화의전당에서, 와다 카즈키가 지휘하는 A PROJECT ORCHESTRA가 대형 스크린의 게임 영상과 함께 연주해요. 티켓은 12월 23일(수) 오후 8시 티켓링크 단독으로 열리고 VIP석 165,000원부터 A석 99,000원까지예요.",
+    "description": "캡콤 게임 '몬스터 헌터' 시리즈의 음악을 오케스트라로 듣는 공식 콘서트가 한국에서 처음 열려요. 2027년 2월 28일(일) 오후 7시 경희대학교 평화의전당에서, 와다 카즈키가 지휘하는 A PROJECT ORCHESTRA가 대형 스크린의 게임 영상과 함께 연주해요. 티켓은 티켓링크 단독으로 예매 중이고 VIP석 165,000원부터 A석 99,000원까지예요.",
     "schedule": "2/28(일) 오후 7시, 140분(인터미션 20분), 만 7세 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66835(12/17 등록)에서 공연명·2027년 2월 28일(일) 19시·경희대학교 평화의전당·가격 4등급·140분·만 7세 이상·오픈 12/23 20:00 단독판매 확인. '국내 최초 개최', 지휘 와다 카즈키, 게스트는 공지 본문 표기. 공지에 예매하기(상품) 버튼 없음. 기획·제작 PROMAX／Harmonics International, 주최 PROMAX KOREA／OLI MUSIC, 협력·감수 CAPCOM. 한국 개최 보도나 캡콤·PROMAX 쪽 발표는 못 찾음(2026-12-18). 포스터는 공지 그림(300x424)이라 작음 - 상품 페이지가 열리면 바꿀 것. 오케스트라 공연이라 대표곡 안 넣음.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66835(12/17 등록)에서 공연명·2027년 2월 28일(일) 19시·경희대학교 평화의전당·가격 4등급·140분·만 7세 이상·오픈 12/23 20:00 단독판매 확인. '국내 최초 개최', 지휘 와다 카즈키, 게스트는 공지 본문 표기. 공지에 예매하기(상품) 버튼 없음. 기획·제작 PROMAX／Harmonics International, 주최 PROMAX KOREA／OLI MUSIC, 협력·감수 CAPCOM. 한국 개최 보도나 캡콤·PROMAX 쪽 발표는 못 찾음(2026-12-18). 12/24 상품 67754를 열어 공연명·2027.02.28·경희대학교 평화의전당·가격 4등급 대조, 예매하기 버튼 확인. 포스터를 상품 페이지 그림으로 바꿈. 오케스트라 공연이라 대표곡 안 넣음.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-23 오후 8시 - 티켓링크 단독판매",
     "ticketOpenAt": "2026-12-23T20:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "티켓링크",
+        "url": "https://www.ticketlink.co.kr/product/67754"
+      }
+    ],
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "티켓링크 상품 상세",
+        "url": "https://www.ticketlink.co.kr/product/67754"
+      },
+      "checkedAt": "2026-12-24",
+      "grades": [
+        {
+          "name": "VIP석",
+          "price": "VIP석",
+          "bands": [
+            {
+              "sections": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "to": 0.85
+            },
+            {
+              "sections": [
+                9,
+                11
+              ],
+              "to": 0.55
+            },
+            {
+              "sections": [
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R석",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                7
+              ],
+              "to": 0.85
+            },
+            {
+              "sections": [
+                9,
+                11
+              ],
+              "from": 0.55
+            },
+            {
+              "sections": [
+                8,
+                12
+              ],
+              "to": 0.57
+            }
+          ]
+        },
+        {
+          "name": "S석",
+          "price": "S석",
+          "bands": [
+            {
+              "sections": [
+                8,
+                12
+              ],
+              "from": 0.57
+            },
+            {
+              "sections": [
+                13,
+                17
+              ],
+              "to": 0.55
+            },
+            {
+              "sections": [
+                14,
+                15,
+                16
+              ],
+              "to": 0.5
+            }
+          ]
+        },
+        {
+          "name": "A석",
+          "price": "A석",
+          "bands": [
+            {
+              "sections": [
+                13,
+                17
+              ],
+              "from": 0.55
+            },
+            {
+              "sections": [
+                14,
+                15,
+                16
+              ],
+              "from": 0.5
+            }
+          ]
+        }
+      ],
+      "gradesNote": "1층 A·E는 바깥쪽 블록(R석)과 안쪽 띠(VIP석)를 같은 이름의 두 구역으로 나눔. 1층 맨 뒤 회색(미판매) 줄은 뺌. 구역 번호: 1층 A 바깥 1·안쪽 2, B 3, C 4, D 5, E 안쪽 6·바깥 7, 2층 A~E 8~12, 3층 A~E 13~17. 경계는 그림에서 어림(2026-12-24)."
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-24",
     "prices": [
       {
         "label": "VIP석",
@@ -21469,10 +21600,10 @@
         "price": 99000
       }
     ],
-    "pricesCheckedAt": "2026-12-18",
+    "pricesCheckedAt": "2026-12-24",
     "pricesSource": {
-      "label": "티켓링크 티켓오픈 안내",
-      "url": "https://www.ticketlink.co.kr/help/notice/66835"
+      "label": "티켓링크 예매 페이지",
+      "url": "https://www.ticketlink.co.kr/product/67754"
     },
     "facts": {
       "startTime": "오후 7시",
@@ -21486,26 +21617,46 @@
         {
           "label": "할인",
           "value": "장애인·국가유공자 50%"
+        },
+        {
+          "label": "매수 제한",
+          "value": "1인 6매"
+        },
+        {
+          "label": "예매 마감",
+          "value": "공연 시작 3시간 전"
+        },
+        {
+          "label": "취소 마감",
+          "value": "공연 전날 오후 5시"
+        },
+        {
+          "label": "배송",
+          "value": "2027년 2월 10일(수) 일괄 배송"
         }
       ],
-      "checkedAt": "2026-12-18",
+      "checkedAt": "2026-12-24",
       "source": {
-        "label": "티켓링크 티켓오픈 안내",
-        "url": "https://www.ticketlink.co.kr/help/notice/66835"
+        "label": "티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/67754"
       }
     },
     "sources": [
       {
         "label": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA 티켓오픈 안내 - 티켓링크 (2026-12-17)",
         "url": "https://www.ticketlink.co.kr/help/notice/66835"
+      },
+      {
+        "label": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA - 티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/67754"
       }
     ],
     "addedAt": "2026-12-18",
-    "promoBanner": "몬스터 헌터 오케스트라 콘서트 한국 첫 개최 - 2027.2.28(일) 경희대 평화의전당, 티켓 12/23(수) 20시 티켓링크",
+    "promoBanner": "몬스터 헌터 오케스트라 콘서트 한국 첫 개최 - 2027.2.28(일) 경희대 평화의전당, 티켓링크 예매 중",
     "posterUrl": "/posters/monster-hunter-orchestra-seoul-2027-02.webp",
-    "seoTitle": "수렵 음악제가 한국에 처음 온다, 몬스터 헌터 오케스트라 콘서트 2/28",
-    "seoDescription": "캡콤 공식 몬스터 헌터 오케스트라 콘서트, 2월 28일 오후 7시 경희대학교 평화의전당. 와다 카즈키 지휘에 HIDE×HIDE가 게스트로 나오고, VIP석 165,000원부터 A석 99,000원까지 12월 23일 오후 8시 티켓링크에서 열려요.",
-    "seoWrittenAt": "2026-12-18",
+    "seoTitle": "몬스터 헌터 오케스트라 콘서트 2/28 평화의전당, 좌석 4등급 예매 중",
+    "seoDescription": "캡콤 공식 몬스터 헌터 오케스트라 콘서트, 2월 28일 오후 7시 경희대학교 평화의전당. VIP석 165,000원부터 A석 99,000원까지 티켓링크에서 팔아요. 1~3층 어느 구역이 어느 등급인지, 그 자리에서 무대가 얼마나 먼지 3D 시야로 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-24",
     "funFacts": [
       "'몬스터 헌터 오케스트라 콘서트'가 한국에서 열리는 건 이번이 처음이에요.",
       "2009년 시리즈 5주년을 기념해 처음 열렸고 2014년부터 해마다 이어지고 있어요.",
@@ -21513,7 +21664,7 @@
       "2026년 1월부터 3월까지 미국·싱가포르·태국·대만에서 해외 투어를 했어요."
     ],
     "signatureSong": null,
-    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_3/Monster-Hunter_open1217.jpg"
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_8/main1219(3).jpg"
   },
   {
     "id": "alien-stage-3d-live-seoul-2027-01",
