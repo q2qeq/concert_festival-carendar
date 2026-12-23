@@ -712,7 +712,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const opts: [string, string][] = isFloor(spot)
         ? [['front', '앞쪽'], ['mid', '가운데'], ['back', '뒤쪽']]
         : Array.from({ length: rowsBySection[spot as number] }, (_, i) => [String(i + 1), `${i + 1}열`]);
-      if (typeof row === 'object') opts.unshift([rowStr(row), '누른 곳']);
+      if (typeof row === 'object') opts.unshift([rowStr(row), '고른 자리']);
       for (const [v, t] of opts) rowSel.append(new Option(t, v));
       rowSel.value = rowStr(row);
     };
