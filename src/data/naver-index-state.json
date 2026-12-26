@@ -255,24 +255,24 @@
     "https://jikgwannyang.com/venues/yonsei-centennial-hall/",
     "https://jikgwannyang.com/venues/yonsei-grand-auditorium/"
   ],
-  "requested": {},
-  "pending": [
-    "https://jikgwannyang.com/events/waterbomb-seoul-2027-07/",
-    "https://jikgwannyang.com/events/seoul-jazz-festival-2027-05/",
-    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-27/",
-    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-24/",
-    "https://jikgwannyang.com/venues/myunghwa-live-hall/",
-    "https://jikgwannyang.com/venues/korea-univ-hwajeong-gym/",
-    "https://jikgwannyang.com/venues/kbs-hall/",
-    "https://jikgwannyang.com/venues/gimcheon-arts-center/",
-    "https://jikgwannyang.com/venues/artcenter-lim/",
-    "https://jikgwannyang.com/events/strangers-club-vol8-ezaki-ayatake-seoul-2027-01/",
-    "https://jikgwannyang.com/events/monster-hunter-orchestra-seoul-2027-02/",
-    "https://jikgwannyang.com/events/aoi-eir-seoul-2027-02/",
-    "https://jikgwannyang.com/events/alien-stage-3d-live-seoul-2027-01/",
-    "https://jikgwannyang.com/blog/2026-12-21-seoul-jazz-festival-2027-blind-ticket/",
-    "https://jikgwannyang.com/request/",
-    "https://jikgwannyang.com/blog/2026-12-23-day6-kspo-dome-review/",
-    "https://jikgwannyang.com/events/toto-seoul-2027-03/"
-  ]
+  "requested": {
+    "https://jikgwannyang.com/events/waterbomb-seoul-2027-07/": "2026-12-26",
+    "https://jikgwannyang.com/events/seoul-jazz-festival-2027-05/": "2026-12-26",
+    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-27/": "2026-12-26",
+    "https://jikgwannyang.com/events/ivan-fischer-bfo-seoul-2027-02-24/": "2026-12-26",
+    "https://jikgwannyang.com/venues/myunghwa-live-hall/": "2026-12-26",
+    "https://jikgwannyang.com/venues/korea-univ-hwajeong-gym/": "2026-12-26",
+    "https://jikgwannyang.com/venues/kbs-hall/": "2026-12-26",
+    "https://jikgwannyang.com/venues/gimcheon-arts-center/": "2026-12-26",
+    "https://jikgwannyang.com/venues/artcenter-lim/": "2026-12-26",
+    "https://jikgwannyang.com/events/strangers-club-vol8-ezaki-ayatake-seoul-2027-01/": "2026-12-26",
+    "https://jikgwannyang.com/events/monster-hunter-orchestra-seoul-2027-02/": "2026-12-26",
+    "https://jikgwannyang.com/events/aoi-eir-seoul-2027-02/": "2026-12-26",
+    "https://jikgwannyang.com/events/alien-stage-3d-live-seoul-2027-01/": "2026-12-26",
+    "https://jikgwannyang.com/blog/2026-12-21-seoul-jazz-festival-2027-blind-ticket/": "2026-12-26",
+    "https://jikgwannyang.com/request/": "2026-12-26",
+    "https://jikgwannyang.com/blog/2026-12-23-day6-kspo-dome-review/": "2026-12-26",
+    "https://jikgwannyang.com/events/toto-seoul-2027-03/": "2026-12-26"
+  },
+  "pending": []
 }
