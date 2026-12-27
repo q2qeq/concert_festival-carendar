@@ -94,7 +94,7 @@ async function blankness(png) {
 
 const twoFrames = (p) => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
 // 캔버스 위에 겹치는 것(따라붙는 사이트 머리글·안내)은 숨긴다. 그림에는 3D만 남긴다.
-const HIDE_CSS = 'header { visibility: hidden !important; } .xmas-deco, .sv3-hint, .sv3-tag { display: none !important; } *, *::before, *::after { transition: none !important; animation: none !important; }';
+const HIDE_CSS = 'header { visibility: hidden !important; } .xmas-deco, .sv3-hint, .sv3-tag, .sv3-fullbtn { display: none !important; } *, *::before, *::after { transition: none !important; animation: none !important; }';
 const results = [];
 const seenFiles = new Set();
 
