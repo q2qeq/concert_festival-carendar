@@ -11856,6 +11856,14 @@
       {
         "label": "COUNTDOWN FANTASY 아티스트 부스 타임테이블 - 공식 인스타그램(2026.12.19)",
         "url": "https://www.instagram.com/countdownfantasy/p/DhKiDCJEl6T/"
+      },
+      {
+        "label": "COUNTDOWN FANTASY 2026-2027 공식 MD - 공식 인스타그램(2026.12.25)",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "CDF2026-2027 D-4 안내 - 민트페이퍼(2026.12.27)",
+        "url": "https://www.mintpaper.co.kr/festivals/178/contents/4894"
       }
     ],
     "shuttleBus": [
@@ -11893,8 +11901,18 @@
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
     "seoWrittenAt": "2026-12-03",
-    "merchCheckedAt": "2026-12-24",
+    "merchCheckedAt": "2026-12-28",
     "updates": [
+      {
+        "date": "2026-12-27",
+        "text": "티켓 부스는 6홀 · 입장 전 손목밴드 먼저 수령 · 물품보관소 운영",
+        "sourceUrl": "https://www.mintpaper.co.kr/festivals/178/contents/4894"
+      },
+      {
+        "date": "2026-12-25",
+        "text": "공식 MD 17종 공개 · 7B홀 민트샵 13:20~익일 05:00 · 출연 아티스트 MD도 판매 · 수량 소진 시 품절",
+        "sourceUrl": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
       {
         "date": "2026-12-19",
         "text": "아티스트 부스 운영 팀 공개: 극동아시아타이거즈 · 실리카겔 · 캔트비블루 · FNC · FuturePeerClub · Tokai · LUCY · MPMG MUSIC · IDIOTAPE · 지소쿠리클럽",
@@ -11910,6 +11928,108 @@
       {
         "label": "카운트다운 판타지 인스타그램",
         "url": "https://www.instagram.com/countdownfantasy/"
+      }
+    ],
+    "merch": [
+      {
+        "label": "CDF2026-2027 라인업 티셔츠",
+        "price": "39,000원",
+        "variants": "화이트·블랙 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "에일리언 티셔츠",
+        "price": "39,000원",
+        "variants": "레드·베이지 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "슬램 티셔츠",
+        "price": "43,000원",
+        "variants": "차콜 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "앵그리 레서판다 티셔츠",
+        "price": "43,000원",
+        "variants": "블랙 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "반다나",
+        "price": "20,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "타월 슬로건",
+        "price": "20,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "메탈 키링",
+        "price": "14,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "양털 담요",
+        "price": "29,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "덕질 부적",
+        "price": "7,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "페스티벌 해결의 책",
+        "price": "16,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/"
+      },
+      {
+        "label": "Blue Alien 티셔츠",
+        "price": "43,000원",
+        "variants": "화이트·블랙 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "후드후드 콜라보"
+      },
+      {
+        "label": "빈티지 후드집업",
+        "price": "70,000원",
+        "variants": "블랙 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "후드후드 콜라보"
+      },
+      {
+        "label": "Play! Better Harder 롱슬리브",
+        "price": "52,000원",
+        "variants": "블랙 / 1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "후드후드 콜라보"
+      },
+      {
+        "label": "스트링백",
+        "price": "43,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "후드후드 콜라보"
+      },
+      {
+        "label": "20주년 페스티벌 가방",
+        "price": "54,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "민트페이퍼 20주년 기념"
+      },
+      {
+        "label": "20주년 기념 수건",
+        "price": "15,000원",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "민트페이퍼 20주년 기념"
+      },
+      {
+        "label": "20주년 링거 티셔츠",
+        "price": "39,000원",
+        "variants": "0·1·2",
+        "url": "https://www.instagram.com/countdownfantasy/p/DhXaCVYH6U8/",
+        "note": "민트페이퍼 20주년 기념"
       }
     ]
   },
@@ -11938,6 +12058,10 @@
       {
         "label": "2026 성시경 연말 콘서트 〈성시경〉 - NOL 티켓 상품 페이지",
         "url": "https://nol.yanolja.com/ticket/products/26015783"
+      },
+      {
+        "label": "성시경 공식 응원봉 - 예스24",
+        "url": "https://www.yes24.com/product/goods/117390779"
       }
     ],
     "addedAt": "2026-11-16",
@@ -12191,14 +12315,28 @@
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
     },
-    "merchCheckedAt": "2026-12-24",
+    "merchCheckedAt": "2026-12-28",
     "updates": [
+      {
+        "date": "2026-12-28",
+        "text": "공식 응원봉 온라인 판매 · 42,000원 · 예스24 일시품절(12/28 기준)",
+        "sourceUrl": "https://www.yes24.com/product/goods/117390779"
+      },
       {
         "date": "2026-12-17",
         "text": "12/17(목) 오후 8시 추가 티켓 오픈 · 1층 12~13열 일부(12열은 시야제한석)·2층 1열 일부 · 전 회차 · 회차당 1인 4매",
         "sourceUrl": "https://nol.yanolja.com/ticket/products/26015783"
       }
-    ]
+    ],
+    "merch": [
+      {
+        "label": "성시경 공식 응원봉",
+        "price": "42,000원",
+        "url": "https://www.yes24.com/product/goods/117390779",
+        "note": "1인 4개까지, 국내 배송만. 12월 28일 기준 예스24 일시품절."
+      }
+    ],
+    "mdUrl": "https://www.yes24.com/product/goods/117390779"
   },
   {
     "id": "shuttle-hanroro-5th-question-mark-2027-01",
@@ -12676,7 +12814,7 @@
       }
     ],
     "mdUrl": "https://fujiikaze.com/store/",
-    "merchCheckedAt": "2026-12-24",
+    "merchCheckedAt": "2026-12-28",
     "posterUrl": "/posters/fujii-kaze-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/06/20260611144538e817c8c4-b53a-4438-9227-1ab4dcb4ba0a.jpg",
     "shuttleBus": [
@@ -13407,7 +13545,7 @@
       },
       "checkedAt": "2026-12-17"
     },
-    "merchCheckedAt": "2026-12-24"
+    "merchCheckedAt": "2026-12-28"
   },
   {
     "id": "kenshi-yonezu-ghost-incheon-2027-01",
@@ -14525,7 +14663,7 @@
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매. 1층 8구역은 추가 티켓 오픈 공지(12/23)의 R석 표기로 넣음(2026-12-27)."
     },
-    "merchCheckedAt": "2026-12-21"
+    "merchCheckedAt": "2026-12-28"
   },
   {
     "id": "humpback-seoul-2027-01",
@@ -14806,7 +14944,7 @@
       },
       "checkedAt": "2026-12-17"
     },
-    "merchCheckedAt": "2026-12-24"
+    "merchCheckedAt": "2026-12-28"
   },
   {
     "id": "kimchikura-anisama-seoul-2027-01",
@@ -14934,7 +15072,7 @@
         "url": "https://www.instagram.com/maroon5/"
       }
     ],
-    "merchCheckedAt": "2026-12-21",
+    "merchCheckedAt": "2026-12-28",
     "officialUrl": "https://www.maroon5.com/",
     "description": "2024년 공연 이후 3년 만에 다시 찾는 마룬5의 내한 콘서트. 2025년 발매한 정규 8집 'Love Is Like'를 기념하는 아시아 투어의 일환이에요.",
     "funFacts": [
@@ -16594,7 +16732,7 @@
       },
       "checkedAt": "2026-12-17"
     },
-    "merchCheckedAt": "2026-12-24",
+    "merchCheckedAt": "2026-12-28",
     "officialSns": [
       {
         "label": "위트(weete) 인스타그램",
@@ -16884,7 +17022,7 @@
       ],
       "gradesNote": "1층 C구역 첫 줄은 골드 시트 패키지(어림). F구역은 배치도에 없음(2026-12-17)."
     },
-    "merchCheckedAt": "2026-12-24"
+    "merchCheckedAt": "2026-12-28"
   },
   {
     "id": "the-oral-cigarettes-seoul-2027-04",
