@@ -151,7 +151,11 @@ export const isSideAt = (map: SeatMap, dir: StageDir, p: Vec) => { const a = sta
 // 본무대 앞 플로어: 무대 가운데에서 앞 방향으로 s0(펜스 뒤) ~ s1(플로어 끝)
 export function floorRun(map: SeatMap, dir: StageDir): { s0: number; s1: number } {
   const f = stageFrame(map, dir);
-  const s0 = STAGE_D / 2 + FENCE;
+  const at = (s: number) => floorContains(map, [f.pos[0] + f.fwd[0] * (s + 0.5), f.pos[1] + f.fwd[1] * (s + 0.5)], 1.5);
+  let s0 = STAGE_D / 2 + FENCE;
+  // 플로어가 펜스 바로 뒤가 아니라 조금 떨어져 시작하는 모형(예매처 그림으로 만든 간단 모형)은 플로어가 시작하는 곳부터 잰다.
+  // 그전엔 첫 지점이 플로어 밖이면 구간 길이가 0이 되어 앞·가운데·뒤가 모두 펜스 앞 한 점이었다(2026-12-27).
+  if (!at(s0)) { let s = s0; while (!at(s) && s < s0 + 40) s += 0.5; if (at(s)) s0 = s; }
   let s1 = s0;
   while (floorContains(map, [f.pos[0] + f.fwd[0] * (s1 + 0.5), f.pos[1] + f.fwd[1] * (s1 + 0.5)], 1.5) && s1 < 300) s1 += 0.5;
   return { s0, s1 };

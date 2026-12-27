@@ -117,6 +117,9 @@ export function mountSeatView(
   const C = {
     bg: cssColor('--bg', '#11100e'),
     deep: cssColor('--bg-deep', '#0a0908'),
+    // 벽·바닥·먼 곳: 완전한 검정이면 빈 곳이 구멍처럼 보여 한 단계 밝힌다(2026-12-27). hall = 벽과 객석 밖 바닥, haze = 배경과 안개
+    hall: cssColor('--bg-deep', '#0a0908').lerp(cssColor('--card-2', '#221f1c'), 1),
+    haze: cssColor('--bg-deep', '#0a0908').lerp(cssColor('--card-2', '#221f1c'), 0.5),
     floor: cssColor('--card-2', '#221f1c'),
     seat: cssColor('--line-2', '#403b35'),
     box: cssColor('--line', '#2e2a26'),
@@ -138,7 +141,7 @@ export function mountSeatView(
   // 예전에는 시험용 문맥을 하나 만들어 보고 바로 버렸는데, 사파리에서 뒤따르는 문맥까지 끊길 수 있어 없앴다(2026-12-17).
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
-  renderer.setClearColor(C.deep);
+  renderer.setClearColor(C.haze);
   const el = renderer.domElement;
   host.appendChild(el);
   el.style.display = 'block';
@@ -149,11 +152,11 @@ export function mountSeatView(
 
   const scene = new THREE.Scene();
   // 안개는 공연장 크기에 맞춘다(작은 홀이 뿌옇지 않게, 스타디움 끝은 어둠에 잠기게)
-  scene.fog = new THREE.Fog(C.deep, Math.max(60, map.outer * 1.1), Math.max(220, map.outer * 3.6));
+  scene.fog = new THREE.Fog(C.haze, Math.max(60, map.outer * 1.1), Math.max(220, map.outer * 3.6));
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 500);
 
   // 공연 중인 객석: 전체는 어둡게, 빛은 무대에서 나온다(무대 그룹에 단 조명). 앞사람은 등이 어두운 실루엣이 된다.
-  const hemi = new THREE.HemisphereLight(C.light, C.deep, 1.15);
+  const hemi = new THREE.HemisphereLight(C.light, C.hall, 1.15);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(C.light, 0.28);
   sun.position.set(20, 60, 30);
@@ -166,7 +169,7 @@ export function mountSeatView(
   const outerR = map.outer;
   const [mcx, mcz] = map.center;
   const roofH = Math.max(4, ...map.sections.map((x) => x.h[1])) + 6;
-  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR + 30, 96)), keep(new THREE.MeshLambertMaterial({ color: C.deep })));
+  const ground = new THREE.Mesh(keep(new THREE.CircleGeometry(outerR + 30, 96)), keep(new THREE.MeshLambertMaterial({ color: C.hall })));
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(mcx, -0.02, mcz);
   scene.add(ground);
@@ -181,7 +184,7 @@ export function mountSeatView(
   if (map.roof !== 'open') {
     const wall = new THREE.Mesh(
       keep(new THREE.CylinderGeometry(outerR, outerR, roofH, 96, 1, true)),
-      keep(new THREE.MeshLambertMaterial({ color: C.deep, side: THREE.BackSide })),
+      keep(new THREE.MeshLambertMaterial({ color: C.hall, side: THREE.BackSide })),
     );
     wall.position.set(mcx, roofH / 2, mcz);
     scene.add(wall);
@@ -692,7 +695,7 @@ export function mountSeatView(
     }
     const dist = camera.position.distanceTo(eye);
     // 멀리 갈수록 조금 더 오래, 가는 길에 살짝 떠오른다(관객 사이를 뚫고 가지 않게)
-    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: Math.min(1300, 650 + dist * 6), lift: Math.min(9, dist * 0.1), hemiFrom: hemi.intensity, hemiTo: mode === 'seat' ? 0.62 : 1.15 };
+    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: Math.min(1300, 650 + dist * 6), lift: Math.min(9, dist * 0.1), hemiFrom: hemi.intensity, hemiTo: mode === 'seat' ? 0.8 : 1.15 };
     loop();
   }
 
@@ -866,7 +869,7 @@ export function mountSeatView(
       labels.visible = mode === 'overview';
       ceiling.visible = mode === 'seat';
       // 전체 보기는 배치를 읽는 화면이라 밝게(객석 조명을 켠 것처럼), 자리 보기는 공연 중처럼 어둡게
-      if (reduce) hemi.intensity = mode === 'seat' ? 0.62 : 1.15;
+      if (reduce) hemi.intensity = mode === 'seat' ? 0.8 : 1.15;
       if (spot == null) {
         cmp = null;
         writeSeated([]);
