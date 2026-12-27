@@ -154,7 +154,13 @@ const pageDescriptionBase = parts.length > 0
     ? `${venueName} 공연 관람 전 알아두면 좋은 주차 안내와 오시는 길, 구역별 시야, 예정된 공연 목록이에요.`
     : `${venueName} 공연 관람 전 알아두면 좋은 오시는 길, 구역별 시야, 주변 편의시설 정보와 예정된 공연 목록이에요.`;
 // 3D 시야 모형이 있는 공연장은 제목·설명에 시야를 앞세운다(검색엔진은 3D를 못 읽어서 아래 거리 표와 함께 읽힌다)
-const pageTitle = seatmap && !pageTitleBase.includes('시야') ? pageTitleBase.replace(`${venueName} `, `${venueName} 구역별 시야·`) : pageTitleBase;
+// 제목의 '시야'는 '3D 시야'로 쓴다(2026-12-27: 같은 검색에서 3D를 제목 앞에 건 곳과 견줘지는데 우리 제목에는 3D가 없었다). 나머지 낱말과 순서는 그대로 둔다.
+const titleRest = pageTitleBase.slice(venueName.length);
+const pageTitle = !seatmap
+  ? pageTitleBase
+  : titleRest.includes('시야')
+  ? `${venueName}${titleRest.replace('시야', '3D 시야')}`
+  : `${venueName} 구역별 3D 시야·${titleRest.trimStart()}`;
 const pageDescription = !seatmap
   ? pageDescriptionBase
   : pageDescriptionBase.includes('구역별 시야')
