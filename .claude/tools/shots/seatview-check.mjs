@@ -93,8 +93,9 @@ async function blankness(png) {
 }
 
 const twoFrames = (p) => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+// 3D 칸 높이는 고정한다: 옆 좌석표 칸 높이를 따라가면 소수점 반올림으로 캔버스가 331↔332로 흔들려 윤곽선이 1px 어긋났다(2026-12-27).
 // 캔버스 위에 겹치는 것(따라붙는 사이트 머리글·안내)은 숨긴다. 그림에는 3D만 남긴다.
-const HIDE_CSS = 'header { visibility: hidden !important; } .xmas-deco, .sv3-hint, .sv3-tag, .sv3-fullbtn { display: none !important; } *, *::before, *::after { transition: none !important; animation: none !important; }';
+const HIDE_CSS = 'header { visibility: hidden !important; } .xmas-deco, .sv3-hint, .sv3-tag, .sv3-fullbtn { display: none !important; } .sv3-main { align-items: start !important; } .sv3-stage { height: 333px !important; } *, *::before, *::after { transition: none !important; animation: none !important; }';
 const results = [];
 const seenFiles = new Set();
 

@@ -147,7 +147,14 @@ const gradeRows = gradeList.map((g) => {
       : [floorSpot(map, tableStage, g.floorRange?.[0] ?? 0), floorSpot(map, tableStage, g.floorRange?.[1] ?? 1)];
     for (const q of pts) { const d = dist3([q[0], 1.6, q[1]]); if (d < min) { min = d; near = null; floorOnly = true; } max = Math.max(max, d); }
   }
+  // 플로어만 있는 등급은 그 등급 칸의 가운데 지점(전체 화면 등급 줄에서 누르면 가는 곳)
+  let floorAt: [number, number] | null = null;
+  if (floorOnly) {
+    const r = g.floorRects?.[0];
+    floorAt = r ? [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] : floorSpot(map, tableStage, ((g.floorRange?.[0] ?? 0) + (g.floorRange?.[1] ?? 1)) / 2);
+  }
   return {
+    key: g.name, floorAt,
     name: gradeLabel(g), shade: shade[g.name], price: priceOf(g.price),
     range: min === Infinity ? '' : r1(min) === r1(max) ? `약 ${r1(min)}m` : `${r1(min)}~${r1(max)}m`,
     near: floorOnly ? null : near,
@@ -222,12 +229,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   {gradeRows.length > 0 && (
     <ul class="sv3-legend" aria-label="가격 등급별 무대 거리">
       {gradeRows.map((g) => (
-        <li>
+        <li data-grade={g.key}>
           <i class={`g${g.shade}`}></i>
           <b>{g.name}</b>
           {g.price != null && <span class="p">{g.price.toLocaleString()}원</span>}
           {g.range && <span class="d">본무대 {g.range}</span>}
           {g.near && <a href={`#seat=${g.near.no}&row=${g.near.row}`}>가장 가까운 {g.near.label}</a>}
+          {g.floorAt && <a class="in-full" href={`#seat=floor&row=p${Math.round(g.floorAt[0] * 10)}_${Math.round(g.floorAt[1] * 10)}`}>{g.name}</a>}
         </li>
       ))}
       {hasUnsold && <li><i class="is-unsold"></i><b>미판매</b></li>}
@@ -393,7 +401,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     display: flex; flex-direction: column; gap: 0.5rem;
     padding: max(0.6rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
   }
-  .sv3.is-full > :not(.sv3-cap, .sv3-main, .sv3-bar) { display: none; }
+  .sv3.is-full > :not(.sv3-cap, .sv3-main, .sv3-bar, .sv3-legend) { display: none; }
+  /* 전체 화면의 등급 줄: 한 줄 칩. 누르면 그 등급에서 무대와 가장 가까운 자리로 간다(예매 버튼의 등급 이름도 따라 바뀐다) */
+  .sv3.is-full > .sv3-legend { order: 1; display: flex; flex: none; gap: 0.4rem; margin: 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; }
+  .sv3.is-full > .sv3-legend::-webkit-scrollbar { display: none; }
+  .sv3.is-full .sv3-legend li { position: relative; flex: none; flex-wrap: nowrap; gap: 0.4rem; padding: 0.3rem 0.6rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--fg-2); }
+  .sv3.is-full .sv3-legend li:not(:has(a)), .sv3.is-full .sv3-legend .d { display: none; }
+  .sv3.is-full .sv3-legend li.is-on { background: var(--btn); color: var(--ink); }
+  .sv3.is-full .sv3-legend li.is-on span { color: var(--ink); }
+  .sv3.is-full .sv3-legend a { position: absolute; inset: 0; margin: 0; font-size: 0; }
+  .sv3.is-full .sv3-main { order: 2; }
+  .sv3.is-full .sv3-bar { order: 3; }
   .sv3.is-full .sv3-cap { margin: 0; }
   .sv3.is-full .sv3-main { flex: 1; min-height: 0; position: relative; display: block; }
   .sv3.is-full .sv3-stage { position: absolute; inset: 0; }
@@ -481,6 +499,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-legend b { font-weight: 600; }
   .sv3-legend a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; margin-left: auto; }
   .sv3-legend .d { color: var(--fg-2); }
+  .sv3:not(.is-full) .sv3-legend a.in-full { display: none; }
   .sv3-legend span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
   .sv3-legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; align-self: center; }
   .sv3-legend i.is-unsold { border: 1px solid var(--line-2); }
@@ -622,8 +641,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     };
     // 이 자리의 가격 등급(공연 페이지에 등급 데이터가 있을 때)
     let gradeShade: number | null = null; // 지금 자리 등급의 색 단계(캡션 앞 색 칸)
+    let gradeName: string | null = null;
     const gradeText = () => {
       gradeShade = null;
+      gradeName = null;
       if (!gradeInfo || spot == null) return '';
       let t = 0.5;
       if (!isFloor(spot) && typeof row === 'number') t = (row - 0.5) / rowsBySection[spot as number];
@@ -634,6 +655,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       }
       const g = gradeAt(gradeInfo.list, spot as number | 'floor', t, fp);
       gradeShade = g ? gradeInfo.shade[g] ?? null : null;
+      gradeName = g ?? null;
       if (!g) return '미판매';
       const l = gradeInfo.labels[g];
       return l.price != null ? `${l.label} ${l.price.toLocaleString()}원` : l.label;
@@ -653,7 +675,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     // 좌석표·3D 위 공통 줄: 지금 자리와 거리(비교 중이면 A·B 둘 다)
     const paintCaption = () => {
       paintReal();
+      if (spot == null || cmp) gradeText();
+      const markGrade = () => root.querySelectorAll<HTMLElement>('.sv3-legend li').forEach((li) => { const on = gradeName != null && li.dataset.grade === gradeName; li.classList.toggle('is-on', on); if (on && full) li.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       if (spot == null) {
+        markGrade();
         capWhere.textContent = `${map.venue} 전체 보기`;
         capDist.textContent = '';
         sizeBox.hidden = true;
@@ -676,6 +701,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (th) { const e = document.createElement('span'); e.className = 'sv3-cap-thrust'; e.textContent = th; capDist.append(e); }
         paintSize(infoB);
       }
+      markGrade();
     };
     const cmpBtn = root.querySelector<HTMLButtonElement>('[data-sv3-cmp]')!;
     const saveBtn = root.querySelector<HTMLButtonElement>('[data-sv3-save]')!;
@@ -761,6 +787,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         row: normRow(s, p.get('row')),
         stage: (st && map.stages[st] ? st : null) as StageDir | null,
         thrust: p.get('thrust') === '0' ? false : p.get('thrust') === '1' ? true : null,
+        full: p.get('full') === '1',
         vs: (() => {
           const [a, r] = (p.get('vs') ?? '').split('.');
           const sp = parseSpot(a || null);
@@ -774,6 +801,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (!layout && dir.value !== map.stageOrder[0]) p.set('stage', dir.value);
       if (!layout && thrust !== thrustDefault) p.set('thrust', thrust ? '1' : '0');
       if (cmp && spot != null) p.set('vs', `${cmp.spot}.${rowStr(cmp.row)}`);
+      if (full) p.set('full', '1'); // 전체 화면 주소: 이 주소로 들어오면 전체 화면으로 열린다
       const q = p.toString();
       history.replaceState(null, '', q ? `${location.pathname}${location.search}#${q}` : location.pathname + location.search);
     };
@@ -1163,8 +1191,19 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     }
     // 구역표에서 구역을 누르면 3D가 보이게 위로 올린다
     root.addEventListener('click', (e) => {
-      if (!(e.target as Element).closest('.sv3-secs a, .sv3-shots a, .sv3-legend a')) return;
+      const a = (e.target as Element).closest<HTMLAnchorElement>('.sv3-secs a, .sv3-shots a, .sv3-legend a');
+      if (!a) return;
       document.documentElement.dataset.sv3Used = '1';
+      if (full) {
+        // 전체 화면에서는 주소 기록을 쌓지 않고 바로 옮긴다(뒤로 가기 한 번에 닫히게)
+        e.preventDefault();
+        const p = new URLSearchParams((a.getAttribute('href') ?? '').replace(/^.*#/, ''));
+        const s = p.get('seat') === 'floor' ? floorSpot : parseSpot(p.get('seat'));
+        if (s != null) go(s, normRow(s, p.get('row')), 'user');
+        const li = a.closest<HTMLElement>('li[data-grade]');
+        if (li) beacon('seat3d:fullgrade', `${slug}.${li.dataset.grade}`);
+        return;
+      }
       root.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
     // 전체 화면: 뒤로 가기로도 닫히게 기록을 한 칸 쌓는다. 그 칸의 주소는 자리를 바꿀 때마다 고쳐 쓰이므로,
@@ -1182,6 +1221,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         beacon('seat3d:full', `${slug}.${spot}`);
         history.pushState(null, '');
         pushed = true;
+        writeHash();
         if (!started && fails < 4) void start();
       } else if (pushed) history.back();
       view?.resize();
@@ -1194,8 +1234,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (full) setFull(false);
       writeHash();
     });
+    if (h0.full) setFull(true);
     window.addEventListener('hashchange', () => {
       const h = readHash();
+      // 자리 없이 full=1만 온 주소는 지금 자리 그대로 전체 화면만 연다
+      if (h.full && !full) { const keep = h.spot == null && spot != null; setFull(true); if (keep) return; }
       if (!layout && h.stage && h.stage !== dir.value) { dir.value = h.stage; restage(false); }
       if (!layout && h.thrust != null && h.thrust !== thrust) { thrust = h.thrust; restage(false); }
       if (h.vs && h.spot != null) cmp = { spot: h.vs.spot as Exclude<Spot, null>, row: h.vs.row, info: null };
