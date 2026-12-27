@@ -7,7 +7,7 @@
 import type { SeatMap } from '../lib/seatGeom';
 import seatViews from '../data/seatviews.json';
 import { nextStepKind } from '../lib/nextStep';
-import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt, isSideAt, floorSpot } from '../lib/seatGeom';
+import { rowsOf, blockDistances, sectionRuns, stageFocus, seatEye, isBehindAt, isSideAt, floorSpot, floorBounds, floorContains, floorDepthT, gradeAt as gradeAtGeom } from '../lib/seatGeom';
 
 interface ViewItem { zone: string; text: string; src: number[] }
 interface Layout {
@@ -91,8 +91,10 @@ const gradeList = (layout?.grades ?? []).map((g) => ({
   bands: g.bands.map((b) => ({ ...b, sections: (b.sections as (number | string)[]).map((x) => (typeof x === 'string' ? nameToNo[x] : x)).filter((x): x is number => x != null) })),
 }));
 const priceRank = [...new Set(gradeList.map((g) => priceOf(g.price)).filter((v): v is number => v != null))].sort((a, b) => b - a);
-// 색은 다섯 단계뿐이라, 가격이 다섯 가지보다 많으면 순위를 다섯 단계에 고르게 나눠 싣는다
-const rankShade = (i: number) => (i < 0 ? 4 : priceRank.length <= 5 ? i : Math.round((i * 4) / (priceRank.length - 1)));
+// 색은 다섯 가지라, 가격이 그보다 많으면 순위를 다섯 색에 고르게 나눠 싣고, 한 색에 두 번째로 실린 등급은 밝은 단계(5~9 = 같은 색에 흰빛을 섞은 쪽)로 칠한다.
+// 가격이 열 가지까지는 등급마다 색이 다르다(2026-12-27, 그전엔 6등급 공연에서 두 등급이 같은 색이었다).
+const hueOf = (i: number) => (priceRank.length <= 5 ? i : Math.round((i * 4) / (priceRank.length - 1)));
+const rankShade = (i: number) => (i < 0 ? 4 : hueOf(i) + (i > 0 && hueOf(i - 1) === hueOf(i) ? 5 : 0));
 const shade = Object.fromEntries(gradeList.map((g) => [g.name, rankShade(priceRank.indexOf(priceOf(g.price) ?? -1))]));
 const gradeLabel = (g: { price: string }) => g.price.replace(/\s*\(.*?\)\s*/g, '');
 const hasUnsold = gradeList.length > 0 && map.sections.some((s) => !gradeList.some((g) => g.bands.some((b) => b.sections.includes(s.no))));
@@ -147,8 +149,29 @@ const gradeRows = gradeList.map((g) => {
   // 가장 가까운 자리로 보내면 그 등급에서 제일 좋은 시야가 등급 전체의 시야처럼 읽힌다.
   const typical = cands.sort((a, b) => a.d - b.d)[Math.floor(cands.length / 2)] ?? null;
   let floorOnly = false;
+  const restPts: [number, number][] = [];
   if (g.floor && !(map as { noFloor?: boolean }).noFloor) {
-    const pts: [number, number][] = g.floorRects?.length
+    // 칸을 따로 안 적은 플로어 등급이 칸을 적은 등급과 같이 있으면 '나머지 플로어'다: 플로어를 훑어 이 등급에 드는 지점만 잰다
+    // (그전엔 플로어 맨 앞~맨 뒤로 재서, 앞 칸을 다른 등급이 차지해도 "본무대 5m~"로 나왔다).
+    const rest = !g.floorRects?.length && !g.floorRange && gradeList.some((o) => o.floor && o.floorRects?.length);
+    if (rest) {
+      // 다른 등급 칸들의 앞·사이 통로는 뺀다: 칸 폭 안에서는 맨 뒤 칸보다 뒤만, 폭 밖(옆 블록)은 맨 앞 칸의 앞줄부터
+      const rects = gradeList.flatMap((o) => (o.floor ? o.floorRects ?? [] : []));
+      const corners = (r: number[]) => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]] as [number, number][];
+      const depths = rects.flatMap((r) => corners(r).map((c) => floorDepthT(map, tableStage, c)));
+      const tFront = Math.min(...depths), tBack = Math.max(...depths);
+      const xa = Math.min(...rects.flatMap((r) => [r[0], r[2]])), xb = Math.max(...rects.flatMap((r) => [r[0], r[2]]));
+      const aisle = (q: [number, number]) => { const t = floorDepthT(map, tableStage, q); return t < tFront || (q[0] >= xa && q[0] <= xb && t <= tBack); };
+      const [x0, z0, x1, z1] = floorBounds(map);
+      const step = Math.max(0.5, Math.max(x1 - x0, z1 - z0) / 60);
+      for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) {
+        const q: [number, number] = [x, z];
+        if (floorContains(map, q, 1) && !aisle(q) && gradeAtGeom(gradeList, 'floor', floorDepthT(map, tableStage, q), q) === g.name) restPts.push(q);
+      }
+    }
+    const pts: [number, number][] = rest && restPts.length
+      ? restPts
+      : g.floorRects?.length
       ? g.floorRects.flatMap((r) => [[(r[0] + r[2]) / 2, Math.min(r[1], r[3])], [(r[0] + r[2]) / 2, Math.max(r[1], r[3])]] as [number, number][])
       : [floorSpot(map, tableStage, g.floorRange?.[0] ?? 0), floorSpot(map, tableStage, g.floorRange?.[1] ?? 1)];
     for (const q of pts) { const d = dist3([q[0], 1.6, q[1]]); if (d < min) { min = d; near = null; floorOnly = true; } max = Math.max(max, d); }
@@ -157,13 +180,21 @@ const gradeRows = gradeList.map((g) => {
   let floorAt: [number, number] | null = null;
   if (floorOnly) {
     const r = g.floorRects?.[0];
-    floorAt = r ? [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] : floorSpot(map, tableStage, ((g.floorRange?.[0] ?? 0) + (g.floorRange?.[1] ?? 1)) / 2);
+    const fd = (q: [number, number]) => dist3([q[0], 1.6, q[1]]);
+    if (restPts.length) {
+      // 무대 거리가 중간쯤인 지점들 가운데 무대 정면에 가장 가까운 곳
+      const sorted = [...restPts].sort((a, b) => fd(a) - fd(b));
+      const md = fd(sorted[Math.floor(sorted.length / 2)]);
+      const cx = floorSpot(map, tableStage, 0.5)[0];
+      floorAt = sorted.filter((q) => Math.abs(fd(q) - md) <= Math.max(2, md * 0.1)).sort((a, b) => Math.abs(a[0] - cx) - Math.abs(b[0] - cx))[0];
+    } else floorAt = r ? [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] : floorSpot(map, tableStage, ((g.floorRange?.[0] ?? 0) + (g.floorRange?.[1] ?? 1)) / 2);
   }
   return {
-    key: g.name, floorAt, typical: floorOnly ? null : typical,
+    key: g.name,
+    // 줄(전체 화면에서는 칩)을 누르면 가는 자리
+    href: floorOnly && floorAt ? `#seat=${layout?.floor === 'seated' ? 'floor-seat' : 'floor'}&row=p${Math.round(floorAt[0] * 10)}_${Math.round(floorAt[1] * 10)}` : !floorOnly && typical ? `#seat=${typical.no}&row=${typical.row}` : null,
     name: gradeLabel(g), shade: shade[g.name], price: priceOf(g.price),
     range: min === Infinity ? '' : r1(min) === r1(max) ? `약 ${r1(min)}m` : `${r1(min)}~${r1(max)}m`,
-    near: floorOnly ? null : near,
   };
 }).sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
@@ -239,14 +270,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   {gradeRows.length > 0 && (
     <ul class="sv3-legend" aria-label="가격 등급별 무대 거리">
       {gradeRows.map((g) => (
-        <li data-grade={g.key}>
+        <li data-grade={g.key} class:list={{ 'has-go': !!g.href }}>
           <i class={`g${g.shade}`}></i>
           <b>{g.name}</b>
           {g.price != null && <span class="p">{g.price.toLocaleString()}원</span>}
           {g.range && <span class="d">본무대 {g.range}</span>}
-          {g.near && <a href={`#seat=${g.near.no}&row=${g.near.row}`}>가장 가까운 {g.near.label}</a>}
-          {g.typical && <a class="in-full" href={`#seat=${g.typical.no}&row=${g.typical.row}`}>{g.name}</a>}
-          {g.floorAt && <a class="in-full" href={`#seat=floor&row=p${Math.round(g.floorAt[0] * 10)}_${Math.round(g.floorAt[1] * 10)}`}>{g.name}</a>}
+          {g.href && <a href={g.href} aria-label={`${g.name} 시야 보기`}></a>}
         </li>
       ))}
       {hasUnsold && <li><i class="is-unsold"></i><b>미판매</b></li>}
@@ -342,6 +371,12 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-map :global(.g2) { fill: var(--seat-3); }
   .sv3-map :global(.g3) { fill: var(--seat-4); }
   .sv3-map :global(.g4) { fill: var(--seat-5); }
+  /* 5~9: 같은 색의 밝은 단계(등급이 다섯보다 많은 공연. 어둡게 하면 미판매 칸처럼 보인다) */
+  .sv3-map :global(.g5) { fill: color-mix(in srgb, var(--seat-1) 50%, var(--fg)); }
+  .sv3-map :global(.g6) { fill: color-mix(in srgb, var(--seat-2) 50%, var(--fg)); }
+  .sv3-map :global(.g7) { fill: color-mix(in srgb, var(--seat-3) 50%, var(--fg)); }
+  .sv3-map :global(.g8) { fill: color-mix(in srgb, var(--seat-4) 50%, var(--fg)); }
+  .sv3-map :global(.g9) { fill: color-mix(in srgb, var(--seat-5) 50%, var(--fg)); }
   /* 등급 데이터가 없을 때(공연장 페이지): 층마다 한 색 */
   .sv3-map :global(.sm-sec.t2) { fill: var(--seat-2); }
   .sv3-map :global(.sm-sec.t3) { fill: var(--seat-4); }
@@ -422,11 +457,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   /* 전체 화면의 등급 줄: 한 줄 칩. 누르면 그 등급에서 무대와 가장 가까운 자리로 간다(예매 버튼의 등급 이름도 따라 바뀐다) */
   .sv3.is-full > .sv3-legend { order: 1; display: flex; flex: none; gap: 0.4rem; margin: 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; }
   .sv3.is-full > .sv3-legend::-webkit-scrollbar { display: none; }
-  .sv3.is-full .sv3-legend li { position: relative; flex: none; flex-wrap: nowrap; gap: 0.4rem; padding: 0.3rem 0.6rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--fg-2); }
-  .sv3.is-full .sv3-legend li:not(:has(a.in-full)), .sv3.is-full .sv3-legend .d, .sv3.is-full .sv3-legend a:not(.in-full) { display: none; }
+  .sv3.is-full .sv3-legend li { flex: none; flex-wrap: nowrap; gap: 0.4rem; margin: 0; padding: 0.3rem 0.6rem; border: 1px solid var(--line-2); background: var(--card); color: var(--fg-2); }
+  .sv3.is-full .sv3-legend li:not(.has-go), .sv3.is-full .sv3-legend .d, .sv3.is-full .sv3-legend li::after { display: none; }
   .sv3.is-full .sv3-legend li.is-on { border-color: var(--fg); color: var(--fg); }
   .sv3.is-full .sv3-legend li.is-on span { color: var(--fg-2); }
-  .sv3.is-full .sv3-legend a { position: absolute; inset: 0; margin: 0; font-size: 0; }
   .sv3.is-full .sv3-main { order: 2; }
   .sv3.is-full .sv3-bar { order: 3; }
   .sv3.is-full .sv3-cap { margin: 0; }
@@ -515,11 +549,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     .sv3-act { flex: 1 1 0; min-width: 0; padding: 0.8rem 0.6rem; }
   }
   .sv3-legend { list-style: none; display: grid; gap: 0.1rem; margin: 0.85rem 0 0; padding: 0.5rem 0 0; border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--fg); }
-  .sv3-legend li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.32rem 0; }
+  /* 줄 전체가 그 등급의 자리로 가는 링크다(오른쪽 › 표시). 지금 자리의 등급 줄은 바탕을 깐다 */
+  .sv3-legend li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.38rem 0.5rem; margin: 0 -0.5rem; border-radius: 6px; }
   .sv3-legend b { font-weight: 600; }
-  .sv3-legend a { color: var(--cheese); text-decoration: underline; text-underline-offset: 0.2em; margin-left: auto; }
+  .sv3-legend a { position: absolute; inset: 0; border-radius: 6px; }
+  .sv3-legend li.has-go::after { content: '›'; margin-left: auto; color: var(--fg-3); }
+  .sv3-legend li.has-go:hover b, .sv3-legend li.has-go:hover::after { color: var(--cheese); }
+  .sv3-legend li.is-on { background: var(--card); }
   .sv3-legend .d { color: var(--fg-2); }
-  .sv3:not(.is-full) .sv3-legend a.in-full { display: none; }
   .sv3-legend span { color: var(--fg-3); font-variant-numeric: tabular-nums; }
   .sv3-legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; align-self: center; }
   .sv3-legend i.is-unsold { border: 1px solid var(--line-2); }
@@ -528,6 +565,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-legend i.g2 { background: var(--seat-3); }
   .sv3-legend i.g3 { background: var(--seat-4); }
   .sv3-legend i.g4 { background: var(--seat-5); }
+  .sv3-legend i.g5 { background: color-mix(in srgb, var(--seat-1) 50%, var(--fg)); }
+  .sv3-legend i.g6 { background: color-mix(in srgb, var(--seat-2) 50%, var(--fg)); }
+  .sv3-legend i.g7 { background: color-mix(in srgb, var(--seat-3) 50%, var(--fg)); }
+  .sv3-legend i.g8 { background: color-mix(in srgb, var(--seat-4) 50%, var(--fg)); }
+  .sv3-legend i.g9 { background: color-mix(in srgb, var(--seat-5) 50%, var(--fg)); }
   .sv3-legend i.is-unsold { background: var(--bg-deep); }
   .sv3-est { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
   .sv3-est a { color: var(--fg-3); }
@@ -538,6 +580,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-cap :global(.sv3-sw.g2) { background: var(--seat-3); }
   .sv3-cap :global(.sv3-sw.g3) { background: var(--seat-4); }
   .sv3-cap :global(.sv3-sw.g4) { background: var(--seat-5); }
+  .sv3-cap :global(.sv3-sw.g5) { background: color-mix(in srgb, var(--seat-1) 50%, var(--fg)); }
+  .sv3-cap :global(.sv3-sw.g6) { background: color-mix(in srgb, var(--seat-2) 50%, var(--fg)); }
+  .sv3-cap :global(.sv3-sw.g7) { background: color-mix(in srgb, var(--seat-3) 50%, var(--fg)); }
+  .sv3-cap :global(.sv3-sw.g8) { background: color-mix(in srgb, var(--seat-4) 50%, var(--fg)); }
+  .sv3-cap :global(.sv3-sw.g9) { background: color-mix(in srgb, var(--seat-5) 50%, var(--fg)); }
   .sv3-field[hidden], .sv3-toggle[hidden] { display: none; }
 
   .sv3-bar { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.6rem; }
@@ -1218,7 +1265,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         // 전체 화면에서는 주소 기록을 쌓지 않고 바로 옮긴다(뒤로 가기 한 번에 닫히게)
         e.preventDefault();
         const p = new URLSearchParams((a.getAttribute('href') ?? '').replace(/^.*#/, ''));
-        const s = p.get('seat') === 'floor' ? floorSpot : parseSpot(p.get('seat'));
+        const s = parseSpot(p.get('seat'));
         if (s != null) go(s, normRow(s, p.get('row')), 'user');
         const li = a.closest<HTMLElement>('li[data-grade]');
         if (li) beacon('seat3d:fullgrade', `${slug}.${li.dataset.grade}`);

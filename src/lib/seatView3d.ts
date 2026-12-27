@@ -91,7 +91,7 @@ export function mountSeatView(
   onPick: (spot: Spot) => void,
   onView: (info: ViewInfo | null) => void,
   onLost: (why?: string) => void,
-  // 좌석 등급 색: 구역·깊이 비율(0 앞, 1 뒤)마다 등급 단계(0~4, --seat-1~5), null이면 미판매. floor는 플로어 등급 단계.
+  // 좌석 등급 색: 구역·깊이 비율(0 앞, 1 뒤)마다 등급 단계(0~4 = --seat-1~5, 5~9 = 그 색의 밝은 단계), null이면 미판매. floor는 플로어 등급 단계.
   // 없으면 층마다 한 색(2층 --seat-2, 3층 --seat-4).
   paint: { section: (no: number, t: number) => number | null; floor: number | null } | null = null,
   // 응원봉: 클래식·재즈 공연과 클래식 전용 홀에서는 끈다(2026-12-17 사용자 결정)
@@ -107,7 +107,9 @@ export function mountSeatView(
   const bySection = new Map(map.sections.map((s) => [s.no, s]));
 
   const SEAT_FALLBACK = ['#cb8cff', '#7a8bff', '#34b6ec', '#2bcc9f', '#86c87a'];
-  const seatColors = SEAT_FALLBACK.map((f, i) => cssColor(`--seat-${i + 1}`, f));
+  const seatBase = SEAT_FALLBACK.map((f, i) => cssColor(`--seat-${i + 1}`, f));
+  // 5~9는 같은 색의 밝은 단계(등급이 다섯보다 많은 공연, 좌석표 CSS의 g5~g9와 같은 비율)
+  const seatColors = [...seatBase, ...seatBase.map((c) => cssColor('--fg', '#f3eee4').lerp(c, 0.5))];
   const shadeAt = (no: number, t: number): number | null => {
     if (paint) return paint.section(no, t);
     return tierIdx.get(bySection.get(no)!.floor)! % 2 === 0 ? 1 : 3;
