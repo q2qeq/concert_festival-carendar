@@ -22065,5 +22065,544 @@
     "seoWrittenAt": "2026-12-23",
     "posterUrl": "/posters/toto-seoul-2027-03.webp",
     "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/m.JPG"
+  },
+  {
+    "id": "frost-children-seoul-2027-01",
+    "artist": "Frost Children (프로스트 칠드런)",
+    "aliases": [
+      "프로스트 칠드런",
+      "프로스트칠드런",
+      "Angel Prost",
+      "Lulu Prost"
+    ],
+    "genre": "팝",
+    "venue": "무신사 개러지",
+    "city": "서울",
+    "startDate": "2027-01-07",
+    "endDate": "2027-01-07",
+    "description": "EDM에 이모와 팝을 섞은 댄스 음악을 하는 미국 남매 듀오예요. 2025년에 앨범 [SISTER]를 냈고, 서울 공연은 2027년 1월 7일(목) 오후 8시 무신사 개러지에서 약 80분이에요. 전석 스탠딩 88,000원, 예매처는 예스24와 29CM예요.",
+    "schedule": "1/7(목) 오후 8시, 약 80분, 만 12세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 예스24 해외뮤지션 목록에서 발견(12/28). 예스24 61347·29CM 4388528·하이징크스 공연 페이지에서 공연명·2027.01.07 20시·무신사 개러지·88,000원 대조, 두 예매처 모두 예매하기 버튼 확인. 오픈 12/2 12시는 하이징크스·29CM 표기.",
+    "funFacts": [
+      "2025년 9월 12일에 나온 앨범 [SISTER]에는 'Control'과 'Falling', 'What Is Forever For'가 실려 있어요.",
+      "포터 로빈슨의 'Mona Lisa'(2024)에 함께했고, 일본의 하루 네무리와 EP 'Soul Kiss'를 냈어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-02 낮 12시 - 예스24·29CM",
+    "ticketOpenAt": "2026-12-02T12:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "예스24",
+        "url": "https://ticket.yes24.com/Perf/61347"
+      },
+      {
+        "vendor": "29CM",
+        "url": "https://ticket.29cm.co.kr/catalog/4388528"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-28",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61347"
+      },
+      "checkedAt": "2026-12-28",
+      "grades": [
+        {
+          "name": "스탠딩석",
+          "price": "스탠딩석",
+          "floor": true,
+          "bands": []
+        }
+      ]
+    },
+    "prices": [
+      {
+        "label": "스탠딩석",
+        "price": 88000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-28",
+    "pricesSource": {
+      "label": "예스24 티켓 예매 페이지",
+      "url": "https://ticket.yes24.com/Perf/61347"
+    },
+    "facts": {
+      "startTime": "오후 8시",
+      "runningTime": "약 80분(인터미션 없음)",
+      "age": "만 12세 이상",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "1인 2매"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령만(예매자 신분증)"
+        },
+        {
+          "label": "티켓 부스",
+          "value": "공연 2시간 전부터"
+        },
+        {
+          "label": "입장 시작",
+          "value": "공연 30분 전(1시간 전부터 번호순 대기)"
+        },
+        {
+          "label": "물품보관함",
+          "value": "1,000원(500원 동전 2개)"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61347"
+      }
+    },
+    "sources": [
+      {
+        "label": "Frost Children Live in Seoul - 하이징크스",
+        "url": "https://www.highjinkx.com/show-list/frost-children"
+      },
+      {
+        "label": "Frost Children Live in Seoul - 예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61347"
+      },
+      {
+        "label": "Frost Children Live in Seoul - 29CM 예매 페이지",
+        "url": "https://ticket.29cm.co.kr/catalog/4388528"
+      },
+      {
+        "label": "Frost Children - 위키백과(영어)",
+        "url": "https://en.wikipedia.org/wiki/Frost_Children"
+      },
+      {
+        "label": "Sister (Frost Children album) - 위키백과(영어)",
+        "url": "https://en.wikipedia.org/wiki/Sister_(Frost_Children_album)"
+      }
+    ],
+    "addedAt": "2026-12-28",
+    "posterUrl": "/posters/frost-children-seoul-2027-01.webp",
+    "signatureSong": {
+      "title": "Frost Children - WHAT IS FOREVER FOR (Official Video)",
+      "videoId": "4wqMvh02okE",
+      "channel": "FrostChildrenVEVO",
+      "kind": "pick",
+      "checkedAt": "2026-12-28"
+    },
+    "seoTitle": "2025년 앨범 SISTER의 Frost Children, 1월 7일 무신사 개러지",
+    "seoDescription": "미국 남매 듀오 Frost Children, 1월 7일 오후 8시 서울. 예매 번호대로 들어가는 스탠딩 88,000원이고 예스24와 29CM에서 팔아요. 무신사 개러지 앞자리와 뒷자리의 3D 시야도 있어요.",
+    "seoWrittenAt": "2026-12-28",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261126/20261126-61347.jpg"
+  },
+  {
+    "id": "mumiy-troll-seoul-2027-01",
+    "artist": "Mumiy Troll",
+    "aliases": [
+      "무미 트롤",
+      "무미트롤",
+      "Мумий Тролль",
+      "Ilya Lagutenko",
+      "일리야 라구텐코"
+    ],
+    "genre": "팝/락",
+    "venue": "예스24 라이브홀",
+    "city": "서울",
+    "startDate": "2027-01-13",
+    "endDate": "2027-01-13",
+    "description": "블라디보스토크에서 결성된 러시아 록 밴드 Mumiy Troll이 2027년 1월 13일(수) 오후 8시 예스24 라이브홀에서 120분 동안 공연해요. 2001년 유로비전에 러시아 대표로 나갔던 팀이에요. 1층은 스탠딩, 2층은 지정석이고 예스24에서 예매 중이에요.",
+    "schedule": "1/13(수) 오후 8시, 120분, 만 12세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 예스24 해외뮤지션 목록에서 발견(12/28), 상품 61295에서 공연명·2027.01.13·YES24 LIVE HALL·가격 5종·예매하기 버튼 확인. 오픈 시각은 공지를 못 찾아 비움(상품 그림은 11/23 등록). 상세 배치도에 타예매처 판매석이 있으나 멜론·티켓링크 검색에는 없고 NOL은 안 찾아봄. 2층 S·A·B석이 X·Y·Z 어디인지 배치도에 없어 grades 안 넣음. 주최/주관 하이징크스.",
+    "funFacts": [
+      "2001년 유로비전 송 콘테스트에 러시아 대표로 나가 'Lady Alpine Blue'로 12위를 했어요.",
+      "1983년 블라디보스토크에서 결성됐고, 보컬 일리야 라구텐코가 만든 팀이에요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketLinks": [
+      {
+        "vendor": "예스24",
+        "url": "https://ticket.yes24.com/Perf/61295"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-28",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61295"
+      },
+      "checkedAt": "2026-12-28"
+    },
+    "prices": [
+      {
+        "label": "2층 S석",
+        "price": 275000
+      },
+      {
+        "label": "2층 A석",
+        "price": 237000
+      },
+      {
+        "label": "2층 B석",
+        "price": 210000
+      },
+      {
+        "label": "스탠딩 P1",
+        "price": 150000
+      },
+      {
+        "label": "스탠딩 얼리버드",
+        "price": 130000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-28",
+    "pricesSource": {
+      "label": "예스24 티켓 예매 페이지",
+      "url": "https://ticket.yes24.com/Perf/61295"
+    },
+    "facts": {
+      "startTime": "오후 8시",
+      "runningTime": "120분",
+      "age": "만 12세 이상",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "1인 4매"
+        },
+        {
+          "label": "예매 마감",
+          "value": "1월 12일(화) 오후 5시"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령 또는 배송"
+        },
+        {
+          "label": "티켓 부스",
+          "value": "공연 3시간 전부터"
+        },
+        {
+          "label": "입장 시작",
+          "value": "공연 30분 전(스탠딩은 1시간 전부터 번호순 대기)"
+        },
+        {
+          "label": "스탠딩",
+          "value": "A·B 두 구역, 구역 간 이동 불가"
+        },
+        {
+          "label": "촬영",
+          "value": "휴대폰 포함 사진·영상 촬영 금지"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61295"
+      }
+    },
+    "sources": [
+      {
+        "label": "Mumiy Troll Live in Seoul - 예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61295"
+      },
+      {
+        "label": "Mumiy Troll - 위키백과(영어)",
+        "url": "https://en.wikipedia.org/wiki/Mumiy_Troll"
+      },
+      {
+        "label": "Russia in the Eurovision Song Contest 2001 - 위키백과(영어)",
+        "url": "https://en.wikipedia.org/wiki/Russia_in_the_Eurovision_Song_Contest_2001"
+      }
+    ],
+    "addedAt": "2026-12-28",
+    "posterUrl": "/posters/mumiy-troll-seoul-2027-01.webp",
+    "signatureSong": {
+      "title": "Мумий Тролль - Владивосток 2000",
+      "videoId": "nj5nuYYrZvg",
+      "channel": "Мумий Тролль (Mumiy Troll)",
+      "kind": "signature",
+      "reason": "1998년 MTV 러시아에서 러시아 아티스트의 뮤직비디오로는 처음 방송된 곡이에요.",
+      "reasonSource": {
+        "label": "Mumiy Troll - 위키백과(영어)",
+        "url": "https://en.wikipedia.org/wiki/Mumiy_Troll"
+      },
+      "checkedAt": "2026-12-28"
+    },
+    "seoTitle": "Mumiy Troll 서울 공연 1/13, 유로비전 나갔던 러시아 록 밴드",
+    "seoDescription": "블라디보스토크 출신 록 밴드 Mumiy Troll, 1월 13일 오후 8시 예스24 라이브홀에서 120분. 2층은 S석 275,000원·A석 237,000원·B석 210,000원이에요. 예매 전에 2층 X·Y·Z 구역의 3D 시야를 확인할 수 있어요.",
+    "seoWrittenAt": "2026-12-28",
+    "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261123/20261123-61295.jpg"
+  },
+  {
+    "id": "my-hero-academia-in-concert-seoul-2027-02",
+    "artist": "나의 히어로 아카데미아 in 콘서트",
+    "aliases": [
+      "나의 히어로 아카데미아",
+      "나히아",
+      "히로아카",
+      "My Hero Academia in Concert",
+      "MY HERO ACADEMIA",
+      "僕のヒーローアカデミア",
+      "하야시 유키",
+      "Yuki Hayashi"
+    ],
+    "genre": "애니메이션",
+    "venue": "경희대학교 평화의전당",
+    "city": "서울",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-13",
+    "description": "애니메이션 '나의 히어로 아카데미아' 방영 10주년 콘서트가 2027년 2월 13일(토) 오후 6시 경희대학교 평화의전당에서 열려요. 1기부터 8기까지의 장면을 큰 화면으로 보면서 하야시 유키가 작곡한 음악을 라이브 연주로 들어요. 예스24·티켓링크·NOL에서 예매 중이고 B석 77,000원부터 VIP석 154,000원까지예요.",
+    "schedule": "2/13(토) 오후 6시, 120분(인터미션 20분), 15세 이상",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 11/25 실행에서 애니 오케스트라라 제외했던 공연. 몬스터 헌터(12/18 게시)와 같은 유형이라 12/28에 올림. 예스24 61365·티켓링크 67269·NOL 26017065에서 공연명·2027.02.13 18시·경희대학교 평화의전당·가격 5등급 대조, 세 곳 모두 예매하기 버튼 확인. 오픈 12/1 19시는 티켓링크 상품 공지, 추가 좌석 12/7 19시는 NOL. 오케스트라형 공연이라 대표곡 안 넣음. 주최 로이아, 주관 제이티앤미디어, 제작 GEA LIVE.",
+    "funFacts": [
+      "이 콘서트는 2026년 5월 30일 요코하마 퍼시피코에서 처음 열렸고, 그해 가을 미국과 유럽을 돌았어요.",
+      "'You Say Run'을 쓴 작곡가가 하야시 유키예요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-12-01 오후 7시 - 예스24·티켓링크·NOL",
+    "ticketOpenAt": "2026-12-01T19:00:00+09:00",
+    "ticketLinks": [
+      {
+        "vendor": "예스24",
+        "url": "https://ticket.yes24.com/Perf/61365"
+      },
+      {
+        "vendor": "티켓링크",
+        "url": "https://www.ticketlink.co.kr/product/67269"
+      },
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26017065"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-28",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "예스24·티켓링크 상품 상세",
+        "url": "https://ticket.yes24.com/Perf/61365"
+      },
+      "checkedAt": "2026-12-28",
+      "grades": [
+        {
+          "name": "VIP석",
+          "price": "VIP석",
+          "bands": [
+            {
+              "sections": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "to": 0.8
+            },
+            {
+              "sections": [
+                9,
+                11
+              ],
+              "to": 0.62
+            },
+            {
+              "sections": [
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R석",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                7
+              ],
+              "to": 0.8
+            },
+            {
+              "sections": [
+                8,
+                12
+              ],
+              "to": 0.64
+            },
+            {
+              "sections": [
+                9,
+                11
+              ],
+              "from": 0.62
+            }
+          ]
+        },
+        {
+          "name": "S석",
+          "price": "S석",
+          "bands": [
+            {
+              "sections": [
+                8,
+                12
+              ],
+              "from": 0.64
+            },
+            {
+              "sections": [
+                14,
+                15,
+                16
+              ],
+              "to": 0.43
+            }
+          ]
+        },
+        {
+          "name": "A석",
+          "price": "A석",
+          "bands": [
+            {
+              "sections": [
+                14,
+                15,
+                16
+              ],
+              "from": 0.43
+            },
+            {
+              "sections": [
+                13,
+                17
+              ],
+              "to": 0.44
+            }
+          ]
+        },
+        {
+          "name": "B석",
+          "price": "B석",
+          "bands": [
+            {
+              "sections": [
+                13,
+                17
+              ],
+              "from": 0.44
+            }
+          ]
+        }
+      ],
+      "gradesNote": "배치도는 예매처마다 자기 판매 구역만 색칠됨. 예스24(주로 왼쪽 E·D)와 티켓링크(주로 오른쪽 A·B) 그림을 겹쳐 좌우 대칭으로 봄. 1층 맨 뒤 줄은 두 그림 모두 미판매라 뺌. 경계는 그림에서 어림(2026-12-28)."
+    },
+    "prices": [
+      {
+        "label": "VIP석",
+        "price": 154000
+      },
+      {
+        "label": "R석",
+        "price": 132000
+      },
+      {
+        "label": "S석",
+        "price": 110000
+      },
+      {
+        "label": "A석",
+        "price": 99000
+      },
+      {
+        "label": "B석",
+        "price": 77000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-28",
+    "pricesSource": {
+      "label": "예스24 티켓 예매 페이지",
+      "url": "https://ticket.yes24.com/Perf/61365"
+    },
+    "facts": {
+      "startTime": "오후 6시",
+      "runningTime": "120분(인터미션 20분)",
+      "age": "15세 이상(2013~2017년생은 연령 증빙서류와 성인 보호자 동반)",
+      "items": [
+        {
+          "label": "좌석",
+          "value": "전석 지정석"
+        },
+        {
+          "label": "매수 제한",
+          "value": "1인 4매"
+        },
+        {
+          "label": "할인",
+          "value": "장애인·국가유공자 30%"
+        },
+        {
+          "label": "배송",
+          "value": "예스24·NOL 1월 19일(화)부터, 티켓링크 1월 21일(목)"
+        },
+        {
+          "label": "티켓 부스",
+          "value": "공연 2시간 전부터"
+        },
+        {
+          "label": "입장 시작",
+          "value": "공연 1시간 전"
+        },
+        {
+          "label": "주차",
+          "value": "관람객 할인권 5,000원(1층 로비, 정문으로만 진입)"
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61365"
+      }
+    },
+    "sources": [
+      {
+        "label": "나의 히어로 아카데미아 in 콘서트 - 예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/61365"
+      },
+      {
+        "label": "나의 히어로 아카데미아 in 콘서트 - 티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/67269"
+      },
+      {
+        "label": "나의 히어로 아카데미아 in 콘서트 - NOL 티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26017065"
+      },
+      {
+        "label": "My Hero Academia Concert Tour Launches in Japan - Licensing International (2026-06-29)",
+        "url": "https://licensinginternational.org/news/my-hero-academia-concert-tour-launches-in-japan-with-sold-out-show-will-include-europe-u-s/"
+      },
+      {
+        "label": "My Hero Academia in Concert 투어 발표 - Anime News Network",
+        "url": "https://www.animenewsnetwork.com/press-release/2026-02-24/my-hero-academia-in-concert-celebrates-10-year-legacy-with-tour/.234532"
+      }
+    ],
+    "addedAt": "2026-12-28",
+    "promoBanner": "나의 히어로 아카데미아 in 콘서트 - 2027.2.13(토) 경희대 평화의전당, 예매 중",
+    "posterUrl": "/posters/my-hero-academia-in-concert-seoul-2027-02.webp",
+    "seoTitle": "나의 히어로 아카데미아 in 콘서트, 2/13 애니 장면과 라이브 연주",
+    "seoDescription": "나히아 10주년 콘서트가 2월 13일 경희대학교 평화의전당에서 열려요. B석 77,000원, VIP석 154,000원. 블록마다 무대까지 몇 미터인지, 앉으면 어떻게 보이는지 3D 시야에 나와요.",
+    "seoWrittenAt": "2026-12-28",
+    "signatureSong": null,
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_4/mha_main_1123.jpg"
   }
 ]
