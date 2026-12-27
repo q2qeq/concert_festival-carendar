@@ -14335,9 +14335,26 @@
       {
         "label": "EPIK HIGH to take the stage at KSPO DOME - 스포츠경향",
         "url": "https://sports.khan.co.kr/en/article/202609291423007"
+      },
+      {
+        "label": "멜론티켓 2027 에픽하이 콘서트 추가 티켓 오픈 안내",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13551"
       }
     ],
     "addedAt": "2026-11-12",
+    "ticketOpens": [
+      {
+        "label": "추가 좌석(R석·시야제한석)",
+        "at": "2026-12-28T20:00:00+09:00"
+      }
+    ],
+    "updates": [
+      {
+        "date": "2026-12-27",
+        "text": "12/28(월) 오후 8시 추가 좌석 오픈 · R석 1층 8구역, 시야제한석 1층 1·15구역과 2층 24·25·42·43구역 일부 · 전 회차 · 기존 구매 포함 회차당 1인 4매 · 당일 오후 5시~7시 59분 예매 중지",
+        "sourceUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13551"
+      }
+    ],
     "prices": [
       {
         "label": "R석",
@@ -14447,6 +14464,7 @@
                 5,
                 6,
                 7,
+                8,
                 9,
                 10,
                 11,
@@ -14497,7 +14515,7 @@
           ]
         }
       ],
-      "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
+      "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매. 1층 8구역은 추가 티켓 오픈 공지(12/23)의 R석 표기로 넣음(2026-12-27)."
     },
     "merchCheckedAt": "2026-12-21"
   },
