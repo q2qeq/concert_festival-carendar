@@ -129,7 +129,7 @@ const secRows = [...map.sections].sort((a, b) => a.floor - b.floor || a.no - b.n
 });
 // 미리 만든 시야 그림(npm run seatviews): 공연장 페이지는 공연장 그림, 공연 페이지는 그 공연으로 만든 그림이 있을 때만('노을이 추천' 공연)
 const shotKey = eventId ? `events/${eventId}` : slug;
-const shotSet = (seatViews as Record<string, { w: number; h: number; shots: { no: number | string; row: number | string; file: string; where: string; dist: string }[] }>)[shotKey];
+const shotSet = (seatViews as Record<string, { w: number; h: number; start?: { file: string; where: string }; shots: { no: number | string; row: number | string; file: string; where: string; dist: string }[] }>)[shotKey];
 // 등급마다 한 줄: 본무대까지 거리 범위와 그 등급에서 가장 가까운 구역. 자리를 하나씩 눌러 보지 않아도 등급끼리 견줄 수 있게
 const gradeRows = gradeList.map((g) => {
   let min = Infinity, max = 0, near: { no: number; label: string; row: number } | null = null;
@@ -214,7 +214,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   <div class="sv3-main">
     <div class="sv3-map" data-sv3-map></div>
     <div class="sv3-stage" data-sv3-canvas>
-      {shotSet?.shots[0] && <img class="sv3-still" src={`/seatviews/${shotKey}/${shotSet.shots[0].file}`} alt={`${map.venue} ${shotSet.shots[0].where} 시야 (3D 추정)`} loading="lazy" decoding="async" />}
+      {/* 3D가 뜨기 전에 보이는 그림은 3D가 시작하는 자리와 같은 자리여야 한다(다른 자리면 그림에서 3D로 넘어갈 때 자리가 튄다, 2026-12-28) */}
+      {shotSet?.start && <img class="sv3-still" src={`/seatviews/${shotKey}/${shotSet.start.file}`} alt={`${map.venue} ${shotSet.start.where} 시야 (3D 추정)`} loading="lazy" decoding="async" />}
       <a class="sv3-fallback" href={map.source.url} target="_blank" rel="noopener noreferrer">공식 좌석배치도</a>
       <span class="sv3-tag" data-sv3-tag="a" hidden></span>
       <span class="sv3-tag" data-sv3-tag="b" hidden></span>
@@ -1360,6 +1361,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       }
       if (!done && !map.noFloor) { spot = floorSpot; row = 'mid'; }
     }
+    // 시작 자리(주소에 자리가 없을 때의 자리): 시야 그림을 만드는 스크립트가 읽어 같은 자리의 그림을 첫 그림으로 찍는다
+    if (h0.spot == null && spot != null) root.dataset.sv3Start = `${spot}|${row}`;
     render();
     if (h0.spot != null) {
       // 주소로 자리를 들고 왔으면(연습 결과 '시야 보기' 등) 3D를 쓴 방문으로 센다(3D 뒤 예매 클릭)

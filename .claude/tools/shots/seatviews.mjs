@@ -63,6 +63,18 @@ for (const { key: slug, url } of targets) {
   // 플로어를 파는 공연은 플로어 가운데도 한 장
   const floorSold = evMode && data.gradeInfo?.list.some((g) => g.floor) && !data.map.noFloor;
   if (floorSold) picks = [{ no: data.layout?.floor === 'seated' ? 'floor-seat' : 'floor' }, ...picks.slice(0, MAX - 1)];
+  // 첫 그림: 3D가 시작하는 자리(페이지가 data-sv3-start로 알려 준다). 3D가 뜨기 전 자리 표시 그림으로 쓴다
+  let start;
+  const st = await p.evaluate(() => document.querySelector('.sv3')?.dataset.sv3Start ?? '');
+  if (st) {
+    const [n, r] = st.split('|');
+    await p.evaluate(([n, r]) => { location.hash = `seat=${n}&row=${r}`; }, [n, r]);
+    await p.waitForTimeout(big ? 2500 : 900);
+    const where = await p.evaluate(() => document.querySelector('[data-sv3-cap-where]').textContent.trim());
+    const file = `start-${n}-${r}.jpg`;
+    await p.locator('.sv3-stage canvas').screenshot({ path: join(dir, file), type: 'jpeg', quality: 74 });
+    start = { file, where };
+  }
   for (const s of picks) {
     const row = typeof s.no === 'string' ? 'mid' : Math.max(1, Math.ceil((data.rowsBySection[s.no] ?? 1) / 2));
     await p.evaluate(([n, r]) => { location.hash = `seat=${n}&row=${r}`; }, [s.no, row]);
@@ -74,7 +86,7 @@ for (const { key: slug, url } of targets) {
     out.push({ no: s.no, row, file, where: cap.where, dist: cap.dist.replace(/\s*\(추정\)/, '') });
   }
   const box = await p.locator('.sv3-stage canvas').boundingBox();
-  manifest[slug] = { venue: data.map.venue, w: Math.round(box.width * 2), h: Math.round(box.height * 2), madeAt: new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10), shots: out };
+  manifest[slug] = { venue: data.map.venue, w: Math.round(box.width * 2), h: Math.round(box.height * 2), madeAt: new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10), ...(start ? { start } : {}), shots: out };
   console.log(slug, out.length, out.map((o) => o.where).join(' / '));
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + '\n');
   } catch (e) { console.log(slug, '실패:', String(e).split('\n')[0]); }

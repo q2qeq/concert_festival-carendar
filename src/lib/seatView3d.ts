@@ -800,8 +800,11 @@ export function mountSeatView(
       lookBase.copy(currentLook);
     }
   }
+  // 첫 자리는 날아가지 않고 바로 그 자리에서 시작한다(전체 보기에서 날아 들어오면 첫 화면이 자리를 찾아 헤매는 것처럼 보인다, 2026-12-28)
+  let placed = false;
   function flyTo(eye: THREE.Vector3, look: THREE.Vector3) {
-    if (reduce) {
+    if (reduce || !placed) {
+      placed = true;
       camera.position.copy(eye);
       currentLook.copy(look);
       camera.lookAt(look);
@@ -993,7 +996,7 @@ export function mountSeatView(
       ceiling.visible = mode === 'seat';
       airBeams.visible = mode === 'seat';
       // 전체 보기는 배치를 읽는 화면이라 밝게(객석 조명을 켠 것처럼), 자리 보기는 공연 중처럼 어둡게
-      if (reduce) hemi.intensity = houseLight();
+      if (reduce || !placed) hemi.intensity = houseLight();
       applyShow((performance.now() - showT0) / 1000);
       if (spot == null) {
         cmp = null;
