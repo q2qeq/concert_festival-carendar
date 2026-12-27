@@ -1188,6 +1188,36 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const t = clock.time + (clock.playing ? (performance.now() - clock.at) / 1000 : 0);
       return Math.max(0, t - (song.beatAt ?? 0)) * (song.bpm / 60);
     };
+    // 박 맞추기(운영용, 주소에 tune=1): 공연 모드에서 곡을 들으며 박마다 화면을 두드리거나 스페이스를 누르면,
+    // 두드린 시각들로 곡 빠르기와 첫 박 위치를 계산해 바로 적용하고 3D 칸 위에 값을 보여 준다. 그 값을 events.json의 signatureSong.bpm·beatAt에 옮긴다.
+    const videoNow = () => clock.time + (clock.playing ? (performance.now() - clock.at) / 1000 : 0);
+    if (song && /[#&]tune=1/.test(location.hash)) {
+      const taps: number[] = [];
+      const out = document.createElement('output');
+      out.style.cssText = 'position:absolute;left:50%;top:0.5rem;transform:translateX(-50%);z-index:3;background:var(--bg);color:var(--fg);border:1px solid var(--line-2);border-radius:6px;padding:0.3rem 0.6rem;font-size:0.9rem;white-space:nowrap;user-select:all';
+      const tap = () => {
+        if (!show || !clock.playing) return;
+        const t = videoNow();
+        if (taps.length && t - taps[taps.length - 1] > 4) taps.length = 0; // 4초 넘게 쉬면 처음부터
+        taps.push(t);
+        if (!out.isConnected) box.append(out);
+        if (taps.length < 4) { out.textContent = `${taps.length}`; return; }
+        // 간격의 중간값으로 박 번호를 매긴 뒤, 시각 = 첫 박 + 간격 × 번호로 최소제곱 맞춤
+        const gaps = taps.slice(1).map((x, i) => x - taps[i]).sort((x, y) => x - y);
+        const p0 = gaps[Math.floor(gaps.length / 2)];
+        const idx = taps.map((x) => Math.round((x - taps[0]) / p0));
+        const n = taps.length, mi = idx.reduce((x, y) => x + y, 0) / n, mt = taps.reduce((x, y) => x + y, 0) / n;
+        let num = 0, den = 0;
+        idx.forEach((k, i) => { num += (k - mi) * (taps[i] - mt); den += (k - mi) * (k - mi); });
+        const period = num / den;
+        const first = mt - period * mi;
+        song.bpm = Math.round((60 / period) * 100) / 100;
+        song.beatAt = Math.round((((first % period) + period) % period) * 1000) / 1000;
+        out.textContent = `${eventId} bpm ${song.bpm} beatAt ${song.beatAt} (${n})`;
+      };
+      box.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button, a')) tap(); });
+      document.addEventListener('keydown', (e) => { if (e.code === 'Space' && show) { e.preventDefault(); tap(); } });
+    }
     const setSong = (on: boolean) => {
       clearInterval(songAsk);
       if (!on || !song) {
