@@ -129,6 +129,7 @@ const shotSet = (seatViews as Record<string, { w: number; h: number; shots: { no
 // 등급마다 한 줄: 본무대까지 거리 범위와 그 등급에서 가장 가까운 구역. 자리를 하나씩 눌러 보지 않아도 등급끼리 견줄 수 있게
 const gradeRows = gradeList.map((g) => {
   let min = Infinity, max = 0, near: { no: number; label: string; row: number } | null = null;
+  const cands: { no: number; row: number; d: number }[] = [];
   for (const b of g.bands) for (const no of b.sections) {
     const sec = map.sections.find((x) => x.no === no);
     if (!sec) continue;
@@ -139,7 +140,12 @@ const gradeRows = gradeList.map((g) => {
     const d0 = dist3(first), d1 = dist3(last);
     if (d0 < min) { min = d0; near = { no, label: `${tierName(sec.floor)} ${sec.name ?? sec.no}${unitOf(sec.name)}`, row: k0 }; }
     max = Math.max(max, d1);
+    const km = Math.round((k0 + k1) / 2);
+    cands.push({ no, row: km, d: dist3(seatEye(sec, km, n)) });
   }
+  // 전체 화면 등급 칩이 가는 자리: 그 등급 구역들 가운데 무대 거리가 중간인 구역의 가운데 열.
+  // 가장 가까운 자리로 보내면 그 등급에서 제일 좋은 시야가 등급 전체의 시야처럼 읽힌다.
+  const typical = cands.sort((a, b) => a.d - b.d)[Math.floor(cands.length / 2)] ?? null;
   let floorOnly = false;
   if (g.floor && !(map as { noFloor?: boolean }).noFloor) {
     const pts: [number, number][] = g.floorRects?.length
@@ -154,7 +160,7 @@ const gradeRows = gradeList.map((g) => {
     floorAt = r ? [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] : floorSpot(map, tableStage, ((g.floorRange?.[0] ?? 0) + (g.floorRange?.[1] ?? 1)) / 2);
   }
   return {
-    key: g.name, floorAt,
+    key: g.name, floorAt, typical: floorOnly ? null : typical,
     name: gradeLabel(g), shade: shade[g.name], price: priceOf(g.price),
     range: min === Infinity ? '' : r1(min) === r1(max) ? `약 ${r1(min)}m` : `${r1(min)}~${r1(max)}m`,
     near: floorOnly ? null : near,
@@ -179,6 +185,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <a class="sv3-fallback" href={map.source.url} target="_blank" rel="noopener noreferrer">공식 좌석배치도</a>
       <span class="sv3-tag" data-sv3-tag="a" hidden></span>
       <span class="sv3-tag" data-sv3-tag="b" hidden></span>
+      <button type="button" class="sv3-mapbtn" data-sv3-maptoggle aria-label="좌석표" aria-pressed="true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4h5M4.5 8.5h11M2.5 13h15M4 16.5h12" /></svg>
+      </button>
+      <span class="sv3-basis sv3-basis-in">{seatsEstimated ? '예매처 그림으로 어림한 모형' : '공식 배치도로 만든 모형'}</span>
       <button type="button" class="sv3-fullbtn" data-sv3-full aria-label="전체 화면으로 보기" aria-pressed="false">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path class="o" d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" /><path class="x" d="M5 5l10 10M15 5L5 15" /></svg>
       </button>
@@ -235,6 +245,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
           {g.price != null && <span class="p">{g.price.toLocaleString()}원</span>}
           {g.range && <span class="d">본무대 {g.range}</span>}
           {g.near && <a href={`#seat=${g.near.no}&row=${g.near.row}`}>가장 가까운 {g.near.label}</a>}
+          {g.typical && <a class="in-full" href={`#seat=${g.typical.no}&row=${g.typical.row}`}>{g.name}</a>}
           {g.floorAt && <a class="in-full" href={`#seat=floor&row=p${Math.round(g.floorAt[0] * 10)}_${Math.round(g.floorAt[1] * 10)}`}>{g.name}</a>}
         </li>
       ))}
@@ -384,14 +395,20 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     .sv3-map { width: min(100%, 22rem); justify-self: center; }
   }
   /* 전체 화면(2026-12-27): 3D가 화면을 채우고 좌석표는 왼쪽 위에 뜬다. 아이폰은 요소 전체 화면 API가 없어 고정 배치로 덮는다.
-     남기는 것은 자리 이름 줄·3D·좌석표·조작 줄·예매 버튼뿐이다. 세로로 긴 화면은 3D 위, 좌석표 아래 */
-  .sv3-fullbtn {
-    position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; width: 2.5rem; height: 2.5rem; padding: 0;
+     남기는 것은 자리 이름 줄·3D·좌석표·조작 줄·예매 버튼뿐이다. 좌석표는 3D 위에 뜨고 버튼으로 접는다 */
+  .sv3-mapbtn { left: 0.5rem; color: var(--fg-3); }
+  .sv3-mapbtn[aria-pressed='true'] { color: var(--fg); }
+  .sv3:not(.is-full) .sv3-mapbtn { display: none; }
+  .sv3-stage.is-fail .sv3-mapbtn { display: none; }
+  .sv3-basis-in { display: none; position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 2; pointer-events: none; background: var(--bg); font-size: 0.72rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
+  .sv3-fullbtn { right: 0.5rem; }
+  .sv3-fullbtn, .sv3-mapbtn {
+    position: absolute; top: 0.5rem; z-index: 2; width: 2.5rem; height: 2.5rem; padding: 0;
     display: grid; place-items: center; cursor: pointer;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
   }
-  .sv3-fullbtn:hover { background: var(--card); }
-  .sv3-fullbtn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sv3-fullbtn:hover, .sv3-mapbtn:hover { background: var(--card); }
+  .sv3-fullbtn svg, .sv3-mapbtn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .sv3-fullbtn .x, .sv3-fullbtn[aria-pressed='true'] .o { display: none; }
   .sv3-fullbtn[aria-pressed='true'] .x { display: inline; }
   .sv3-stage.is-fail .sv3-fullbtn { display: none; }
@@ -406,22 +423,25 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3.is-full > .sv3-legend { order: 1; display: flex; flex: none; gap: 0.4rem; margin: 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; }
   .sv3.is-full > .sv3-legend::-webkit-scrollbar { display: none; }
   .sv3.is-full .sv3-legend li { position: relative; flex: none; flex-wrap: nowrap; gap: 0.4rem; padding: 0.3rem 0.6rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--fg-2); }
-  .sv3.is-full .sv3-legend li:not(:has(a)), .sv3.is-full .sv3-legend .d { display: none; }
-  .sv3.is-full .sv3-legend li.is-on { background: var(--btn); color: var(--ink); }
-  .sv3.is-full .sv3-legend li.is-on span { color: var(--ink); }
+  .sv3.is-full .sv3-legend li:not(:has(a.in-full)), .sv3.is-full .sv3-legend .d, .sv3.is-full .sv3-legend a:not(.in-full) { display: none; }
+  .sv3.is-full .sv3-legend li.is-on { border-color: var(--fg); color: var(--fg); }
+  .sv3.is-full .sv3-legend li.is-on span { color: var(--fg-2); }
   .sv3.is-full .sv3-legend a { position: absolute; inset: 0; margin: 0; font-size: 0; }
   .sv3.is-full .sv3-main { order: 2; }
   .sv3.is-full .sv3-bar { order: 3; }
   .sv3.is-full .sv3-cap { margin: 0; }
+  .sv3.is-full .sv3-cap .sv3-basis { display: none; }
   .sv3.is-full .sv3-main { flex: 1; min-height: 0; position: relative; display: block; }
   .sv3.is-full .sv3-stage { position: absolute; inset: 0; }
   .sv3.is-full .sv3-stage::before { content: none; }
-  .sv3.is-full .sv3-map { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 1; width: min(42vh, 30vw, 24rem); }
+  /* 좌석표는 3D 위에 뜨고 왼쪽 위 버튼으로 접는다. 세로로 긴 화면은 접힌 채로 연다(3D가 화면을 채우게) */
+  .sv3.is-full .sv3-map { position: absolute; left: 0.5rem; top: 3.4rem; z-index: 1; width: min(42vh, 30vw, 24rem); }
+  .sv3.is-full.is-mapoff .sv3-map { display: none; }
+  .sv3.is-full .sv3-basis-in { display: block; }
   .sv3.is-full .sv3-bar { margin: 0; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
   @media (orientation: portrait) and (max-width: 900px) {
-    .sv3.is-full .sv3-main { display: flex; flex-direction: column; gap: 0.5rem; }
-    .sv3.is-full .sv3-stage { position: relative; inset: auto; flex: 1; min-height: 0; order: -1; }
-    .sv3.is-full .sv3-map { position: static; width: min(100%, 36vh); align-self: center; }
+    .sv3.is-full .sv3-map { width: min(calc(100% - 1rem), 46vh); }
+    .sv3.is-full .sv3-size { display: none; }
     .sv3.is-full .sv3-bar { flex-direction: column; align-items: stretch; }
     .sv3.is-full .sv3-tools { margin: 0 -0.75rem; padding: 0 0.75rem; }
   }
@@ -931,7 +951,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (isFloor(spot)) sub.textContent = '구역 이름과 배치는 공연마다 달라요';
         else {
           const s = secOf(spot as number);
-          sub.textContent = `${map.seatsEstimated ? '' : `${s.seats.toLocaleString()}석 · `}약 ${rowsBySection[s.no]}열${s.box ? ' · BOX 객석' : ''}${behind.has(s.no) ? ' · 무대 뒤' : ''}`;
+          sub.textContent = `${spotName()} · ${map.seatsEstimated ? '' : `${s.seats.toLocaleString()}석 · `}약 ${rowsBySection[s.no]}열${s.box ? ' · BOX 객석' : ''}${behind.has(s.no) ? ' · 무대 뒤' : ''}`;
         }
         pickLine.append(sub);
         revList.replaceChildren();
@@ -994,7 +1014,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       mapBox, map,
       (f: number) => tierNames[f],
       floorSpot,
-      (s, r, live) => go(s, r, live ? 'drag' : 'user'),
+      (s, r, live) => { go(s, r, live ? 'drag' : 'user'); if (!live && full && narrow.matches && !isFloor(s)) setMap(false); },
       (no) => view?.highlight(no),
       gradeInfo ? { list: gradeInfo.list, shade: gradeInfo.shade } : null,
     );
@@ -1210,6 +1230,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     // 닫으면서 앞 칸으로 돌아가면 주소가 옛 자리가 된다 → 지금 자리로 다시 쓴다(뒤따르는 hashchange가 같은 자리를 읽는다).
     const fullBtn = root.querySelector<HTMLButtonElement>('[data-sv3-full]')!;
     let pushed = false;
+    const mapBtn = root.querySelector<HTMLButtonElement>('[data-sv3-maptoggle]')!;
+    const narrow = matchMedia('(orientation: portrait) and (max-width: 900px)');
+    const setMap = (on: boolean) => {
+      root.classList.toggle('is-mapoff', !on);
+      mapBtn.setAttribute('aria-pressed', String(on));
+    };
+    mapBtn.addEventListener('click', () => setMap(root.classList.contains('is-mapoff')));
     const setFull = (on: boolean) => {
       if (on === full) return;
       full = on;
@@ -1217,6 +1244,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       document.documentElement.classList.toggle('sv3-lock', on);
       fullBtn.setAttribute('aria-pressed', String(on));
       fullBtn.setAttribute('aria-label', on ? '전체 화면 닫기' : '전체 화면으로 보기');
+      setMap(on ? !narrow.matches : true);
       if (on) {
         beacon('seat3d:full', `${slug}.${spot}`);
         history.pushState(null, '');
