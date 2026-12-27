@@ -25,6 +25,8 @@ interface Props {
   eventId?: string;
   layout?: Layout;
   poster?: string;
+  // 공연 모드에서 트는 대표곡(공식 채널 유튜브 영상). bpm이 있으면 응원봉·조명이 그 빠르기로 움직인다
+  song?: { videoId: string; title: string; bpm?: number; beatAt?: number };
   sticks?: boolean; // 응원봉(클래식·재즈 공연은 false)
   prices?: { label: string; price: number }[];
   artist?: string; // 시야 그림 설명 글자(alt)에 쓰는 아티스트 이름
@@ -198,7 +200,7 @@ const gradeRows = gradeList.map((g) => {
   };
 }).sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
 const stageLabel = tableStage === 'center' ? '가운데 원형 무대' : map.stages[tableStage]?.label ?? `${stageName(tableStage)} 무대`;
-const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, sticks, tierNames, gradeInfo, practice });
+const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eventId ?? '', layout: layout ?? null, poster: poster ?? null, song: Astro.props.song ?? null, sticks, tierNames, gradeInfo, practice });
 ---
 <div class="sv3" data-sv3>
   <p class="sv3-cap" data-sv3-cap aria-live="polite">
@@ -219,6 +221,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <button type="button" class="sv3-mapbtn" data-sv3-maptoggle aria-label="좌석표" aria-pressed="true">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4h5M4.5 8.5h11M2.5 13h15M4 16.5h12" /></svg>
       </button>
+      <div class="sv3-song" data-sv3-song hidden></div>
       <span class="sv3-basis sv3-basis-in">{seatsEstimated ? '예매처 그림으로 어림한 모형' : '공식 배치도로 만든 모형'}</span>
       <button type="button" class="sv3-fullbtn" data-sv3-full aria-label="전체 화면으로 보기" aria-pressed="false">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path class="o" d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" /><path class="x" d="M5 5l10 10M15 5L5 15" /></svg>
@@ -611,6 +614,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   a.sv3-toggle { text-decoration: none; }
   /* 공연 모드는 전체 화면 안에서만(기본 화면은 자리를 견주는 곳이라 조명이 움직이지 않는다) */
   .sv3:not(.is-full) .sv3-showbtn { display: none; }
+  /* 공연 모드의 대표곡 플레이어: 유튜브 약관상 플레이어가 화면에 보여야 하고 200×200보다 작으면 안 된다 */
+  .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 2; width: 356px; height: 200px; background: var(--bg-deep); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  .sv3-song[hidden] { display: none; }
+  .sv3-song :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  @media (orientation: portrait) and (max-width: 900px) { .sv3-song { width: 200px; } }
 
   .sv3-info { margin-top: 0.8rem; }
   .sv3-info[hidden] { display: none; }
@@ -652,7 +660,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
 
   type Rule = string | [number, number];
   for (const root of document.querySelectorAll<HTMLElement>('[data-sv3]')) {
-    const { map, reviews, slug, rowsBySection, eventId, layout, poster, sticks, tierNames, gradeInfo, practice } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
+    const { map, reviews, slug, rowsBySection, eventId, layout, poster, song, sticks, tierNames, gradeInfo, practice } = JSON.parse(root.querySelector('[data-sv3-data]')!.textContent || '{}');
     const box = root.querySelector<HTMLElement>('[data-sv3-canvas]')!;
     const mapBox = root.querySelector<HTMLElement>('[data-sv3-map]')!;
     const beacon = (kind: string, host: string) => {
@@ -1149,14 +1157,74 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     });
     // 공연 모드: 전체 화면에서만. 전체 화면을 닫으면 같이 꺼진다
     let show = false;
+    // 대표곡: 켤 때(버튼을 누른 그 동작으로) 유튜브 플레이어를 3D 칸 왼쪽 아래에 띄워 재생한다. 끄면 플레이어를 없앤다.
+    // 유튜브 소리는 읽을 수 없으므로, 플레이어가 알려 주는 재생 시각 × 곡 빠르기(bpm)로 박을 센다. 멈추면 응원봉도 멈춘다.
+    const songBox = root.querySelector<HTMLElement>('[data-sv3-song]')!;
+    const YT = 'https://www.youtube-nocookie.com';
+    let songFrame: HTMLIFrameElement | null = null;
+    let songAsk = 0;
+    const clock = { time: 0, at: 0, playing: false, heard: false, since: 0 };
+    window.addEventListener('message', (e) => {
+      if (e.origin !== YT || !songFrame || e.source !== songFrame.contentWindow) return;
+      let d: { event?: string; info?: { currentTime?: number; playerState?: number; playbackRate?: number } } | null = null;
+      try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+      const info = d?.info;
+      if (!info) return;
+      clock.heard = true;
+      clearInterval(songAsk);
+      if (typeof info.playerState === 'number') {
+        const playing = info.playerState === 1;
+        // 멈추는 순간의 시각을 붙잡아 둔다
+        if (clock.playing && !playing) clock.time += (performance.now() - clock.at) / 1000;
+        clock.playing = playing;
+        clock.at = performance.now();
+      }
+      if (typeof info.currentTime === 'number') { clock.time = info.currentTime; clock.at = performance.now(); }
+    });
+    const beatNow = () => {
+      if (!song?.bpm || !songFrame) return null;
+      // 플레이어가 6초 안에 아무 말이 없으면(차단 등) 제 빠르기로 움직인다
+      if (!clock.heard) return performance.now() - clock.since > 6000 ? null : 0;
+      const t = clock.time + (clock.playing ? (performance.now() - clock.at) / 1000 : 0);
+      return Math.max(0, t - (song.beatAt ?? 0)) * (song.bpm / 60);
+    };
+    const setSong = (on: boolean) => {
+      clearInterval(songAsk);
+      if (!on || !song) {
+        songFrame = null;
+        songBox.replaceChildren();
+        songBox.hidden = true;
+        return;
+      }
+      const f = document.createElement('iframe');
+      f.src = `${YT}/embed/${song.videoId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      f.title = song.title;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      Object.assign(clock, { time: 0, at: performance.now(), playing: false, heard: false, since: performance.now() });
+      songFrame = f;
+      // 플레이어가 준비되면 재생 시각을 알려 달라고 청한다(준비 시점을 알 수 없어 답이 올 때까지 되풀이)
+      let tries = 0;
+      f.addEventListener('load', () => {
+        songAsk = window.setInterval(() => {
+          if (clock.heard || ++tries > 20 || songFrame !== f) { clearInterval(songAsk); return; }
+          f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT);
+          f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: 1, channel: 'widget' }), YT);
+        }, 400);
+      });
+      songBox.replaceChildren(f);
+      songBox.hidden = false;
+    };
     const setShow = (on: boolean) => {
       show = on;
       showBtn.setAttribute('aria-pressed', String(on));
+      setSong(on);
+      view?.setBeat(on ? beatNow : null);
       view?.setShow(on);
     };
     showBtn.addEventListener('click', () => {
       setShow(!show);
-      if (show) beacon('seat3d:show', `${slug}.${spot}`);
+      if (show) beacon('seat3d:show', `${slug}.${spot}${song ? '.song' : ''}`);
     });
     const restage = (fromUser: boolean) => {
       thrustBtn.setAttribute('aria-pressed', String(thrust));
@@ -1216,6 +1284,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (!watching) { watching = true; new ResizeObserver(() => view?.resize()).observe(box); }
       view.select(spot, row);
       view.setZoom(zoom);
+      view.setBeat(show ? beatNow : null);
       view.setShow(show);
       if (cmp) cmp.info = view.compare(cmp.spot, cmp.row);
       paintCompare();

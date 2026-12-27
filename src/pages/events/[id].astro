@@ -551,6 +551,7 @@ const breadcrumbLd = {
           views={getVenueInfo(event.venue)?.views}
           layout={event.stageLayout}
           poster={event.posterUrl}
+          song={event.signatureSong ? { videoId: event.signatureSong.videoId, title: event.signatureSong.title, bpm: event.signatureSong.bpm, beatAt: event.signatureSong.beatAt } : undefined}
           prices={event.prices}
           artist={event.artist}
           tickets={isPast ? [] : ticketPopoverLinks}

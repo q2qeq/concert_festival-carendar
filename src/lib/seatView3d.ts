@@ -28,6 +28,8 @@ export interface SeatViewHandle {
   setZoom(on: boolean): void;
   // 공연 모드: 자리 보기에서 색 조명이 움직이고 응원봉이 물결친다. 객석은 더 어두워진다
   setShow(on: boolean): void;
+  // 공연 모드의 박자: 지금까지 지난 박 수를 돌려주는 함수(곡 재생 시각 × 빠르기). null을 돌려주면 제 빠르기(분당 110박)로 움직인다
+  setBeat(fn: (() => number | null) | null): void;
   // 두 자리 비교: A 자리를 고정하고 화면을 나눠 A와 지금 자리(B)를 같이 그린다. null이면 비교를 끝낸다. A의 거리 정보를 돌려준다.
   compare(spot: Spot, row: Row): ViewInfo | null;
   isBehind(no: number): boolean;
@@ -341,20 +343,24 @@ export function mountSeatView(
   const stickGeo = keep(new THREE.BoxGeometry(0.045, 0.22, 0.045));
   const stickMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   // 공연 모드: 응원봉이 좌우로 흔들리고 밝기가 객석을 따라 물결친다. 수만 개라 색을 매번 다시 쓰지 않고 셰이더에서 자리(인스턴스 위치)로 계산한다
-  const showU = { uT: { value: 0 }, uShow: { value: 0 } };
+  const showU = { uT: { value: 0 }, uShow: { value: 0 }, uBeat: { value: 0 } };
   stickMat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = showU.uT;
     sh.uniforms.uShow = showU.uShow;
+    sh.uniforms.uBeat = showU.uBeat;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uT;\nuniform float uShow;\nvarying float vWave;')
+      .replace('#include <common>', '#include <common>\nuniform float uT;\nuniform float uShow;\nuniform float uBeat;\nvarying float vWave;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec3 ip = instanceMatrix[3].xyz;
           float ph = ip.x * 0.11 + ip.z * 0.07;
           float own = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453);
-          transformed.x += uShow * sin(uT * 2.4 + ph * 0.6 + own * 1.3) * 0.16;
-          transformed.y += uShow * (0.06 + 0.05 * sin(uT * 4.8 + ph * 1.2 + own * 2.0));
-          vWave = mix(1.0, 0.22 + 1.05 * pow(0.5 + 0.5 * sin(uT * 1.5 - ph + own * 0.9), 2.0), uShow);
+          // 한 박에 한 번 좌우로 넘어가고, 박마다 위로 한 번 든다(사람마다 조금씩 늦거나 빠르다). 밝기는 객석을 따라 물결치다가 박에 맞춰 한 번 더 밝아진다
+          float bt = uBeat + (own - 0.5) * 0.16;
+          transformed.x += uShow * sin(3.14159 * bt) * 0.16;
+          transformed.y += uShow * (0.03 + 0.1 * pow(abs(cos(3.14159 * bt)), 6.0));
+          float wave = 0.22 + 0.85 * pow(0.5 + 0.5 * sin(uT * 1.5 - ph + own * 0.9), 2.0);
+          vWave = mix(1.0, wave * (0.8 + 0.6 * pow(1.0 - fract(uBeat), 2.5)), uShow);
         #else
           vWave = 1.0;
         #endif`);
@@ -702,12 +708,18 @@ export function mountSeatView(
   const showCol = new THREE.Color();
   const washBase = 5.6;
   let showT0 = 0;
+  let beatFn: (() => number | null) | null = null;
   // t초 시점의 조명 상태를 쓴다. 꺼져 있으면 멈춘 흰 빛줄기로 되돌린다
   function applyShow(t: number) {
     const on = showing();
     showU.uShow.value = on ? 1 : 0;
     showU.uT.value = reduce ? 0 : t;
-    const tt = reduce ? 0 : t;
+    // 박: 곡이 붙어 있으면 재생 시각에서, 아니면 분당 110박으로
+    const beat = reduce ? 0 : (beatFn?.() ?? (t * 110) / 60);
+    showU.uBeat.value = beat;
+    const pulse = reduce ? 0 : Math.pow(1 - (beat - Math.floor(beat)), 2);
+    // 색은 네 박(한 마디)마다 다음 색으로, 마디 첫 박 동안 넘어간다
+    const bar = beat / 4, barI = Math.floor(bar), palX = barI + Math.min(1, (bar - barI) * 4);
     for (const b of airItems) {
       if (!on) {
         b.mat.color.copy(C.light);
@@ -716,17 +728,17 @@ export function mountSeatView(
         continue;
       }
       // 줄기마다 다른 빠르기로 좌우를 훑고 위아래로 끄덕인다. 아래로는 12도까지만(무대·전광판을 가리지 않게)
-      const yaw = b.yaw + Math.sin(tt * 0.42 + b.i * 1.9) * THREE.MathUtils.degToRad(26);
-      const pitch = Math.max(THREE.MathUtils.degToRad(12), b.pitch + Math.sin(tt * 0.31 + b.i * 1.1) * THREE.MathUtils.degToRad(10));
+      const yaw = b.yaw + Math.sin((beat * Math.PI) / 8 + b.i * 1.9) * THREE.MathUtils.degToRad(26);
+      const pitch = Math.max(THREE.MathUtils.degToRad(12), b.pitch + Math.sin((beat * Math.PI) / 12 + b.i * 1.1) * THREE.MathUtils.degToRad(10));
       b.pivot.quaternion.setFromUnitVectors(UP, airDir(yaw, pitch).negate());
-      palAt(tt * 0.12 + b.i * 0.5, b.mat.color);
-      b.mat.opacity = 0.3 + 0.08 * Math.sin(tt * 0.9 + b.i * 2.3);
+      palAt(palX + b.i * 0.5, b.mat.color);
+      b.mat.opacity = 0.24 + 0.16 * pulse;
     }
     // 객석으로 번지는 무대 빛도 같은 색으로 천천히 바뀐다(관객 머리·어깨가 그 색을 받는다)
     if (on) {
-      palAt(tt * 0.12, showCol);
+      palAt(palX, showCol);
       wash.color.copy(C.light).lerp(showCol, 0.7);
-      wash.intensity = washBase * (1.05 + 0.2 * Math.sin(tt * 0.9));
+      wash.intensity = washBase * (1 + 0.3 * pulse);
     } else {
       wash.color.copy(C.light);
       wash.intensity = washBase;
@@ -1138,6 +1150,9 @@ export function mountSeatView(
       };
       fade();
       loop();
+    },
+    setBeat(fn) {
+      beatFn = fn;
     },
     setZoom(on) {
       zoom = on;

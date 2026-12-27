@@ -92,6 +92,9 @@ export interface SignatureSong {
   reason?: string; // 해요체 한 문장, 확인한 사실만
   reasonSource?: { label: string; url: string };
   checkedAt: string; // YYYY-MM-DD
+  // 3D 시야 공연 모드에서 응원봉·조명을 곡에 맞추는 값(화면에 글자로 나오지 않는다). bpm = 분당 박 수, beatAt = 영상에서 첫 박이 나오는 초(모르면 비운다)
+  bpm?: number;
+  beatAt?: number;
 }
 
 // 목록 카드의 매진·판매 종료 표시. 상태는 바뀔 수 있어서 확인한 날짜를 항상 같이 보여 준다.
