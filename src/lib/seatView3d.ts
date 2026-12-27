@@ -26,6 +26,8 @@ export interface SeatViewHandle {
   setStage(dir: StageDir, thrust: boolean): void;
   setPoster(url: string | null): void;
   setZoom(on: boolean): void;
+  // 공연 모드: 자리 보기에서 색 조명이 움직이고 응원봉이 물결친다. 객석은 더 어두워진다
+  setShow(on: boolean): void;
   // 두 자리 비교: A 자리를 고정하고 화면을 나눠 A와 지금 자리(B)를 같이 그린다. null이면 비교를 끝낸다. A의 거리 정보를 돌려준다.
   compare(spot: Spot, row: Row): ViewInfo | null;
   isBehind(no: number): boolean;
@@ -338,6 +340,28 @@ export function mountSeatView(
   // 응원봉: 관객 열에 넷 꼴로 머리 위에 든 작은 막대. 그 자리 등급 색(빛 번짐 없이 색만)
   const stickGeo = keep(new THREE.BoxGeometry(0.045, 0.22, 0.045));
   const stickMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  // 공연 모드: 응원봉이 좌우로 흔들리고 밝기가 객석을 따라 물결친다. 수만 개라 색을 매번 다시 쓰지 않고 셰이더에서 자리(인스턴스 위치)로 계산한다
+  const showU = { uT: { value: 0 }, uShow: { value: 0 } };
+  stickMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = showU.uT;
+    sh.uniforms.uShow = showU.uShow;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uT;\nuniform float uShow;\nvarying float vWave;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 ip = instanceMatrix[3].xyz;
+          float ph = ip.x * 0.11 + ip.z * 0.07;
+          float own = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453);
+          transformed.x += uShow * sin(uT * 2.4 + ph * 0.6 + own * 1.3) * 0.16;
+          transformed.y += uShow * (0.06 + 0.05 * sin(uT * 4.8 + ph * 1.2 + own * 2.0));
+          vWave = mix(1.0, 0.22 + 1.05 * pow(0.5 + 0.5 * sin(uT * 1.5 - ph + own * 0.9), 2.0), uShow);
+        #else
+          vWave = 1.0;
+        #endif`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vWave;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vWave;');
+  };
   const seatStickOf: number[] = [];
   if (sticks) seatedSpots.forEach((_, i) => { if (seatedShade[i] != null && hash01(i, 8) < 0.42) seatStickOf.push(i); });
   const seatSticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, seatStickOf.length));
@@ -433,7 +457,8 @@ export function mountSeatView(
   strip.position.set(0, STAGE_H - 0.12, -STAGE_D / 2 - 0.05);
   stage.add(strip);
   // 객석으로 번지는 무대 빛: 무대 앞 위쪽 한 점에서 홀 전체로(거리 감쇠 없이). 무대를 보는 얼굴 쪽이 밝고 등은 어둡다
-  const wash = new THREE.PointLight(C.light, 0.95, 0, 0);
+  // 무대에 가까운 줄이 더 밝게(거리의 제곱근으로 약해진다: 8m 약 2.0, 35m 0.95, 100m 0.56). 넓은 플로어에 깊이가 생긴다(2026-12-27, 그전엔 거리와 상관없이 0.95)
+  const wash = new THREE.PointLight(C.light, 5.6, 0, 0.5);
   wash.position.set(0, STAGE_H + 5, -STAGE_D / 2);
   stage.add(wash);
   // 조명기: 큰 무대는 트러스에, 작은 무대는 무대 위 천장에 줄지어 단 등(색 면만, 빛 번짐 없음)과 가는 빛줄기
@@ -455,6 +480,38 @@ export function mountSeatView(
     cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lamp.position.clone().sub(to).normalize());
     stage.add(cone);
   }
+  // 객석 위 공중으로 뻗는 빛줄기(2026-12-27): 무대 위 등 줄에서 부채꼴로, 위쪽으로만 보내 무대와 전광판은 가리지 않는다.
+  // 흰빛 한 가지(등급 색과 섞이지 않게), 멈춘 채로. 전체 보기에서는 끈다. 천장이 낮은 곳은 길이가 줄고, 8m가 안 나오면 넣지 않는다.
+  const airBeams = new THREE.Group();
+  // 끝으로 갈수록 사라지게: 더하기 섞기 + 꼭짓점 색(등 쪽 밝게, 끝은 검정). 끝이 원통 단면처럼 보이지 않는다
+  // 줄기마다 재질·받침(등 위치에서 도는 축)을 따로 둔다: 공연 모드에서 줄기마다 색과 방향이 따로 움직인다
+  const airItems: { pivot: THREE.Object3D; mat: THREE.MeshBasicMaterial; yaw: number; pitch: number; i: number }[] = [];
+  const airDir = (yaw: number, pitch: number) => new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  const UP = new THREE.Vector3(0, 1, 0);
+  const airN = lite ? 4 : 6;
+  for (let i = 0; i < airN; i++) {
+    const u = i / (airN - 1) - 0.5;
+    const from = new THREE.Vector3(u * STAGE_W * 0.8, lampY, STAGE_D / 2 - 1.2);
+    const yaw = u * THREE.MathUtils.degToRad(110), pitch = THREE.MathUtils.degToRad(i % 2 ? 30 : 19);
+    const dir = airDir(yaw, pitch);
+    const len = Math.min(Math.max(25, map.outer * 0.6), 75, (roofH - 1 - lampY) / dir.y);
+    if (len < 8) continue;
+    const geo = keep(new THREE.ConeGeometry(len * 0.07, len, 16, 6, true));
+    const py = geo.getAttribute('position');
+    const col = new Float32Array(py.count * 3);
+    for (let k = 0; k < py.count; k++) { const v = Math.pow(Math.min(1, Math.max(0, py.getY(k) / len + 0.5)), 1.6); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const mat = keep(new THREE.MeshBasicMaterial({ color: C.light, vertexColors: true, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }));
+    const cone = new THREE.Mesh(geo, mat);
+    cone.position.set(0, -len / 2, 0);
+    const pivot = new THREE.Object3D();
+    pivot.position.copy(from);
+    pivot.quaternion.setFromUnitVectors(UP, dir.clone().negate());
+    pivot.add(cone);
+    airBeams.add(pivot);
+    airItems.push({ pivot, mat, yaw, pitch, i });
+  }
+  stage.add(airBeams);
   const runway = new THREE.Group();
   const walk = new THREE.Mesh(keep(new THREE.BoxGeometry(2.5, 1.2, RUNWAY_L)), stageMat);
   walk.position.set(0, 0.6, -STAGE_D / 2 - RUNWAY_L / 2);
@@ -488,7 +545,7 @@ export function mountSeatView(
     spot.target.position.set(Math.cos(a) * 2.5, STAGE_H, Math.sin(a) * 2.5);
     centerStage.add(spot, spot.target);
   }
-  const cWash = new THREE.PointLight(C.light, 0.95, 0, 0);
+  const cWash = new THREE.PointLight(C.light, 5.6, 0, 0.5);
   cWash.position.set(0, STAGE_H + 7, 0);
   centerStage.add(cWash);
   const centerPerformer = new THREE.Mesh(performerGeo, performerMat);
@@ -631,6 +688,53 @@ export function mountSeatView(
   let currentRow: Row = 'mid';
   let zoom = false;
 
+  // 공연 모드(2026-12-27): 자리 보기에서만 켜진다. 색은 포스터에서 뽑은 색(setPoster가 채운다), 포스터가 없으면 흰빛만
+  let show = false;
+  const showPal: THREE.Color[] = [];
+  const showing = () => show && mode === 'seat';
+  const houseLight = () => (mode !== 'seat' ? 1.15 : show ? 0.42 : 0.8);
+  const palAt = (x: number, out: THREE.Color) => {
+    const n = showPal.length;
+    if (!n) return out.copy(C.light);
+    const k = ((x % n) + n) % n, a = Math.floor(k), f = k - a;
+    return out.copy(showPal[a]).lerp(showPal[(a + 1) % n], f * f * (3 - 2 * f));
+  };
+  const showCol = new THREE.Color();
+  const washBase = 5.6;
+  let showT0 = 0;
+  // t초 시점의 조명 상태를 쓴다. 꺼져 있으면 멈춘 흰 빛줄기로 되돌린다
+  function applyShow(t: number) {
+    const on = showing();
+    showU.uShow.value = on ? 1 : 0;
+    showU.uT.value = reduce ? 0 : t;
+    const tt = reduce ? 0 : t;
+    for (const b of airItems) {
+      if (!on) {
+        b.mat.color.copy(C.light);
+        b.mat.opacity = 0.07;
+        b.pivot.quaternion.setFromUnitVectors(UP, airDir(b.yaw, b.pitch).negate());
+        continue;
+      }
+      // 줄기마다 다른 빠르기로 좌우를 훑고 위아래로 끄덕인다. 아래로는 12도까지만(무대·전광판을 가리지 않게)
+      const yaw = b.yaw + Math.sin(tt * 0.42 + b.i * 1.9) * THREE.MathUtils.degToRad(26);
+      const pitch = Math.max(THREE.MathUtils.degToRad(12), b.pitch + Math.sin(tt * 0.31 + b.i * 1.1) * THREE.MathUtils.degToRad(10));
+      b.pivot.quaternion.setFromUnitVectors(UP, airDir(yaw, pitch).negate());
+      palAt(tt * 0.12 + b.i * 0.5, b.mat.color);
+      b.mat.opacity = 0.3 + 0.08 * Math.sin(tt * 0.9 + b.i * 2.3);
+    }
+    // 객석으로 번지는 무대 빛도 같은 색으로 천천히 바뀐다(관객 머리·어깨가 그 색을 받는다)
+    if (on) {
+      palAt(tt * 0.12, showCol);
+      wash.color.copy(C.light).lerp(showCol, 0.7);
+      wash.intensity = washBase * (1.05 + 0.2 * Math.sin(tt * 0.9));
+    } else {
+      wash.color.copy(C.light);
+      wash.intensity = washBase;
+    }
+    cWash.color.copy(wash.color);
+    cWash.intensity = wash.intensity;
+  }
+
   // 전체 보기: 공연장 바깥 반지름이 세로·가로 시야각 중 좁은 쪽에 다 들어가는 거리에서 55도로 내려다본다
   function overviewPose() {
     // 무대 반대편 위에서 무대 쪽을 본다(가운데 무대면 배치도 아래쪽에서)
@@ -695,7 +799,7 @@ export function mountSeatView(
     }
     const dist = camera.position.distanceTo(eye);
     // 멀리 갈수록 조금 더 오래, 가는 길에 살짝 떠오른다(관객 사이를 뚫고 가지 않게)
-    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: Math.min(1300, 650 + dist * 6), lift: Math.min(9, dist * 0.1), hemiFrom: hemi.intensity, hemiTo: mode === 'seat' ? 0.8 : 1.15 };
+    anim = { from: camera.position.clone(), to: eye, lookFrom: currentLook.clone(), lookTo: look, t0: performance.now(), dur: Math.min(1300, 650 + dist * 6), lift: Math.min(9, dist * 0.1), hemiFrom: hemi.intensity, hemiTo: houseLight() };
     loop();
   }
 
@@ -782,8 +886,15 @@ export function mountSeatView(
   }
   function loop() {
     cancelAnimationFrame(raf);
+    let frame = 0;
     const step = () => {
       let again = false;
+      // 공연 모드는 계속 그린다. 휴대폰은 두 장에 한 장만(약 30장/초)
+      if (showing() && !reduce) {
+        again = true;
+        if (!anim && lite && frame++ % 2) { raf = requestAnimationFrame(step); return; }
+        applyShow((performance.now() - showT0) / 1000);
+      }
       if (anim) {
         const p = Math.min(1, (performance.now() - anim.t0) / anim.dur);
         const e = easeInOut(p);
@@ -868,8 +979,10 @@ export function mountSeatView(
       controls.enabled = false;
       labels.visible = mode === 'overview';
       ceiling.visible = mode === 'seat';
+      airBeams.visible = mode === 'seat';
       // 전체 보기는 배치를 읽는 화면이라 밝게(객석 조명을 켠 것처럼), 자리 보기는 공연 중처럼 어둡게
-      if (reduce) hemi.intensity = mode === 'seat' ? 0.8 : 1.15;
+      if (reduce) hemi.intensity = houseLight();
+      applyShow((performance.now() - showT0) / 1000);
       if (spot == null) {
         cmp = null;
         writeSeated([]);
@@ -957,6 +1070,21 @@ export function mountSeatView(
             bins.set(k, bin);
           }
           for (const bin of bins.values()) if (bin.w > best) { best = bin.w; acc.setRGB(bin.r / bin.w, bin.g / bin.w, bin.b / bin.w); }
+          // 공연 모드 색: 포스터에서 많이 쓰인 색 셋(색상환 칸이 서로 떨어진 것). 하나뿐이면 그 색의 이웃 색을 더한다
+          showPal.length = 0;
+          const used: number[] = [];
+          for (const [k, bin] of [...bins.entries()].sort((a, b) => b[1].w - a[1].w)) {
+            if (bin.w < 3 || showPal.length >= 3 || used.some((u) => Math.min(Math.abs(u - k), 12 - Math.abs(u - k)) < 2)) continue;
+            used.push(k);
+            const c = new THREE.Color().setRGB(bin.r / bin.w, bin.g / bin.w, bin.b / bin.w);
+            c.getHSL(hsl);
+            showPal.push(c.setHSL(hsl.h, Math.min(0.95, Math.max(0.8, hsl.s)), 0.56));
+          }
+          if (showPal.length === 1) {
+            showPal[0].getHSL(hsl);
+            showPal.push(new THREE.Color().setHSL((hsl.h + 0.1) % 1, hsl.s, 0.6), new THREE.Color().setHSL((hsl.h + 0.9) % 1, hsl.s, 0.6));
+          }
+          if (showPal.length) showPal.push(C.light.clone());
           if (best > 6) {
             acc.getHSL(hsl);
             acc.setHSL(hsl.h, Math.min(0.85, Math.max(0.55, hsl.s)), 0.62);
@@ -993,6 +1121,23 @@ export function mountSeatView(
       refreshHides();
       draw();
       return infoAt(a.eye);
+    },
+    setShow(on) {
+      if (show === on) return;
+      show = on;
+      if (on) showT0 = performance.now();
+      applyShow(0);
+      if (reduce || mode !== 'seat') { hemi.intensity = houseLight(); draw(); return; }
+      // 객석 밝기는 0.6초에 걸쳐 바꾼다
+      const from = hemi.intensity, to = houseLight(), t0 = performance.now();
+      const fade = () => {
+        const p = Math.min(1, (performance.now() - t0) / 600);
+        if (!anim) hemi.intensity = from + (to - from) * p;
+        if (p < 1) requestAnimationFrame(fade);
+        else if (!showing()) draw();
+      };
+      fade();
+      loop();
     },
     setZoom(on) {
       zoom = on;
@@ -1043,6 +1188,7 @@ export function mountSeatView(
   };
 
   ceiling.visible = false;
+  airBeams.visible = false;
   placeStage('A');
   buildCrowd(true);
   handle.resize();

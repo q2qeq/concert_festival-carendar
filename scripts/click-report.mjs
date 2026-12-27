@@ -36,8 +36,8 @@ const tryRows = fetched.filter((r) => r.kind === 'push:try');
 // seat3d는 공연장 3D 시야에서 자리를 고른 것(host 칸 = '공연장.자리.열', 2026-12-16부터).
 const seatRows = fetched.filter((r) => r.kind === 'seat3d' || r.kind === 'seat3d:vr' || r.kind === 'seat3d:save');
 // seat3d:zoom = 망원 켬, seat3d:practice = '이 자리로 연습' 누름(2026-12-21부터 셈)
-// seat3d:full = 전체 화면 켬, seat3d:fullgrade = 전체 화면에서 등급 칩 누름(2026-12-27부터 셈)
-const seatExtraRows = fetched.filter((r) => r.kind === 'seat3d:zoom' || r.kind === 'seat3d:practice' || r.kind === 'seat3d:full' || r.kind === 'seat3d:fullgrade');
+// seat3d:full = 전체 화면 켬, seat3d:fullgrade = 전체 화면에서 등급 칩 누름, seat3d:show = 공연 모드 켬(2026-12-27부터 셈)
+const seatExtraRows = fetched.filter((r) => r.kind === 'seat3d:zoom' || r.kind === 'seat3d:practice' || r.kind === 'seat3d:full' || r.kind === 'seat3d:fullgrade' || r.kind === 'seat3d:show');
 const seatTicketRows = fetched.filter((r) => r.kind === 'seat3d:ticket');
 // 3D가 그려졌는지(기기.ok/blank/fail.이유, 2026-12-17부터): 휴대폰에서 안 나온다는 제보의 원인 추적용
 const seatStateRows = fetched.filter((r) => r.kind === 'seat3d:state');
@@ -119,7 +119,7 @@ console.log();
   const sum = (k) => ex.filter((r) => r.kind === k).reduce((a, r) => a + r.n, 0);
   const practEv = new Map();
   for (const r of ex.filter((x) => x.kind === 'seat3d:practice')) practEv.set(r.event, (practEv.get(r.event) ?? 0) + r.n);
-  console.log(`  전체 화면 켬 ${sum('seat3d:full')}회 · 그 안에서 등급 넘김 ${sum('seat3d:fullgrade')}회(2026-12-27부터 셈) · 망원 켬 ${sum('seat3d:zoom')}회 · '이 자리로 연습' ${sum('seat3d:practice')}회${practEv.size ? ': ' + [...practEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''} (2026-12-21부터 셈)`);
+  console.log(`  전체 화면 켬 ${sum('seat3d:full')}회 · 그 안에서 등급 넘김 ${sum('seat3d:fullgrade')}회 · 공연 모드 ${sum('seat3d:show')}회(2026-12-27부터 셈) · 망원 켬 ${sum('seat3d:zoom')}회 · '이 자리로 연습' ${sum('seat3d:practice')}회${practEv.size ? ': ' + [...practEv.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ') : ''} (2026-12-21부터 셈)`);
   if (ss.size) console.log(`  3D 시야 상태(기기.결과): ${[...ss.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   console.log();
 }

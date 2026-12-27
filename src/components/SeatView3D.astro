@@ -233,6 +233,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <select data-sv3-row disabled></select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
+    <button type="button" class="sv3-toggle sv3-showbtn" data-sv3-show aria-pressed="false" disabled>공연 모드</button>
     <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
     <button type="button" class="sv3-toggle" data-sv3-save disabled>이미지 저장</button>
     <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
@@ -608,6 +609,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-toggle[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
   .sv3-toggle:disabled { opacity: 0.45; cursor: default; }
   a.sv3-toggle { text-decoration: none; }
+  /* 공연 모드는 전체 화면 안에서만(기본 화면은 자리를 견주는 곳이라 조명이 움직이지 않는다) */
+  .sv3:not(.is-full) .sv3-showbtn { display: none; }
 
   .sv3-info { margin-top: 0.8rem; }
   .sv3-info[hidden] { display: none; }
@@ -675,6 +678,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     const dir = root.querySelector<HTMLSelectElement>('[data-sv3-dir]')!;
     const thrustBtn = root.querySelector<HTMLButtonElement>('[data-sv3-thrust]')!;
     const zoomBtn = root.querySelector<HTMLButtonElement>('[data-sv3-zoom]')!;
+    const showBtn = root.querySelector<HTMLButtonElement>('[data-sv3-show]')!;
     const info = root.querySelector<HTMLElement>('[data-sv3-info]')!;
     const pickLine = root.querySelector<HTMLElement>('[data-sv3-pick]')!;
     const revList = root.querySelector<HTMLElement>('[data-sv3-reviews]')!;
@@ -989,6 +993,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       zoomBtn.disabled = spot == null;
       cmpBtn.disabled = spot == null;
       zoomBtn.setAttribute('aria-pressed', String(spot != null && zoom));
+      showBtn.disabled = spot == null;
       paintPractice();
       if (spot == null) {
         info.hidden = true;
@@ -1142,6 +1147,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       zoomBtn.setAttribute('aria-pressed', String(zoom));
       view?.setZoom(zoom);
     });
+    // 공연 모드: 전체 화면에서만. 전체 화면을 닫으면 같이 꺼진다
+    let show = false;
+    const setShow = (on: boolean) => {
+      show = on;
+      showBtn.setAttribute('aria-pressed', String(on));
+      view?.setShow(on);
+    };
+    showBtn.addEventListener('click', () => {
+      setShow(!show);
+      if (show) beacon('seat3d:show', `${slug}.${spot}`);
+    });
     const restage = (fromUser: boolean) => {
       thrustBtn.setAttribute('aria-pressed', String(thrust));
       view?.setStage(dir.value as StageDir, thrust);
@@ -1200,6 +1216,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       if (!watching) { watching = true; new ResizeObserver(() => view?.resize()).observe(box); }
       view.select(spot, row);
       view.setZoom(zoom);
+      view.setShow(show);
       if (cmp) cmp.info = view.compare(cmp.spot, cmp.row);
       paintCompare();
     }
@@ -1292,6 +1309,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       fullBtn.setAttribute('aria-pressed', String(on));
       fullBtn.setAttribute('aria-label', on ? '전체 화면 닫기' : '전체 화면으로 보기');
       setMap(on ? !narrow.matches : true);
+      if (!on && show) setShow(false);
       if (on) {
         beacon('seat3d:full', `${slug}.${spot}`);
         history.pushState(null, '');
