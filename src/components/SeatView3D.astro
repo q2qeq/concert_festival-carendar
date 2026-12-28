@@ -221,7 +221,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <span class="sv3-tag" data-sv3-tag="b" hidden></span>
       <button type="button" class="sv3-mapbtn" data-sv3-maptoggle aria-label="좌석표" aria-pressed="true">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4h5M4.5 8.5h11M2.5 13h15M4 16.5h12" /></svg>
+        <span>좌석표</span>
       </button>
+      {/* 공연 모드는 3D 화면 안에 둔다(2026-12-28 사용자 요청: 조작 줄에 묻혀 있으면 안 눌러 본다). 기본 화면에서 누르면 전체 화면으로 켜진다 */}
+      <button type="button" class="sv3-showin" data-sv3-show aria-pressed="false" disabled>공연 모드</button>
       <div class="sv3-song" data-sv3-song hidden></div>
       <span class="sv3-basis sv3-basis-in">{seatsEstimated ? '예매처 그림으로 어림한 모형' : '공식 배치도로 만든 모형'}</span>
       <button type="button" class="sv3-fullbtn" data-sv3-full aria-label="전체 화면으로 보기" aria-pressed="false">
@@ -237,7 +240,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       <select data-sv3-row disabled></select>
     </label>
     <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
-    <button type="button" class="sv3-toggle sv3-showbtn" data-sv3-show aria-pressed="false" disabled>공연 모드</button>
     <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
     <button type="button" class="sv3-toggle" data-sv3-save disabled>이미지 저장</button>
     <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
@@ -448,6 +450,14 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
   }
   .sv3-fullbtn:hover, .sv3-mapbtn:hover { background: var(--card); }
+  .sv3-mapbtn { width: auto; display: flex; align-items: center; gap: 0.4rem; padding: 0 0.7rem; font: inherit; font-size: 0.82rem; }
+  .sv3-showin {
+    position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); z-index: 2; height: 2.5rem; padding: 0 0.95rem;
+    background: var(--btn); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px;
+    font: inherit; font-size: 0.88rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .sv3-showin[aria-pressed='true'] { background: var(--bg); color: var(--fg); }
+  .sv3-showin:disabled, .sv3-stage.is-fail .sv3-showin { display: none; }
   .sv3-fullbtn svg, .sv3-mapbtn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .sv3-fullbtn .x, .sv3-fullbtn[aria-pressed='true'] .o { display: none; }
   .sv3-fullbtn[aria-pressed='true'] .x { display: inline; }
@@ -613,22 +623,26 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-toggle[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
   .sv3-toggle:disabled { opacity: 0.45; cursor: default; }
   a.sv3-toggle { text-decoration: none; }
-  /* 공연 모드는 전체 화면 안에서만(기본 화면은 자리를 견주는 곳이라 조명이 움직이지 않는다) */
-  .sv3:not(.is-full) .sv3-showbtn { display: none; }
-  /* 공연 모드의 대표곡 플레이어: 유튜브 약관상 플레이어가 화면에 보여야 하고 200×200보다 작으면 안 된다 */
-  .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 2; width: 356px; height: 200px; background: var(--bg-deep); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+  /* 공연 모드의 대표곡 플레이어. 위에서부터 곡 제목 칩(휴대폰만)·재생 안내(멈춰 있을 때만)·플레이어 */
+  .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: flex; flex-direction: column; gap: 0.3rem; width: 356px; }
   .sv3-song[hidden] { display: none; }
-  .sv3-song :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  .sv3-song :global(iframe) { display: block; flex: none; width: 100%; height: 200px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-deep); }
+  .sv3-song :global(.sv3-songhint) { margin: 0; align-self: flex-start; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.82rem; }
+  .sv3-song :global(.sv3-songhint[hidden]) { display: none; }
   .sv3-song :global(.sv3-songchip) { display: none; }
   /* 휴대폰(세로·가로 모두): 200×200도 시야의 3분의 1을 가려서, 재생이 시작되면 곡 제목 칩으로 접는다(칩을 누르면 다시 펴진다).
-     아이폰은 플레이어를 직접 눌러야 소리가 나서 처음에는 펴 둔다. 접힌 동안에도 플레이어는 같은 크기로 살아 있다 */
+     아이폰은 플레이어를 직접 눌러야 소리가 나서 처음에는 펴 둔다. 접힌 동안에도 플레이어는 같은 크기로 살아 있다.
+     가로 화면은 3D 칸이 200px보다 낮아서, 펴 있는 동안에는 칸 위로 넘쳐 올라간다(잘리면 재생을 누를 수 없다) */
   @media (max-width: 900px), (max-height: 500px) {
-    .sv3-song { display: flex; flex-direction: column; width: 200px; height: auto; max-height: calc(100% - 1rem); border: 0; background: none; }
-    .sv3-song[hidden] { display: none; }
-    .sv3-song :global(.sv3-songchip) { display: block; flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
-    .sv3-song :global(iframe) { flex: none; width: 200px; height: 200px; margin-top: 0.3rem; border-radius: 6px; }
-    .sv3-song.is-min { width: auto; }
-    .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; pointer-events: none; }
+    .sv3-song { width: 200px; }
+    .sv3-song :global(.sv3-songchip) { display: block; align-self: flex-start; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
+    .sv3-song.is-min { width: auto; overflow: hidden; }
+    .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; width: 200px; opacity: 0; pointer-events: none; }
+    .sv3-song.is-min :global(.sv3-songhint) { display: none; }
+  }
+  /* 가로로 든 휴대폰: 3D 칸이 200px보다 낮아 칸 안에서는 잘린다. 펴 있는 동안에는 화면 왼쪽 아래에 고정해 조작 줄 위로 띄운다 */
+  @media (max-height: 500px) {
+    .sv3.is-full .sv3-song:not(.is-min) { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 5; }
   }
 
   .sv3-info { margin-top: 0.8rem; }
@@ -1191,6 +1205,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         clock.at = performance.now();
         // 휴대폰: 소리가 나기 시작하면 플레이어를 한 번 접는다
         if (playing && !songMinned) { songMinned = true; setSongMin(true); }
+        paintHint();
       }
       if (typeof info.currentTime === 'number') { clock.time = info.currentTime; clock.at = performance.now(); }
     });
@@ -1232,6 +1247,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       document.addEventListener('keydown', (e) => { if (e.code === 'Space' && show) { e.preventDefault(); tap(); } });
     }
     let songMinned = false;
+    // 재생 안내: 2.5초가 지나도 소리가 안 나면(자동 재생이 막힌 기기) 플레이어 위에 보이고, 재생되면 사라진다
+    const paintHint = () => {
+      const h = songBox.querySelector<HTMLElement>('.sv3-songhint');
+      if (h) h.hidden = clock.playing || performance.now() - clock.since < 2400;
+    };
     const setSongMin = (min: boolean) => {
       songBox.classList.toggle('is-min', min);
       songBox.querySelector('.sv3-songchip')?.setAttribute('aria-expanded', String(!min));
@@ -1268,8 +1288,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       chip.textContent = song.title;
       chip.setAttribute('aria-expanded', 'true');
       chip.addEventListener('click', () => { songMinned = true; setSongMin(!songBox.classList.contains('is-min')); });
-      songBox.replaceChildren(chip, f);
+      const hint = document.createElement('p');
+      hint.className = 'sv3-songhint';
+      hint.textContent = '재생 버튼을 누르면 음악이 나와요';
+      hint.hidden = true;
+      songBox.replaceChildren(chip, hint, f);
       songBox.hidden = false;
+      window.setTimeout(() => { if (songFrame === f) paintHint(); }, 2500);
     };
     const setShow = (on: boolean) => {
       show = on;
@@ -1279,7 +1304,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       view?.setShow(on);
     };
     showBtn.addEventListener('click', () => {
-      setShow(!show);
+      // 기본 화면에서 누르면 전체 화면으로 들어가면서 켠다
+      if (!full) { setFull(true); setShow(true); } else setShow(!show);
       if (show) beacon('seat3d:show', `${slug}.${spot}${song ? '.song' : ''}`);
     });
     const restage = (fromUser: boolean) => {
