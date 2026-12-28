@@ -14642,7 +14642,7 @@
     "startDate": "2027-01-22",
     "endDate": "2027-01-24",
     "description": "에픽하이의 단독 콘서트 '2027 에픽하이 콘서트'예요. 2027년 1월 22일부터 24일까지 사흘 동안 열리고, 에픽하이가 KSPO DOME에 서는 건 데뷔 후 처음이에요. 시작 시각은 금요일 오후 8시, 토요일 오후 6시, 일요일 오후 4시로 날마다 달라요. 에픽하이는 타블로, 미쓰라진, DJ 투컷으로 이뤄진 힙합 트리오로 2002년에 결성됐어요. 2005년 앨범 'Swan Songs'부터 이어진 작업으로 크게 이름을 알렸고, 'Fly', 'Fan', 'Love Love Love', 'One' 같은 히트곡이 있어요.",
-    "schedule": "2027년 1/22(금) 오후 8시, 1/23(토) 오후 6시, 1/24(일) 오후 4시, 러닝타임 120분, 만 11세 이상",
+    "schedule": "2027년 1/22(금) 오후 8시, 1/23(토) 오후 6시, 1/24(일) 오후 4시, 러닝타임 120분, 12세 이상",
     "note": "KOPIS 등록 기준 R석 176,000원, S석 165,000원, A석 154,000원. 주최 쇼노트·아워즈. 예매는 멜론티켓.",
     "ticketLinks": [
       {
@@ -14673,9 +14673,9 @@
     ],
     "updates": [
       {
-        "date": "2026-12-27",
-        "text": "12/28(월) 오후 8시 추가 좌석 오픈 · R석 1층 8구역, 시야제한석 1층 1·15구역과 2층 24·25·42·43구역 일부 · 전 회차 · 기존 구매 포함 회차당 1인 4매 · 무통장 입금 불가 · 당일 오후 5시~7시 59분 예매 중지",
-        "sourceUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13551"
+        "date": "2026-12-29",
+        "text": "12/28 추가 좌석 오픈 · R석 1층 8구역, 시야제한석 143,000원",
+        "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=213943"
       }
     ],
     "prices": [
@@ -14690,9 +14690,13 @@
       {
         "label": "A석",
         "price": 154000
+      },
+      {
+        "label": "시야제한석",
+        "price": 143000
       }
     ],
-    "pricesCheckedAt": "2026-11-17",
+    "pricesCheckedAt": "2026-12-29",
     "pricesSource": {
       "label": "멜론티켓 예매 페이지",
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213943"
@@ -14700,7 +14704,7 @@
     "posterUrl": "/posters/epik-high-kspo-seoul-2027-01.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/10/20261014095525b3c3f0d2-b2c2-4419-aeb8-c29f73e75c68.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2026-12-29",
     "youtubeVideos": [
       {
         "title": "에픽하이 콘서트 미니필름",
@@ -14730,6 +14734,28 @@
           ]
         },
         {
+          "label": "매수 제한",
+          "value": "회차당 1인 4매"
+        },
+        {
+          "label": "시야제한석",
+          "value": "1층 1·15구역과 2층 24·25·42·43구역 일부"
+        },
+        {
+          "label": "티켓 배송",
+          "until": "2026-12-29",
+          "rows": [
+            {
+              "label": "12/29(화) 오후 5시 59분까지 예매",
+              "value": "1/5(화)부터 순차 배송"
+            },
+            {
+              "label": "이후 예매",
+              "value": "현장 수령"
+            }
+          ]
+        },
+        {
           "label": "현장 수령",
           "value": "예매확인서와 예매자 실물 신분증 필요(복사본·사진 불가)"
         },
@@ -14738,11 +14764,12 @@
           "value": "취소 마감 이후와 관람일 당일 예매분은 취소·변경·환불 불가"
         }
       ],
-      "checkedAt": "2026-12-01",
+      "checkedAt": "2026-12-29",
       "source": {
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213943"
-      }
+      },
+      "age": "12세 이상"
     },
     "signatureSong": {
       "title": "연애소설 (Feat. 아이유)",
@@ -14773,7 +14800,7 @@
         "label": "멜론티켓 상품 상세",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=213943"
       },
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2026-12-29",
       "grades": [
         {
           "name": "R",
@@ -14840,7 +14867,7 @@
           ]
         }
       ],
-      "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매. 1층 8구역은 추가 티켓 오픈 공지(12/23)의 R석 표기로 넣음(2026-12-27)."
+      "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매. 1층 8구역은 추가 티켓 오픈 공지(12/23)의 R석 표기로 넣음(2026-12-27). 시야제한석은 1·15·24·25·42·43구역의 모서리 일부라 구역 단위로 그리지 않음(2026-12-29 배치도)."
     },
     "merchCheckedAt": "2026-12-28",
     "promo": {
@@ -19028,6 +19055,10 @@
         "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13451"
       },
       {
+        "label": "KESSOKUBAND ASIA TOUR 2027 “To Asia.” 추가 좌석 티켓 오픈 안내 - 멜론티켓 (2026-12-24)",
+        "url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13561"
+      },
+      {
         "label": "KESSOKUBAND ASIA TOUR 2027 “To Asia.” - 멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214483"
       },
@@ -19049,7 +19080,7 @@
       }
     ],
     "addedAt": "2026-12-05",
-    "promoBanner": "결속밴드 아시아 투어 한국 공연 - 2027.5.8(토) 킨텍스, 티켓 12/10(목) 20시 멜론티켓",
+    "promoBanner": "결속밴드 아시아 투어 한국 공연 - 2027.5.8(토) 킨텍스, A석 추가 좌석 1/4(월) 20시 멜론티켓",
     "posterUrl": "/posters/kessoku-band-goyang-2027-05.webp",
     "signatureSong": {
       "title": "ギターと孤独と蒼い惑星",
@@ -19066,10 +19097,15 @@
       "beatAt": 0.19
     },
     "seoTitle": "봇치 더 록 결속밴드 두 번째 내한 킨텍스 5/8, S석 특전은 기타 스트랩",
-    "seoDescription": "봇치 더 록 결속밴드가 5월 8일 킨텍스에 서요. S석 165,000원은 스탠딩 앞쪽과 지정석 1·2구역, A석은 스탠딩 뒤쪽이에요. 등급별 시야를 3D로 비교해요.",
-    "seoWrittenAt": "2026-12-17",
+    "seoDescription": "봇치 더 록 결속밴드가 5월 8일 킨텍스에 서요. A석 138,000원 추가 좌석은 1월 4일 오후 8시에 열려요. S석은 스탠딩 앞쪽과 지정석 1·2구역이라 등급마다 시야가 달라요.",
+    "seoWrittenAt": "2026-12-29",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612041502265a8d0a7b-d8bc-445d-b190-36446b39bd84.png",
     "updates": [
+      {
+        "date": "2026-12-29",
+        "text": "1/4(월) 오후 8시 A석 추가 좌석 오픈 · 기존 예매 포함 1인 3매 · 당일 오후 6시~7시 59분 예매 중단",
+        "sourceUrl": "https://ticket.melon.com/csoon/detail.htm?csoonId=13561"
+      },
       {
         "date": "2026-12-07",
         "text": "S석 특전은 다기능 기타 스트랩 · 회원 1인 3매 · 스탠딩과 계단식 지정석으로 운영",
@@ -19119,7 +19155,17 @@
         }
       ],
       "gradesNote": "스탠딩 앞쪽(그림 어림 38%)이 S석, 나머지 스탠딩이 A석, 뒤쪽 지정석 1·2구역이 S석."
-    }
+    },
+    "ticketOpens": [
+      {
+        "label": "일반예매",
+        "at": "2026-12-10T20:00:00+09:00"
+      },
+      {
+        "label": "추가 좌석(A석)",
+        "at": "2027-01-04T20:00:00+09:00"
+      }
+    ]
   },
   {
     "id": "minami-seoul-2027-03",
@@ -23182,7 +23228,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016784"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-28",
+    "saleCheckedAt": "2026-12-29",
     "facts": {
       "age": "12세 이상",
       "items": [
@@ -23253,10 +23299,10 @@
       "checkedAt": "2026-12-28"
     },
     "seoTitle": "플레이브 월드투어 마지막 무대, 두 번째 고척돔 앙코르 1/22~24",
-    "seoDescription": "플레이브가 8개 지역을 돈 첫 월드투어를 고척스카이돔에서 끝내요. VIP석 198,000원·일반석 154,000원, 날마다 다른 시작 시각과 지방 출발 셔틀도 있어요.",
-    "seoWrittenAt": "2026-12-28",
+    "seoDescription": "플레이브가 8개 지역을 돈 첫 월드투어를 고척스카이돔에서 끝내요. 플로어 가운데 VIP석부터 4층 일반석까지 시야를 3D로 견주고, 지방 출발 셔틀도 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/plave-keep-it-manic-encore-seoul-2027-01.webp",
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). NOL 상세 그림에서 배치·예매 일정 확인(본무대 한쪽 끝, 돌출무대 없음, 플로어 좌석). 3D 시야 stageLayout은 미확인.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). NOL 상세 그림에서 배치·예매 일정 확인(본무대 한쪽 끝, 돌출무대 없음, 플로어 좌석). 3D 시야 무대 배치는 2026-12-29에 넣음.",
     "sources": [
       {
         "label": "NOL 티켓 - 2026 PLAVE World Tour [KEEP IT MANIC] Encore (2027년 1월 22일(금)~24일(일))",
@@ -23283,7 +23329,134 @@
       }
     ],
     "ticketOpenAt": "2026-12-01T20:00:00+09:00",
-    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016784_p.gif"
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016784_p.gif",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016784"
+      },
+      "checkedAt": "2026-12-29",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석",
+          "floor": true,
+          "floorRects": [
+            [
+              -19,
+              -69,
+              19,
+              -45
+            ],
+            [
+              -34,
+              -43.5,
+              34,
+              -19.5
+            ]
+          ],
+          "bands": []
+        },
+        {
+          "name": "일반",
+          "price": "일반석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                201,
+                202,
+                203,
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                "T01",
+                "T02",
+                "T03",
+                "T04",
+                "T05",
+                "T06",
+                "T07",
+                "T11",
+                "T12",
+                "T13",
+                "T15",
+                "T16",
+                "T17",
+                301,
+                302,
+                303,
+                304,
+                305,
+                306,
+                307,
+                308,
+                309,
+                310,
+                311,
+                312,
+                313,
+                314,
+                315,
+                316,
+                317,
+                318,
+                319,
+                320,
+                321,
+                322,
+                401,
+                402,
+                403,
+                404,
+                405,
+                406,
+                407,
+                408,
+                409,
+                410,
+                411,
+                412,
+                413,
+                414,
+                415,
+                416,
+                417,
+                418,
+                419,
+                420,
+                421,
+                422,
+                423,
+                424
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어 F3~F5, F9~F13이 VIP석, 나머지 플로어와 관중석이 일반석(블록 위치는 그림에서 어림, 2026-12-29)."
+    }
   },
   {
     "id": "jx-core-encore-busan-2027-01",
@@ -23402,8 +23575,8 @@
       }
     ],
     "seoTitle": "JX 부산 앙코르 1/1~3 벡스코, 김재중·김준수 CORE 예매와 셔틀",
-    "seoDescription": "김재중·김준수의 JX가 인천에서 시작한 CORE 투어를 1월 1~3일 부산 벡스코에서 이어 가요. 2일과 3일은 서울·대구·대전 등에서 셔틀이 떠나요.",
-    "seoWrittenAt": "2026-12-28",
+    "seoDescription": "김재중·김준수의 JX가 인천에서 시작한 CORE 투어를 1월 1~3일 부산 벡스코에서 이어 가요. 평지 구역과 뒤쪽 계단식 A~F구역의 시야 차이를 3D로 볼 수 있고, 2·3일은 서울·대구·대전 등에서 셔틀이 떠나요.",
+    "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/jx-core-encore-busan-2027-01.webp",
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). 대표곡 미확인(유닛 공식 음원 영상을 찾지 못함).",
     "sources": [
@@ -23432,7 +23605,62 @@
       }
     ],
     "ticketOpenAt": "2026-11-27T20:00:00+09:00",
-    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016892_p.gif"
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016892_p.gif",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": true,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016892"
+      },
+      "checkedAt": "2026-12-29",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석",
+          "bands": [
+            {
+              "sections": [
+                2,
+                3,
+                4,
+                5,
+                8,
+                9,
+                10,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "price": "R석",
+          "bands": [
+            {
+              "sections": [
+                7,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "전 좌석 지정석. 1~12구역 평지, 13~18구역 약 30cm 단, A~F구역 계단식(상세 그림 표기). 2·5·7·12구역의 무대 쪽 회색 부분과 이름 없는 회색 구역은 모형에서 뺌. 실제 돌출무대는 네모이고 3D보다 길다(2026-12-29)."
+    }
   },
   {
     "id": "super-junior-de-destival-incheon-2027-01",
@@ -23566,10 +23794,10 @@
       "checkedAt": "2026-12-28"
     },
     "seoTitle": "동해·은혁 D&ESTIVAL 투어 출발지는 인천, 인스파이어 1/9·10",
-    "seoDescription": "슈퍼주니어-D&E 공연 예매 중이에요. 토요일 오후 6시, 일요일 오후 4시 시작이고 전석 지정석이에요. 돌출무대가 객석 한가운데로 뻗고, 셔틀은 서울·광주·부산 등에서 타요.",
-    "seoWrittenAt": "2026-12-28",
+    "seoDescription": "슈퍼주니어-D&E 공연 예매 중이에요. 토요일 오후 6시, 일요일 오후 4시 시작이고 전석 지정석이에요. 객석 가운데로 뻗은 돌출무대가 2층·3층 구역에서 어떤 시야로 보이는지 3D에 담았어요.",
+    "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/super-junior-de-destival-incheon-2027-01.webp",
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). NOL 배치도에서 오른쪽 절반(플로어 S·T·A·L, 202~208·308·309구역)은 타예매처 판매분으로 표시됨. 다른 예매처는 찾지 못함.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). NOL 배치도에서 오른쪽 절반(플로어 S·T·A·L, 202~208·308·309구역)은 타예매처 판매분으로 표시됨. 다른 예매처는 찾지 못함. 3D 시야는 등급 없이 넣음 - 배치도 오른쪽 절반이 회색 타예매처라 등급을 못 읽음(2026-12-29).",
     "sources": [
       {
         "label": "NOL 티켓 - 2027 SUPER JUNIOR-D&E LIVE TOUR D&ESTIVAL: The 15/15 (2027.01.09(토)~01.10(일))",
@@ -23592,7 +23820,17 @@
       }
     ],
     "ticketOpenAt": "2026-11-30T20:00:00+09:00",
-    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016656_p.gif"
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016656_p.gif",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": true,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26016656"
+      },
+      "checkedAt": "2026-12-29"
+    }
   },
   {
     "id": "taeyeon-fly-seoul-2027-01",
@@ -23632,7 +23870,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214353"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-28",
+    "saleCheckedAt": "2026-12-29",
     "facts": {
       "age": "7세 이상",
       "items": [
@@ -23697,8 +23935,8 @@
       "checkedAt": "2026-12-28"
     },
     "seoTitle": "태연 F.L.Y. 서울 KSPO DOME, 정규 4집 Unspecial 라이브",
-    "seoDescription": "선예매로 세 회차가 매진됐던 태연 콘서트예요. 1월 15~17일 열리고, 1층 12·13열과 2층 일부는 나중에 풀렸어요. 결제는 카드만 돼요.",
-    "seoWrittenAt": "2026-12-28",
+    "seoDescription": "선예매로 세 회차가 매진됐던 태연 콘서트예요. 1월 15~17일 열려요. 나중에 풀린 1층 12·13열과 2층 일부는 구역별 시야를 3D로 확인하고 고를 수 있어요.",
+    "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/taeyeon-fly-seoul-2027-01.webp",
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). ",
     "sources": [
@@ -23735,7 +23973,128 @@
       }
     ],
     "ticketOpenAt": "2026-12-01T20:00:00+09:00",
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261118131343e42dc400-4edd-44d7-8313-568dd7d9be35.jpg"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261118131343e42dc400-4edd-44d7-8313-568dd7d9be35.jpg",
+    "stageLayout": {
+      "stage": "A",
+      "thrust": true,
+      "floor": "seated",
+      "tierNames": [
+        "1층",
+        "2층"
+      ],
+      "source": {
+        "label": "멜론티켓 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214353"
+      },
+      "checkedAt": "2026-12-29",
+      "grades": [
+        {
+          "name": "일반",
+          "price": "일반석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "to": 0.42
+            },
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "from": 0.48
+            },
+            {
+              "sections": [
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ]
+            }
+          ]
+        },
+        {
+          "name": "시야제한",
+          "price": "시야제한석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "from": 0.42,
+              "to": 0.48
+            },
+            {
+              "sections": [
+                25,
+                42
+              ]
+            },
+            {
+              "sections": [
+                24,
+                43
+              ],
+              "to": 0.5
+            }
+          ]
+        }
+      ],
+      "gradesNote": "1층 12열 시야제한석은 예매 공지 글, 나머지는 좌석 배치도 그림에서 어림(2026-12-29). 1·15구역의 시야제한석 모서리와 26·41구역 끝은 그리지 않음. 1층 7·8·9구역 앞쪽은 콘솔."
+    }
   },
   {
     "id": "ive-show-what-i-am-encore-seoul-2027-01",
@@ -23779,7 +24138,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-28",
+    "saleCheckedAt": "2026-12-29",
     "facts": {
       "runningTime": "120분",
       "age": "7세 이상",
@@ -23802,6 +24161,10 @@
           ]
         },
         {
+          "label": "매수 제한",
+          "value": "회차당 1인 2매(선예매 포함)"
+        },
+        {
           "label": "시야제한석",
           "value": "1층 1~15구역 12열(난간)"
         },
@@ -23810,7 +24173,7 @@
           "value": "취소 마감 이후와 관람일 당일 예매분은 취소·변경·환불 불가"
         }
       ],
-      "checkedAt": "2026-12-28",
+      "checkedAt": "2026-12-29",
       "source": {
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
@@ -23837,10 +24200,10 @@
       "checkedAt": "2026-12-28"
     },
     "seoTitle": "아이브 SHOW WHAT I AM 앙코르, 15개월 만에 다시 KSPO DOME",
-    "seoDescription": "아이브가 투어를 시작했던 KSPO DOME에 약 15개월 만에 돌아와요. 1월 29~31일 세 회차는 매진 발표가 났고, 시야제한석은 1층 1~15구역 12열 난간 자리예요.",
-    "seoWrittenAt": "2026-12-28",
+    "seoDescription": "아이브가 투어를 시작했던 KSPO DOME에 약 15개월 만에 돌아와요. 1월 29~31일 세 회차는 매진 발표가 났어요. 플로어 VIP석부터 2층 끝 구역까지 3D 시야로 나와요.",
+    "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/ive-show-what-i-am-encore-seoul-2027-01.webp",
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). 소속사 전 회차 매진 발표(12/19). 멜론 예매하기 버튼은 살아 있어 saleState는 open. 선예매·일반예매 시각은 공식 공지로 확인하지 못해 비움.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-28). 소속사 전 회차 매진 발표(12/19). 멜론 예매하기 버튼은 살아 있어 saleState는 open. 선예매·일반예매 시각은 멜론 상품 상세 그림에서 확인(2026-12-29).",
     "sources": [
       {
         "label": "멜론티켓 - IVE WORLD TOUR <SHOW WHAT I AM> ENCORE (2027년 1월 29일(금)~31일(일))",
@@ -23855,6 +24218,146 @@
         "url": "https://www.slist.kr/news/articleView.html?idxno=783458"
       }
     ],
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026120915104843bca9d8-54c0-40be-bdda-f1ba69f7ed91.jpg"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026120915104843bca9d8-54c0-40be-bdda-f1ba69f7ed91.jpg",
+    "stageLayout": {
+      "stage": "A",
+      "thrust": true,
+      "floor": "seated",
+      "tierNames": [
+        "1층",
+        "2층"
+      ],
+      "source": {
+        "label": "멜론티켓 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      },
+      "checkedAt": "2026-12-29",
+      "grades": [
+        {
+          "name": "VIP",
+          "price": "VIP석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "to": 0.42
+            }
+          ]
+        },
+        {
+          "name": "일반",
+          "price": "일반석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                15
+              ],
+              "to": 0.42
+            },
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "from": 0.48
+            },
+            {
+              "sections": [
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ]
+            }
+          ]
+        },
+        {
+          "name": "시야제한",
+          "price": "시야제한석",
+          "bands": [
+            {
+              "sections": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "from": 0.42,
+              "to": 0.48
+            }
+          ]
+        }
+      ],
+      "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-29). 1층 7·8·9구역 앞쪽은 콘솔."
+    },
+    "ticketOpens": [
+      {
+        "label": "국내 팬클럽 선예매",
+        "at": "2026-12-16T20:00:00+09:00",
+        "until": "2026-12-16T23:59:00+09:00"
+      },
+      {
+        "label": "글로벌 팬클럽 선예매",
+        "at": "2026-12-17T20:00:00+09:00",
+        "until": "2026-12-17T23:59:00+09:00"
+      },
+      {
+        "label": "일반예매",
+        "at": "2026-12-18T20:00:00+09:00"
+      }
+    ],
+    "ticketOpenAt": "2026-12-16T20:00:00+09:00"
   }
 ]
