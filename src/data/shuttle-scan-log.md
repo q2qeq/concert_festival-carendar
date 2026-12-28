@@ -1745,3 +1745,36 @@ WONDERLIVET, NMIXX FINALE INCHEON, Xdinary Heroes IMPULSE, MONSTA X ENCORE, YUUR
 - 참고: D AWARDS 2027(1/16, 수요조사)·플레이브 앙코르(1/22~24, 판매 중 12곳 AVAILABLE)·아이브(1/29~31, 수요조사)·더보이즈(12/24~27, '미개설')·JX 부산(카카오 1/2~3 판매 중 14곳 AVAILABLE, 검토 파일 1/1~3)·SUPER JUNIOR-D&E(1/9~10, 카카오 판매 중 19곳 AVAILABLE·퀸즈스마일 471)·태연(1/15~17, 수요조사)·리센느(2/19~21, 수요조사)·악뮤 광주(12/25, 퀸즈스마일 469)는 기존 검토 파일행과 날짜가 맞아 같은 공연, events.json 미등재라 shuttleBus 보강 대상 아님(오늘 events.json을 이름으로 다시 찾아 미등재 확인).
 - 꽃가마 임윤찬 리사이틀(김해, 11/26) - 이미 끝난 공연의 링크만 남아 있음, 기존 검토 파일행과 같은 공연 → 보강 대상 아님.
 ---
+---
+## 2026-12-28 09:15 KST 실행
+**스캔 방법:** 카카오 T 셔틀 목록 API `display/item` 18건(curl), 달력 API로 항목별 행사 기간, 판매 중 11건은 `item/{id}/route-group`으로 정류장 상태 확인. 퀸즈스마일 shop 목록 5건과 등재 공연 4건의 상세 페이지 데이터(행사 기간·판매 마감). 꽃가마 메인(임윤찬 리사이틀 링크 1건 외 상품 없음). 이번에는 Claude in Chrome이 연결돼, 예매 페이지를 못 열어 보류했던 후보를 NOL·멜론티켓에서 직접 확인함.
+
+발견된 후보: 카카오 T 18건(요네즈 켄시, 스트레이키즈 월드투어, D AWARDS 2027, 플레이브 앙코르, SUPER JUNIOR-D&E, 요아소비, COUNTDOWN FANTASY, JX 콘서트, NCT WISH, ATEEZ, 마룬5, 한로로, 브루노 마스, 악뮤 킨텍스, 아이브, 태연, 리센느, 후지이 카제) / 퀸즈스마일 5건(WATERBOMB SEOUL 2027, ATEEZ 인천, SUPER JUNIOR-D&E, 한로로, EVAN FAN LIVE) / 꽃가마 1건(임윤찬, 링크만).
+12/25 대비 변화: 끝난 행사(SBS 가요대전·더보이즈·THE SIX·대구힙합·악뮤 광주)가 목록에서 빠짐. COUNTDOWN FANTASY·스트레이키즈·한로로·JX 셔틀에 매진 정류장이 생김.
+
+게시함 (5건) - 모두 검토 파일에서 올림(검토 파일에서는 뺌):
+- PLAVE 앙코르 (plave-keep-it-manic-encore-seoul-2027-01) - NOL + 마이데일리·텐아시아 / **날짜 확인: https://nol.yanolja.com/ticket/products/26016784 "2027년 1월 22일(금) 7PM · 23일(토) 6PM · 24일(일) 5PM"**. 기존 plave-world-tour-keep-it-manic-incheon-2026-09(2026-09-12~13 인천)와 날짜가 달라 별개.
+- JX 부산 앙코르 (jx-core-encore-busan-2027-01) - NOL + 위버스 공지·싱글리스트 / **날짜 확인: https://nol.yanolja.com/ticket/products/26016892 "2027년 1월 1일(금) 오후 6시 · 2일(토) 오후 5시 · 3일(일) 오후 5시"**. 기존 shuttle-jx-core-incheon-2026-10(2026-10-09~11 인천)과 날짜가 달라 별개.
+- SUPER JUNIOR-D&E (super-junior-de-destival-incheon-2027-01) - NOL + Soompi / **날짜 확인: https://nol.yanolja.com/ticket/products/26016656 "2027.01.09 ~ 2027.01.10", "1월 9일, 토요일 18시 / 1월 10일, 일요일 16시"**. 같은 인스파이어 아레나의 한로로(1/2~3)·요네즈 켄시(1/14~17)와 날짜가 겹치지 않음.
+- 태연 (taeyeon-fly-seoul-2027-01) - 멜론티켓 + 텐아시아·톱스타뉴스 / **날짜 확인: https://ticket.melon.com/performance/index.htm?prodId=214353 "2027년 1월 15일(금) ~ 1월 17일(일)"**. 같은 KSPO DOME의 성시경(12/31~1/3)·에픽하이(1/22~24)와 겹치지 않음.
+- 아이브 앙코르 (ive-show-what-i-am-encore-seoul-2027-01) - 멜론티켓 + 스포츠경향·싱글리스트 / **날짜 확인: https://ticket.melon.com/performance/index.htm?prodId=214368 "2027년 1월 29일(금) ~ 1월 31일(일)"**. 같은 KSPO DOME의 에픽하이(1/22~24)·캣츠아이(2/4)와 겹치지 않음.
+- 미확인: JX 대표곡, 아이브 선예매·일반예매 시각과 매수 제한, D&E의 다른 예매처(NOL 배치도에 '타예매처' 구역 표시), 5건 모두 3D 시야(모형·stageLayout). events:gaps의 `!!`는 없음.
+
+검토 파일행 (0건 추가): 없음.
+
+기존 공연 셔틀 정보 보강 (15건, 공연 13개):
+- 상태가 바뀜 3건:
+  - shuttle-countdown-fantasy-2026-2027 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000631 (달력 12/31~1/1, events.json 12/31. 예약 가능 → 일부 매진: 18곳 중 1곳 AVAILABLE·12곳 PARTIAL_SOLD_OUT·5곳 SOLD_OUT)
+  - shuttle-stray-kids-run-it-seoul-special-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000643 (1/1~2 = 1/1~2. 예약 가능 → 일부 매진: 12곳 중 10곳 SOLD_OUT·2곳 PARTIAL_SOLD_OUT)
+  - shuttle-hanroro-5th-question-mark-2027-01 - 카카오 T 셔틀, https://shuttle.kakaomobility.com/shuttles/10000623 (1/2~3 = 1/2~3. 예약 가능 → 일부 매진: 27곳 중 6곳 PARTIAL_SOLD_OUT)
+- 카카오 T 판매 중, 전 정류장 AVAILABLE 그대로라 확인 날짜만 올림 5건:
+  - fujii-kaze-2027-01 (10000625, 1/9 = 1/9, 12곳) / kenshi-yonezu-ghost-incheon-2027-01 (10000618, 1/14~17 = 1/14~17, 27곳) / nct-wish-2nd-concert-tour-seoul-2027-01 (10000630, 달력 1/15~16, events.json 1/14~16, 9곳) / shuttle-ateez-world-tour-zero-to-all-2027-01 (10000619, 1/22~24 = 1/22~24, 27곳) / shuttle-maroon5-seoul-2027-01 (10000586, 1/27 = 1/27, 22곳)
+- 카카오 T 수요조사·미개설 그대로 3건: yoasobi-korea-2027-04 (10000642 DEMAND, 4/17 = 4/17) / bruno-mars-goyang-2027-05 (10000600 DEMAND, 달력 5/21~29, events.json 5/21~30) / shuttle-akmu-concert-encore-goyang-2027-01 (10000634 DROPPED '미개설', 1/2~3 = 1/2~3)
+- 퀸즈스마일 4건(행사 기간·판매 마감만 확인): shuttle-hanroro-5th-question-mark-2027-01 (NDcy, 1/2~3) / shuttle-ateez-world-tour-zero-to-all-2027-01 (NDYw, 1/22~24) / shuttle-evan-fan-live-everlasting-korea-2027-01 (NDc1, 1/30~31) / waterbomb-seoul-2027-07 (NDYy, 7/24~25)
+- 새로 게시한 5건에는 셔틀을 같이 넣음: 플레이브 10000635(예약 가능), JX 10000637(일부 매진, 달력 1/2~3), D&E 10000641(예약 가능)·퀸즈스마일 NDcx, 태연·아이브(수요조사, 개별 페이지는 로그인 필요라 url 없음)
+
+제외함/드롭 (3건):
+- 리센느(카카오 T 10000640, 2/19~21, 수요조사) - 쿠팡플레이 앱 단독 예매라 공연일시가 적힌 예매 페이지를 열 수 없음. 검토 파일 유지, events.json 미등재 → shuttleBus 보강 못 함(미등재).
+- D AWARDS 2027(카카오 T 10000644, 1/16, 수요조사) - 여러 팀 시상식이라 genre 확정 불가. 검토 파일 유지 → shuttleBus 보강 못 함(미등재).
+- 꽃가마 임윤찬 리사이틀(김해, 11/26) - 이미 끝난 공연의 링크만 남아 있음, 기존 검토 파일행과 같은 공연 → shuttleBus 보강 못 함(종료).
+---

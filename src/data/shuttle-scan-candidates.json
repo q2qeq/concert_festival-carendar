@@ -168,48 +168,6 @@
     ]
   },
   {
-    "artist": "PLAVE (플레이브) 2026 WORLD TOUR 'KEEP IT MANIC' 앙코르",
-    "venue": "고척스카이돔",
-    "city": "서울",
-    "startDate": "2027-01-22",
-    "endDate": "2027-01-24",
-    "genre": "가요",
-    "note": "직접 게시 보류 (2026-11-21): 카카오 T 셔틀 목록에 \"플레이브 월드투어 앙코르\"(고척 스카이돔, 수요조사, id 10000635)가 11/20에 새로 올라옴. 마이데일리(2026-11-19)는 \"내년 1월 22일 오후 7시, 23일 오후 6시, 24일 오후 5시 고척스카이돔\", 텐아시아(2026-11-19)는 \"2027년 1월 22일부터 24일까지 사흘간 고척스카이돔\"으로 보도(둘 다 원문 열어 확인, 11/19 공식 SNS 발표 인용). events.json의 고척스카이돔 공연은 1/9 후지이 카제, 1/15~16 NCT WISH뿐이고, 같은 1/22~24의 ATEEZ는 인스파이어 아레나, 에픽하이는 KSPO DOME이라 겹치지 않는 신규. 하지만 예매처 상품 페이지가 아직 없어(검색 요약상 NOL 선예매 12/1, 일반 12/4 오후 8시 - 공식 공지 미확인) 날짜 근거가 기사뿐이라 5단계 미충족. 카카오 T 수요조사 상세는 로그인 필요(API 401). NOL 상품 페이지가 열리면 2027-01-22(금) 요일 대조 후 게시할 것. 기존 등재 plave-world-tour-keep-it-manic-incheon-2026-09(9/12~13 인천)와는 별개 공연.",
-    "sources": [
-      {
-        "label": "플레이브, 고척돔 다시 간다…내년 1월 첫 월드투어 피날레 - 마이데일리 (2026-11-19)",
-        "url": "https://www.mydaily.co.kr/page/view/2026111915292166423"
-      },
-      {
-        "label": "플레이브, 고척돔 또 간다…내년 1월 월드투어 앙코르 콘서트 - 텐아시아 (2026-11-19)",
-        "url": "https://www.tenasia.co.kr/article/2026111975194"
-      },
-      {
-        "label": "카카오 T 셔틀 - 플레이브 월드투어 앙코르 수요조사 (로그인 필요)",
-        "url": "https://shuttle.kakaomobility.com/shuttles/demand/10000635"
-      }
-    ]
-  },
-  {
-    "artist": "IVE (아이브) WORLD TOUR <SHOW WHAT I AM> ENCORE",
-    "venue": "KSPO DOME",
-    "city": "서울",
-    "startDate": "2027-01-29",
-    "endDate": "2027-01-31",
-    "genre": "가요",
-    "note": "직접 게시 보류 (2026-11-21): 카카오 T 셔틀 목록에 \"아이브 월드 투어\"(KSPO DOME, 수요조사, id 10000636)가 11/21에 새로 올라옴. 싱글리스트(2026-11-20, 원문 확인)가 \"2027년 1월 29일부터 31일까지 사흘간 서울 올림픽공원 KSPO DOME\"으로 보도(11/20 스타쉽 공식 SNS 발표 인용). events.json의 KSPO DOME 공연은 1/22~24 에픽하이, 2/4 캣츠아이로 날짜가 겹치지 않고 아이브 항목 자체가 없어 신규. 하지만 원문을 연 기사는 1건뿐이고 예매처 상품 페이지가 없어(검색 요약상 멜론티켓 선예매 12/16~17, 일반 12/18 - 공식 공지 미확인) 날짜 근거가 기사뿐이라 5단계 미충족. 카카오 T 수요조사 상세는 로그인 필요. 멜론티켓 상품 페이지가 열리면 2027-01-29(금) 요일 대조 후 게시할 것.",
-    "sources": [
-      {
-        "label": "아이브, 내년 1월 KSPO돔 앙코르 콘서트…서울서 월드투어 피날레 - 싱글리스트 (2026-11-20)",
-        "url": "https://www.slist.kr/news/articleView.html?idxno=783458"
-      },
-      {
-        "label": "카카오 T 셔틀 - 아이브 월드 투어 수요조사 (로그인 필요)",
-        "url": "https://shuttle.kakaomobility.com/shuttles/demand/10000636"
-      }
-    ]
-  },
-  {
     "artist": "2026 AKMU CONCERT [소문의 낙원(Paradise of Rumors)] - 부산",
     "venue": "미확인",
     "city": "부산",
@@ -236,59 +194,6 @@
       {
         "label": "퀸즈스마일 shop 목록 - [광주] 2026 AKMU CONCERT (2026.12.25 - 2026.12.25)",
         "url": "https://queenssmile.co.kr/shop/"
-      }
-    ]
-  },
-  {
-    "artist": "JX 2027 TOUR ENCORE CONCERT <CORE> in BUSAN (김재중 & 김준수)",
-    "venue": "벡스코 제1전시장 1·2홀",
-    "city": "부산",
-    "startDate": "2027-01-01",
-    "endDate": "2027-01-03",
-    "genre": "가요",
-    "note": "직접 게시 보류 (2026-11-25): 카카오 T 셔틀에 'JX 콘서트'(10000637, 부산 BEXCO, 수요조사)가 새로 올라옴. 싱글리스트·브레이크뉴스·톱스타뉴스(모두 2026-11-20, 원문 확인)가 2027.1.1(금)~3(일) 벡스코 제1전시장 1·2홀, NOL 티켓, 팬클럽 선예매 11/27(금) 20:00, 일반 예매 11/30(월) 20:00으로 일치. 2027-01-01은 달력상 금요일로 맞음. 기존 shuttle-jx-core-incheon-2026-10(인스파이어 아레나 10/9~11)과 날짜·도시가 달라 별개 공연. 예매처(NOL) 상품 페이지를 찾지 못해 날짜 근거가 기사뿐이라 5단계 미충족. 선예매가 11/27이라 티켓오픈 워치가 NOL 상품 페이지를 찾으면 바로 게시할 것(셔틀: 카카오 T https://shuttle.kakaomobility.com/shuttles/demand/10000637 수요조사).",
-    "sources": [
-      {
-        "label": "싱글리스트 - 김재중·김준수 JX, 내년 1월 부산서 앙코르 콘서트 (2026-11-20)",
-        "url": "https://www.slist.kr/news/articleView.html?idxno=783477"
-      },
-      {
-        "label": "브레이크뉴스 - JX 김재중·김준수, 내년 1월 부산 앙코르 콘서트 개최 (2026-11-20)",
-        "url": "http://www.breaknews.com/1252756"
-      },
-      {
-        "label": "톱스타뉴스 - 김재중·김준수 JX, 2027년 1월 부산 앙코르 콘서트 확정 (2026-11-20)",
-        "url": "https://www.topstarnews.net/news/articleView.html?idxno=16281586"
-      }
-    ]
-  },
-  {
-    "artist": "SUPER JUNIOR-D&E (슈퍼주니어-D&E) - 2027 LIVE TOUR D&ESTIVAL: The 15/15",
-    "venue": "인스파이어 아레나",
-    "city": "인천",
-    "startDate": "2027-01-09",
-    "endDate": "2027-01-10",
-    "genre": "가요",
-    "note": "직접 게시 보류 (2026-11-27): 카카오 T 셔틀 목록에 \"SUPER JUNIOR-D＆E LIVE TOUR\"(네이버 아레나 앳 인스파이어, 수요조사, id 10000641)가 새로 올라옴. 검색 결과에 보인 NOL 상품(26016656) 요약은 2027.1.9(토) 18시·1.10(일) 16시, 일반 예매 12/2(수) 20:00, VIP 198,000원·일반 168,000원. 2027-01-09는 달력상 토요일로 맞음. 날짜는 검색 결과 요약으로만 봤고, NOL 상품 페이지는 Claude in Chrome이 연결되지 않아 직접 열지 못함(5단계 연도·날짜 직접 확인 미충족). 다음 실행이나 티켓오픈 워치가 예매 페이지에서 공연일시를 읽으면 게시할 것. (셔틀: 카카오 T https://shuttle.kakaomobility.com/shuttles/demand/10000641 수요조사) / 2026-12-04 추가: 퀸즈스마일 shop에도 셔틀 상품이 올라옴(https://queenssmile.co.kr/shop/festival/NDcx/ , 행사명 \"2027 SUPER JUNIOR-D&E LIVE TOUR D&ESTIVAL: THE 15/15\", 페이지 데이터의 행사 기간 2027-01-09~2027-01-10). 셔틀 운영사 페이지라 예매처 공연일시 확인은 여전히 안 됨.",
-    "sources": [
-      {
-        "label": "NOL 티켓 - 2027 SUPER JUNIOR-D&E CONCERT (검색 결과로만 확인, 미열람)",
-        "url": "https://nol.yanolja.com/ticket/products/26016656"
-      }
-    ]
-  },
-  {
-    "artist": "태연 (TAEYEON) - 7th CONCERT F.L.Y. in Seoul",
-    "venue": "KSPO DOME",
-    "city": "서울",
-    "startDate": "2027-01-15",
-    "endDate": "2027-01-17",
-    "genre": "가요",
-    "note": "직접 게시 보류 (2026-11-27): 카카오 T 셔틀 목록에 \"태연 콘서트\"(서울 올림픽공원 KSPO DOME, 수요조사, id 10000638)가 새로 올라옴. 스포츠경향(영문, 2026-11-18) 요약으로 2027.1.15~17 KSPO DOME 일곱 번째 단독 콘서트, 이후 마카오·방콕·홍콩·타이베이·도쿄 아시아 투어. 예매처 상품 페이지를 찾지 못함. 날짜는 검색 결과 요약으로만 봤고, NOL 상품 페이지는 Claude in Chrome이 연결되지 않아 직접 열지 못함(5단계 연도·날짜 직접 확인 미충족). 다음 실행이나 티켓오픈 워치가 예매 페이지에서 공연일시를 읽으면 게시할 것. (셔틀: 카카오 T https://shuttle.kakaomobility.com/shuttles/demand/10000638 수요조사)",
-    "sources": [
-      {
-        "label": "Sports Kyunghyang - Taeyeon to stage her seventh solo concert (2026-11-18, 검색 결과로만 확인)",
-        "url": "https://sports.khan.co.kr/en/article/202611181415007"
       }
     ]
   },
