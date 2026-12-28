@@ -122,6 +122,12 @@ const sale = saleBadge(event);
   .meta { margin: 0; color: var(--muted); font-size: 0.92rem; }
   .meta-date, .meta-venue { color: var(--fg); font-weight: 700; }
   .tags { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+  /* 좁은 화면: 배지를 제목 아래 줄로 내린다(옆에 두면 제목 칸이 글자 두세 자 폭으로 눌려 세로로 꺾였다, 2026-12-28) */
+  @media (max-width: 520px) {
+    .event-card { flex-wrap: wrap; row-gap: 0.45rem; }
+    .tags { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; padding-left: calc(60px + 1rem); }
+  }
+  @media (max-width: 420px) { .tags { padding-left: calc(48px + 1rem); } }
   .ticket-tag {
     font-size: 0.75rem;
     color: var(--fg-2);
