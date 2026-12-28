@@ -230,6 +230,24 @@ const shareText = `${event.artist} ${shareWhen} ${event.venue}`;
 const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
 const status = event.status ?? 'scheduled';
 const isPast = event.endDate < kstToday();
+// 본문 칸 순서는 시점에 따라 다르다(2026-12-28 사용자 결정). 폰에서 화면 16장 길이라, 그 시점에 찾는 것을 위에 둔다.
+//   pre  오픈 전: 오픈 시각·연습 → 가격 → 3D 시야
+//   sale 예매 중: 3D 시야 → 가격 → 관람 조건 → 취켓팅
+//   week 공연 7일 전~당일: 시작 시각 등 관람 조건 → 셔틀 → 새 소식 → 굿즈 → 셋리스트
+//   past 끝난 뒤: 셋리스트 → 새 소식 → 공연 포인트
+// 빌드할 때 정해진다(스케줄 작업이 매일 푸시하므로 하루 안에 바뀐다).
+const daysToStart = Math.round((Date.parse(`${event.startDate}T00:00:00+09:00`) - Date.parse(`${kstToday()}T00:00:00+09:00`)) / 86400_000);
+const phase: 'pre' | 'sale' | 'week' | 'past' = isPast ? 'past' : status !== 'scheduled' ? 'sale' : daysToStart <= 7 ? 'week' : hasUpcomingOpen(event) && !hasTicketsOnSale(event) ? 'pre' : 'sale';
+const BODY_ORDER = {
+  pre: ['next', 'price', 'seatview', 'facts', 'adTop', 'lineup', 'setlist', 'fanchant', 'divider', 'compare', 'notes', 'videos', 'updates', 'merch', 'adMid', 'shuttle', 'venue'],
+  sale: ['seatview', 'price', 'facts', 'next', 'adTop', 'lineup', 'setlist', 'fanchant', 'divider', 'compare', 'merch', 'adMid', 'notes', 'videos', 'updates', 'shuttle', 'venue'],
+  week: ['facts', 'lineup', 'shuttle', 'updates', 'merch', 'adTop', 'setlist', 'seatview', 'price', 'next', 'fanchant', 'divider', 'compare', 'adMid', 'notes', 'videos', 'venue'],
+  past: ['setlist', 'adTop', 'lineup', 'updates', 'notes', 'videos', 'compare', 'price', 'merch', 'adMid', 'fanchant', 'next', 'facts', 'seatview', 'shuttle', 'venue'],
+};
+const bodyOrder = BODY_ORDER[phase];
+// 목차도 본문과 같은 순서로(본문 칸이 아닌 관련 이슈·관련 공연·출처는 맨 뒤 그대로)
+const tocRank = (id: string) => { const i = bodyOrder.indexOf(id === 'facts' ? 'facts' : id); return i < 0 ? 99 : i; };
+const tocOrdered = tocItems.map((t, i) => ({ t, i })).sort((x, y) => tocRank(x.t.id) - tocRank(y.t.id) || x.i - y.i).map((x) => x.t);
 // 오픈 전 공연은 위 오픈 시계에 '오픈 알림 받기'가 있다. 이미 예매 중인 공연엔 소식·전날 알림을 액션바에 둔다.
 // (2026-11-28: 예정 78개 중 73개가 예매 중이라 알림 버튼이 아예 없었고, 3주 동안 공연 페이지에서 켠 알림이 0건이었다)
 const showNewsAlert = status === 'scheduled' && !isPast && !hasUpcomingOpen(event);
@@ -364,7 +382,7 @@ const breadcrumbLd = {
   {tocItems.length > 2 && (
     <nav class="event-toc" aria-label="이 페이지의 정보">
       <ul>
-        {tocItems.map((item) => (
+        {tocOrdered.map((item) => (
           <li><a href={`#${item.id}`} data-toc-for={item.id}>{item.label}</a></li>
         ))}
       </ul>
@@ -536,12 +554,12 @@ const breadcrumbLd = {
 
     <AnnounceWatch event={event} />
 
-    {showFacts && <EventFacts event={event} heading={saleClosed ? '관람 전 확인' : '예매 전 확인'} />}
-
-    {/* 끝난 공연은 지난 가격보다 셋리스트를 먼저 보여 준다(2026-12-20 점검) */}
-    {!isPast && <PriceBox event={event} />}
-
-    {seatmap && (
+    {/* 본문 칸은 시점(bodyOrder)에 따라 순서가 바뀐다. 칸을 더하면 위 BODY_ORDER 네 줄에도 넣는다 */}
+    {(() => {
+      const blocks: Record<string, unknown> = {
+        facts: showFacts && <EventFacts event={event} heading={saleClosed ? '관람 전 확인' : '예매 전 확인'} />,
+        price: <PriceBox event={event} />,
+        seatview: seatmap && (
       <div class="info-block" id="seatview">
         <h2>{event.venue} 구역별 3D 시야</h2>
         <SeatView3D
@@ -563,13 +581,10 @@ const breadcrumbLd = {
           sticks={!['클래식', '재즈/내한'].includes(event.genre ?? '')}
         />
       </div>
-    )}
-
-    <NextSteps event={event} />
-
-    <AdSlot slot="event-top" />
-
-    {isFestival && (
+    ),
+        next: <NextSteps event={event} />,
+        adTop: <AdSlot slot="event-top" />,
+        lineup: isFestival && (
       <section class="lineup-section" id="lineup">
         <h2>라인업{lineupTotal > 0 ? ` (${lineupTotal}팀)` : ''}</h2>
         {event.festivalHighlight && event.festivalHighlight.length > 0 && (
@@ -624,57 +639,45 @@ const breadcrumbLd = {
           </p>
         )}
       </section>
-    )}
-
-    {event.setlists && event.setlists.length > 0 && (
+    ),
+        setlist: event.setlists && event.setlists.length > 0 && (
       <div class="info-block" id="setlist">
         <SetlistBox setlists={event.setlists} startDate={event.startDate} endDate={event.endDate} />
       </div>
-    )}
-
-    {isPast && <PriceBox event={event} />}
-
-    {!isFestival && (
+    ),
+        fanchant: !isFestival && (
       <div class="info-block" id="fanchant">
         <FanChantGuide artist={event.artist} guides={event.fanChantGuide} />
       </div>
-    )}
-
-    <div class="info-divider" aria-hidden="true"><span>더 알아보기</span></div>
-
-    {event.previousEditions && event.previousEditions.length > 0 && (
+    ),
+        divider: <div class="info-divider" aria-hidden="true"><span>더 알아보기</span></div>,
+        compare: event.previousEditions && event.previousEditions.length > 0 && (
       <div class="info-block" id="compare">
         <PreviousEditionCompare editions={event.previousEditions} crowdOutlook={event.crowdOutlook} />
       </div>
-    )}
-
-    {((event.merch && event.merch.length > 0) || event.mdUrl) && (
+    ),
+        merch: ((event.merch && event.merch.length > 0) || event.mdUrl) && (
       <div class="info-block" id="merch">
         <MerchGrid items={event.merch ?? []} mdUrl={event.mdUrl} photoUrl={event.merchPhotoUrl} artist={event.artist} />
       </div>
-    )}
-
-    <AdSlot slot="event-mid" />
-
-    {event.funFacts && event.funFacts.length > 0 && (
+    ),
+        adMid: <AdSlot slot="event-mid" />,
+        notes: event.funFacts && event.funFacts.length > 0 && (
       <div class="info-block" id="notes">
         <CharacterNote facts={event.funFacts} />
       </div>
-    )}
-
-    {event.youtubeVideos && event.youtubeVideos.length > 0 && (
+    ),
+        videos: event.youtubeVideos && event.youtubeVideos.length > 0 && (
       <div class="info-block" id="videos">
         <YoutubeEmbeds videos={event.youtubeVideos} />
       </div>
-    )}
-
-    {event.updates && event.updates.length > 0 && (
+    ),
+        updates: event.updates && event.updates.length > 0 && (
       <div class="info-block" id="updates">
         <UpdateLog updates={event.updates} />
       </div>
-    )}
-
-    {showShuttleSection && (
+    ),
+        shuttle: showShuttleSection && (
       <div class="info-block" id="shuttle">
         <ShuttleInfo
           shuttleBus={event.shuttleBus ?? []}
@@ -683,11 +686,13 @@ const breadcrumbLd = {
           ticketUrl={ticketLinks[0]?.url ?? event.officialUrl}
         />
       </div>
-    )}
-
-    <div class="info-block" id="venue">
+    ),
+        venue: <div class="info-block" id="venue">
       <VenueInfoBox venue={event.venue} sightline={!seatmap} stay={status === 'scheduled' && !isPast ? { from: event.startDate, to: event.endDate } : undefined} />
-    </div>
+    </div>,
+      };
+      return bodyOrder.map((k) => blocks[k]);
+    })()}
 
     <p class="disclaimer">
       공연 일정·장소·가격 등은 주최측 사정으로 변경될 수 있습니다. 예매 전 반드시 위
