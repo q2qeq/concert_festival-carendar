@@ -12730,6 +12730,7 @@
   },
   {
     "id": "fujii-kaze-2027-01",
+    "demand": "high",
     "artist": "Fujii Kaze (후지이 카제)",
     "genre": "J-POP",
     "venue": "고척스카이돔",
@@ -20383,7 +20384,6 @@
   },
   {
     "id": "hololive-our-new-symphony-seoul-2027-01",
-    "demand": "high",
     "artist": "홀로라이브 콘서트 \"Our New Symphony\" in Seoul",
     "aliases": [
       "hololive",
@@ -20765,7 +20765,6 @@
   },
   {
     "id": "umamusume-7th-event-seoul-2027-03",
-    "demand": "high",
     "artist": "우마무스메 프리티 더비 7th EVENT WORLD TOUR \"THE STAGE\" in SEOUL",
     "aliases": [
       "우마무스메",
@@ -21670,6 +21669,7 @@
   },
   {
     "id": "monster-hunter-orchestra-seoul-2027-02",
+    "demand": "high",
     "artist": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA",
     "aliases": [
       "몬스터 헌터",
