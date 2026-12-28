@@ -305,7 +305,34 @@ export function mountSeatView(
   railGeo.setAttribute('position', new THREE.Float32BufferAttribute(railPts, 3));
   scene.add(new THREE.LineSegments(railGeo, keep(new THREE.LineBasicMaterial({ color: C.stripeLo }))));
 
-  const crowdMat = keep(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+  // 공연 모드의 시간·박. 응원봉과 관객 셰이더가 같이 쓴다
+  const showU = { uT: { value: 0 }, uShow: { value: 0 }, uBeat: { value: 0 }, uHop: { value: 0 } };
+  // 관객: 공연 모드에서 박마다 어깨가 좌우로 넘어가고, 서 있는 관객은 살짝 뛴다(uJump m). 수만 명이라 셰이더에서 자리로 계산한다.
+  // 눈앞 관객은 크게 보여 어지러우니 카메라에서 1.5~6m 사이로 서서히 키운다. 네 명에 한 명은 가만히 있다
+  const crowdMaterial = (jump: { value: number }) => {
+    const m = keep(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uShow = showU.uShow;
+      sh.uniforms.uBeat = showU.uBeat;
+      sh.uniforms.uHop = showU.uHop;
+      sh.uniforms.uJump = jump;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uShow;\nuniform float uBeat;\nuniform float uHop;\nuniform float uJump;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 cp = instanceMatrix[3].xyz;
+          float cOwn = fract(sin(dot(cp.xz, vec2(12.9898, 78.233))) * 43758.5453);
+          float cBt = uBeat + (cOwn - 0.5) * 0.2;
+          float cAmp = uShow * step(0.25, fract(cOwn * 7.31)) * smoothstep(1.5, 6.0, distance(cp, cameraPosition));
+          transformed.x += cAmp * sin(3.14159 * cBt) * 0.045 * clamp(position.y, 0.0, 1.6);
+          transformed.y += cAmp * uHop * uJump * abs(sin(3.14159 * cBt));
+        #endif`);
+    };
+    return m;
+  };
+  const standJump = { value: 0.06 };
+  const crowdMat = crowdMaterial({ value: 0 });
+  const standMat = crowdMaterial(standJump);
   // 관객 색: 어두운 옷 색에 그 자리 등급 색을 조금 섞는다(응원봉 빛을 받은 것처럼). 구역이 색 덩어리로 읽힌다
   const crowdTint = (i: number, salt: number, sh: number | null) => {
     const k = 0.7 + hash01(i, salt) * 0.7;
@@ -343,7 +370,6 @@ export function mountSeatView(
   const stickGeo = keep(new THREE.BoxGeometry(0.045, 0.22, 0.045));
   const stickMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   // 공연 모드: 응원봉이 좌우로 흔들리고 밝기가 객석을 따라 물결친다. 수만 개라 색을 매번 다시 쓰지 않고 셰이더에서 자리(인스턴스 위치)로 계산한다
-  const showU = { uT: { value: 0 }, uShow: { value: 0 }, uBeat: { value: 0 } };
   stickMat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = showU.uT;
     sh.uniforms.uShow = showU.uShow;
@@ -607,7 +633,7 @@ export function mountSeatView(
       }
     }
     crowdSpots = pts;
-    crowd = new THREE.InstancedMesh(standingGeo, crowdMat, pts.length);
+    crowd = new THREE.InstancedMesh(standingGeo, standMat, pts.length);
     const fShade = paint ? paint.floor : 2;
     pts.forEach((_, i) => crowd!.setColorAt(i, crowdTint(i, 7, fShade)));
     crowdStickOf = fShade == null || !sticks ? [] : pts.map((_, i) => i).filter((i) => hash01(i, 12) < 0.42);
@@ -709,6 +735,7 @@ export function mountSeatView(
   const washBase = 5.6;
   let showT0 = 0;
   let beatFn: (() => number | null) | null = null;
+  let tempo = 110, tempoT = 0, tempoB = 0;
   // t초 시점의 조명 상태를 쓴다. 꺼져 있으면 멈춘 흰 빛줄기로 되돌린다
   function applyShow(t: number) {
     const on = showing();
@@ -717,6 +744,13 @@ export function mountSeatView(
     // 박: 곡이 붙어 있으면 재생 시각에서, 아니면 분당 110박으로
     const beat = reduce ? 0 : (beatFn?.() ?? (t * 110) / 60);
     showU.uBeat.value = beat;
+    // 빠르기(분당 박)를 재서 느린 곡(90 아래)은 뛰지 않고 좌우로만 움직인다
+    if (t > tempoT + 0.25) {
+      if (beat > tempoB && tempoT > 0) tempo += ((beat - tempoB) / (t - tempoT) * 60 - tempo) * 0.3;
+      tempoT = t; tempoB = beat;
+    }
+    showU.uHop.value = Math.min(1, Math.max(0, (tempo - 85) / 15));
+    standJump.value = floorSeated ? 0 : 0.06;
     const pulse = reduce ? 0 : Math.pow(1 - (beat - Math.floor(beat)), 2);
     // 색은 네 박(한 마디)마다 다음 색으로, 마디 첫 박 동안 넘어간다
     const bar = beat / 4, barI = Math.floor(bar), palX = barI + Math.min(1, (bar - barI) * 4);

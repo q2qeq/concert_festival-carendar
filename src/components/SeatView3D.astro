@@ -619,7 +619,17 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 2; width: 356px; height: 200px; background: var(--bg-deep); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
   .sv3-song[hidden] { display: none; }
   .sv3-song :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
-  @media (orientation: portrait) and (max-width: 900px) { .sv3-song { width: 200px; } }
+  .sv3-song :global(.sv3-songchip) { display: none; }
+  /* 휴대폰(세로·가로 모두): 200×200도 시야의 3분의 1을 가려서, 재생이 시작되면 곡 제목 칩으로 접는다(칩을 누르면 다시 펴진다).
+     아이폰은 플레이어를 직접 눌러야 소리가 나서 처음에는 펴 둔다. 접힌 동안에도 플레이어는 같은 크기로 살아 있다 */
+  @media (max-width: 900px), (max-height: 500px) {
+    .sv3-song { display: flex; flex-direction: column; width: 200px; height: auto; max-height: calc(100% - 1rem); border: 0; background: none; }
+    .sv3-song[hidden] { display: none; }
+    .sv3-song :global(.sv3-songchip) { display: block; flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
+    .sv3-song :global(iframe) { flex: none; width: 200px; height: 200px; margin-top: 0.3rem; border-radius: 6px; }
+    .sv3-song.is-min { width: auto; }
+    .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; pointer-events: none; }
+  }
 
   .sv3-info { margin-top: 0.8rem; }
   .sv3-info[hidden] { display: none; }
@@ -1179,6 +1189,8 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         if (clock.playing && !playing) clock.time += (performance.now() - clock.at) / 1000;
         clock.playing = playing;
         clock.at = performance.now();
+        // 휴대폰: 소리가 나기 시작하면 플레이어를 한 번 접는다
+        if (playing && !songMinned) { songMinned = true; setSongMin(true); }
       }
       if (typeof info.currentTime === 'number') { clock.time = info.currentTime; clock.at = performance.now(); }
     });
@@ -1219,8 +1231,15 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       box.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button, a')) tap(); });
       document.addEventListener('keydown', (e) => { if (e.code === 'Space' && show) { e.preventDefault(); tap(); } });
     }
+    let songMinned = false;
+    const setSongMin = (min: boolean) => {
+      songBox.classList.toggle('is-min', min);
+      songBox.querySelector('.sv3-songchip')?.setAttribute('aria-expanded', String(!min));
+    };
     const setSong = (on: boolean) => {
       clearInterval(songAsk);
+      songMinned = false;
+      setSongMin(false);
       if (!on || !song) {
         songFrame = null;
         songBox.replaceChildren();
@@ -1243,7 +1262,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
           f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: 1, channel: 'widget' }), YT);
         }, 400);
       });
-      songBox.replaceChildren(f);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sv3-songchip';
+      chip.textContent = song.title;
+      chip.setAttribute('aria-expanded', 'true');
+      chip.addEventListener('click', () => { songMinned = true; setSongMin(!songBox.classList.contains('is-min')); });
+      songBox.replaceChildren(chip, f);
       songBox.hidden = false;
     };
     const setShow = (on: boolean) => {
