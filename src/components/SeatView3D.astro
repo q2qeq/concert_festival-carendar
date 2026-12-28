@@ -237,14 +237,15 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   </div>
   <div class="sv3-bar">
    <div class="sv3-tools">
-    <button type="button" class="sv3-toggle" data-sv3-all disabled>전체 보기</button>
-    <label class="sv3-field" hidden={!map.sections.length}>
+    <button type="button" class="sv3-toggle" data-sv3-all disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5 10 4l7 3.5-7 3.5zM3 12l7 3.5 7-3.5" /></svg><span>전체 보기</span></button>
+    {/* 열 고르기와 '이 자리와 비교'는 조작 줄에서 뺐다(2026-12-28 사용자 결정: 좌석표·3D에서 직접 고른다). 주소(#row=, vs=)로 들어온 값은 계속 읽으므로 요소는 숨긴 채 둔다 */}
+    <label class="sv3-field" hidden>
       <span>열</span>
       <select data-sv3-row disabled></select>
     </label>
-    <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled>망원 ×3</button>
-    <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled>이 자리와 비교</button>
-    <button type="button" class="sv3-toggle" data-sv3-save disabled>이미지 저장</button>
+    <button type="button" class="sv3-toggle" data-sv3-zoom aria-pressed="false" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" /><path d="M12.3 12.3 17 17M6.5 8.5h4M8.5 6.5v4" /></svg><span>망원 ×3</span></button>
+    <button type="button" class="sv3-toggle" data-sv3-cmp aria-pressed="false" disabled hidden>이 자리와 비교</button>
+    <button type="button" class="sv3-toggle" data-sv3-save disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M4 15.5h12" /></svg><span>이미지 저장</span></button>
     <label class="sv3-field" hidden={!!layout || map.stageOrder.length < 2}>
       <span>무대</span>
       <select data-sv3-dir>
@@ -444,7 +445,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-mapbtn { left: 0.5rem; color: var(--fg-3); }
   .sv3:not(.is-full) .sv3-mapbtn { display: none; }
   .sv3-stage.is-fail .sv3-mapbtn { display: none; }
-  .sv3-basis-in { display: none; position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 2; pointer-events: none; background: var(--bg); font-size: 0.72rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
+  .sv3-basis-in { display: none; position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 2; pointer-events: none; background: var(--bg); font-size: 0.72rem; color: var(--fg-3); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
   .sv3-fullbtn { right: 0.5rem; }
   /* 3D 위에 뜨는 버튼 셋(좌석표·공연 모드·전체 화면): 높이·테두리·눌림이 같다. 크림색은 공연 모드 하나만 */
   .sv3-fullbtn, .sv3-mapbtn, .sv3-showin {
@@ -515,7 +516,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-size :global(.person) { fill: var(--fg); }
   .sv3-cap .sv3-size span { color: var(--fg-2); }
   .sv3-cap span { color: var(--fg-3); font-size: 0.9rem; }
-  .sv3-cap .sv3-basis { margin-left: auto; font-size: 0.76rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
+  .sv3-cap .sv3-basis { margin-left: auto; font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
   @media (max-width: 720px) {
     /* 휴대폰은 두 줄: 자리 / 등급·본무대·공연자 크기. 돌출무대 거리는 아래 표에 */
     .sv3-cap { gap: 0.15rem 0.5rem; }
@@ -625,9 +626,11 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     font: inherit; font-size: 0.88rem; line-height: 1; white-space: nowrap;
     transition: background-color 0.12s, border-color 0.12s, color 0.12s;
   }
-  .sv3-toggle { padding: 0 0.8rem; cursor: pointer; }
-  .sv3-toggle:not(:disabled):hover, .sv3-field:not(:has(select:disabled)):hover { border-color: var(--fg-3); color: var(--fg); }
-  .sv3-toggle[aria-pressed='true'] { background: var(--card-2); color: var(--fg); border-color: var(--fg); font-weight: 600; }
+  /* 조작 버튼은 상자 없이 아이콘 + 글자로 가볍게(상자가 줄줄이 서면 투박하다). 올리면 바탕, 켜지면 테두리 */
+  .sv3-toggle { gap: 0.4rem; padding: 0 0.65rem; cursor: pointer; background: transparent; border-color: transparent; }
+  .sv3-toggle svg { flex: none; width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sv3-toggle:not(:disabled):hover, .sv3-field:not(:has(select:disabled)):hover { background: var(--card); color: var(--fg); }
+  .sv3-toggle[aria-pressed='true'] { background: var(--card-2); color: var(--fg); border-color: var(--line-2); font-weight: 600; }
   .sv3-toggle:disabled, .sv3-field:has(select:disabled) { opacity: 0.45; cursor: default; }
   /* 고르기 칸: 이름표와 값이 한 칸 안에, 오른쪽에 꺾쇠 */
   .sv3-field { position: relative; padding-left: 0.75rem; gap: 0.1rem; color: var(--fg-3); }
@@ -640,26 +643,27 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   .sv3-field::after { content: ''; position: absolute; right: 0.7rem; top: 50%; width: 0.38rem; height: 0.38rem; border-right: 1.5px solid var(--fg-3); border-bottom: 1.5px solid var(--fg-3); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
   @media (max-width: 720px) { .sv3-toggle, .sv3-field { height: 2.5rem; } }
   a.sv3-toggle { text-decoration: none; }
-  /* 공연 모드의 대표곡 플레이어. 위에서부터 곡 제목 칩(휴대폰만)·재생 안내(멈춰 있을 때만)·플레이어 */
-  .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: flex; flex-direction: column; gap: 0.3rem; width: 356px; }
+  /* 공연 모드의 대표곡: 곡 제목 칩 하나가 기본이다. 재생이 시작되면 플레이어는 접히고 칩만 남는다(칩을 누르면 다시 펴진다).
+     자동 재생이 막힌 기기(아이폰 등)는 플레이어를 직접 눌러야 해서, 재생 전에는 작은 플레이어(PC 240×135, 휴대폰 176×99)를 펴 둔다.
+     크기와 접힘은 2026-12-28 사용자 결정(200×200도 시야를 가린다). 접힌 동안에도 플레이어는 같은 크기로 살아 있다 */
+  .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
   .sv3-song[hidden] { display: none; }
-  .sv3-song :global(iframe) { display: block; flex: none; width: 100%; height: 200px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-deep); }
-  .sv3-song :global(.sv3-songhint) { margin: 0; align-self: flex-start; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.82rem; }
-  .sv3-song :global(.sv3-songhint[hidden]) { display: none; }
-  .sv3-song :global(.sv3-songchip) { display: none; }
-  /* 휴대폰(세로·가로 모두): 200×200도 시야의 3분의 1을 가려서, 재생이 시작되면 곡 제목 칩으로 접는다(칩을 누르면 다시 펴진다).
-     아이폰은 플레이어를 직접 눌러야 소리가 나서 처음에는 펴 둔다. 접힌 동안에도 플레이어는 같은 크기로 살아 있다.
-     가로 화면은 3D 칸이 200px보다 낮아서, 펴 있는 동안에는 칸 위로 넘쳐 올라간다(잘리면 재생을 누를 수 없다) */
-  @media (max-width: 900px), (max-height: 500px) {
-    .sv3-song { width: 200px; }
-    .sv3-song :global(.sv3-songchip) { display: block; align-self: flex-start; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; height: 2.25rem; padding: 0 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
-    .sv3-song.is-min { width: auto; overflow: hidden; }
-    .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; width: 200px; opacity: 0; pointer-events: none; }
-    .sv3-song.is-min :global(.sv3-songhint) { display: none; }
+  .sv3-song :global(iframe) { display: block; flex: none; width: 240px; height: 135px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-deep); }
+  .sv3-song :global(.sv3-songchip) {
+    display: inline-flex; align-items: center; gap: 0.45rem; height: 2.25rem; max-width: 240px; padding: 0 0.75rem 0 0.65rem;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; font: inherit; font-size: 0.82rem; cursor: pointer;
   }
-  /* 가로로 든 휴대폰: 3D 칸이 200px보다 낮아 칸 안에서는 잘린다. 펴 있는 동안에는 화면 왼쪽 아래에 고정해 조작 줄 위로 띄운다 */
-  @media (max-height: 500px) {
-    .sv3.is-full .sv3-song:not(.is-min) { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 5; }
+  .sv3-song :global(.sv3-songchip span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sv3-song :global(.sv3-songchip svg) { flex: none; width: 0.8rem; height: 0.8rem; fill: currentColor; }
+  .sv3-song :global(.sv3-songchip:hover) { background: var(--card-2); border-color: var(--fg-3); }
+  /* 멈춰 있을 때는 재생 세모, 재생 중에는 막대 둘 */
+  .sv3-song :global(.sv3-songchip .on), .sv3-song.is-playing :global(.sv3-songchip .off) { display: none; }
+  .sv3-song.is-playing :global(.sv3-songchip .on) { display: block; }
+  .sv3-song.is-min { overflow: hidden; }
+  .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+  @media (max-width: 900px), (max-height: 500px) {
+    .sv3-song :global(iframe) { width: 176px; height: 99px; }
+    .sv3-song :global(.sv3-songchip) { max-width: 176px; }
   }
 
   .sv3-info { margin-top: 0.8rem; }
@@ -1222,7 +1226,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         clock.at = performance.now();
         // 휴대폰: 소리가 나기 시작하면 플레이어를 한 번 접는다
         if (playing && !songMinned) { songMinned = true; setSongMin(true); }
-        paintHint();
+        songBox.classList.toggle('is-playing', playing);
       }
       if (typeof info.currentTime === 'number') { clock.time = info.currentTime; clock.at = performance.now(); }
     });
@@ -1264,11 +1268,6 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       document.addEventListener('keydown', (e) => { if (e.code === 'Space' && show) { e.preventDefault(); tap(); } });
     }
     let songMinned = false;
-    // 재생 안내: 2.5초가 지나도 소리가 안 나면(자동 재생이 막힌 기기) 플레이어 위에 보이고, 재생되면 사라진다
-    const paintHint = () => {
-      const h = songBox.querySelector<HTMLElement>('.sv3-songhint');
-      if (h) h.hidden = clock.playing || performance.now() - clock.since < 2400;
-    };
     const setSongMin = (min: boolean) => {
       songBox.classList.toggle('is-min', min);
       songBox.querySelector('.sv3-songchip')?.setAttribute('aria-expanded', String(!min));
@@ -1302,16 +1301,13 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'sv3-songchip';
-      chip.textContent = song.title;
+      chip.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path class="off" d="M3 1.5v9l7.5-4.5z"/><path class="on" d="M2.5 2h2.5v8H2.5zM7 2h2.5v8H7z"/></svg><span></span>';
+      chip.querySelector('span')!.textContent = song.title;
       chip.setAttribute('aria-expanded', 'true');
       chip.addEventListener('click', () => { songMinned = true; setSongMin(!songBox.classList.contains('is-min')); });
-      const hint = document.createElement('p');
-      hint.className = 'sv3-songhint';
-      hint.textContent = '재생 버튼을 누르면 음악이 나와요';
-      hint.hidden = true;
-      songBox.replaceChildren(chip, hint, f);
+      songBox.classList.remove('is-playing');
+      songBox.replaceChildren(chip, f);
       songBox.hidden = false;
-      window.setTimeout(() => { if (songFrame === f) paintHint(); }, 2500);
     };
     const setShow = (on: boolean) => {
       show = on;
