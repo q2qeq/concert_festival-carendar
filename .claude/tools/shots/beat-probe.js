@@ -4,7 +4,8 @@
 //   2) 60초쯤 뒤 __beat.measure(expected)   expected = 지금 데이터의 bpm. { bpm, beatAt, match, … }을 돌려준다
 // measure가 하는 일: expected의 0.5배·1배·2배 둘레(±4%)에서 박이 가장 또렷한 빠르기를 찾고, 체감 박(expected 쪽)으로 돌려놓는다.
 //   두 배로 재진 곡은 짝·홀 가운데 저음이 센 쪽을 첫 박으로 고른다. beatAt에서 소리 처리 지연 0.02초를 뺀다.
-//   match가 false면(어느 배수에서도 또렷하지 않음) 값을 넣지 않는다.
+//   match가 false면(sharp 0.09 이하: 어느 배수에서도 박이 또렷하지 않음) 값을 넣지 않는다. 12/28에 37곡을 재서 8곡이 여기 걸렸다(발라드·랩처럼 타악이 약한 곡).
+//   두 배로 재진 곡에서 lowEvenOdd 두 값이 비슷하면(1.25배 안) 첫 박이 반 박 밀렸을 수 있다. 들어 보고 어긋나면 beatAt에 30/bpm을 더한다.
 window.__beat = {
   ad: () => !!document.querySelector('#movie_player.ad-showing, .ad-showing'),
   async start() {
@@ -59,7 +60,7 @@ window.__beat = {
     if (top.m === 2 && low[1] > low[0]) at += perM;
     at = (((at - 0.02) % (60 / bpm)) + 60 / bpm) % (60 / bpm);
     return {
-      match: sharp > 0.12, bpm: +bpm.toFixed(2), beatAt: +at.toFixed(2), measuredAt: top.m, sharp: +sharp.toFixed(3),
+      match: sharp > 0.09, bpm: +bpm.toFixed(2), beatAt: +at.toFixed(2), measuredAt: top.m, sharp: +sharp.toFixed(3),
       lowEvenOdd: low.map((x) => +x.toFixed(2)), seconds: +(T[N - 1] - T[0]).toFixed(1), cands: cands.map((c) => [c.m, +c.bpm.toFixed(2), +(c.mag / total).toFixed(3)]),
     };
   },
