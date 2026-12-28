@@ -12546,7 +12546,7 @@
     "endDate": "2027-01-03",
     "description": "악뮤(AKMU) 콘서트 '소문의 낙원' 앙코르 공연이에요. 2027년 1월 2일(토) 오후 5시, 3일(일) 오후 4시에 킨텍스 제1전시장 3,4홀에서 열려요. 예스24에서 예매 중이고 관람 시간은 150분, 스탠딩석은 만 12세 이상만 볼 수 있어요.",
     "schedule": "1/2(토) 오후 5시, 1/3(일) 오후 4시 (예스24 티켓 기준)",
-    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-18). 카카오 T 셔틀 수요조사 등록(\"2026 악뮤 콘서트\", 킨텍스 제1전시장 3,4홀)으로 발견, 예스24 상품 페이지에서 \"2027년 1월 2일(토) 오후 5시 / 2027년 1월 3일(일) 오후 4시, 킨텍스 제1전시장 3,4홀\" 직접 확인. 스포츠경향(11/5)은 팬클럽 선예매 9일·일반 예매 10일 오후 8시로 보도했지만 공식 공지로는 확인하지 못해 ticketOpenAt은 비움. 예스24 기준 선예매 회차별 1인 2매, 일반예매 1인 4매, 티켓은 12/8부터 일괄 배송.",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-18). 카카오 T 셔틀 수요조사 등록(\"2026 악뮤 콘서트\", 킨텍스 제1전시장 3,4홀)으로 발견, 예스24 상품 페이지에서 \"2027년 1월 2일(토) 오후 5시 / 2027년 1월 3일(일) 오후 4시, 킨텍스 제1전시장 3,4홀\" 직접 확인. 스포츠경향(11/5)은 팬클럽 선예매 9일·일반 예매 10일 오후 8시로 보도했지만 공식 공지로는 확인하지 못해 ticketOpenAt은 비움. 예스24 기준 선예매 회차별 1인 2매, 일반예매 1인 4매, 티켓은 12/8부터 일괄 배송. 12/28 예스24 상품 페이지에 예매하기 버튼 확인, 배송은 \"현장 수령만 가능\"으로 바뀜.",
     "ticketingAnnounced": true,
     "ticketLinks": [
       {
@@ -12576,7 +12576,7 @@
         "price": 154000
       }
     ],
-    "pricesCheckedAt": "2026-11-18",
+    "pricesCheckedAt": "2026-12-28",
     "pricesSource": {
       "label": "예스24 티켓 예매 페이지",
       "url": "https://ticket.yes24.com/Perf/60840"
@@ -12589,6 +12589,14 @@
       {
         "label": "AKMU, 'Paradise of Rumors' encore concert to be held in January - 스포츠경향 (2026-11-05)",
         "url": "https://sports.khan.co.kr/en/article/202611051510007"
+      },
+      {
+        "label": "악뮤 서울 공연 기사 - 텐아시아 (2026-10-11)",
+        "url": "https://www.tenasia.co.kr/article/2026101143244"
+      },
+      {
+        "label": "악뮤 서울 공연 기사 - 데일리안 (2026-10)",
+        "url": "https://www.dailian.co.kr/news/view/1700061/"
       }
     ],
     "officialSns": [
@@ -12611,7 +12619,7 @@
     "addedAt": "2026-11-18",
     "posterSourceUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261106/20261106-60840_1.jpg",
     "saleState": "open",
-    "saleCheckedAt": "2026-11-19",
+    "saleCheckedAt": "2026-12-28",
     "youtubeVideos": [
       {
         "title": "AKMU 콘서트를 엄청 잘 즐기는 방법에 대하여",
@@ -12633,9 +12641,9 @@
       "checkedAt": "2026-12-01",
       "bpm": 110
     },
-    "seoTitle": "악뮤 소문의 낙원 앙코르 1월 2·3일 킨텍스에서 150분",
-    "seoDescription": "악뮤 '소문의 낙원' 앙코르, 1월 2·3일 킨텍스 3·4홀 150분. 가운데 원형 무대를 둘러싼 플로어 101~109와 지정석 200번대 구역별 시야, 셔틀을 모았어요.",
-    "seoWrittenAt": "2026-12-17",
+    "seoTitle": "악뮤 킨텍스 앙코르 콘서트 1/2·3, 도넛 무대 구역별 시야",
+    "seoDescription": "10월 KSPO DOME 마지막 날은 앙코르까지 30곡이었어요. 1월 2일 오후 5시, 3일 오후 4시 킨텍스 3·4홀에서 다시 열리고 티켓은 현장 수령이에요. 원형 무대까지 거리는 플로어와 지정석 구역마다 달라요.",
+    "seoWrittenAt": "2026-12-28",
     "aliases": [
       "악뮤",
       "AKMU"
@@ -12720,12 +12728,99 @@
       ],
       "gradesNote": "가운데 원형 무대 안 스탠딩 구역은 모형에 없음. 101·109·201·213 일부의 S석 줄은 구역 등급으로 어림."
     },
+    "setlists": [
+      {
+        "label": "'소문의 낙원' 서울 마지막 날",
+        "date": "2026-10-11",
+        "venue": "KSPO DOME",
+        "songs": [
+          "Spring Colors",
+          "Paid with Bugs",
+          "The Right Person",
+          "Graceful Breakfast",
+          "Sunshine Bless You",
+          "Paradise of Rumors",
+          "Fish in the water",
+          "Joy, Sorrow, A Beautiful Heart",
+          "NAKKA",
+          "Is It Ramen",
+          "Love Lee",
+          "200%",
+          "Fry's Dream",
+          "Tent",
+          "Young and Married",
+          "Whale",
+          "Chantey",
+          "FREEDOM",
+          "ALIEN",
+          "How People Move",
+          "Endangered Love",
+          "DINOSAUR",
+          "How can I love the heartbreak, you're the one I love",
+          "Festival of Refugees",
+          "EVEREST",
+          "Last Goodbye",
+          "Stains",
+          "(앙코르) How People Move",
+          "Give Love",
+          "Let's take time"
+        ],
+        "note": "10월 10일 공연도 곡 구성이 같았어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/akmu/2026/kspo-dome-seoul-south-korea-b726546.html"
+      }
+    ],
+    "funFacts": [
+      "10월 9~11일 KSPO DOME 서울 공연에는 사흘 동안 3만 명이 왔어요(주최 측 추산).",
+      "무대는 스탠딩석을 둥글게 감싸는 도넛 모양 360도 무대예요. 서울 공연에서는 두 사람이 지프차를 타고 이 무대를 돌았어요.",
+      "서울 공연에서 이수현의 솔로곡 'ALIEN'과 이찬혁의 솔로곡 '멸종위기사랑'도 불렀어요."
+    ],
+    "facts": {
+      "runningTime": "150분",
+      "age": "전체 관람가(스탠딩석 만 12세 이상)",
+      "items": [
+        {
+          "label": "시작 시각",
+          "rows": [
+            {
+              "label": "1/2(토)",
+              "value": "오후 5시"
+            },
+            {
+              "label": "1/3(일)",
+              "value": "오후 4시"
+            }
+          ]
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령만 가능"
+        },
+        {
+          "label": "취소 수수료",
+          "rows": [
+            {
+              "label": "공연 6~3일 전",
+              "value": "티켓 금액의 20%"
+            },
+            {
+              "label": "공연 2일 전부터",
+              "value": "티켓 금액의 30%"
+            }
+          ]
+        }
+      ],
+      "checkedAt": "2026-12-28",
+      "source": {
+        "label": "예스24 티켓 예매 페이지",
+        "url": "https://ticket.yes24.com/Perf/60840"
+      }
+    },
     "promo": {
-      "text": "무대는 한가운데, 객석이 둘러요",
+      "text": "객석 한가운데 도넛 무대",
       "why": "1/2·3 킨텍스 앙코르",
       "name": "악뮤",
       "rank": 6,
-      "writtenAt": "2026-12-21"
+      "writtenAt": "2026-12-28"
     }
   },
   {
@@ -12755,6 +12850,35 @@
     ],
     "setlists": [
       {
+        "label": "Prema 월드투어 도쿄돔 공연",
+        "date": "2026-12-20",
+        "venue": "도쿄돔",
+        "songs": [
+          "Casket Girl",
+          "I Need U Back",
+          "Matsuri",
+          "Tsumi no Kaori",
+          "YABA",
+          "Love Like This",
+          "Garden",
+          "Cho Si Nocccha Te",
+          "Nan-Nan",
+          "Hana",
+          "Shinunoga E-wa",
+          "It Ain't Over",
+          "You",
+          "Prema",
+          "Michi Teyu Ku",
+          "Okay, Goodbye",
+          "Seishun Sick",
+          "Kirari",
+          "Hachikō",
+          "Forever Young"
+        ],
+        "note": "서울 공연 바로 앞 공연이에요. 서울 곡 구성은 달라질 수 있어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/fujii-kaze/2026/tokyo-dome-tokyo-japan-4b4c170a.html"
+      },
+      {
         "label": "2026 코첼라 페스티벌 무대",
         "date": "2026-04-11",
         "venue": "Empire Polo Club, 인디오(캘리포니아)",
@@ -12770,7 +12894,7 @@
           "Shinunoga E-Wa",
           "Hachiko"
         ],
-        "note": "50분짜리 페스티벌 세트라 곡 수가 적어요. 단독 공연인 서울 무대는 이보다 훨씬 길고 곡 구성도 다를 가능성이 높아요.",
+        "note": "50분짜리 페스티벌 무대예요.",
         "sourceUrl": "https://www.setlist.fm/setlist/fujii-kaze/2026/empire-polo-club-mojave-indio-ca-63404683.html"
       }
     ],
@@ -12929,9 +13053,9 @@
       "checkedAt": "2026-12-01",
       "bpm": 79
     },
-    "seoTitle": "후지이 카제 2년 만에 다시 고척돔, Prema 월드투어 서울 1/9",
-    "seoDescription": "영화 주제가 満ちてゆく의 후지이 카제가 2024년 매진된 고척돔에 1월 9일 다시 서요. 플로어 FR·SR 블록부터 4층까지 외야 쪽 무대가 자리마다 어떻게 보이는지 3D 시야로 볼 수 있어요.",
-    "seoWrittenAt": "2026-12-17",
+    "seoTitle": "후지이 카제 1월 9일 고척돔, 직전 도쿄돔 셋리스트는 20곡",
+    "seoDescription": "12월 20일 도쿄돔은 Casket Girl로 시작해 Forever Young으로 끝났어요. 서울은 1월 9일 고척스카이돔. 지방에서 가는 카카오 T 셔틀, 플로어부터 4층까지 자리별 무대 시야를 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-28",
     "tieUpCheckedAt": "2026-12-16",
     "stageLayout": {
       "stage": "main",
@@ -13092,6 +13216,13 @@
         }
       ],
       "gradesNote": "플로어 첫 줄 가운데 F4~F7이 FR, 둘째 줄 가운데 F14~F17이 SR, 나머지 플로어가 R(블록 위치는 그림에서 어림, 2026-12-17)."
+    },
+    "promo": {
+      "text": "매진됐던 고척돔에 2년 만에",
+      "why": "1/9, 직전 셋리스트 공개",
+      "name": "후지이 카제",
+      "rank": 3,
+      "writtenAt": "2026-12-28"
     }
   },
   {
@@ -13835,6 +13966,39 @@
     },
     "setlists": [
       {
+        "label": "GHOST 월드투어 타이베이돔 공연",
+        "date": "2026-12-27",
+        "venue": "타이베이돔",
+        "songs": [
+          "YELLOW GHOST",
+          "Shunrai",
+          "Kanden",
+          "Flamingo",
+          "LADY",
+          "Yume Utsutsu",
+          "Cranberry to Pancake",
+          "Shinigami",
+          "Sayonara, Mata Itsuka!",
+          "Melancholy Kitchen",
+          "1991",
+          "Lemon",
+          "JANE DOE",
+          "Umi no Yuurei",
+          "LOSER",
+          "Yodaka",
+          "BOW AND ARROW",
+          "Peace Sign",
+          "KICK BACK",
+          "IRIS OUT",
+          "(앙코르) Haru ga Tomori",
+          "Konnichiwa Gokigenyou!",
+          "Karasu",
+          "Mayoeru Hitsuji"
+        ],
+        "note": "전날(12/26) 공연은 17번째 곡이 Go Go Yuureisen이었어요. 인천 공연 곡 구성은 달라질 수 있어요.",
+        "sourceUrl": "https://www.setlist.fm/setlist/kenshi-yonezu/2026/taipei-dome-taipei-taiwan-237cdcbf.html"
+      },
+      {
         "label": "GHOST 일본 투어 후쿠오카 공연",
         "date": "2026-11-28",
         "venue": "마린 멧세 후쿠오카",
@@ -13878,16 +14042,9 @@
         "sourceUrl": "https://www.seoul.co.kr/news/life/pop-culture/2026/10/16/20261016500129"
       }
     ],
-    "seoTitle": "체인소 맨 KICK BACK·IRIS OUT의 요네즈 켄시, GHOST 인천 셋리스트",
-    "seoDescription": "일본 GHOST 투어에서 Lemon과 KICK BACK, IRIS OUT을 모두 불렀어요. 인천 1월 14·16·17일 인스파이어 아레나, 1~3층 구역별 시야와 돌출무대까지 거리를 3D로 봐요.",
-    "seoWrittenAt": "2026-12-17",
-    "promo": {
-      "text": "2년 전 이틀, 이번엔 사흘",
-      "why": "1/14·16·17 인스파이어 아레나",
-      "name": "요네즈 켄시",
-      "rank": 3,
-      "writtenAt": "2026-12-21"
-    },
+    "seoTitle": "KICK BACK의 요네즈 켄시 GHOST 투어, 타이베이돔 다음은 인천",
+    "seoDescription": "Lemon부터 체인소 맨의 KICK BACK과 IRIS OUT까지, 12월 27일 타이베이돔에서 24곡이었어요. 인천은 1월 14·16·17일 인스파이어 아레나, 1~3층 구역별 시야와 돌출무대까지 거리를 미리 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-28",
     "tieUpCheckedAt": "2026-12-16",
     "stageLayout": {
       "stage": "main",
@@ -13975,7 +14132,14 @@
         }
       ]
     },
-    "merchCheckedAt": "2026-12-20"
+    "merchCheckedAt": "2026-12-20",
+    "promo": {
+      "text": "타이베이돔 다음이 바로 인천",
+      "why": "1/14·16·17 인스파이어 아레나",
+      "name": "요네즈 켄시",
+      "rank": 1,
+      "writtenAt": "2026-12-28"
+    }
   },
   {
     "id": "nct-wish-2nd-concert-tour-seoul-2027-01",
@@ -14674,7 +14838,14 @@
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매. 1층 8구역은 추가 티켓 오픈 공지(12/23)의 R석 표기로 넣음(2026-12-27)."
     },
-    "merchCheckedAt": "2026-12-28"
+    "merchCheckedAt": "2026-12-28",
+    "promo": {
+      "text": "KSPO DOME은 데뷔하고 처음",
+      "why": "1/22~24, 추가 좌석까지",
+      "name": "에픽하이",
+      "rank": 4,
+      "writtenAt": "2026-12-28"
+    }
   },
   {
     "id": "humpback-seoul-2027-01",
@@ -18880,13 +19051,6 @@
         "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214483"
       }
     ],
-    "promo": {
-      "text": "S석엔 기타 스트랩이 따라와요",
-      "why": "5/8 킨텍스, 멜론티켓 예매 중",
-      "name": "결속밴드",
-      "rank": 1,
-      "writtenAt": "2026-12-21"
-    },
     "tieUpCheckedAt": "2026-12-16",
     "stageLayout": {
       "stage": "main",
@@ -20501,13 +20665,6 @@
       },
       "checkedAt": "2026-12-17"
     },
-    "promo": {
-      "text": "홀로라이브 노래를 오케스트라로",
-      "why": "1/23·24 KBS홀, 예매 중",
-      "name": "홀로라이브 콘서트",
-      "rank": 4,
-      "writtenAt": "2026-12-21"
-    },
     "funFacts": [
       "예매 페이지 출연진에는 지휘자 진솔과 함께 AZKi, Tsunomaki Watame, Tokoyami Towa, Ninomae Ina'nis, Hakui Koyori, Kazama Iroha, Kobo Kanaeru, Nerissa Ravencroft 여덟 명이 올라 있어요.",
       "공연은 인터미션 20분을 포함해 150분이에요.",
@@ -20960,13 +21117,6 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214503"
       }
     ],
-    "promo": {
-      "text": "위닝 라이브, 성우 17명이 직접",
-      "why": "3/13·14 한국 첫 넘버링 이벤트",
-      "name": "우마무스메 7th EVENT",
-      "rank": 2,
-      "writtenAt": "2026-12-21"
-    },
     "updates": [
       {
         "date": "2026-12-14",
@@ -21428,14 +21578,7 @@
     "seoTitle": "서울재즈페스티벌 2027 블라인드 티켓 3일권 39만 원, 12/29까지",
     "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원이에요. 출연진 공개 전 3일권은 매진됐고 취소 티켓만 멜론티켓에서 12월 29일 밤까지 살 수 있어요. 한 ID당 2매, 무통장 입금은 안 돼요.",
     "seoWrittenAt": "2026-12-24",
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121610370960f203b2-5849-4962-b747-f0af979291d4.jpg",
-    "promo": {
-      "text": "출연진 모르고 사는 3일권",
-      "why": "블라인드 39만 원, 12/29까지",
-      "name": "서울재즈페스티벌",
-      "rank": 5,
-      "writtenAt": "2026-12-21"
-    }
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121610370960f203b2-5849-4962-b747-f0af979291d4.jpg"
   },
   {
     "id": "waterbomb-seoul-2027-07",
@@ -21693,7 +21836,7 @@
     "endDate": "2027-02-28",
     "description": "캡콤 게임 '몬스터 헌터' 시리즈의 음악을 오케스트라로 듣는 공식 콘서트가 한국에서 처음 열려요. 2027년 2월 28일(일) 오후 7시 경희대학교 평화의전당에서, 와다 카즈키가 지휘하는 A PROJECT ORCHESTRA가 대형 스크린의 게임 영상과 함께 연주해요. 티켓은 티켓링크 단독으로 예매 중이고 VIP석 165,000원부터 A석 99,000원까지예요.",
     "schedule": "2/28(일) 오후 7시, 140분(인터미션 20분), 만 7세 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 티켓링크 공지 66835(12/17 등록)에서 공연명·2027년 2월 28일(일) 19시·경희대학교 평화의전당·가격 4등급·140분·만 7세 이상·오픈 12/23 20:00 단독판매 확인. '국내 최초 개최', 지휘 와다 카즈키, 게스트는 공지 본문 표기. 공지에 예매하기(상품) 버튼 없음. 기획·제작 PROMAX／Harmonics International, 주최 PROMAX KOREA／OLI MUSIC, 협력·감수 CAPCOM. 한국 개최 보도나 캡콤·PROMAX 쪽 발표는 못 찾음(2026-12-18). 12/24 상품 67754를 열어 공연명·2027.02.28·경희대학교 평화의전당·가격 4등급 대조, 예매하기 버튼 확인. 포스터를 상품 페이지 그림으로 바꿈. 오케스트라 공연이라 대표곡 안 넣음.",
+    "note": "티켓링크 공지 66835(12/17 등록)에서 공연명·2027년 2월 28일(일) 19시·경희대학교 평화의전당·가격 4등급·140분·만 7세 이상·오픈 12/23 20:00 단독판매 확인. '국내 최초 개최', 지휘 와다 카즈키, 게스트는 공지 본문 표기. 공지에 예매하기(상품) 버튼 없음. 기획·제작 PROMAX／Harmonics International, 주최 PROMAX KOREA／OLI MUSIC, 협력·감수 CAPCOM. 한국 개최 보도나 캡콤·PROMAX 쪽 발표는 못 찾음(2026-12-18). 12/24 상품 67754를 열어 공연명·2027.02.28·경희대학교 평화의전당·가격 4등급 대조, 예매하기 버튼 확인. 포스터를 상품 페이지 그림으로 바꿈. 오케스트라 공연이라 대표곡 안 넣음. 12/28 오전 잔여석: VIP 748·R 712·S 620·A 358.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-23 오후 8시 - 티켓링크 단독판매",
     "ticketOpenAt": "2026-12-23T20:00:00+09:00",
@@ -21821,7 +21964,7 @@
       "gradesNote": "1층 A·E는 바깥쪽 블록(R석)과 안쪽 띠(VIP석)를 같은 이름의 두 구역으로 나눔. 1층 맨 뒤 회색(미판매) 줄은 뺌. 구역 번호: 1층 A 바깥 1·안쪽 2, B 3, C 4, D 5, E 안쪽 6·바깥 7, 2층 A~E 8~12, 3층 A~E 13~17. 경계는 그림에서 어림(2026-12-24)."
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-24",
+    "saleCheckedAt": "2026-12-28",
     "prices": [
       {
         "label": "VIP석",
@@ -21840,7 +21983,7 @@
         "price": 99000
       }
     ],
-    "pricesCheckedAt": "2026-12-24",
+    "pricesCheckedAt": "2026-12-28",
     "pricesSource": {
       "label": "티켓링크 예매 페이지",
       "url": "https://www.ticketlink.co.kr/product/67754"
@@ -21875,7 +22018,7 @@
           "value": "2027년 2월 10일(수) 일괄 배송"
         }
       ],
-      "checkedAt": "2026-12-24",
+      "checkedAt": "2026-12-28",
       "source": {
         "label": "티켓링크 예매 페이지",
         "url": "https://www.ticketlink.co.kr/product/67754"
@@ -21889,22 +22032,55 @@
       {
         "label": "몬스터 헌터 오케스트라 콘서트 ~수렵 음악제~ in KOREA - 티켓링크 예매 페이지",
         "url": "https://www.ticketlink.co.kr/product/67754"
+      },
+      {
+        "label": "モンスターハンターオーケストラコンサート 〜狩猟音楽祭2026〜 공식 사이트",
+        "url": "https://promax.co.jp/mhoc/2026/"
       }
     ],
     "addedAt": "2026-12-18",
     "promoBanner": "몬스터 헌터 오케스트라 콘서트 한국 첫 개최 - 2027.2.28(일) 경희대 평화의전당, 티켓링크 예매 중",
     "posterUrl": "/posters/monster-hunter-orchestra-seoul-2027-02.webp",
-    "seoTitle": "몬스터 헌터 오케스트라 콘서트 2/28 평화의전당, 좌석 4등급 예매 중",
-    "seoDescription": "캡콤 공식 몬스터 헌터 오케스트라 콘서트, 2월 28일 오후 7시 경희대학교 평화의전당. VIP석 165,000원부터 A석 99,000원까지 티켓링크에서 팔아요. 1~3층 어느 구역이 어느 등급인지, 그 자리에서 무대가 얼마나 먼지 3D 시야로 볼 수 있어요.",
-    "seoWrittenAt": "2026-12-24",
+    "seoTitle": "캡콤 몬스터 헌터 오케스트라 콘서트 한국 첫 공연 2/28 평화의전당",
+    "seoDescription": "2026년 일본 수렵 음악제에서는 진오우가, 이베르카나, 레 다우의 곡이 나왔어요. 서울은 2월 28일 경희대 평화의전당, VIP석 165,000원부터 A석 99,000원. R석인 1층 양 끝과 VIP석인 2층 가운데의 시야 차이는 3D 모형에 있어요.",
+    "seoWrittenAt": "2026-12-28",
     "funFacts": [
       "'몬스터 헌터 오케스트라 콘서트'가 한국에서 열리는 건 이번이 처음이에요.",
       "2009년 시리즈 5주년을 기념해 처음 열렸고 2014년부터 해마다 이어지고 있어요.",
-      "게스트로 일본 전통 악기 유닛 HIDE×HIDE, 기타 미야자키 다이스케, 신디사이저 이토 마나가 나와요.",
+      "2026년 8~11월 도쿄·효고·후쿠오카·삿포로 공연에서는 '몬스터 헌터 와일즈: 어센던스' 메인 테마와 진오우가·이베르카나·레 다우의 곡을 연주했어요.",
+      "게스트로 일본 전통 악기 유닛 HIDE×HIDE, 기타 미야자키 다이스케, 신디사이저 이토 마나가 나와요. HIDE×HIDE와 미야자키 다이스케는 2026년 일본 공연에도 함께했어요.",
       "2026년 1월부터 3월까지 미국·싱가포르·태국·대만에서 해외 투어를 했어요."
     ],
     "signatureSong": null,
-    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_8/main1219(3).jpg"
+    "posterSourceUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_8/main1219(3).jpg",
+    "setlists": [
+      {
+        "label": "2026년 일본 4개 도시 공연 공통 곡",
+        "date": "2026-08-23",
+        "venue": "도쿄 국제포럼 홀A 외",
+        "songs": [
+          "モンスターハンターワイルズ：アセンダンス メインテーマ",
+          "光蝕む外套 (고어 마가라)",
+          "海と陸の共震 (라기아크루스)",
+          "生命ある者へ",
+          "壮麗纏いし銀盤の貴人 (이베르카나)",
+          "継がれる光",
+          "カムラ祓え歌",
+          "閃烈なる蒼光 (진오우가)",
+          "大地を貫く蒼き雷 (레 다우)",
+          "美しき世界の理"
+        ],
+        "note": "공식 사이트가 먼저 공개한 일부 곡이에요. 서울 공연 곡 목록은 아직 발표 전이에요.",
+        "sourceUrl": "https://promax.co.jp/mhoc/2026/"
+      }
+    ],
+    "promo": {
+      "text": "수렵 음악제가 한국에 와요",
+      "why": "2/28 경희대 평화의전당",
+      "name": "몬스터 헌터 오케스트라",
+      "rank": 2,
+      "writtenAt": "2026-12-28"
+    }
   },
   {
     "id": "alien-stage-3d-live-seoul-2027-01",
@@ -21925,9 +22101,9 @@
     "city": "서울",
     "startDate": "2027-01-30",
     "endDate": "2027-01-31",
-    "description": "음악 애니메이션 프로젝트 'ALIEN STAGE(에일리언 스테이지)'의 3D 라이브 월드투어 서울 공연이에요. 2027년 1월 30일(토)과 31일(일) 이화여자대학교 대강당에서 이틀 동안 오후 2시와 7시, 모두 네 번 열려요. 전석 지정석 130,000원이고, 12월 24일(목) 오후 8시부터 멜론티켓 단독으로 예매 중이에요.",
+    "description": "음악 애니메이션 프로젝트 'ALIEN STAGE(에일리언 스테이지)'의 3D 라이브 월드투어 서울 공연이에요. 미지·수아·틸·이반·루카·현아 여섯 캐릭터가 3D로 무대에 서요. 2027년 1월 30일(토)과 31일(일) 이화여자대학교 대강당에서 이틀 동안 오후 2시와 7시, 모두 네 번 열려요. 전석 지정석 130,000원이고, 12월 24일(목) 오후 8시부터 멜론티켓 단독으로 예매 중이에요.",
     "schedule": "1/30(토)·31(일) 오후 2시·7시, 120분(인터미션 없음), 12세 이상",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 멜론 csoon 13522(12/16 등록), 공지의 상세보기 → 상품 214547. 상품 페이지에서 공연명·2027.01.30~01.31·이화여자대학교 대강당·'오후 2시, 7시'·전석 130,000원·120분·12세 이상 대조, '2026.12.24(목) 오후 20:00 티켓오픈' 표시(2026-12-18). 회차는 공식 사이트(3dlive-alnst.com) 일정에 이틀 모두 14시·19시로 나옴(에이전트가 그림에서 읽음). 주최 Frontier Works Inc., 제작협력 PROMAX KOREA Inc. 매수 제한은 공지·상품 페이지에 없음. 한국 작품의 3D 캐릭터 라이브라 내한은 아니지만 공지가 명확해 넣음 - 범위가 아니라고 보면 사람이 내릴 것. 여러 캐릭터 공연이라 대표곡 안 넣음. 공식 사이트에 서울 MD 가격이 올라와 있음(펜라이트 75,000원 등) - MD 워치가 볼 것.",
+    "note": "멜론 csoon 13522(12/16 등록), 공지의 상세보기 → 상품 214547. 상품 페이지에서 공연명·2027.01.30~01.31·이화여자대학교 대강당·'오후 2시, 7시'·전석 130,000원·120분·12세 이상 대조, '2026.12.24(목) 오후 20:00 티켓오픈' 표시(2026-12-18). 회차는 공식 사이트(3dlive-alnst.com) 일정에 이틀 모두 14시·19시로 나옴(에이전트가 그림에서 읽음). 주최 Frontier Works Inc., 제작협력 PROMAX KOREA Inc. 매수 제한은 공지·상품 페이지에 없음. 한국 작품의 3D 캐릭터 라이브라 내한은 아니지만 공지가 명확해 넣음 - 범위가 아니라고 보면 사람이 내릴 것. 여러 캐릭터 공연이라 대표곡 안 넣음. 서울 굿즈·관람 주의사항은 12/28 공식 사이트에서 옮김.",
     "ticketingAnnounced": true,
     "ticketOpenDate": "2026-12-24 오후 8시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-24T20:00:00+09:00",
@@ -22012,12 +22188,50 @@
         {
           "label": "할인",
           "value": "장애인·국가유공자 50%(본인과 동반 1인)"
+        },
+        {
+          "label": "본인 확인",
+          "value": "예매자 본인 입장 · 사진 있는 신분증"
+        },
+        {
+          "label": "반입 금지",
+          "value": "카메라 · 촬영되는 쌍안경 · 캐리어 · 생수 외 음식과 음료"
+        },
+        {
+          "label": "응원 도구",
+          "rows": [
+            {
+              "label": "가능",
+              "value": "펜 라이트 · 부채 · 링 라이트"
+            },
+            {
+              "label": "불가",
+              "value": "응원 보드 · 길이 30cm 이상 · A4보다 큰 것"
+            }
+          ]
+        },
+        {
+          "label": "재입장",
+          "value": "불가"
+        },
+        {
+          "label": "애니메이트 매장 굿즈",
+          "rows": [
+            {
+              "label": "1/9(토)부터",
+              "value": "펜 라이트·티셔츠·캔뱃지 등 8종"
+            },
+            {
+              "label": "1/30(토)부터",
+              "value": "팸플릿·아크릴 스탠드·키홀더 등 7종"
+            }
+          ]
         }
       ],
-      "checkedAt": "2026-12-18",
+      "checkedAt": "2026-12-28",
       "source": {
-        "label": "멜론티켓 예매 페이지",
-        "url": "https://ticket.melon.com/performance/index.htm?prodId=214547"
+        "label": "3D LIVE ALIEN STAGE 공식 사이트",
+        "url": "https://3dlive-alnst.com/"
       }
     },
     "sources": [
@@ -22036,20 +22250,150 @@
       {
         "label": "ALIEN STAGE 프로젝트 소개 - Anime Trending (2026-07-03)",
         "url": "https://anitrendz.net/news/2026/07/03/alien-stage-multimedia-project-to-receive-anime-series/"
+      },
+      {
+        "label": "도쿄 쇼케이스 공식 리포트 (2026-12-09)",
+        "url": "https://3dlive-alnst.com/news/20261209/"
       }
     ],
     "addedAt": "2026-12-18",
     "posterUrl": "/posters/alien-stage-3d-live-seoul-2027-01.webp",
-    "seoTitle": "에일리언 스테이지 3D LIVE 서울 예매 중, 전석 13만 원 이대 대강당",
-    "seoDescription": "ALIEN STAGE Museum in 2372 서울, 1월 30·31일 오후 2시와 7시 이화여자대학교 대강당. 전석 지정석 130,000원, 12세 이상, 120분. 1층 가~바 여섯 블록과 2층 구역별 시야를 3D로 보고 멜론티켓에서 예매해요.",
-    "seoWrittenAt": "2026-12-25",
+    "seoTitle": "에일리언 스테이지 3D LIVE 서울, 미지·틸·현아까지 여섯 캐릭터",
+    "seoDescription": "도쿄 쇼케이스엔 셋, 1월 30·31일 이화여대 대강당엔 여섯이 나와요. 전석 130,000원 멜론티켓 예매 중. 펜 라이트 등 굿즈 15종 가격, 1층 가~바 블록과 2층에서 본 무대 시야까지.",
+    "seoWrittenAt": "2026-12-28",
     "funFacts": [
       "ALIEN STAGE는 VIVINOS가 총감독을 맡아 2022년 유튜브에서 시작한 한국의 음악 애니메이션 프로젝트예요.",
-      "월드투어는 서울에 이어 2027년 4월 로스앤젤레스, 5월 도쿄가 예고돼 있어요.",
-      "2026년 10월 30일부터 11월 1일까지 도쿄 시나가와 스텔라볼에서 쇼케이스가 먼저 열렸어요."
+      "10월 30일부터 11월 1일까지 도쿄 시나가와 스텔라볼에서 열린 쇼케이스에는 수아·이반·루카 셋만 나왔어요. 월드투어에는 미지·틸·현아가 더해져요.",
+      "쇼케이스에서는 루카의 'Sacred Light' 무대가 처음 공개됐어요.",
+      "월드투어는 서울에 이어 2027년 4월 로스앤젤레스, 5월 도쿄가 예고돼 있어요."
     ],
     "signatureSong": null,
-    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612161536337c6baece-dd48-43c1-8114-b450ac7c8e4f.jpg"
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612161536337c6baece-dd48-43c1-8114-b450ac7c8e4f.jpg",
+    "setlists": [
+      {
+        "label": "도쿄 쇼케이스",
+        "date": "2026-10-30",
+        "venue": "시나가와 스텔라볼",
+        "songs": [
+          "Sweet Dream (수아)",
+          "봉봉해파리별 (어린 수아)",
+          "Nowhere (이반)",
+          "Heart (수아)",
+          "Paratise (이반)",
+          "Addicted (루카)",
+          "Black Sorrow (이반)",
+          "Sacred Light (루카)"
+        ],
+        "note": "약 45분 쇼케이스예요. 서울 공연은 120분이에요.",
+        "sourceUrl": "https://3dlive-alnst.com/news/20261209/"
+      }
+    ],
+    "merch": [
+      {
+        "label": "팸플릿",
+        "price": "22,500원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "펜 라이트",
+        "price": "75,000원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "숄더 스트랩",
+        "price": "30,000원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "빅 실루엣 티셔츠 SEOUL Ver.",
+        "price": "67,500원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "넥 액세서리 SEOUL Ver.",
+        "price": "45,000원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "트레이딩 홀로그램 캔뱃지 SEOUL Ver.",
+        "price": "9,000원",
+        "variants": "6종 랜덤",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "트레이딩 오로라 클리어 카드 SEOUL Ver.",
+        "price": "7,500원",
+        "variants": "6종 랜덤",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "오로라 스트링백",
+        "price": "52,500원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "리본 스카프",
+        "price": "22,500원",
+        "variants": "7종",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "빅 타월 SEOUL Ver.",
+        "price": "75,000원",
+        "variants": "6종",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "플라워 링",
+        "price": "37,500원",
+        "variants": "6종",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "핀뱃지",
+        "price": "15,000원",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "트레이딩 아크릴 스탠드 SEOUL Ver.",
+        "price": "18,000원",
+        "variants": "6종 랜덤",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "트레이딩 티켓풍 아크릴 키홀더 SEOUL Ver.",
+        "price": "15,000원",
+        "variants": "6종 랜덤",
+        "url": "https://3dlive-alnst.com/"
+      },
+      {
+        "label": "트레이딩 미니 아크릴 참",
+        "price": "10,500원",
+        "variants": "6종 랜덤",
+        "url": "https://3dlive-alnst.com/"
+      }
+    ],
+    "mdUrl": "https://animate-onlineshop.co.kr/goods/goods_list.php?brandCd=220",
+    "merchCheckedAt": "2026-12-28",
+    "updates": [
+      {
+        "date": "2026-12-24",
+        "text": "현장 굿즈 판매 1/30·31 오전 11시~오후 8시 · 당일 티켓 소지자만",
+        "sourceUrl": "https://3dlive-alnst.com/"
+      },
+      {
+        "date": "2026-12-14",
+        "text": "굿즈 15종 공개 · 애니메이트 온라인 예약 1/3 밤 11:59까지",
+        "sourceUrl": "https://3dlive-alnst.com/"
+      }
+    ],
+    "promo": {
+      "text": "도쿄엔 셋, 서울엔 여섯",
+      "why": "1/30·31 이대 대강당",
+      "name": "에일리언 스테이지",
+      "rank": 5,
+      "writtenAt": "2026-12-28"
+    }
   },
   {
     "id": "strangers-club-vol8-ezaki-ayatake-seoul-2027-01",

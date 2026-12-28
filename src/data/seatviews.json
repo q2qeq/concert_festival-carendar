@@ -1279,5 +1279,165 @@
     "dist": "본무대 40~50m"
    }
   ]
+ },
+ "events/fujii-kaze-2027-01": {
+  "venue": "고척스카이돔",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-28",
+  "start": {
+   "file": "start-904-6.jpg",
+   "where": "1층 T04구역 6열"
+  },
+  "shots": [
+   {
+    "no": "floor-seat",
+    "row": "mid",
+    "file": "floor-seat-mid.jpg",
+    "where": "플로어 좌석 가운데",
+    "dist": "플로어 R 187,000원 · 본무대 40~50m"
+   },
+   {
+    "no": 105,
+    "row": 6,
+    "file": "105-6.jpg",
+    "where": "1층 105구역 6열",
+    "dist": "지정석 S 165,000원 · 본무대 60~80m"
+   },
+   {
+    "no": 205,
+    "row": 7,
+    "file": "205-7.jpg",
+    "where": "2층 205구역 7열",
+    "dist": "지정석 S 165,000원 · 본무대 70~95m"
+   },
+   {
+    "no": 318,
+    "row": 3,
+    "file": "318-3.jpg",
+    "where": "3층 318구역 3열",
+    "dist": "지정석 A 154,000원 · 본무대 80~110m"
+   }
+  ]
+ },
+ "events/epik-high-kspo-seoul-2027-01": {
+  "venue": "KSPO DOME",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-28",
+  "start": {
+   "file": "start-8-11.jpg",
+   "where": "1층 C블록 8구역 11열"
+  },
+  "shots": [
+   {
+    "no": "floor-seat",
+    "row": "mid",
+    "file": "floor-seat-mid.jpg",
+    "where": "플로어 좌석 가운데",
+    "dist": "R석 176,000원 · 본무대 약 15m"
+   },
+   {
+    "no": 3,
+    "row": 11,
+    "file": "3-11.jpg",
+    "where": "1층 B블록 3구역 11열",
+    "dist": "R석 176,000원 · 본무대 25~35m"
+   },
+   {
+    "no": 14,
+    "row": 11,
+    "file": "14-11.jpg",
+    "where": "1층 D블록 14구역 11열",
+    "dist": "R석 176,000원 · 본무대 25~35m"
+   },
+   {
+    "no": 27,
+    "row": 7,
+    "file": "27-7.jpg",
+    "where": "2층 B블록 27구역 7열",
+    "dist": "A석 154,000원 · 본무대 45~60m"
+   }
+  ]
+ },
+ "events/monster-hunter-orchestra-seoul-2027-02": {
+  "venue": "경희대학교 평화의전당",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-28",
+  "start": {
+   "file": "start-10-6.jpg",
+   "where": "2층 C구역 6열"
+  },
+  "shots": [
+   {
+    "no": 2,
+    "row": 13,
+    "file": "2-13.jpg",
+    "where": "1층 A구역 13열",
+    "dist": "VIP석 165,000원 · 본무대 15~20m"
+   },
+   {
+    "no": 8,
+    "row": 11,
+    "file": "8-11.jpg",
+    "where": "2층 A구역 11열",
+    "dist": "R석 137,500원 · 본무대 30~40m"
+   },
+   {
+    "no": 12,
+    "row": 11,
+    "file": "12-11.jpg",
+    "where": "2층 E구역 11열",
+    "dist": "R석 137,500원 · 본무대 30~40m"
+   },
+   {
+    "no": 17,
+    "row": 8,
+    "file": "17-8.jpg",
+    "where": "3층 E구역 8열",
+    "dist": "S석 115,500원 · 본무대 40~50m"
+   }
+  ]
+ },
+ "events/alien-stage-3d-live-seoul-2027-01": {
+  "venue": "이화여자대학교 대강당",
+  "w": 993,
+  "h": 660,
+  "madeAt": "2026-12-28",
+  "start": {
+   "file": "start-10-11.jpg",
+   "where": "2층 라구역 11열"
+  },
+  "shots": [
+   {
+    "no": 1,
+    "row": 8,
+    "file": "1-8.jpg",
+    "where": "1층 가구역 8열",
+    "dist": "전석 130,000원 · 본무대 20~25m"
+   },
+   {
+    "no": 5,
+    "row": 11,
+    "file": "5-11.jpg",
+    "where": "1층 마구역 11열",
+    "dist": "전석 130,000원 · 본무대 15~20m"
+   },
+   {
+    "no": 8,
+    "row": 11,
+    "file": "8-11.jpg",
+    "where": "2층 나구역 11열",
+    "dist": "전석 130,000원 · 본무대 20~30m"
+   },
+   {
+    "no": 12,
+    "row": 11,
+    "file": "12-11.jpg",
+    "where": "2층 바구역 11열",
+    "dist": "전석 130,000원 · 본무대 25~35m"
+   }
+  ]
  }
 }
