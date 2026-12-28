@@ -65,6 +65,46 @@ import { xmasSeason } from '../lib/season';
     {adsenseEnabled && (
       <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`} crossorigin="anonymous"></script>
     )}
+    {/* 페이지 전환(2026-12-28): 공연 카드의 포스터가 상세 화면 포스터로 이어진다. 지원하지 않는 브라우저는 그냥 넘어간다 */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+      ::view-transition-group(ev-poster) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+      ::view-transition-old(ev-poster), ::view-transition-new(ev-poster) { height: 100%; object-fit: cover; }
+    </style>
+    <script is:inline>
+      (() => {
+        const NAME = 'ev-poster';
+        const idOf = (u) => { try { return (new URL(u, location.href).pathname.match(/^\/events\/([^/]+)\/$/) || [])[1]; } catch { return undefined; } };
+        const posterIn = (a) => a && a.querySelector('img:not([src^="/mascot"])');
+        const inView = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+        let clicked = null;
+        let marked = null;
+        const clear = () => { if (marked) marked.style.viewTransitionName = ''; marked = null; };
+        const mark = (img) => { clear(); if (img) { img.style.viewTransitionName = NAME; marked = img; } };
+        addEventListener('click', (e) => { clicked = e.target instanceof Element ? e.target.closest('a[href]') : null; }, true);
+        // 나갈 때: 누른 카드의 포스터에 이름을 붙인다(목록에 포스터가 여럿이라 미리 붙일 수 없다)
+        addEventListener('pageswap', (e) => {
+          if (!e.viewTransition || document.querySelector('.ev-pic .poster')) return;
+          const to = e.activation && e.activation.entry && idOf(e.activation.entry.url);
+          if (!to) return;
+          const a = clicked && idOf(clicked.href) === to ? clicked : null;
+          mark(posterIn(a));
+        });
+        // 뒤로 돌아올 때: 방금 보던 공연의 카드를 찾아 이름을 붙인다
+        addEventListener('pagereveal', (e) => {
+          clear();
+          if (!e.viewTransition || document.querySelector('.ev-pic .poster')) return;
+          const act = window.navigation && navigation.activation;
+          const from = act && act.from && idOf(act.from.url);
+          if (!from) return;
+          const img = [...document.querySelectorAll('a[href="/events/' + from + '/"]')].map(posterIn).find((i) => i && inView(i));
+          mark(img);
+          e.viewTransition.finished.finally(clear);
+        });
+        addEventListener('pageshow', clear);
+      })();
+    </script>
   </head>
   <body>
     <Header wide={wide} />
