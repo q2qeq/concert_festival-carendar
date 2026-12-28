@@ -1,8 +1,8 @@
-// 이번 주(월~일, KST) 새 글이 몇 편인지와 남은 편수를 보여 준다. 새 글은 모든 작업을 합쳐 주 2편까지다.
+// 이번 주(월~일, KST) 새 글이 몇 편인지와 남은 편수를 보여 준다. 새 글은 모든 작업을 합쳐 주 1편까지다.
 //   npm run posts:week
 import { readdirSync, readFileSync } from 'node:fs';
 
-const WEEKLY_LIMIT = 2;
+const WEEKLY_LIMIT = 1;
 const DIR = 'src/content/posts';
 
 const today = new Date(Date.now() + 9 * 3600000);
