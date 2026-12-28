@@ -17,6 +17,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { allVenueNames, getVenueInfo, venueSlug, regionOf, REGION_ORDER } from '../../lib/venues';
 import { upcomingEvents } from '../../lib/events';
+import { SEATMAPS, seatMapFor } from '../../lib/seatmaps';
 
 const events = upcomingEvents();
 
@@ -35,11 +36,13 @@ const venues = allVenueNames()
       imageCredit: info?.imageCredit,
       imageSourceUrl: info?.imageSourceUrl,
       upcomingCount: venueEvents.length,
+      // 3D 시야가 있는 곳은 카드에 표시하고 같은 공연 수 안에서 먼저 보인다
+      has3d: !!SEATMAPS[name] || venueEvents.some((e) => !!seatMapFor(e)),
     };
   })
   // De-dupe by slug: a couple of venue-name spellings map to the same place.
   .filter((v, i, arr) => arr.findIndex((x) => x.slug === v.slug) === i)
-  .sort((a, b) => b.upcomingCount - a.upcomingCount || a.name.localeCompare(b.name, 'ko'));
+  .sort((a, b) => b.upcomingCount - a.upcomingCount || Number(b.has3d) - Number(a.has3d) || a.name.localeCompare(b.name, 'ko'));
 
 const regionGroups = REGION_ORDER
   .map((region) => ({ region, venues: venues.filter((v) => v.region === region) }))
@@ -78,9 +81,13 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
               )}
               <div class="venue-card-body">
                 <h3>{v.name}</h3>
-                {v.city && <p class="venue-city">{v.city}</p>}
                 {v.address && <p class="venue-address">{v.address}</p>}
-                {v.upcomingCount > 0 && <p class="venue-count">예정된 공연 {v.upcomingCount}건</p>}
+                {(v.has3d || v.upcomingCount > 0) && (
+                  <p class="venue-tags">
+                    {v.has3d && <span class="vt">3D 시야</span>}
+                    {v.upcomingCount > 0 && <span class="vt vt-count">예정 공연 {v.upcomingCount}</span>}
+                  </p>
+                )}
               </div>
             </a>
             {v.imageUrl && v.imageCredit && (
@@ -88,14 +95,6 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
                 사진: {v.imageSourceUrl ? <a href={v.imageSourceUrl} target="_blank" rel="noopener noreferrer">{v.imageCredit}</a> : v.imageCredit}
               </p>
             )}
-            <div class="venue-card-links">
-              <a href={`https://x.com/search?q=${encodeURIComponent(`${v.name} 시야`)}`} target="_blank" rel="noopener noreferrer">
-                𝕏 시야 검색
-              </a>
-              <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${v.name} 시야`)}`} target="_blank" rel="noopener noreferrer">
-                유튜브 시야 검색
-              </a>
-            </div>
           </div>
         ))}
       </div>
@@ -118,13 +117,13 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
     font-size: 0.82rem;
     color: var(--fg-2);
     text-decoration: none;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--card);
+    border: 1px solid var(--line-2);
     padding: 0.3rem 0.7rem;
     border-radius: 6px;
   }
   .region-nav a span { color: var(--fg-2); margin-left: 0.15rem; }
-  .region-nav a:hover { background: rgba(239, 138, 58,0.14); border-color: rgba(239, 138, 58,0.4); color: #fff; }
+  .region-nav a:hover { border-color: var(--cheese); color: var(--fg); }
   .region-section { margin-top: 2.1rem; scroll-margin-top: 5rem; }
   .region-heading {
     font-size: 1.1rem;
@@ -133,7 +132,7 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
     align-items: baseline;
     gap: 0.55rem;
     color: var(--fg);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid var(--line);
     padding-bottom: 0.5rem;
   }
   .region-count { font-size: 0.78rem; color: var(--muted); font-weight: normal; }
@@ -143,8 +142,8 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
     gap: 1rem;
   }
   .venue-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 8px;
     overflow: hidden;
     display: flex;
@@ -158,55 +157,30 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    background: rgba(255,255,255,0.06);
+    background: var(--card-2);
   }
   .venue-thumb-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 2rem;
-    color: rgba(245,243,255,0.35);
-    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    background: var(--card-2);
   }
   .venue-card-body { padding: 1rem 1.15rem 0; }
   .venue-card-body h3 { margin: 0 0 0.3rem; font-size: 1.05rem; color: var(--fg); }
   .venue-card-main:hover h3 { color: var(--cheese); }
-  .venue-city {
-    display: inline-block;
-    font-size: 0.74rem;
-    color: var(--fg-2);
-    border: 1px solid rgba(255,255,255,0.4);
-    padding: 0.15rem 0.55rem;
-    border-radius: 6px;
-    margin: 0 0 0.4rem;
-  }
-  .venue-address { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.85rem; }
-  .venue-count { margin: 0; color: var(--fg-2); font-size: 0.82rem; }
+  .venue-address { margin: 0 0 0.45rem; color: var(--muted); font-size: 0.85rem; }
+  .venue-tags { margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .vt { font-size: 0.74rem; color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.12rem 0.45rem; }
+  .vt-count { color: var(--cheese); }
   .venue-photo-credit {
     margin: -0.35rem 1.15rem 0;
     font-size: 0.68rem;
-    color: rgba(169,164,201,0.7);
+    color: var(--muted);
   }
   .venue-photo-credit a { color: inherit; }
   .venue-photo-credit a:hover { color: var(--fg-2); }
-  .venue-card-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0 1.15rem 0;
-    padding-top: 0.65rem;
-    border-top: 1px dashed rgba(255,255,255,0.1);
-  }
-  .venue-card-links a {
-    font-size: 0.8rem;
-    color: var(--fg-2);
-    text-decoration: none;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    padding: 0.32rem 0.7rem;
-    border-radius: 6px;
-  }
-  .venue-card-links a:hover { background: rgba(239, 138, 58,0.16); border-color: rgba(239, 138, 58,0.4); color: #fff; }
   .empty { color: var(--muted); margin-top: 1.5rem; }
 
   /* ── 랜딩 톤 ── */
@@ -214,5 +188,19 @@ const pageDescription = '내한공연·페스티벌이 열리는 공연장을 �
   .page-intro p { max-width: 40rem; color: var(--fg-3); }
   .venue-thumb { height: auto; }
   .region-heading { display: flex; justify-content: space-between; align-items: baseline; margin: 2.8rem 0 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: clamp(1.6rem, 4.6vw, 2.6rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; }
-  .region-count { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+  .region-count { font-size: 0.74rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+
+  /* 폰에서는 한 줄 카드: 45곳이 큰 사진 카드로 쌓여 19,589px였다(2026-12-28) */
+  @media (max-width: 600px) {
+    .venue-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+    .venue-card { gap: 0; padding-bottom: 0; }
+    .venue-card-main { display: flex; align-items: stretch; }
+    .venue-thumb { width: 104px; min-height: 78px; height: auto; aspect-ratio: auto; flex: none; object-fit: cover; }
+    .venue-thumb-placeholder { font-size: 1.4rem; }
+    .venue-card-body { padding: 0.6rem 0.8rem; min-width: 0; align-self: center; }
+    .venue-card-body h3 { font-size: 0.98rem; }
+    .venue-address { display: none; }
+    .venue-photo-credit { margin: 0; padding: 0.2rem 0.5rem; font-size: 0.62rem; border-top: 1px solid var(--line); }
+    .region-heading { margin-top: 2rem; }
+  }
 </style>
