@@ -22,7 +22,7 @@ const PARTS = [
   /^[01]$/,
   /^[01]$/,
   /^(0|1|5)$/,
-  /^(naver|google|daum|bing|social|direct|internal|other)$/,
+  /^(naver|google|daum|bing|social|share|direct|internal|other)$/,
   /^(home|event|practice|clock|venue|blog|schedule|tool|alerts|other)$/,
 ];
 

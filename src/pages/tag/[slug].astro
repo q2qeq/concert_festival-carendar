@@ -2,7 +2,7 @@
 // 장르별 공연 일정. J-POP은 "일본 가수 내한"으로 검색하는 사람이 많아 제목을 따로 둔다(2026-12-12).
 // 예정 공연의 J-POP 비중이 가장 크고(70개 중 26개) 상위 공연 페이지도 대부분 일본 가수라서,
 // 한 공연 페이지로 들어온 사람이 다른 공연으로 넘어갈 수 있게 장르 목록을 이 페이지로 모은다.
-// 목록 행은 이번 주 공연(/schedule/this-week/)과 같은 rowHtml을 쓴다.
+// 목록 행은 월별 일정과 같은 rowHtml을 쓴다.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { scheduleEvents, allGenres, genreSlug, ticketStatusText, hasTicketsOnSale } from '../../lib/events';

@@ -958,7 +958,8 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
     .sg .rows .t { grid-column: 1 / -1; }
     .sg .fresh { grid-template-columns: 1fr; }
     .sg .app { grid-template-columns: 1fr; margin-top: 4rem; }
-    .sg .phone { justify-self: center; }
+    /* 폰에서는 휴대폰 그림을 뺀다(화면 한 장을 차지했다, 2026-12-28) */
+    .sg .phone { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

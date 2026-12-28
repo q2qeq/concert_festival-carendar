@@ -224,10 +224,12 @@ const ogCard = ['jpg', 'png'].find((ext) => existsSync(`public/og/${event.id}.${
 const shareImage = ogCard ? `/og/${event.id}.${ogCard}` : event.posterUrl;
 // X(트위터) 공유: 글머리는 공연명·날짜, 링크 카드가 나머지를 보여 준다.
 const shareUrl = new URL(`/events/${event.id}/`, Astro.site).href;
+// 공유로 나가는 주소에는 #via=share를 붙인다. 들어온 방문이 '출처 없음'에 섞이지 않게 방문 집계(visitTrack)가 이 표시를 읽는다(2026-12-28)
+const shareLink = `${shareUrl}#via=share`;
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const shareWhen = event.startDate === event.endDate ? md(event.startDate) : `${md(event.startDate)}~${md(event.endDate)}`;
 const shareText = `${event.artist} ${shareWhen} ${event.venue}`;
-const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareLink)}`;
 const status = event.status ?? 'scheduled';
 const isPast = event.endDate < kstToday();
 // 본문 칸 순서는 시점에 따라 다르다(2026-12-28 사용자 결정). 폰에서 화면 16장 길이라, 그 시점에 찾는 것을 위에 둔다.
@@ -529,8 +531,8 @@ const breadcrumbLd = {
           <AddToCalendar event={event} />
         </div>
       )}
-      <a class="ab-btn" href={xShareHref} target="_blank" rel="noopener noreferrer" data-track-kind="share">X에 공유</a>
-      <button class="ab-btn" type="button" id="copy-link" data-url={shareUrl}>링크 복사</button>
+      <a class="ab-btn" id="x-share" href={xShareHref} target="_blank" rel="noopener noreferrer" data-track-kind="share">X에 공유</a>
+      <button class="ab-btn" type="button" id="copy-link" data-url={shareLink} data-title={shareText}>링크 복사</button>
       <a class="ab-btn" href={seatmap ? '#seatview' : '#sightline'}>{seatmap ? '3D 시야' : '구역별 시야'}</a>
       {showShuttleSection && (
         <a class="ab-btn" href="#shuttle">셔틀버스</a>
@@ -829,15 +831,26 @@ const breadcrumbLd = {
   }
   setupActionPopover('calendar-toggle', 'calendar-popover');
   // 링크 복사: 복사되면 버튼 글자를 잠깐 바꿔 알려 준다
+  // 공유 시트가 있는 기기(폰)는 'X에 공유'와 '링크 복사'를 '공유' 하나로 합친다
   const copyBtn = document.getElementById('copy-link');
+  const canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
+  const copyLabel = canShare ? '공유' : '링크 복사';
+  if (canShare && copyBtn) {
+    copyBtn.textContent = copyLabel;
+    document.getElementById('x-share')?.setAttribute('hidden', '');
+  }
   copyBtn?.addEventListener('click', async () => {
+    if (canShare) {
+      try { await navigator.share({ title: copyBtn.dataset.title, url: copyBtn.dataset.url ?? location.href }); } catch { /* 닫음 */ }
+      return;
+    }
     try {
       await navigator.clipboard.writeText(copyBtn.dataset.url ?? location.href);
       copyBtn.textContent = '복사됨';
     } catch {
       copyBtn.textContent = '복사 실패';
     }
-    setTimeout(() => { copyBtn.textContent = '링크 복사'; }, 1800);
+    setTimeout(() => { copyBtn.textContent = copyLabel; }, 1800);
   });
   setupActionPopover('ticket-toggle', 'ticket-popover');
 
@@ -962,6 +975,7 @@ const breadcrumbLd = {
   /* 아래 줄: 테두리 없는 글자 링크. 손가락으로 누를 높이(44px)는 패딩으로 확보 */
   .ab-links .ab-btn { border: 0; padding: 0.7rem 0; font-size: 0.88rem; font-weight: 600; color: var(--fg-2); }
   .ab-links .ab-btn:hover { color: var(--cheese); }
+  .ab-links .ab-btn[hidden] { display: none; }
   .ab-calendar { position: relative; }
   .ab-ticket { position: relative; }
 

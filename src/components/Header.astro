@@ -7,13 +7,10 @@ const { pathname } = Astro.url;
 const NAV = [
   { href: '/events/', label: '전체 일정' },
   { href: '/venues/', label: '공연장' },
-  { href: '/events/archive/', label: '지난 공연' },
   { href: '/blog/', label: '이슈' },
   { href: '/ticket-open/', label: '티켓오픈' },
   { href: '/tools/', label: '도구' },
   { href: '/my/', label: '내 찜' },
-  { href: '/about/', label: '소개' },
-  { href: '/contact/', label: '문의' },
 ];
 function isActive(href: string) {
   if (href === '/events/') return pathname.startsWith('/events') && !pathname.startsWith('/events/archive');

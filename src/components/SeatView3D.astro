@@ -1334,7 +1334,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
 
     // 3D가 어떤 기기에서 왜 안 그려지는지 센다(기기 종류와 이유만, npm run clicks:report의 '3D 시야 상태').
     // 자동 실행(크롤러·헤드리스 브라우저)은 WebGL이 없어 PC 실패로 섞였다(2026-12-20 점검: PC 실패 96 / 성공 66). bot으로 따로 센다.
-    const device = navigator.webdriver || /headless|bot|crawl|spider|lighthouse/i.test(navigator.userAgent) ? 'bot'
+    // 12/28 점검: bot을 가른 뒤에도 PC 실패 123 / 성공 184. 이름에 bot이 없는 수집기(네이버 Yeti, 다음, 링크 미리보기)와
+    // 창 크기·언어가 없는 자동 실행도 bot으로 센다. 그래도 PC 실패가 남으면 실제 PC 문제다.
+    const device = navigator.webdriver || /headless|bot|crawl|spider|lighthouse|yeti|daum|slurp|scrap|externalhit|preview|pagespeed|gtmetrix/i.test(navigator.userAgent)
+      || !navigator.languages?.length || (window.outerWidth === 0 && window.outerHeight === 0) ? 'bot'
       : /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent)) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'pc';
     const told = new Set<string>();
     const tell = (state: string) => {

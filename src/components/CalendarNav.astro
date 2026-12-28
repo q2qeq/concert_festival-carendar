@@ -73,6 +73,7 @@ const months = Array.from(monthsMap.values()).sort((a, b) => a.key.localeCompare
       if (!date) return;
       const target = document.querySelector<HTMLElement>(`.card-wrap[data-date="${date}"]`);
       if (!target) return;
+      target.closest('.month-group')?.classList.add('open');
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       target.style.outline = '3px solid var(--cheese)';
       target.style.outlineOffset = '4px';

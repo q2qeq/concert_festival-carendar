@@ -211,31 +211,6 @@ const pageDescription = !seatmap
     </section>
   )}
 
-  {topEvents.length > 0 && (
-    <section class="info-block top-events" id="upcoming" data-promo="venue">
-      <h2>{venueName}의 예정된 공연 ({venueEvents.length}건)</h2>
-      <div class="event-list">
-        {topEvents.map((e) => <EventCard event={e} />)}
-      </div>
-      {restEvents.length > 0 && <p class="more-events"><a href="#more-upcoming">그다음 공연 {restEvents.length}건 →</a></p>}
-    </section>
-  )}
-  {regionEvents.length > 0 && (
-    <section class="info-block top-events" data-promo="region">
-      <h2>{region}의 다른 공연장 공연</h2>
-      <div class="event-list">
-        {regionEvents.map((e) => <EventCard event={e} />)}
-      </div>
-      <p class="more-events"><a href="/events/">전체 일정 →</a></p>
-    </section>
-  )}
-
-  <RouteFinder venue={venueName} address={info?.address} />
-  <p class="return-link"><a href={`/return-trip/#venue=${encodeURIComponent(venueName)}`}>공연 끝나고 막차 탈 수 있을까? 막차 계산하기 →</a></p>
-  {stayLink(venueName) && (
-    <p class="return-link" data-track-kind="stay" data-track-event={stayLink(venueName)!.track}><a href={stayLink(venueName)!.url} target="_blank" rel="noopener noreferrer">{stayLink(venueName)!.area} 숙소 보기 →</a></p>
-  )}
-
   <section class="venue-sightline-section" id="sightline">
     <h2>{seating ? (byHall ? '홀별 크기와 구역별 시야' : byRoom ? '객석 규모와 시야' : '좌석 배치와 구역별 시야') : '구역별 시야'}</h2>
     {seating && (
@@ -262,6 +237,17 @@ const pageDescription = !seatmap
         <SeatView3D slug={venueSlug(venueName)} map={seatmap} views={views} />
       </>
     )}
+    {/* 시야를 본 바로 아래에 이 공연장의 다음 공연(2026-12-28: 공연 칸 클릭이 2주 13회였다) */}
+  {topEvents.length > 0 && (
+    <section class="info-block top-events" id="upcoming" data-promo="venue">
+      <h2>{venueName}의 예정된 공연 ({venueEvents.length}건)</h2>
+      <div class="event-list">
+        {topEvents.map((e) => <EventCard event={e} />)}
+      </div>
+      {restEvents.length > 0 && <p class="more-events"><a href="#more-upcoming">그다음 공연 {restEvents.length}건 →</a></p>}
+    </section>
+  )}
+
     {views && (
       <div class="views">
         <h3>구역별 시야 후기 요약</h3>
@@ -291,6 +277,12 @@ const pageDescription = !seatmap
     <SightlineSearch venue={venueName} />
   </section>
 
+  <RouteFinder venue={venueName} address={info?.address} />
+  <p class="return-link"><a href={`/return-trip/#venue=${encodeURIComponent(venueName)}`}>공연 끝나고 막차 탈 수 있을까? 막차 계산하기 →</a></p>
+  {stayLink(venueName) && (
+    <p class="return-link" data-track-kind="stay" data-track-event={stayLink(venueName)!.track}><a href={stayLink(venueName)!.url} target="_blank" rel="noopener noreferrer">{stayLink(venueName)!.area} 숙소 보기 →</a></p>
+  )}
+
   <AdSlot slot="venue-top" />
 
   {info ? (
@@ -316,19 +308,19 @@ const pageDescription = !seatmap
       )}
 
       {(info.coinLocker || info.restroom || info.smokingArea) && (
-        <section class="info-block">
-          <h2>편의시설</h2>
+        <details class="info-block fold">
+          <summary><h2>편의시설</h2></summary>
           <ul>
             {info.coinLocker && <li><strong>코인락커</strong> — {info.coinLocker}</li>}
             {info.restroom && <li><strong>화장실</strong> — {info.restroom}</li>}
             {info.smokingArea && <li><strong>흡연장</strong> — {info.smokingArea}</li>}
           </ul>
-        </section>
+        </details>
       )}
 
       {info.nearbyFood && info.nearbyFood.length > 0 && (
-        <section class="info-block">
-          <h2>주변 맛집</h2>
+        <details class="info-block fold">
+          <summary><h2>주변 맛집</h2></summary>
           <ul class="food-list">
             {info.nearbyFood.map((f) => {
               const links = mapLinks(`${f.name} ${venueName}`);
@@ -344,7 +336,7 @@ const pageDescription = !seatmap
               );
             })}
           </ul>
-        </section>
+        </details>
       )}
 
       {info.tip && <p class="tip">{info.tip}</p>}
@@ -359,6 +351,16 @@ const pageDescription = !seatmap
       </div>
     </section>
   )}
+  {regionEvents.length > 0 && (
+    <section class="info-block top-events" data-promo="region">
+      <h2>{region}의 다른 공연장 공연</h2>
+      <div class="event-list">
+        {regionEvents.map((e) => <EventCard event={e} />)}
+      </div>
+      <p class="more-events"><a href="/events/">전체 일정 →</a></p>
+    </section>
+  )}
+
   {venueEvents.length === 0 && regionEvents.length === 0 && (
     <section class="info-block">
       <h2>{venueName}의 예정된 공연</h2>
@@ -408,6 +410,14 @@ const pageDescription = !seatmap
   )}
 </BaseLayout>
 <style>
+  /* 접는 칸: 제목 줄이 그대로 여닫는 버튼이다 */
+  .fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary h2 { margin: 0; }
+  .fold > summary::after { content: ''; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--fg-3); border-bottom: 2px solid var(--fg-3); transform: rotate(45deg); margin-right: 0.3rem; flex-shrink: 0; }
+  .fold[open] > summary::after { transform: rotate(-135deg); }
+  .fold[open] > summary { margin-bottom: 0.9rem; }
+  .fold > summary:hover h2 { color: var(--cheese); }
   .at-a-glance { margin: 1rem 0 0.5rem; padding: 0.8rem 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; }
   .at-a-glance dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.6rem 1rem; margin: 0; }
   .at-a-glance dt { font-size: 0.74rem; color: var(--muted); }

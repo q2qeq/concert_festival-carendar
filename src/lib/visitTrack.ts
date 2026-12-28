@@ -24,6 +24,8 @@ function gapBucket(n: number) {
 }
 
 function srcOf() {
+  // 공유 버튼으로 나간 주소(#via=share)로 들어온 방문. 메신저·앱은 출처를 안 남겨 direct에 섞였다
+  if (/(^|[#&])via=share(&|$)/.test(location.hash)) return 'share';
   let host = '';
   try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch { /* 무시 */ }
   if (!host) return 'direct';
