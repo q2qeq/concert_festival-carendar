@@ -224,7 +224,10 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
         <span>좌석표</span>
       </button>
       {/* 공연 모드는 3D 화면 안에 둔다(2026-12-28 사용자 요청: 조작 줄에 묻혀 있으면 안 눌러 본다). 기본 화면에서 누르면 전체 화면으로 켜진다 */}
-      <button type="button" class="sv3-showin" data-sv3-show aria-pressed="false" disabled>공연 모드</button>
+      <button type="button" class="sv3-showin" data-sv3-show aria-pressed="false" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v2M4.2 5l1.5 1.5M15.8 5l-1.5 1.5M8 9.5h4l2.5 7.5h-9z" /></svg>
+        <span>공연 모드</span>
+      </button>
       <div class="sv3-song" data-sv3-song hidden></div>
       <span class="sv3-basis sv3-basis-in">{seatsEstimated ? '예매처 그림으로 어림한 모형' : '공식 배치도로 만든 모형'}</span>
       <button type="button" class="sv3-fullbtn" data-sv3-full aria-label="전체 화면으로 보기" aria-pressed="false">
@@ -439,26 +442,31 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
   /* 전체 화면(2026-12-27): 3D가 화면을 채우고 좌석표는 왼쪽 위에 뜬다. 아이폰은 요소 전체 화면 API가 없어 고정 배치로 덮는다.
      남기는 것은 자리 이름 줄·3D·좌석표·조작 줄·예매 버튼뿐이다. 좌석표는 3D 위에 뜨고 버튼으로 접는다 */
   .sv3-mapbtn { left: 0.5rem; color: var(--fg-3); }
-  .sv3-mapbtn[aria-pressed='true'] { color: var(--fg); }
   .sv3:not(.is-full) .sv3-mapbtn { display: none; }
   .sv3-stage.is-fail .sv3-mapbtn { display: none; }
   .sv3-basis-in { display: none; position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 2; pointer-events: none; background: var(--bg); font-size: 0.72rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap; }
   .sv3-fullbtn { right: 0.5rem; }
-  .sv3-fullbtn, .sv3-mapbtn {
-    position: absolute; top: 0.5rem; z-index: 2; width: 2.5rem; height: 2.5rem; padding: 0;
-    display: grid; place-items: center; cursor: pointer;
+  /* 3D 위에 뜨는 버튼 셋(좌석표·공연 모드·전체 화면): 높이·테두리·눌림이 같다. 크림색은 공연 모드 하나만 */
+  .sv3-fullbtn, .sv3-mapbtn, .sv3-showin {
+    position: absolute; top: 0.5rem; z-index: 2; height: 2.5rem; padding: 0 0.75rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; cursor: pointer;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
+    font: inherit; font-size: 0.85rem; line-height: 1; white-space: nowrap;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
   }
-  .sv3-fullbtn:hover, .sv3-mapbtn:hover { background: var(--card); }
-  .sv3-mapbtn { width: auto; display: flex; align-items: center; gap: 0.4rem; padding: 0 0.7rem; font: inherit; font-size: 0.82rem; }
-  .sv3-showin {
-    position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); z-index: 2; height: 2.5rem; padding: 0 0.95rem;
-    background: var(--btn); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px;
-    font: inherit; font-size: 0.88rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-  }
-  .sv3-showin[aria-pressed='true'] { background: var(--bg); color: var(--fg); }
+  .sv3-fullbtn { width: 2.5rem; padding: 0; }
+  .sv3-fullbtn:hover, .sv3-mapbtn:hover { background: var(--card-2); border-color: var(--fg-3); }
+  .sv3-fullbtn:active, .sv3-mapbtn:active, .sv3-showin:active, .sv3-toggle:not(:disabled):active { transform: translateY(1px); }
+  .sv3-showin:active { transform: translate(-50%, 1px); }
+  .sv3 :is(.sv3-fullbtn, .sv3-mapbtn, .sv3-showin, .sv3-toggle):focus-visible, .sv3-field:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .sv3-mapbtn[aria-pressed='true'] { border-color: var(--fg-3); background: var(--card-2); }
+  .sv3-showin { left: 50%; transform: translateX(-50%); padding: 0 0.95rem 0 0.8rem; background: var(--btn); color: var(--ink); border-color: var(--btn); font-weight: 700; }
+  .sv3-showin:hover { background: var(--btn-hi); border-color: var(--btn-hi); }
+  /* 켜진 동안: 채움을 빼고 테두리만 밝게(무대 조명을 가리지 않게) */
+  .sv3-showin[aria-pressed='true'] { background: var(--bg); color: var(--fg); border-color: var(--fg); }
+  .sv3-showin[aria-pressed='true']:hover { background: var(--card-2); }
   .sv3-showin:disabled, .sv3-stage.is-fail .sv3-showin { display: none; }
-  .sv3-fullbtn svg, .sv3-mapbtn svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sv3-fullbtn svg, .sv3-mapbtn svg, .sv3-showin svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .sv3-fullbtn .x, .sv3-fullbtn[aria-pressed='true'] .o { display: none; }
   .sv3-fullbtn[aria-pressed='true'] .x { display: inline; }
   .sv3-stage.is-fail .sv3-fullbtn { display: none; }
@@ -610,18 +618,27 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
     .sv3-tools::-webkit-scrollbar { display: none; }
     .sv3-tools > * { flex: none; }
   }
-  .sv3-field { display: inline-flex; gap: 0.45rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); }
-  .sv3-field select {
-    background: var(--card); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px;
-    padding: 0.42rem 0.55rem; font: inherit; font-size: 0.9rem; max-width: 15rem;
-  }
-  .sv3-field select:disabled { opacity: 0.45; }
-  .sv3-toggle {
+  /* 조작 줄: 버튼과 고르기 칸의 높이·테두리가 같다. 켜진 버튼은 밝은 테두리(크림 채움은 주요 버튼에만) */
+  .sv3-toggle, .sv3-field {
+    display: inline-flex; align-items: center; height: 2.25rem; box-sizing: border-box;
     background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px;
-    padding: 0.42rem 0.75rem; font: inherit; font-size: 0.88rem; cursor: pointer;
+    font: inherit; font-size: 0.88rem; line-height: 1; white-space: nowrap;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
   }
-  .sv3-toggle[aria-pressed='true'] { background: var(--btn); color: var(--ink); }
-  .sv3-toggle:disabled { opacity: 0.45; cursor: default; }
+  .sv3-toggle { padding: 0 0.8rem; cursor: pointer; }
+  .sv3-toggle:not(:disabled):hover, .sv3-field:not(:has(select:disabled)):hover { border-color: var(--fg-3); color: var(--fg); }
+  .sv3-toggle[aria-pressed='true'] { background: var(--card-2); color: var(--fg); border-color: var(--fg); font-weight: 600; }
+  .sv3-toggle:disabled, .sv3-field:has(select:disabled) { opacity: 0.45; cursor: default; }
+  /* 고르기 칸: 이름표와 값이 한 칸 안에, 오른쪽에 꺾쇠 */
+  .sv3-field { position: relative; padding-left: 0.75rem; gap: 0.1rem; color: var(--fg-3); }
+  .sv3-field select {
+    appearance: none; -webkit-appearance: none; height: 100%; max-width: 13rem;
+    background: transparent; color: var(--fg); border: 0; outline: 0; padding: 0 1.7rem 0 0.4rem; font: inherit; cursor: pointer;
+  }
+  .sv3-field select:disabled { cursor: default; }
+  .sv3-field option { background: var(--card); color: var(--fg); }
+  .sv3-field::after { content: ''; position: absolute; right: 0.7rem; top: 50%; width: 0.38rem; height: 0.38rem; border-right: 1.5px solid var(--fg-3); border-bottom: 1.5px solid var(--fg-3); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  @media (max-width: 720px) { .sv3-toggle, .sv3-field { height: 2.5rem; } }
   a.sv3-toggle { text-decoration: none; }
   /* 공연 모드의 대표곡 플레이어. 위에서부터 곡 제목 칩(휴대폰만)·재생 안내(멈춰 있을 때만)·플레이어 */
   .sv3-song { position: absolute; left: 0.5rem; bottom: 0.5rem; z-index: 3; display: flex; flex-direction: column; gap: 0.3rem; width: 356px; }
@@ -635,7 +652,7 @@ const payload = JSON.stringify({ map, reviews, slug, rowsBySection, eventId: eve
      가로 화면은 3D 칸이 200px보다 낮아서, 펴 있는 동안에는 칸 위로 넘쳐 올라간다(잘리면 재생을 누를 수 없다) */
   @media (max-width: 900px), (max-height: 500px) {
     .sv3-song { width: 200px; }
-    .sv3-song :global(.sv3-songchip) { display: block; align-self: flex-start; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--card); color: var(--fg-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.42rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
+    .sv3-song :global(.sv3-songchip) { display: block; align-self: flex-start; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: 6px; height: 2.25rem; padding: 0 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
     .sv3-song.is-min { width: auto; overflow: hidden; }
     .sv3-song.is-min :global(iframe) { position: absolute; left: 0; top: 0; width: 200px; opacity: 0; pointer-events: none; }
     .sv3-song.is-min :global(.sv3-songhint) { display: none; }
