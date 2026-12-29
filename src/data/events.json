@@ -24359,5 +24359,225 @@
       }
     ],
     "ticketOpenAt": "2026-12-16T20:00:00+09:00"
+  },
+  {
+    "id": "hebi-prologue-seoul-2027-02",
+    "artist": "2027 Hebi 1st CONCERT : PROLOGUE (헤비)",
+    "aliases": [
+      "헤비",
+      "Hebi",
+      "PROLOGUE",
+      "프롤로그"
+    ],
+    "genre": "가요",
+    "venue": "올림픽공원 內 올림픽홀",
+    "city": "서울",
+    "startDate": "2027-02-27",
+    "endDate": "2027-02-28",
+    "description": "버추얼 가수 헤비의 첫 단독 콘서트예요. 2027년 2월 27일(토)과 28일(일) 이틀 동안 올림픽공원 올림픽홀에서 열려요. 지난 3월 예스24 라이브홀 팬콘서트 'FROM HERE'에 이어 더 큰 공연장으로 옮겼고, 120분 공연에 콘서트용으로 새로 편곡한 무대가 예고됐어요.",
+    "funFacts": [
+      "2025년 4월 미니 1집 'Chroma'로 데뷔했고, 그해 10월 미니 2집 'Human Eclipse'를 냈어요.",
+      "지난 3월 예스24 라이브홀에서 사흘 동안 연 첫 팬콘서트 'FROM HERE'는 티켓 판매율이 97%를 넘었어요.",
+      "여성 버추얼 솔로 가수가 올림픽홀에서 단독 공연을 여는 것은 이번이 처음이라고 보도됐어요."
+    ],
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2027-01-05 오후 7시 (위버스 멤버십 선예매), 2027-01-07 오후 7시 (일반) - 멜론티켓 단독판매",
+    "ticketOpenAt": "2027-01-05T19:00:00+09:00",
+    "ticketOpens": [
+      {
+        "label": "위버스 멤버십 선예매",
+        "at": "2027-01-05T19:00:00+09:00",
+        "until": "2027-01-06T23:59:00+09:00"
+      },
+      {
+        "label": "일반 예매",
+        "at": "2027-01-07T19:00:00+09:00"
+      }
+    ],
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-29",
+    "prices": [
+      {
+        "label": "전석",
+        "price": 138000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-29",
+    "pricesSource": {
+      "label": "멜론티켓 예매 페이지",
+      "url": "https://ticket.melon.com/performance/index.htm?prodId=214574"
+    },
+    "facts": {
+      "runningTime": "120분",
+      "age": "8세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "rows": [
+            {
+              "label": "27일(토)",
+              "value": "오후 6시"
+            },
+            {
+              "label": "28일(일)",
+              "value": "오후 5시"
+            }
+          ]
+        },
+        {
+          "label": "선예매 인증",
+          "value": "위버스 멤버십, 1월 4일(월) 오후 6시 ~ 6일(수) 오후 11시 59분",
+          "until": "2027-01-06"
+        },
+        {
+          "label": "매수 제한",
+          "value": "회원당 3매(선예매는 2매, 합쳐서 3매)"
+        },
+        {
+          "label": "좌석",
+          "value": "플로어는 스탠딩(예매 번호가 입장 순서), 1·2층은 지정석"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
+        },
+        {
+          "label": "예매·취소 마감",
+          "value": "관람 전날 오전 11시"
+        },
+        {
+          "label": "티켓 수령",
+          "rows": [
+            {
+              "label": "2/3(수) 오후 6시까지 예매",
+              "value": "2/11(목)부터 배송"
+            },
+            {
+              "label": "그 뒤 예매",
+              "value": "현장 수령(예매 내역, 실물 신분증)"
+            },
+            {
+              "label": "티켓부스",
+              "value": "공연 3시간 전 ~ 시작 30분 뒤"
+            }
+          ]
+        },
+        {
+          "label": "입장",
+          "rows": [
+            {
+              "label": "스탠딩 대기",
+              "value": "공연 2시간 전"
+            },
+            {
+              "label": "입장",
+              "value": "공연 1시간 전"
+            }
+          ]
+        },
+        {
+          "label": "휠체어석",
+          "value": "오픈 다음 날 오전 9시부터 멜론티켓 고객센터(1899-0042) 전화 예매"
+        },
+        {
+          "label": "일반 예매 전 판매 중지",
+          "value": "1월 7일(목) 0시 ~ 오후 6시 59분",
+          "until": "2027-01-07"
+        },
+        {
+          "label": "반입",
+          "value": "음료·음식물은 뚜껑 있는 500ml 생수만, 촬영·녹음 금지"
+        }
+      ],
+      "checkedAt": "2026-12-29",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214574"
+      }
+    },
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "멜론티켓 상품 상세",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214574"
+      },
+      "checkedAt": "2026-12-29",
+      "grades": [
+        {
+          "name": "전석",
+          "price": "전석",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                21,
+                22,
+                23
+              ]
+            },
+            {
+              "sections": [
+                19,
+                20
+              ],
+              "from": 0.7
+            }
+          ]
+        }
+      ],
+      "gradesNote": "플로어는 스탠딩 A·B, 그 뒤에 콘솔. 2층 A1·E1은 미판매, G·H구역은 B1·D1 쪽 끝 조각만 판매(어림)(2026-12-29)."
+    },
+    "signatureSong": {
+      "title": "Hebi - '늘 (EVER)' Official MV",
+      "videoId": "_0f5FjEQzsg",
+      "channel": "Hebi.",
+      "kind": "pick",
+      "reason": "데뷔 앨범 'Chroma'의 선공개곡으로, 뮤직비디오 조회수가 1,100만 회를 넘었어요.",
+      "reasonSource": {
+        "label": "재경일보 (2026-12-28)",
+        "url": "https://news.jkn.co.kr/post/1203187"
+      },
+      "checkedAt": "2026-12-29"
+    },
+    "sources": [
+      {
+        "label": "2027 Hebi 1st CONCERT : PROLOGUE - 멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214574"
+      },
+      {
+        "label": "헤비 첫 단독 콘서트 개최…올림픽홀 입성 - 재경일보 (2026-12-28)",
+        "url": "https://news.jkn.co.kr/post/1203187"
+      },
+      {
+        "label": "헤비, 여성 버추얼 최초 올림픽홀 입성 - bnt뉴스 (2026-12-28)",
+        "url": "https://www.bntnews.co.kr/article/view/bnt202612280021"
+      },
+      {
+        "label": "헤비, 2027년 2월 27~28일 첫 단독 콘서트 개최 - 스페셜타임스 (2026-12-28)",
+        "url": "https://www.specialtimes.co.kr/news/articleView.html?idxno=503089"
+      }
+    ],
+    "addedAt": "2026-12-29",
+    "promoBanner": "헤비 첫 단독 콘서트 PROLOGUE - 2027.2.27(토)~28(일) 올림픽홀, 멜론티켓 1/5 선예매",
+    "seoTitle": "헤비 첫 단독 콘서트 PROLOGUE 올림픽홀, 1/5 선예매·1/7 일반 예매",
+    "seoDescription": "전석 138,000원 한 값이지만 3D 시야 모형으로 재면 1층 옆 B1·D1구역은 무대까지 30m대, 정면 C구역은 약 45m부터예요. 버추얼 가수 헤비의 첫 단독 콘서트, 2월 27~28일 올림픽홀, 멜론티켓 단독 판매.",
+    "seoWrittenAt": "2026-12-29",
+    "posterUrl": "/posters/hebi-prologue-seoul-2027-02.webp",
+    "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261223185817b3d8c0cb-9348-4516-b09a-e57290d880dc.png"
   }
 ]
