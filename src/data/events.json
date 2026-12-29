@@ -24552,7 +24552,9 @@
         "label": "재경일보 (2026-12-28)",
         "url": "https://news.jkn.co.kr/post/1203187"
       },
-      "checkedAt": "2026-12-29"
+      "checkedAt": "2026-12-29",
+      "bpm": 85.99,
+      "beatAt": 0.62
     },
     "sources": [
       {
