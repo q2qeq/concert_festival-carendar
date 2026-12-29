@@ -11901,7 +11901,7 @@
     "posterUrl": "/posters/shuttle-countdown-fantasy-2026-2027.webp",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014568_p.gif",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2026-12-30",
     "seoTitle": "카운트다운 판타지 2026-2027 킨텍스에서 밴드로 맞는 새해",
     "seoDescription": "민트페이퍼 카운트다운 판타지가 12월 31일 킨텍스 제2전시장에서 열려요. 1일권 12만 1천 원, 1인 2매예요.",
     "seoWrittenAt": "2026-12-03",
@@ -13000,7 +13000,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213396"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2026-12-30",
     "facts": {
       "startTime": "오후 6시",
       "age": "8세 이상",
@@ -14244,7 +14244,7 @@
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102145708e3d2981a-1920-407b-af17-48aff15992c0.jpg",
     "description": "NCT WISH의 두 번째 콘서트 투어 'INTO THE WISH : Face Our WISH' 서울 공연이에요. 2027년 1월 14일(목) 오후 7시, 15일(금) 오후 6시, 16일(토) 오후 5시에 고척스카이돔에서 열려요. 처음 잡힌 15·16일이 팬클럽 선예매에서 매진돼 14일 회차가 더해졌고, 예매는 멜론티켓에서 해요.",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2026-12-30",
     "youtubeVideos": [
       {
         "title": "NCT WISH 1st CONCERT TOUR 'INTO THE WISH : Our WISH' Recap Video",
@@ -14676,6 +14676,11 @@
         "date": "2026-12-29",
         "text": "12/28 추가 좌석 오픈 · R석 1층 8구역, 시야제한석 143,000원",
         "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=213943"
+      },
+      {
+        "date": "2026-12-24",
+        "text": "3회 공연 전석 매진 (추가 좌석 오픈 전)",
+        "sourceUrl": "https://sports.khan.co.kr/article/202612241809003"
       }
     ],
     "prices": [
@@ -16367,7 +16372,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-21",
+    "saleCheckedAt": "2026-12-30",
     "prices": [
       {
         "label": "R석(플로어 지정석)",
@@ -18932,7 +18937,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-21",
+    "saleCheckedAt": "2026-12-30",
     "prices": [
       {
         "label": "S석 (특전 포함)",
@@ -19787,7 +19792,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016788"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-14",
+    "saleCheckedAt": "2026-12-30",
     "facts": {
       "age": "만 7세 이상",
       "items": [
@@ -21549,33 +21554,19 @@
     "city": "서울",
     "startDate": "2027-05-21",
     "endDate": "2027-05-23",
-    "description": "제19회 서울재즈페스티벌이 2027년 5월 21일(금)부터 23일(일)까지 사흘 동안 올림픽공원에서 열려요. 88잔디마당, KSPO DOME, 티켓링크 라이브 아레나, 88호수수변무대를 써요. 출연진 공개 전에 파는 블라인드 티켓(3일권 390,000원)은 12월 23일에 열려 매진됐어요. 취소 티켓만 멜론티켓에서 12월 29일까지 살 수 있어요.",
+    "description": "제19회 서울재즈페스티벌이 2027년 5월 21일(금)부터 23일(일)까지 사흘 동안 올림픽공원에서 열려요. 88잔디마당, KSPO DOME, 티켓링크 라이브 아레나, 88호수수변무대를 써요. 출연진 공개 전에 판 블라인드 티켓(3일권 390,000원)은 매진됐고 12월 29일에 판매가 끝났어요. 1차 라인업과 다음 티켓 오픈 일정은 발표 전이에요.",
     "schedule": "5/21(금)~5/23(일), 공연 시간 추후 공지",
     "officialUrl": "https://www.seouljazz.co.kr",
-    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜프라이빗커브·카카오엔터테인먼트·국민체육진흥공단. 멜론 csoon 13510(12/15 등록), 상세보기 → 상품 214538을 열어 공연명·기간·장소·가격 대조(12/17, 오픈 전). 12/24 상품 214538을 다시 열어 예매하기 버튼 확인, ticketLinks 넣음. 출연진·일자별 티켓은 발표 전.",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 주최 ㈜프라이빗커브·카카오엔터테인먼트·국민체육진흥공단. 멜론 csoon 13510(12/15 등록), 상세보기 → 상품 214538을 열어 공연명·기간·장소·가격 대조(12/17, 오픈 전). 12/24 상품 214538을 다시 열어 예매하기 버튼 확인, ticketLinks 넣음. 출연진·일자별 티켓은 발표 전. 12/30: 멜론 상품 214538에 \"판매가 종료된 상품입니다\" 확인. 블라인드만 끝났고 이후 티켓 오픈은 추후 공지(공식 공지 12/23)라 saleState를 closed가 아니라 upcoming으로 두고 ticketLinks·ticketOpenAt·ticketOpens를 뺌. 다음 티켓 오픈이 공지되면 다시 넣을 것. 블라인드 조건: 한 ID당 2매, 무통장 입금 불가.",
     "ticketingAnnounced": true,
-    "ticketOpenDate": "2026-12-23 낮 12시 (블라인드 티켓) - 멜론티켓 단독판매",
-    "ticketOpenAt": "2026-12-23T12:00:00+09:00",
-    "ticketLinks": [
-      {
-        "vendor": "멜론티켓",
-        "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
-      }
-    ],
-    "ticketOpens": [
-      {
-        "label": "블라인드 티켓",
-        "at": "2026-12-23T12:00:00+09:00",
-        "until": "2026-12-29T23:59:00+09:00"
-      }
-    ],
+    "ticketOpenDate": "추후 공지",
     "prices": [
       {
-        "label": "블라인드 티켓 3일권",
+        "label": "블라인드 티켓 3일권 (판매 종료)",
         "price": 390000
       }
     ],
-    "pricesCheckedAt": "2026-12-24",
+    "pricesCheckedAt": "2026-12-30",
     "pricesSource": {
       "label": "멜론티켓 예매 페이지",
       "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
@@ -21583,18 +21574,6 @@
     "facts": {
       "age": "전체 관람가",
       "items": [
-        {
-          "label": "매수 제한",
-          "value": "한 ID당 2매"
-        },
-        {
-          "label": "판매 기간",
-          "value": "12월 23일 낮 12시 ~ 12월 29일 오후 11시 59분 (한정 수량)"
-        },
-        {
-          "label": "결제",
-          "value": "무통장 입금 불가"
-        },
         {
           "label": "티켓",
           "value": "모바일티켓 (멜론티켓 앱)"
@@ -21612,7 +21591,7 @@
           "value": "우천 시에도 진행 · 우천 취소·환불 없음"
         }
       ],
-      "checkedAt": "2026-12-21",
+      "checkedAt": "2026-12-30",
       "source": {
         "label": "멜론티켓 예매 페이지",
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214538"
@@ -21636,13 +21615,21 @@
       {
         "label": "서울재즈페스티벌 공식 홈페이지 공지 (개최 공지 2026-12-15, 블라인드 티켓 오픈 안내 2026-12-16)",
         "url": "https://www.seouljazz.co.kr/notice"
+      },
+      {
+        "label": "블라인드 티켓 매진 안내 - 서울재즈페스티벌 공식 홈페이지 (2026-12-23)",
+        "url": "https://www.seouljazz.co.kr/notice/?bmode=view&idx=177183796&t=board"
       }
     ],
     "addedAt": "2026-12-17",
-    "promoBanner": "서울재즈페스티벌 2027 - 5.21(금)~23(일) 올림픽공원, 블라인드 티켓 12.29(화)까지",
-    "saleState": "soldout",
-    "saleCheckedAt": "2026-12-26",
+    "saleState": "upcoming",
+    "saleCheckedAt": "2026-12-30",
     "updates": [
+      {
+        "date": "2026-12-30",
+        "text": "블라인드 티켓 판매 종료 · 1차 라인업과 다음 티켓 오픈은 발표 전",
+        "sourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214538"
+      },
       {
         "date": "2026-12-26",
         "text": "블라인드 티켓이 매진됐어요. 취소 티켓만 12월 29일(화) 오후 11시 59분까지 살 수 있어요. 1차 라인업과 다음 티켓 오픈 일정은 추후 공지예요.",
@@ -21650,9 +21637,9 @@
       }
     ],
     "posterUrl": "/posters/seoul-jazz-festival-2027-05.webp",
-    "seoTitle": "서울재즈페스티벌 2027 블라인드 티켓 3일권 39만 원, 12/29까지",
-    "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원이에요. 출연진 공개 전 3일권은 매진됐고 취소 티켓만 멜론티켓에서 12월 29일 밤까지 살 수 있어요. 한 ID당 2매, 무통장 입금은 안 돼요.",
-    "seoWrittenAt": "2026-12-24",
+    "seoTitle": "서울재즈페스티벌 2027 티켓, 블라인드는 끝났고 다음 오픈은 발표 전",
+    "seoDescription": "19번째 서재페는 5월 21~23일 올림픽공원 무대 네 곳에서 열려요. 출연진 공개 전에 판 3일권 390,000원은 12월 29일에 판매가 끝났고, 1차 라인업과 다음 티켓 일정은 아직 안 나왔어요.",
+    "seoWrittenAt": "2026-12-30",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/2026121610370960f203b2-5849-4962-b747-f0af979291d4.jpg"
   },
   {
