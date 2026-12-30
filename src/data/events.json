@@ -11870,19 +11870,19 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000631",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 정류장 18곳 중 합정역만 AVAILABLE, 12곳 PARTIAL_SOLD_OUT, 5곳 SOLD_OUT(12/25에는 전부 AVAILABLE).",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 정류장이 18곳에서 11곳으로 줄어듦(광주·대구·부산·전주가 목록에서 빠짐). 합정역·대전 시청역 AVAILABLE, 8곳 PARTIAL_SOLD_OUT, 사당역 SOLD_OUT.",
         "state": "일부 매진",
         "rows": [
           {
             "label": "출발",
-            "value": "서울(강남·노원·사당·서울역·왕십리·잠실·합정), 경기(미금·영통), 광주·대구·대전·부산·전주"
+            "value": "서울(강남·노원·서울역·왕십리·잠실·합정), 경기(미금·영통), 대전(복합터미널·시청역)"
           },
           {
             "label": "매진",
-            "value": "대구(반월당역·용산역)·부산(동래역·서면역)·전주"
+            "value": "사당역"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "addedAt": "2026-11-11",
@@ -12374,20 +12374,24 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000623",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 정류장 27곳 중 21곳 AVAILABLE, 서울 6곳 PARTIAL_SOLD_OUT(12/25에는 전부 AVAILABLE).",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 정류장 27곳 중 23곳 PARTIAL_SOLD_OUT, 4곳 SOLD_OUT(12/28에는 21곳 AVAILABLE).",
         "state": "일부 매진",
-        "checkedAt": "2026-12-28",
+        "checkedAt": "2026-12-30",
         "rows": [
           {
+            "label": "매진",
+            "value": "부산(동래역·서면역)·울산·전주"
+          },
+          {
             "label": "일부 매진",
-            "value": "노원역·서울역·신도림역·왕십리역·잠실역·합정역"
+            "value": "서울·경기·인천·광주·대구·대전·창원·천안·청주"
           }
         ]
       },
       {
         "operator": "퀸즈스마일",
         "url": "https://queenssmile.co.kr/shop/festival/NDcy/",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 상세 페이지 데이터에서 행사 기간 2027-01-02~01-03, 판매 마감 2027-01-03 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 상세 페이지 데이터에서 행사 기간 2027-01-02~01-03, 판매 마감 2027-01-03 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
         "rows": [
           {
             "label": "운행일",
@@ -12398,7 +12402,7 @@
             "value": "서울/수도권·지방권"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "ticketingAnnounced": true,
@@ -12609,9 +12613,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/demand/10000634",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 카카오 T 목록 배지가 수요조사에서 \"미개설\"(DROPPED)로 바뀜(달력 2027-01-02~01-03, 목록 표기 \"2026 악뮤 콘서트\", 킨텍스 제1전시장 3,4홀). 셔틀 운행 확정 아님.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 카카오 T 목록 배지가 수요조사에서 \"미개설\"(DROPPED)로 바뀜(달력 2027-01-02~01-03, 목록 표기 \"2026 악뮤 콘서트\", 킨텍스 제1전시장 3,4홀). 셔틀 운행 확정 아님.",
         "state": "미확정",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "posterUrl": "/posters/shuttle-akmu-concert-encore-goyang-2027-01.webp",
@@ -12957,9 +12961,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000625",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 판매 중(ITEM·ON_SALE, 12/21에 수요조사에서 전환). route-group 12개 정류장 전부 AVAILABLE, 달력 행사일 2027-01-09. 요금·시간은 읽지 않음. 카카오 T 목록 표기는 \"후지이 카제 내한공연\".",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 판매 중(ITEM·ON_SALE, 12/21에 수요조사에서 전환). route-group 12개 정류장 전부 AVAILABLE, 달력 행사일 2027-01-09. 요금·시간은 읽지 않음. 카카오 T 목록 표기는 \"후지이 카제 내한공연\".",
         "state": "예약 가능",
-        "checkedAt": "2026-12-28",
+        "checkedAt": "2026-12-30",
         "rows": [
           {
             "label": "출발",
@@ -13739,7 +13743,7 @@
       {
         "operator": "카카오 T 셔틀 (유료)",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000618",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 예약 가능 상태(route-group 27개 정류장 전부 AVAILABLE). 카카오 T 앱 > 전체 서비스 > 셔틀 > 콘서트에서 '요네즈 켄시 내한공연'으로 예약해요. 귀가 시간이나 탑승지가 바뀌면 공연 날 문자로 알려 준다고 하니 당일 문자를 꼭 확인하세요. 예약 전에 유의사항도 읽어 보세요(NOL 예매자 안내 문자, 2026-11-19 확인).",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 예약 가능 상태(route-group 27개 정류장 전부 AVAILABLE). 카카오 T 앱 > 전체 서비스 > 셔틀 > 콘서트에서 '요네즈 켄시 내한공연'으로 예약해요. 귀가 시간이나 탑승지가 바뀌면 공연 날 문자로 알려 준다고 하니 당일 문자를 꼭 확인하세요. 예약 전에 유의사항도 읽어 보세요(NOL 예매자 안내 문자, 2026-11-19 확인).",
         "rows": [
           {
             "label": "예약",
@@ -13766,7 +13770,7 @@
             "value": "NOL 예매자 문자"
           }
         ],
-        "checkedAt": "2026-12-28",
+        "checkedAt": "2026-12-30",
         "state": "예약 가능"
       }
     ],
@@ -14161,7 +14165,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000630",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 예약 가능 상태(route-group 9개 정류장 전부 AVAILABLE). 수요조사가 끝나고 예약이 열렸어요. 지방 출발 노선만 있어요(광주 상무역·종합버스터미널, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역, 전주 월드컵경기장 모두 예약 가능). 요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 예약 가능 상태(route-group 9개 정류장 전부 AVAILABLE). 수요조사가 끝나고 예약이 열렸어요. 지방 출발 노선만 있어요(광주 상무역·종합버스터미널, 대구 반월당역·용산역, 대전 복합터미널·시청역, 부산 동래역·서면역, 전주 월드컵경기장 모두 예약 가능). 요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -14169,7 +14173,7 @@
             "value": "지방만: 광주·대구·대전·부산·전주"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-11-06). 처음엔 1/15(금)·1/16(토) 양일, 11/26에 1/14(목) 회차 추가 보도. 추가 회차 선예매 시각은 기사에 없어 ticketOpens에 넣지 않음(일반 예매 12/4 20시만 멜론 페이지로 확인).",
@@ -14473,14 +14477,14 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000619",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 예약 가능 상태(route-group 27개 정류장 전부 AVAILABLE). 예약 가능 상태(11/15에 수요조사에서 판매 중으로 바뀜). 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 예약 가능 상태(route-group 27개 정류장 전부 AVAILABLE). 예약 가능 상태(11/15에 수요조사에서 판매 중으로 바뀜). 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       },
       {
         "operator": "퀸즈스마일",
         "url": "https://queenssmile.co.kr/shop/festival/NDYw/",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 상세 페이지 데이터에서 행사 기간 2027-01-22~01-24, 판매 마감 2027-01-24 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 상세 페이지 데이터에서 행사 기간 2027-01-22~01-24, 판매 마감 2027-01-24 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
         "rows": [
           {
             "label": "요금",
@@ -14495,7 +14499,7 @@
             "value": "서울/수도권·지방권"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "posterUrl": "/posters/shuttle-ateez-world-tour-zero-to-all-2027-01.webp",
@@ -14881,7 +14885,15 @@
       "name": "에픽하이",
       "rank": 4,
       "writtenAt": "2026-12-28"
-    }
+    },
+    "shuttleBus": [
+      {
+        "operator": "카카오 T 셔틀",
+        "state": "수요조사 중",
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000647, DEMAND, 달력 2027-01-22~01-24), 개별 페이지 URL 미확인."
+      }
+    ]
   },
   {
     "id": "humpback-seoul-2027-01",
@@ -15354,7 +15366,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000586",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 예약 가능 상태(route-group 22개 정류장 전부 AVAILABLE). 예약 가능 상태(서울/수도권·경기·인천 다수 정류장). 노선·요금은 예약 화면에서 확인하세요.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 예약 가능 상태(route-group 22개 정류장 전부 AVAILABLE). 예약 가능 상태(서울/수도권·경기·인천 다수 정류장). 노선·요금은 예약 화면에서 확인하세요.",
         "state": "예약 가능",
         "rows": [
           {
@@ -15362,7 +15374,7 @@
             "value": "서울·경기·인천 여러 정류장"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "prices": [
@@ -17707,9 +17719,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/demand/10000642",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 목록 API에서 수요조사 중(DEMAND, 달력 2027-04-17). 수요조사 중(목록 표기 \"요아소비 내한공연\", 도착지 고양종합운동장, 상품 이미지 날짜 2027.04.17).",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록 API에서 수요조사 중(DEMAND, 달력 2027-04-17). 수요조사 중(목록 표기 \"요아소비 내한공연\", 도착지 고양종합운동장, 상품 이미지 날짜 2027.04.17).",
         "state": "수요조사 중",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "seoTitle": "최애의 아이 '아이돌' 요아소비, 첫 한국 스타디움 4/17 고양종합운동장",
@@ -17841,9 +17853,9 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000600",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 목록 API에서 수요조사 중(DEMAND, 달력 2027-05-21~05-29). 수요조사 중인 상품입니다.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록 API에서 수요조사 중(DEMAND, 달력 2027-05-21~05-29). 수요조사 중인 상품입니다.",
         "state": "수요조사 중",
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "ticketLinks": [
@@ -19742,19 +19754,19 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000643",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 정류장 12곳 중 10곳 SOLD_OUT, 광주 종합버스터미널·전주 월드컵경기장만 PARTIAL_SOLD_OUT(12/25에는 전부 AVAILABLE). 요금·시간은 읽지 않음.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 정류장 12곳 중 10곳 SOLD_OUT, 광주 종합버스터미널 PARTIAL_SOLD_OUT, 전주 월드컵경기장 AVAILABLE. 요금·시간은 읽지 않음.",
         "state": "일부 매진",
         "rows": [
           {
             "label": "남은 출발지",
-            "value": "광주 종합버스터미널·전주 월드컵경기장(일부 매진)"
+            "value": "전주 월드컵경기장, 광주 종합버스터미널(일부 매진)"
           },
           {
             "label": "매진",
             "value": "잠실역·광주 상무역·대구·대전·부산·천안·청주"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
       }
     ],
     "ticketingAnnounced": true,
@@ -20002,7 +20014,7 @@
       {
         "operator": "퀸즈스마일",
         "url": "https://queenssmile.co.kr/shop/festival/NDc1/",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 상세 페이지 데이터에서 행사 기간 2027-01-30~01-31, 판매 마감 2027-01-31 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 상세 페이지 데이터에서 행사 기간 2027-01-30~01-31, 판매 마감 2027-01-31 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
         "rows": [
           {
             "label": "운행일",
@@ -20013,7 +20025,13 @@
             "value": "서울/수도권·지방권"
           }
         ],
-        "checkedAt": "2026-12-28"
+        "checkedAt": "2026-12-30"
+      },
+      {
+        "operator": "카카오 T 셔틀",
+        "state": "수요조사 중",
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000646, DEMAND, 달력 2027-01-30~01-31), 개별 페이지 URL 미확인."
       }
     ],
     "ticketingAnnounced": true,
@@ -21726,8 +21744,8 @@
       {
         "operator": "퀸즈스마일",
         "url": "https://queenssmile.co.kr/shop/festival/NDYy/",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 상세 페이지 데이터에서 행사 기간 2027-07-24~07-25, 판매 마감 2027-07-25 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
-        "checkedAt": "2026-12-28"
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 상세 페이지 데이터에서 행사 기간 2027-07-24~07-25, 판매 마감 2027-07-25 23:59 KST 확인. 운행일·권역 메뉴는 12/25까지 읽은 값이고 요금·정류장·매진 여부는 읽지 않음.",
+        "checkedAt": "2026-12-30"
       }
     ]
   },
@@ -23350,8 +23368,8 @@
             "value": "잠실역·광주·대구·대전·부산·전주·천안·청주"
           }
         ],
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 판매 중, 정류장 12곳 전부 AVAILABLE. 달력 2027-01-22~01-24. 요금·시간은 읽지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 판매 중, 정류장 12곳 전부 AVAILABLE. 달력 2027-01-22~01-24. 요금·시간은 읽지 않음."
       }
     ],
     "signatureSong": {
@@ -23622,7 +23640,7 @@
       {
         "operator": "카카오 T 셔틀",
         "url": "https://shuttle.kakaomobility.com/shuttles/10000637",
-        "state": "일부 매진",
+        "state": "매진",
         "rows": [
           {
             "label": "운행일",
@@ -23633,8 +23651,8 @@
             "value": "서울(강남·노원·사당·서울역·잠실·합정), 안양·부평, 광주·대구·대전·전주"
           }
         ],
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 판매 중, 정류장 14곳 전부 PARTIAL_SOLD_OUT. 달력 2027-01-02~01-03(1/1은 달력에 없음). 요금·시간은 읽지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 정류장 14곳 전부 SOLD_OUT(12/28에는 전부 PARTIAL_SOLD_OUT). 달력 2027-01-02~01-03(1/1은 달력에 없음)."
       }
     ],
     "seoTitle": "JX 부산 앙코르 1/1~3 벡스코, 김재중·김준수 CORE 예매와 셔틀",
@@ -23839,14 +23857,14 @@
             "value": "서울(강남·노원·사당·서울역·신도림·잠실·합정), 미금·영통·부평, 광주·대구·대전·부산·전주"
           }
         ],
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 판매 중, 정류장 19곳 전부 AVAILABLE. 달력 2027-01-09~01-10. 요금·시간은 읽지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 판매 중, 정류장 19곳 전부 AVAILABLE. 달력 2027-01-09~01-10. 요금·시간은 읽지 않음."
       },
       {
         "operator": "퀸즈스마일",
         "url": "https://queenssmile.co.kr/shop/festival/NDcx/",
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). shop 목록 데이터에서 행사 기간 2027-01-09~01-10, 판매 마감 2027-01-10 23:59 KST, 스티커 Shuttle Bus 확인. 노선·요금은 읽지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). shop 목록 데이터에서 행사 기간 2027-01-09~01-10, 판매 마감 2027-01-10 23:59 KST, 스티커 Shuttle Bus 확인. 노선·요금은 읽지 않음."
       }
     ],
     "signatureSong": {
@@ -23981,8 +23999,8 @@
       {
         "operator": "카카오 T 셔틀",
         "state": "수요조사 중",
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 목록에서 셔틀 등록 확인(id 10000638, DEMAND), 개별 페이지는 로그인 필요라 열지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000638, DEMAND), 개별 페이지는 로그인 필요라 열지 않음."
       }
     ],
     "signatureSong": {
@@ -24246,8 +24264,8 @@
       {
         "operator": "카카오 T 셔틀",
         "state": "수요조사 중",
-        "checkedAt": "2026-12-28",
-        "scanNote": "셔틀 스캔으로 확인 (2026-12-28). 목록에서 셔틀 등록 확인(id 10000636, DEMAND), 개별 페이지는 로그인 필요라 열지 않음."
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000636, DEMAND), 개별 페이지는 로그인 필요라 열지 않음."
       }
     ],
     "signatureSong": {
@@ -24644,5 +24662,324 @@
     "seoWrittenAt": "2026-12-29",
     "posterUrl": "/posters/hebi-prologue-seoul-2027-02.webp",
     "posterSourceUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261223185817b3d8c0cb-9348-4516-b09a-e57290d880dc.png"
+  },
+  {
+    "id": "jeonghan-joshua-journey-into-dreaming-busan-2027-01",
+    "artist": "정한 X 조슈아 (Jeonghan X Joshua) - JOURNEY INTO [DREAMING] 부산",
+    "aliases": [
+      "정한X조슈아",
+      "정한 조슈아",
+      "JxJ",
+      "세븐틴 유닛"
+    ],
+    "genre": "가요",
+    "venue": "벡스코 제1전시장",
+    "city": "부산",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-31",
+    "description": "세븐틴 정한과 조슈아가 유닛으로 도는 단독 투어의 부산 공연이에요. 2026년 10월 인천에서 시작해 사이타마, 마카오, 타이베이를 거쳐 벡스코로 와요. 10월에 나온 첫 미니앨범 'DREAMSCAPE'의 타이틀곡은 '12 o'clock'이에요.",
+    "addedAt": "2026-12-30",
+    "promoBanner": "정한X조슈아 부산 공연 - 2027.1.30(토)~31(일) 벡스코, NOL 예매 중",
+    "ticketingAnnounced": true,
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26017337"
+      }
+    ],
+    "ticketOpens": [
+      {
+        "label": "멤버십 선예매(국내)",
+        "at": "2026-12-18T20:00:00+09:00",
+        "until": "2026-12-18T23:59:00+09:00"
+      },
+      {
+        "label": "멤버십 선예매(글로벌)",
+        "at": "2026-12-21T20:00:00+09:00",
+        "until": "2026-12-21T23:59:00+09:00"
+      },
+      {
+        "label": "일반예매",
+        "at": "2026-12-23T20:00:00+09:00"
+      }
+    ],
+    "ticketOpenAt": "2026-12-18T20:00:00+09:00",
+    "prices": [
+      {
+        "label": "전석 지정석",
+        "price": 143000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-30",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26017337"
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-30",
+    "facts": {
+      "age": "만 9세 이상",
+      "items": [
+        {
+          "label": "시작 시각",
+          "rows": [
+            {
+              "label": "30일(토)",
+              "value": "오후 6시"
+            },
+            {
+              "label": "31일(일)",
+              "value": "오후 5시"
+            }
+          ]
+        },
+        {
+          "label": "입장 시작",
+          "rows": [
+            {
+              "label": "30일(토)",
+              "value": "오후 4시"
+            },
+            {
+              "label": "31일(일)",
+              "value": "오후 3시"
+            }
+          ]
+        },
+        {
+          "label": "본인 확인 부스",
+          "rows": [
+            {
+              "label": "30일(토)",
+              "value": "낮 12시~오후 6시 30분"
+            },
+            {
+              "label": "31일(일)",
+              "value": "오전 11시~오후 5시 30분"
+            }
+          ]
+        },
+        {
+          "label": "매수 제한",
+          "value": "회차당 1인 1매(선예매 포함)"
+        },
+        {
+          "label": "입장",
+          "value": "예매자 본인만, 실물 신분증 확인 후 팔찌 수령"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "모바일티켓만"
+        },
+        {
+          "label": "좌석",
+          "value": "101~306구역 평지, A~F구역 계단식"
+        },
+        {
+          "label": "시야제한석",
+          "value": "101·102·105·106구역 일부"
+        },
+        {
+          "label": "주차",
+          "value": "티켓 소지자 사전 결제 5시간 6,000원"
+        }
+      ],
+      "checkedAt": "2026-12-30",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26017337"
+      }
+    },
+    "shuttleBus": [
+      {
+        "operator": "카카오 T 셔틀",
+        "state": "수요조사 중",
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000645, DEMAND, 달력 2027-01-30~01-31), 개별 페이지 URL 미확인."
+      }
+    ],
+    "signatureSong": {
+      "title": "정한X조슈아 (SEVENTEEN) '12 o'clock' Official MV",
+      "videoId": "hdwGWGSfABA",
+      "channel": "HYBE LABELS",
+      "kind": "pick",
+      "reason": "첫 미니앨범 'DREAMSCAPE'의 타이틀곡이에요.",
+      "reasonSource": {
+        "label": "스포츠경향 영문 (2026-10-07)",
+        "url": "https://sports.khan.co.kr/en/article/202610071820007"
+      },
+      "checkedAt": "2026-12-30"
+    },
+    "seoTitle": "정한X조슈아 부산 벡스코 이틀, 예매자 본인만 들어가는 공연",
+    "seoDescription": "세븐틴 정한X조슈아의 유닛 투어가 1월 30~31일 벡스코에 와요. 전석 143,000원에 회차당 한 장씩, 신분증을 확인하고 팔찌를 받아야 입장해요. 토요일은 6시, 일요일은 5시 시작이에요.",
+    "seoWrittenAt": "2026-12-30",
+    "posterUrl": "/posters/jeonghan-joshua-journey-into-dreaming-busan-2027-01.webp",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-30). 좌석 배치도는 NOL 상품 상세 그림에 있음(본무대+긴 돌출무대, 전석 지정석).",
+    "sources": [
+      {
+        "label": "NOL 티켓 - JEONGHAN X JOSHUA JOURNEY INTO [DREAMING] - BUSAN (2027년 1월 30일(토)~31일(일))",
+        "url": "https://nol.yanolja.com/ticket/products/26017337"
+      },
+      {
+        "label": "스타뉴스 - 정한X조슈아, 국내외 6개 도시 단독 투어 (2026-09-29)",
+        "url": "https://www.starnewskorea.com/star/2026/09/29/2026092909295959796"
+      },
+      {
+        "label": "톱스타뉴스 - 정한X조슈아 인천 공연 (2026-11-02)",
+        "url": "https://topstarnews.net/news/articleView.html?idxno=16265780"
+      }
+    ],
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017337_p.gif"
+  },
+  {
+    "id": "first-music-station-goyang-2027-01",
+    "artist": "2027 FIRST MUSIC STATION (퍼스트 뮤직 스테이션)",
+    "aliases": [
+      "퍼스트 뮤직 스테이션",
+      "퍼스트뮤직스테이션",
+      "FMS"
+    ],
+    "genre": "페스티벌",
+    "venue": "킨텍스 제2전시장",
+    "city": "고양",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-31",
+    "description": "새해 첫 달 킨텍스 제2전시장에서 이틀 동안 밴드들이 무대에 서는 페스티벌이에요. 토요일에는 페퍼톤스와 극동아시아타이거즈, 일요일에는 FT아일랜드와 엔플라잉, 루시가 나와요. 모든 스테이지의 관람석은 스탠딩이고, 쉬거나 먹을 수 있는 공간은 따로 있어요.",
+    "lineupByDay": [
+      {
+        "date": "2027-01-30",
+        "acts": [
+          "공원",
+          "극동아시아타이거즈",
+          "더 폴스 (The Poles)",
+          "리도어 (Redoor)",
+          "산보",
+          "정우",
+          "카디 (KARDI)",
+          "페퍼톤스",
+          "하이파이유니콘 (Hi-Fi Un!corn)"
+        ]
+      },
+      {
+        "date": "2027-01-31",
+        "acts": [
+          "드래곤포니 (Dragon Pony)",
+          "라쿠나 (Lacuna)",
+          "루시 (LUCY)",
+          "솔루션스 (THE SOLUTIONS)",
+          "에이엠피 (AxMxP)",
+          "FT아일랜드",
+          "엔플라잉 (N.Flying)",
+          "퓨처피어클럽 (FuturePeerClub)"
+        ]
+      }
+    ],
+    "addedAt": "2026-12-30",
+    "promoBanner": "퍼스트 뮤직 스테이션 2027 - 1.30(토)~31(일) 킨텍스, NOL 예매 중",
+    "ticketingAnnounced": true,
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26016908"
+      }
+    ],
+    "prices": [
+      {
+        "label": "양일권",
+        "price": 165000
+      },
+      {
+        "label": "일일권(토)",
+        "price": 115000
+      },
+      {
+        "label": "일일권(일)",
+        "price": 115000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-30",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26016908"
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-30",
+    "facts": {
+      "age": "만 7세 이상",
+      "items": [
+        {
+          "label": "매수 제한",
+          "value": "일자별 1인 4매"
+        },
+        {
+          "label": "예매 마감",
+          "rows": [
+            {
+              "label": "토 일일권·양일권",
+              "value": "1/29(금) 오후 5시"
+            },
+            {
+              "label": "일 일일권",
+              "value": "1/30(토) 오전 11시"
+            }
+          ]
+        },
+        {
+          "label": "관람석",
+          "value": "전 스테이지 스탠딩"
+        },
+        {
+          "label": "입장",
+          "value": "모바일티켓과 신분증 확인 후 손목밴드 착용"
+        },
+        {
+          "label": "손목밴드 수령",
+          "value": "예매자와 동행인이 함께 방문"
+        },
+        {
+          "label": "재입장",
+          "value": "손목밴드 착용 시 가능"
+        }
+      ],
+      "checkedAt": "2026-12-30",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26016908"
+      }
+    },
+    "shuttleBus": [
+      {
+        "operator": "카카오 T 셔틀",
+        "state": "수요조사 중",
+        "checkedAt": "2026-12-30",
+        "scanNote": "셔틀 스캔으로 확인 (2026-12-30). 목록에서 셔틀 등록 확인(id 10000648, DEMAND, 달력 2027-01-30~01-31), 개별 페이지 URL 미확인."
+      }
+    ],
+    "officialSns": [
+      {
+        "label": "퍼스트 뮤직 스테이션 인스타그램",
+        "url": "https://www.instagram.com/firstmusicstation/"
+      }
+    ],
+    "seoTitle": "퍼스트 뮤직 스테이션 2027 요일별 라인업, 루시·엔플라잉은 일요일",
+    "seoDescription": "1월 30~31일 킨텍스 제2전시장에서 열려요. 토요일은 페퍼톤스·카디, 일요일은 FT아일랜드·루시·엔플라잉이 나와요. 일일권 115,000원, 양일권 165,000원이고 전 구역 스탠딩이에요.",
+    "seoWrittenAt": "2026-12-30",
+    "posterUrl": "/posters/first-music-station-goyang-2027-01.webp",
+    "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-30). 전시장은 NOL 상세 오시는 길 그림의 제2전시장, 홀 번호는 없음. 라인업은 NOL 상세의 2차 라인업 그림(AxMxP는 기사에 30·31일로 적혔지만 그림은 31일). 예매 오픈 시각(12/2)은 검색 요약으로만 봐서 넣지 않음.",
+    "sources": [
+      {
+        "label": "NOL 티켓 - 2027 FIRST MUSIC STATION (2027년 1월 30일(토)~31일(일))",
+        "url": "https://nol.yanolja.com/ticket/products/26016908"
+      },
+      {
+        "label": "스포츠월드 - AxMxP, 내년 1월 킨텍스 출격 (2026-11-20)",
+        "url": "https://www.sportsworldi.com/newsView/20261120503843"
+      },
+      {
+        "label": "헤럴드뮤즈 - AxMxP, 2027 퍼스트 뮤직 스테이션 출격 (2026-11-20)",
+        "url": "https://www.heraldmuse.com/article/10944388"
+      }
+    ],
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016908_p.gif"
   }
 ]

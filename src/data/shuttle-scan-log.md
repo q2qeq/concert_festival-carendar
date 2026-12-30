@@ -1778,3 +1778,36 @@ WONDERLIVET, NMIXX FINALE INCHEON, Xdinary Heroes IMPULSE, MONSTA X ENCORE, YUUR
 - D AWARDS 2027(카카오 T 10000644, 1/16, 수요조사) - 여러 팀 시상식이라 genre 확정 불가. 검토 파일 유지 → shuttleBus 보강 못 함(미등재).
 - 꽃가마 임윤찬 리사이틀(김해, 11/26) - 이미 끝난 공연의 링크만 남아 있음, 기존 검토 파일행과 같은 공연 → shuttleBus 보강 못 함(종료).
 ---
+---
+## 2026-12-30 09:08 KST 실행
+**스캔 방법:** 카카오 T 셔틀 목록 API `display/item` 2페이지 23건(curl), 달력 API로 항목별 행사 기간, 판매 중 11건은 `item/{id}/route-group`으로 정류장 상태 확인. 퀸즈스마일 shop 목록 5건과 상세 페이지 5건(행사 기간), 판매 마감은 목록 데이터. 꽃가마 메인(임윤찬 리사이틀 링크 1건 외 상품 없음). 신규 후보 2건의 NOL 상품 페이지는 Claude in Chrome으로 엶.
+
+발견된 후보: 카카오 T 23건(정한X조슈아 부산, EVAN FAN LIVE, 에픽하이, 2027 FIRST MUSIC STATION, 요네즈 켄시, 스트레이키즈, D AWARDS 2027, 한국프로농구, 플레이브 앙코르, SUPER JUNIOR-D&E, 요아소비, COUNTDOWN FANTASY, NCT WISH, JX, ATEEZ, 마룬5, 한로로, 브루노 마스, 악뮤 킨텍스, 아이브, 태연, 리센느, 후지이 카제) / 퀸즈스마일 5건(WATERBOMB SEOUL 2027, ATEEZ 인천, SUPER JUNIOR-D&E, 한로로, EVAN FAN LIVE) / 꽃가마 1건(임윤찬, 링크만).
+12/28 대비 변화: 카카오 T에 정한X조슈아·EVAN·에픽하이·FIRST MUSIC STATION·한국프로농구가 새로 올라옴(모두 수요조사). JX 셔틀은 전 정류장 매진.
+
+게시함 (2건):
+- 정한 X 조슈아 부산 (jeonghan-joshua-journey-into-dreaming-busan-2027-01) - NOL + 스타뉴스·톱스타뉴스 / **날짜 확인: https://nol.yanolja.com/ticket/products/26017337 "2027년 1월 30일(토) 6PM · 2027년 1월 31일(일) 5PM"**. 기존 jeonghan-joshua-journey-into-dreaming-incheon-2026-10(2026-10-30~11-01 인천)과 날짜가 달라 별개.
+- 2027 FIRST MUSIC STATION (first-music-station-goyang-2027-01) - NOL + 스포츠월드·헤럴드뮤즈 / **날짜 확인: https://nol.yanolja.com/ticket/products/26016908 "2027년 1월 30일(토) - 31일(일)"**. 킨텍스의 큐티스트리트(1/23)·마룬5(1/27)와 날짜가 겹치지 않음.
+- 미확인: FIRST MUSIC STATION의 예매 오픈 시각·제2전시장 안 홀 번호·타임테이블, 정한X조슈아 3D 시야(배치도는 NOL 상품 상세에 있음, 모형 없음 → 티켓오픈 워치 몫). events:gaps의 `!!`는 없음.
+
+검토 파일행 (0건 추가): 없음.
+
+기존 공연 셔틀 정보 보강 (23건, 공연 19개):
+- 새로 추가 2건(목록·달력에서 확인, 개별 URL 미확인):
+  - shuttle-evan-fan-live-everlasting-korea-2027-01 - 카카오 T 10000646 수요조사 (달력 1/30~31 = 1/30~31)
+  - epik-high-kspo-seoul-2027-01 - 카카오 T 10000647 수요조사 (달력 1/22~24 = 1/22~24)
+- 상태·정류장이 바뀜 4건:
+  - shuttle-countdown-fantasy-2026-2027 - https://shuttle.kakaomobility.com/shuttles/10000631 (달력 12/31~1/1, events.json 12/31. 정류장 18곳 → 11곳, 8곳 PARTIAL_SOLD_OUT·1곳 SOLD_OUT·2곳 AVAILABLE)
+  - shuttle-stray-kids-run-it-seoul-special-2027-01 - https://shuttle.kakaomobility.com/shuttles/10000643 (1/1~2 = 1/1~2. 10곳 SOLD_OUT·1곳 PARTIAL_SOLD_OUT·1곳 AVAILABLE)
+  - shuttle-hanroro-5th-question-mark-2027-01 - https://shuttle.kakaomobility.com/shuttles/10000623 (1/2~3 = 1/2~3. 23곳 PARTIAL_SOLD_OUT·4곳 SOLD_OUT)
+  - jx-core-encore-busan-2027-01 - https://shuttle.kakaomobility.com/shuttles/10000637 (달력 1/2~3, events.json 1/1~3. 일부 매진 → 매진, 14곳 전부 SOLD_OUT)
+- 카카오 T 판매 중, 전 정류장 AVAILABLE 그대로라 확인 날짜만 올림 7건: fujii-kaze-2027-01 (10000625, 1/9) / kenshi-yonezu-ghost-incheon-2027-01 (10000618, 1/14~17) / nct-wish-2nd-concert-tour-seoul-2027-01 (10000630, 달력 1/15~16, events.json 1/14~16) / shuttle-ateez-world-tour-zero-to-all-2027-01 (10000619, 1/22~24) / shuttle-maroon5-seoul-2027-01 (10000586, 1/27) / plave-keep-it-manic-encore-seoul-2027-01 (10000635, 1/22~24) / super-junior-de-destival-incheon-2027-01 (10000641, 1/9~10)
+- 카카오 T 수요조사·미개설 그대로 5건: yoasobi-korea-2027-04 (10000642, 4/17) / bruno-mars-goyang-2027-05 (10000600, 달력 5/21~29, events.json 5/21~30) / taeyeon-fly-seoul-2027-01 (10000638, 1/15~17) / ive-show-what-i-am-encore-seoul-2027-01 (10000636, 1/29~31) / shuttle-akmu-concert-encore-goyang-2027-01 (10000634 DROPPED '미개설', 1/2~3)
+- 퀸즈스마일 5건(행사 기간·판매 마감만 확인): 한로로 (NDcy, 1/2~3) / ATEEZ (NDYw, 1/22~24) / EVAN (NDc1, 1/30~31) / WATERBOMB (NDYy, 7/24~25) / SUPER JUNIOR-D&E (NDcx, 1/9~10)
+
+제외함/드롭 (4건):
+- 한국프로농구(카카오 T 10000649, 1/17 잠실실내체육관, 수요조사) - 스포츠 경기라 공연 아님 → shuttleBus 보강 못 함(미등재).
+- 리센느(카카오 T 10000640, 2/19~21, 수요조사) - 쿠팡플레이 앱 단독 예매라 공연일시가 적힌 예매 페이지를 열 수 없음. 검토 파일 유지 → shuttleBus 보강 못 함(미등재).
+- D AWARDS 2027(카카오 T 10000644, 1/16, 수요조사) - 여러 팀 시상식이라 genre 확정 불가. 검토 파일 유지 → shuttleBus 보강 못 함(미등재).
+- 꽃가마 임윤찬 리사이틀(김해, 11/26) - 이미 끝난 공연의 링크만 남아 있음 → shuttleBus 보강 못 함(종료).
+---
