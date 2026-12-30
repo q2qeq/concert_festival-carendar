@@ -24716,7 +24716,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26017337"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-30",
+    "saleCheckedAt": "2026-12-31",
     "facts": {
       "age": "만 9세 이상",
       "items": [
@@ -24811,8 +24811,8 @@
       "checkedAt": "2026-12-30"
     },
     "seoTitle": "정한X조슈아 부산 벡스코 이틀, 예매자 본인만 들어가는 공연",
-    "seoDescription": "세븐틴 정한X조슈아의 유닛 투어가 1월 30~31일 벡스코에 와요. 전석 143,000원에 회차당 한 장씩, 신분증을 확인하고 팔찌를 받아야 입장해요. 토요일은 6시, 일요일은 5시 시작이에요.",
-    "seoWrittenAt": "2026-12-30",
+    "seoDescription": "세븐틴 정한X조슈아의 유닛 투어가 1월 30~31일 벡스코에 와요. 전석 143,000원, 회차당 한 장이고 신분증을 확인해야 들어가요. 평지 101~306구역과 계단식 A~F구역에서 무대가 어떻게 보이는지 구역별 시야로 볼 수 있어요.",
+    "seoWrittenAt": "2026-12-31",
     "posterUrl": "/posters/jeonghan-joshua-journey-into-dreaming-busan-2027-01.webp",
     "note": "셔틀 스캔으로 자동 발견·게시됨 (2026-12-30). 좌석 배치도는 NOL 상품 상세 그림에 있음(본무대+긴 돌출무대, 전석 지정석).",
     "sources": [
@@ -24829,7 +24829,54 @@
         "url": "https://topstarnews.net/news/articleView.html?idxno=16265780"
       }
     ],
-    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017337_p.gif"
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017337_p.gif",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": true,
+      "floor": "seated",
+      "source": {
+        "label": "NOL 티켓 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26017337"
+      },
+      "checkedAt": "2026-12-31",
+      "grades": [
+        {
+          "name": "지정석",
+          "price": "전석 지정석",
+          "bands": [
+            {
+              "sections": [
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                201,
+                202,
+                203,
+                204,
+                205,
+                206,
+                301,
+                302,
+                303,
+                304,
+                305,
+                306,
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "시야제한석은 101·102·105·106구역의 무대 쪽 바깥 자리. 실제 돌출무대는 두 갈래 통로가 둥근 무대로 모이는 모양이고 3D보다 길다."
+    }
   },
   {
     "id": "first-music-station-goyang-2027-01",
@@ -24981,5 +25028,189 @@
       }
     ],
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016908_p.gif"
+  },
+  {
+    "id": "sienna-spiro-seoul-2027-01",
+    "artist": "Sienna Spiro (시에나 스파이로)",
+    "aliases": [
+      "시에나 스파이로",
+      "SIENNA SPIRO",
+      "My House Tour"
+    ],
+    "genre": "팝",
+    "venue": "명화라이브홀",
+    "city": "서울",
+    "startDate": "2027-01-07",
+    "endDate": "2027-01-07",
+    "description": "영국 싱어송라이터 시에나 스파이로의 첫 내한 공연 'My House Tour in Seoul'이에요. 2027년 1월 7일(목) 오후 8시 영등포 명화라이브홀에서 열려요. 'Die On This Hill'로 이름을 알렸고, 2026년 7월에 첫 정규 앨범 'Visitor'를 냈어요. NOL 티켓 단독 판매이고 스탠딩·지정석 모두 110,000원이에요.",
+    "schedule": "1/7(목) 오후 8시, 전체관람가",
+    "note": "티켓오픈 공지 워치로 막 발견한 공연이라 상세 정보(포스터·셋리스트 등)는 아직 부족해요 - 확인되는 대로 채워 넣을게요. 11/4부터 후보 파일에 있던 공연. 12/31 라이브네이션코리아 공연 페이지의 예매 버튼이 NOL 상품 26008451로 이어지는 것을 확인하고, 그 상품 페이지에서 공연명·2027.01.07 20시·명화라이브홀·가격 대조. festivallife 영문란만 스탠딩 119,000원이라 적혀 있으나 NOL은 110,000원.",
+    "ticketingAnnounced": true,
+    "ticketOpenDate": "2026-06-18 오전 10시 - NOL 티켓 단독판매 (아티스트 선예매 6/16 오전 10시~오후 3시)",
+    "ticketOpenAt": "2026-06-16T10:00:00+09:00",
+    "ticketOpens": [
+      {
+        "label": "아티스트 선예매",
+        "at": "2026-06-16T10:00:00+09:00",
+        "until": "2026-06-16T15:00:00+09:00"
+      },
+      {
+        "label": "일반예매",
+        "at": "2026-06-18T10:00:00+09:00"
+      }
+    ],
+    "ticketLinks": [
+      {
+        "vendor": "NOL티켓",
+        "url": "https://nol.yanolja.com/ticket/products/26008451"
+      }
+    ],
+    "saleState": "open",
+    "saleCheckedAt": "2026-12-31",
+    "prices": [
+      {
+        "label": "스탠딩",
+        "price": 110000
+      },
+      {
+        "label": "지정석",
+        "price": 110000
+      }
+    ],
+    "pricesCheckedAt": "2026-12-31",
+    "pricesSource": {
+      "label": "NOL 티켓 예매 페이지",
+      "url": "https://nol.yanolja.com/ticket/products/26008451"
+    },
+    "facts": {
+      "startTime": "오후 8시",
+      "age": "전체관람가",
+      "items": [
+        {
+          "label": "입장 시작",
+          "value": "오후 6시 30분"
+        },
+        {
+          "label": "매표소",
+          "value": "오후 5시 30분부터"
+        },
+        {
+          "label": "스탠딩 대기",
+          "value": "오후 6시부터 입장 번호순"
+        },
+        {
+          "label": "매수 제한",
+          "value": "ID당 4매(선예매 포함)"
+        },
+        {
+          "label": "예매 마감",
+          "value": "1월 6일(수) 오후 5시",
+          "until": "2027-01-06"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "배송(3,700원) 또는 현장 수령"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
+        },
+        {
+          "label": "주차",
+          "value": "공연장 주차 불가"
+        }
+      ],
+      "checkedAt": "2026-12-31",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26008451"
+      }
+    },
+    "sources": [
+      {
+        "label": "시에나 스파이로 첫 내한공연 Sienna Spiro: My House Tour in Seoul - NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26008451"
+      },
+      {
+        "label": "Sienna Spiro: My House Tour, Seoul - 라이브네이션코리아",
+        "url": "https://www.livenation.kr/event/sienna-spiro-my-house-tour-seoul-tickets-edp1680490"
+      },
+      {
+        "label": "시에나 스파이로 첫 내한공연 - 뉴시스 (2026-06-10)",
+        "url": "https://mobile.newsis.com/view/NISX20260610_0003664239"
+      },
+      {
+        "label": "SIENNA SPIRO celebrates first-ever UK Number 1 album with Visitor - Official Charts",
+        "url": "https://www.officialcharts.com/chart-news/sienna-spiro-visitor-number-1-album/"
+      },
+      {
+        "label": "Sienna Spiro - Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Sienna_Spiro"
+      }
+    ],
+    "funFacts": [
+      "2026년 9월 'Great Expectation'으로 영국 싱글 차트 1위에 처음 올라 3주 연속 지켰고, 첫 정규 앨범 'Visitor'로 앨범 차트 1위도 했어요.",
+      "'Die On This Hill'은 영국 싱글 차트 9위, 미국 빌보드 핫 100 19위까지 올랐어요."
+    ],
+    "promoBanner": "시에나 스파이로 첫 내한 - 2027.1.7(목) 명화라이브홀, NOL 예매 중",
+    "addedAt": "2026-12-31",
+    "posterUrl": "/posters/sienna-spiro-seoul-2027-01.webp",
+    "signatureSong": {
+      "title": "SIENNA SPIRO - Die On This Hill (Official Music Video)",
+      "videoId": "5RNy_1odv20",
+      "channel": "Lyrical Lemonade",
+      "kind": "signature",
+      "reason": "영국 싱글 차트 9위, 미국 빌보드 핫 100 19위까지 오른 곡이에요.",
+      "reasonSource": {
+        "label": "시에나 스파이로 첫 내한공연 - 뉴시스 (2026-06-10)",
+        "url": "https://mobile.newsis.com/view/NISX20260610_0003664239"
+      },
+      "checkedAt": "2026-12-31",
+      "bpm": 82
+    },
+    "seoTitle": "영국 차트 1위 시에나 스파이로 첫 내한, 1월 7일 명화라이브홀",
+    "seoDescription": "'Die On This Hill'의 시에나 스파이로가 서울에 처음 와요. 스탠딩과 지정석 값이 110,000원으로 같아서, 플로어와 2·3층 시야를 견줘 보고 고르면 돼요. NOL에서 예매 중.",
+    "seoWrittenAt": "2026-12-31",
+    "stageLayout": {
+      "stage": "main",
+      "thrust": false,
+      "floor": "standing",
+      "source": {
+        "label": "NOL 상품 상세",
+        "url": "https://nol.yanolja.com/ticket/products/26008451"
+      },
+      "checkedAt": "2026-12-31",
+      "grades": [
+        {
+          "name": "스탠딩",
+          "price": "스탠딩",
+          "floor": true,
+          "bands": [
+            {
+              "sections": [
+                "C",
+                "D"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "지정석",
+          "price": "지정석",
+          "bands": [
+            {
+              "sections": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            }
+          ]
+        }
+      ],
+      "gradesNote": "양옆 C·D는 스탠딩 발코니. 플로어는 앞 A, 뒤 B 두 구역."
+    },
+    "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26008451_p.gif"
   }
 ]
