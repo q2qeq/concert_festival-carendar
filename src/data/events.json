@@ -12448,7 +12448,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015537"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-25",
+    "saleCheckedAt": "2027-01-01",
     "facts": {
       "runningTime": "120분",
       "age": "전체관람가",
@@ -13324,7 +13324,9 @@
           "bands": []
         }
       ]
-    }
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2027-01-01"
   },
   {
     "id": "son-tae-jin-bon-voyage-seoul-2027-01",
@@ -13382,7 +13384,7 @@
     "posterUrl": "/posters/son-tae-jin-bon-voyage-seoul-2027-01.webp",
     "posterSourceUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016461_p.gif",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-25",
+    "saleCheckedAt": "2027-01-01",
     "prices": [
       {
         "label": "VIP석",
@@ -14953,7 +14955,7 @@
       "url": "https://ticket.yes24.com/Perf/60207"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2027-01-01",
     "signatureSong": {
       "title": "拝啓、少年よ",
       "videoId": "d6i4AtCxrDo",
@@ -15286,7 +15288,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26016535"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-25",
+    "saleCheckedAt": "2027-01-01",
     "seoTitle": "김치쿠라 x 애니사마 서울 1/23·24 사사키 리코·치하라 미노리",
     "seoDescription": "애니송 페스티벌 김치쿠라 x 애니사마, 1월 23·24일 블루스퀘어. 사사키 리코는 1일차, 치하라 미노리는 2일차예요. 1층 스탠딩·2층 지정석 시야도 3D로 봐요.",
     "seoWrittenAt": "2026-12-17",
@@ -15454,7 +15456,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26011315"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-25",
+    "saleCheckedAt": "2027-01-01",
     "facts": {
       "startTime": "오후 8시",
       "age": "만 12세 이상",
@@ -15779,7 +15781,7 @@
       "url": "https://ticket.yes24.com/Perf/60411"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2027-01-01",
     "facts": {
       "startTime": "오후 6시",
       "runningTime": "90분",
@@ -18622,7 +18624,7 @@
       }
     ],
     "saleState": "open",
-    "saleCheckedAt": "2026-12-03",
+    "saleCheckedAt": "2027-01-01",
     "prices": [
       {
         "label": "VIP(1층 스탠딩)",
@@ -19699,7 +19701,7 @@
       }
     ],
     "saleState": "soldout",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2027-01-01",
     "prices": [
       {
         "label": "스탠딩",
@@ -20757,7 +20759,7 @@
     "ticketOpenDate": "2026-12-18 오후 6시 - 멜론티켓 단독판매",
     "ticketOpenAt": "2026-12-18T18:00:00+09:00",
     "saleState": "open",
-    "saleCheckedAt": "2026-12-21",
+    "saleCheckedAt": "2027-01-01",
     "ticketLinks": [
       {
         "vendor": "멜론티켓",
