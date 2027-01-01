@@ -159,6 +159,7 @@ const VENUE_CITY_MAP = {
   'KINTEX': '고양',
   '고양종합운동장': '고양',
   '인스파이어 아레나': '인천',
+  '네이버 아레나': '인천', // 2026년 12월 바뀐 인스파이어 아레나의 새 이름
   '인천문학경기장': '인천',
   '강릉아트센터': '강릉',
   '엑스코': '대구', // NOT also 'EXCO' - that's a substring of 'BEXCO' (Busan) and matched it first, see troubleshooting log in README
@@ -423,7 +424,8 @@ async function fetchKopisList(endpoint, { shcate, genre } = {}) {
       collected.push({
         kopisId: ids[i],
         artist: unescapeXml(names[i] ?? '(제목 확인 필요)'),
-        venue: unescapeXml(venues[i] ?? ''),
+        // 새 이름으로 등록돼도 기존 데이터(인스파이어 아레나)와 중복 검사가 맞게 이름을 맞춘다.
+        venue: unescapeXml(venues[i] ?? '').replace(/^네이버 ?아레나.*$/, '인스파이어 아레나'),
         area: unescapeXml(areas[i] ?? ''),
         startDate: (startDates[i] ?? '').replaceAll('.', '-'),
         endDate: (endDates[i] ?? startDates[i] ?? '').replaceAll('.', '-'),
