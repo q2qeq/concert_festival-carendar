@@ -120,6 +120,7 @@ const VENUE_SLUG_MAP: Record<string, string> = {
   'KT&G 상상마당 홍대 라이브홀': 'ktg-sangsangmadang-hongdae',
   '예스24 원더로크홀': 'yes24-wonderlochhall',
   '홍대 롤링홀': 'rolling-hall',
+  '홍대 BENDER': 'bender',
   '무신사 개러지': 'musinsa-garage',
   '경기아트센터 소극장': 'ggac-small-theater',
   '롯데콘서트홀': 'lotte-concert-hall',
