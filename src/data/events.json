@@ -15092,7 +15092,20 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=214199"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "facts": {
+      "startTime": "오후 7시",
+      "runningTime": "100분",
+      "age": "8세 이상",
+      "items": [],
+      "checkedAt": "2027-01-01",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214199"
+      }
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2027-01-01"
   },
   {
     "id": "cutie-street-goyang-2027-01",
@@ -15146,7 +15159,7 @@
       "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-23",
+    "saleCheckedAt": "2027-01-01",
     "signatureSong": {
       "title": "かわいいだけじゃだめですか？",
       "videoId": "jZqTz1G8G04",
@@ -15177,7 +15190,27 @@
       },
       "checkedAt": "2026-12-17"
     },
-    "merchCheckedAt": "2026-12-31"
+    "merchCheckedAt": "2026-12-31",
+    "facts": {
+      "startTime": "오후 6시",
+      "runningTime": "90분",
+      "age": "8세 이상",
+      "items": [
+        {
+          "label": "예매·취소 마감",
+          "value": "관람 전일 오전 11시"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 제한"
+        }
+      ],
+      "checkedAt": "2027-01-01",
+      "source": {
+        "label": "멜론티켓 예매 페이지",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=213705"
+      }
+    }
   },
   {
     "id": "kimchikura-anisama-seoul-2027-01",
@@ -15672,7 +15705,29 @@
         "url": "https://ticket.melon.com/performance/index.htm?prodId=211903"
       },
       "checkedAt": "2026-12-17"
-    }
+    },
+    "facts": {
+      "startTime": "오후 7시 30분",
+      "runningTime": "80분",
+      "age": "만 8세 이상",
+      "items": [
+        {
+          "label": "구매 제한",
+          "value": "1인 6매"
+        },
+        {
+          "label": "티켓 수령",
+          "value": "현장 수령 무료, 배송 3,700원"
+        }
+      ],
+      "checkedAt": "2027-01-01",
+      "source": {
+        "label": "티켓링크 예매 페이지",
+        "url": "https://www.ticketlink.co.kr/product/66914"
+      }
+    },
+    "saleState": "open",
+    "saleCheckedAt": "2027-01-01"
   },
   {
     "id": "all-eyes-seoul-2027-01",
@@ -16025,7 +16080,7 @@
       "url": "https://nol.yanolja.com/ticket/products/26015604"
     },
     "saleState": "open",
-    "saleCheckedAt": "2026-12-25",
+    "saleCheckedAt": "2027-01-01",
     "youtubeVideos": [
       {
         "title": "\"Unloveu\" (Live from THE WILDWORLD TOUR) | KATSEYE",
@@ -16204,6 +16259,30 @@
         }
       ],
       "gradesNote": "등급 경계 열은 좌석 배치도 그림에서 어림(2026-12-17). 배치도에 없는 구역은 미판매."
+    },
+    "facts": {
+      "startTime": "오후 8시",
+      "age": "만 12세 이상",
+      "items": [
+        {
+          "label": "예매 마감",
+          "value": "관람 전일 오후 5시"
+        },
+        {
+          "label": "티켓 배송",
+          "value": "1월 11일~14일 일괄 배송, 배송료 3,700원",
+          "until": "2027-01-14"
+        },
+        {
+          "label": "결제",
+          "value": "무통장 입금 불가"
+        }
+      ],
+      "checkedAt": "2027-01-01",
+      "source": {
+        "label": "NOL 티켓 예매 페이지",
+        "url": "https://nol.yanolja.com/ticket/products/26015604"
+      }
     }
   },
   {
